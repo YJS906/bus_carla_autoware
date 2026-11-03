@@ -4,6 +4,25 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
 하차벨과 대기 승객에 따라 정류장 정차 여부를 결정하는 것을 목표로 한다.
 기존 Prius/VTD 작업과 검증 이력도 함께 보존한다.
 
+## Team
+
+<table>
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/YJS906">
+        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
+        <sub><b>YJS906</b></sub>
+      </a>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/taeyeon-gif">
+        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
+        <sub><b>taeyeon-gif</b></sub>
+      </a>
+    </td>
+  </tr>
+</table>
+
 ## 현재 상태 — 2026-10-26
 
 **교통 차량 16대 조건의 노선 완주에 이어, 빈 도로 두 바퀴 연속 운행과 S10 무작위
