@@ -19,9 +19,12 @@
 
 #include <rclcpp/time.hpp>
 
+#include <algorithm>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
@@ -31,6 +34,10 @@ struct ObjectStopDecision
 {
   geometry_msgs::msg::Point collision_point{};
   bool collision_detected = true;
+  double approach_stop_margin = 0.0;
+  double collision_approach_speed = 0.0;
+  std::optional<rclcpp::Time> collision_point_time{};
+  std::optional<geometry_msgs::msg::Pose> anticipatory_stop_pose{};
   std::optional<rclcpp::Time> start_detection_time{};
   std::optional<rclcpp::Time> last_stop_decision_time{};
 
@@ -50,6 +57,27 @@ public:
 };
 using ObjectStopDecisionMap = std::unordered_map<std::string, ObjectStopDecision>;
 
+// Conservative time to halt under the existing deceleration/jerk limits.
+// Include the acceleration recovery ramp and confirmation interval so an
+// approaching obstacle cannot consume the ego braking reserve while the
+// downstream velocity smoother treats its stop target as stationary.
+inline double approaching_stop_margin(
+  const double velocity, const double acceleration, const double min_acceleration,
+  const double min_jerk, const double max_jerk, const double object_along_velocity,
+  const double confirmation_time)
+{
+  if (velocity <= 0.01 || object_along_velocity >= 0.0) return 0.0;
+  const auto a = std::max(acceleration, min_acceleration);
+  const auto ramp = std::max(0.0, (min_acceleration - a) / min_jerk);
+  const auto after_ramp = velocity + a * ramp + 0.5 * min_jerk * ramp * ramp;
+  const auto braking_time = after_ramp <= 0.0
+    ? (-a - std::sqrt(a * a - 2.0 * min_jerk * velocity)) / min_jerk
+    : ramp + after_ramp / -min_acceleration;
+  const auto recovery_time = -min_acceleration / max_jerk;
+  return -object_along_velocity * (braking_time + recovery_time + confirmation_time);
+}
+
+
 /// @brief update an object map with the given detected collisions
 /// @details update the collision point of each object in the map (keep the closest one) and its
 /// timers, remove inactive objects and add new ones
@@ -60,7 +88,8 @@ using ObjectStopDecisionMap = std::unordered_map<std::string, ObjectStopDecision
 /// @param [in] params planner parameters
 void update_object_map(
   ObjectStopDecisionMap & object_map, const std::vector<Collision> & collisions,
-  const rclcpp::Time & now, const TrajectoryPoints & trajectory, const PlannerParam & params);
+  const rclcpp::Time & now, const TrajectoryPoints & trajectory, const PlannerParam & params,
+  const std::unordered_set<std::string> & immediate_objects = {});
 
 /// @brief find the earliest collision requiring a stop along the ego trajectory
 /// @param object_map map with the objects to avoid and their corresponding collision points

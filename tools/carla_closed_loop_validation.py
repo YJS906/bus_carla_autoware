@@ -7,11 +7,12 @@ The existing bridge remains the only world ticker. Each case ends in STOP,
 clears its route and temporary speed cap, and removes only its fixture actors.
 """
 import argparse
-from collections import Counter
+from collections import Counter, deque
 import json
 import math
 from pathlib import Path
 import signal
+import struct
 import time
 
 import carla
@@ -20,6 +21,7 @@ from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from rclpy.signals import SignalHandlerOptions
+from rclpy.serialization import deserialize_message
 from rosidl_runtime_py.convert import message_to_ordereddict
 
 from autoware_adapi_v1_msgs.msg import OperationModeState, RouteState
@@ -40,6 +42,39 @@ from carla_native_lane_check import query_driving_lane
 
 SENDER = 'carla_closed_loop_test'
 START = (210.340576, 74.101173, 0.5, -89.335365)
+
+
+class DeferredRosMessage:
+    """Preserve a received CDR message, decoding it only when details are used.
+
+    This is an observer cache; the planner still receives the original topic.
+    Receipt timestamps remain those of the raw subscription callback.
+    """
+    def __init__(self, data, message_type):
+        self.data = data
+        self.message_type = message_type
+        self.decoded = None
+
+    def __getattr__(self, name):
+        if self.decoded is None:
+            self.decoded = deserialize_message(self.data, self.message_type)
+        return getattr(self.decoded, name)
+
+
+def perceived_object_count(message):
+    """Read the array length after Header without constructing forecast poses."""
+    if isinstance(message, DeferredRosMessage) and message.message_type is PredictedObjects:
+        data = message.data
+        # ROS CDR1 Header: encapsulation, sec/nanosec, frame_id string, then
+        # the objects sequence length. Other encodings use normal decoding.
+        if len(data) >= 20 and data[:2] in (b'\x00\x00', b'\x00\x01'):
+            endian = '<' if data[1] == 1 else '>'
+            length = struct.unpack_from(endian+'I', data, 12)[0]
+            end = 16+length
+            offset = (end+3) & ~3
+            if length >= 1 and end <= len(data) and data[end-1] == 0 and offset+4 <= len(data):
+                return struct.unpack_from(endian+'I', data, offset)[0]
+    return len(message.objects)
 
 
 def xyz(v):
@@ -96,6 +131,8 @@ class Validation(Node):
                        'success': False, 'result': 'not_started', 'cleanup': {}}
         self.last = {}
         self.received = {}
+        self.latest_factors = {}
+        self.factor_received = {}
         self.factor_counts = Counter()
         self.rtc_states = {}
         self.avoidance_reasons = Counter()
@@ -114,6 +151,7 @@ class Validation(Node):
         self.latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                                  durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.subs = []
+        self.trajectory_arrivals = deque(maxlen=256)
         for name, cls, topic, qos in (
             ('mode', OperationModeState, '/api/operation_mode/state', self.latched),
             ('route_state', RouteState, '/api/routing/state', self.latched),
@@ -125,14 +163,22 @@ class Validation(Node):
             ('velocity_limit', VelocityLimit, '/planning/scenario_planning/current_max_velocity', self.latched),
         ):
             def receive(msg, key=name):
+                if key == 'objects':
+                    msg = DeferredRosMessage(msg, PredictedObjects)
                 self.last[key] = msg
                 self.received[key] = time.monotonic()
-            self.subs.append(self.create_subscription(cls, topic, receive, qos))
+                if key == 'trajectory':
+                    self.trajectory_arrivals.append(self.received[key])
+            self.subs.append(self.create_subscription(
+                cls, topic, receive, qos, raw=(name == 'objects')))
         for module in ('static_obstacle_avoidance', 'avoidance_by_lane_change',
                        'obstacle_stop', 'obstacle_slow_down', 'obstacle_cruise',
                        'dynamic_obstacle_stop', 'run_out', 'road_user_stop',
-                       'crosswalk', 'traffic_light', 'motion_velocity_planner'):
+                       'crosswalk', 'traffic_light', 'intersection', 'out_of_lane',
+                       'motion_velocity_planner'):
             def factor(msg, key=module):
+                self.latest_factors[key] = msg
+                self.factor_received[key] = time.monotonic()
                 if self.case_running and msg.factors:
                     self.factor_counts[key] += 1
                     self.result['planning_factors'][key] = message_to_ordereddict(msg)

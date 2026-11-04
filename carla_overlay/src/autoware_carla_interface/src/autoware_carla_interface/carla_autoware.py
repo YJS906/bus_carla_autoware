@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import math
 import random
 import signal
 import time
@@ -155,6 +156,18 @@ class InitializeInterface(object):
         settings = self.world.get_settings()
         settings.fixed_delta_seconds = self.fixed_delta_seconds
         settings.synchronous_mode = self.sync_mode
+        if self.sync_mode and self.vehicle_type == "vehicle.mitsubishi.fusorosa":
+            # The Rosa asset alternates longitudinal velocity at the default
+            # 10 ms physics step even with constant pedals. A 5 ms step resolves
+            # that numerical oscillation before velocity differentiation; keep
+            # the 50 ms world/control tick and every measured-state guard.
+            physics_step = 0.005
+            steps = math.ceil(self.fixed_delta_seconds / physics_step - 1e-9)
+            if not 1 <= steps <= 16:
+                raise ValueError("Rosa physics requires 1..16 substeps of at most 5 ms")
+            settings.substepping = True
+            settings.max_substep_delta_time = physics_step
+            settings.max_substeps = steps
         self.world.apply_settings(settings)
         CarlaDataProvider.set_world(self.world)
         CarlaDataProvider.set_client(client)

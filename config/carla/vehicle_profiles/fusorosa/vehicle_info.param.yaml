@@ -11,4 +11,4 @@
     left_overhang: 0.784613153347621
     right_overhang: 0.6389555107900624
     vehicle_height: 4.252848148345947
-    max_steer_angle: 1.2217303432379762
+    max_steer_angle: 1.0330624739720855 # equivalent axle-centre angle; native inner wheel limit remains 70 deg

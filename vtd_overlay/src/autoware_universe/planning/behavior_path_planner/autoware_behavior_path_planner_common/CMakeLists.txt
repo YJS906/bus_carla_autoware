@@ -20,6 +20,7 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
   src/utils/path_shifter/path_shifter.cpp
   src/utils/drivable_area_expansion/static_drivable_area.cpp
   src/utils/drivable_area_expansion/drivable_area_expansion.cpp
+  src/utils/drivable_area_expansion/reference_envelope.cpp
   src/utils/drivable_area_expansion/map_utils.cpp
   src/utils/drivable_area_expansion/footprints.cpp
   src/utils/parking_departure/geometric_parallel_parking.cpp
@@ -51,6 +52,7 @@ if(BUILD_TESTING)
     test/test_drivable_area_expansion.cpp
     test/test_footprints.cpp
     test/test_static_drivable_area.cpp
+    test/test_reference_envelope.cpp
   )
 
   target_link_libraries(test_${PROJECT_NAME}_drivable_area_expansion

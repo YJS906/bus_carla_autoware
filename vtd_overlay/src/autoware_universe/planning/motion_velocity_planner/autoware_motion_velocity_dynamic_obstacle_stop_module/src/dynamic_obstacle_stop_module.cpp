@@ -17,6 +17,7 @@
 #include "collision.hpp"
 #include "debug.hpp"
 #include "footprint.hpp"
+#include "height.hpp"
 #include "object_filtering.hpp"
 #include "object_stop_decision.hpp"
 #include "types.hpp"
@@ -27,9 +28,12 @@
 #include <autoware_utils/ros/parameter.hpp>
 #include <autoware_utils/ros/published_time_publisher.hpp>
 #include <autoware_utils/ros/update_param.hpp>
+#include <autoware_utils/ros/uuid_helper.hpp>
 #include <autoware_utils/system/stop_watch.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -77,6 +81,18 @@ void DynamicObstacleStopModule::init(rclcpp::Node & node, const std::string & mo
   p.ego_lateral_offset =
     std::max(std::abs(vehicle_info.min_lateral_offset_m), vehicle_info.max_lateral_offset_m);
   p.ego_longitudinal_offset = vehicle_info.max_longitudinal_offset_m;
+  p.ego_rear_offset = -vehicle_info.min_longitudinal_offset_m;
+  p.ego_bounding_center.x =
+    (vehicle_info.min_longitudinal_offset_m + vehicle_info.max_longitudinal_offset_m) / 2.0;
+  p.ego_bounding_center.y =
+    (vehicle_info.min_lateral_offset_m + vehicle_info.max_lateral_offset_m) / 2.0;
+  p.ego_bounding_center.z =
+    (vehicle_info.min_height_offset_m + vehicle_info.max_height_offset_m) / 2.0;
+  // The sphere encloses the entire configured physical body at every attitude.
+  p.ego_bounding_radius = 0.5 * std::hypot(
+    vehicle_info.max_longitudinal_offset_m - vehicle_info.min_longitudinal_offset_m,
+    vehicle_info.max_lateral_offset_m - vehicle_info.min_lateral_offset_m,
+    vehicle_info.max_height_offset_m - vehicle_info.min_height_offset_m);
 }
 
 void DynamicObstacleStopModule::update_parameters(const std::vector<rclcpp::Parameter> & parameters)
@@ -97,8 +113,7 @@ void DynamicObstacleStopModule::update_parameters(const std::vector<rclcpp::Para
 }
 
 VelocityPlanningResult DynamicObstacleStopModule::plan(
-  [[maybe_unused]] const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> &
-    raw_trajectory_points,
+  const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> & raw_trajectory_points,
   const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> & smoothed_trajectory_points,
   const std::shared_ptr<const PlannerData> planner_data)
 {
@@ -113,6 +128,12 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   stopwatch.tic("preprocessing");
   dynamic_obstacle_stop::EgoData ego_data;
   ego_data.pose = planner_data->current_odometry.pose.pose;
+  // Use the supplied body attitude consistently with the XY collision geometry.
+  // The enclosing sphere already covers every body point at that attitude;
+  // vertical localization variance adds a conservative position margin.
+  ego_data.height_padding = dynamic_obstacle_stop::height_uncertainty(
+    planner_data->current_odometry.pose.covariance, 0.0)
+    .value_or(std::numeric_limits<double>::infinity());
   ego_data.trajectory = smoothed_trajectory_points;
   ego_data.trajectory = autoware::motion_utils::removeOverlapPoints(ego_data.trajectory);
   ego_data.first_trajectory_idx =
@@ -148,8 +169,69 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   const auto footprints_duration_us = stopwatch.toc("footprints");
   stopwatch.tic("collisions");
   auto collisions = dynamic_obstacle_stop::find_collisions(
-    ego_data, dynamic_obstacles, obstacle_forward_footprints);
-  update_object_map(object_map_, collisions, clock_->now(), ego_data.trajectory, params_);
+    ego_data, dynamic_obstacles, obstacle_forward_footprints, params_);
+  // Confirmation delay must not consume the remaining braking distance for
+  // a laterally separated crossing vehicle. Keep the normal confirmation and
+  // release timers for every other object, and retain every collision check.
+  std::unordered_set<std::string> crossing_objects;
+  for (const auto & object : dynamic_obstacles) {
+    if (dynamic_obstacle_stop::is_laterally_separated_crossing(object, ego_data, params_)) {
+      crossing_objects.insert(autoware_utils::to_hex_string(object.object_id));
+    }
+  }
+  std::unordered_set<std::string> immediate_objects;
+  const auto confirmation_travel =
+    std::max(0.0, planner_data->current_odometry.twist.twist.linear.x) * params_.add_duration_buffer;
+  for (const auto & collision : collisions) {
+    const auto distance = autoware::motion_utils::calcSignedArcLength(
+      ego_data.trajectory, ego_data.pose.position, collision.point);
+    if (crossing_objects.count(collision.object_uuid) &&
+        distance <= min_stop_distance + params_.ego_longitudinal_offset +
+          params_.stop_distance_buffer + confirmation_travel) {
+      immediate_objects.insert(collision.object_uuid);
+    }
+  }
+  update_object_map(
+    object_map_, collisions, clock_->now(), ego_data.trajectory, params_, immediate_objects);
+  // Retain the largest approach reserve until this object's collision decision
+  // expires. Otherwise slowing down would move the stop forward again.
+  for (const auto & object : planner_data->objects) {
+    const auto & predicted = object->predicted_object;
+    const auto id = autoware_utils::to_hex_string(predicted.object_id);
+    const auto it = object_map_.find(id);
+    if (it == object_map_.end() || !it->second.should_be_avoided()) continue;
+    const auto index = autoware::motion_utils::findNearestIndex(
+      ego_data.trajectory, it->second.collision_point);
+    const auto angle = tf2::getYaw(predicted.kinematics.initial_pose_with_covariance.pose.orientation) -
+      tf2::getYaw(ego_data.trajectory[index].pose.orientation);
+    const auto along_velocity =
+      predicted.kinematics.initial_twist_with_covariance.twist.linear.x * std::cos(angle);
+    const auto margin = dynamic_obstacle_stop::approaching_stop_margin(
+      planner_data->current_odometry.twist.twist.linear.x,
+      planner_data->current_acceleration.accel.accel.linear.x,
+      planner_data->velocity_smoother_->getMinDecel(),
+      planner_data->velocity_smoother_->getMinJerk(),
+      planner_data->velocity_smoother_->getMaxJerk(),
+      -std::max(-along_velocity, it->second.collision_approach_speed), params_.add_duration_buffer);
+    it->second.approach_stop_margin = std::max(it->second.approach_stop_margin, margin);
+    const auto stop_distance = autoware::motion_utils::calcSignedArcLength(
+      ego_data.trajectory, ego_data.pose.position, it->second.collision_point) -
+      params_.ego_longitudinal_offset - params_.stop_distance_buffer;
+    const auto ego_confirmation_travel =
+      std::max(0.0, planner_data->current_odometry.twist.twist.linear.x) * params_.add_duration_buffer;
+    if (!it->second.anticipatory_stop_pose && margin > 0.0 &&
+        dynamic_obstacle_stop::is_directly_approaching(predicted, ego_data, params_) &&
+        stop_distance <= min_stop_distance + it->second.approach_stop_margin + ego_confirmation_travel) {
+      // Latch a physically feasible braking target before the moving collision
+      // target consumes the braking reserve. The original collision stop below
+      // remains authoritative if it is earlier than this anticipatory target.
+      // Reserve the existing confirmation interval for command propagation;
+      // the downstream controller cannot start braking at this exact instant.
+      const auto feasible_stop = autoware::motion_utils::calcLongitudinalOffsetPose(
+        ego_data.trajectory, ego_data.pose.position, min_stop_distance + ego_confirmation_travel);
+      it->second.anticipatory_stop_pose = feasible_stop.value_or(ego_data.trajectory.back().pose);
+    }
+  }
   std::optional<geometry_msgs::msg::Point> earliest_collision =
     dynamic_obstacle_stop::find_earliest_collision(object_map_, ego_data);
   const auto collisions_duration_us = stopwatch.toc("collisions");
@@ -164,14 +246,102 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
                                  ego_data.trajectory, *earliest_collision,
                                  -params_.stop_distance_buffer - params_.ego_longitudinal_offset)
                              : ego_data.earliest_stop_pose;
-    debug_data_.stop_pose = stop_pose;
-    if (stop_pose) {
-      result.stop_points.push_back(stop_pose->position);
-      planning_factor_interface_->add(
-        smoothed_trajectory_points, ego_data.pose, *stop_pose, PlanningFactor::STOP,
-        SafetyFactorArray{});
-      create_virtual_walls();
+    // A detected collision must keep a stop request even when its buffered
+    // target falls behind the cropped input trajectory. Returning no stop
+    // here releases the vehicle while the avoidance decision is still active.
+    // Hold the current pose; never move the target forward past a collision.
+    const auto retained_stop_pose = [&]() {
+      // The internally smoothed trajectory and measured pose can both be off
+      // the raw path. Keep the selected longitudinal stop on that existing
+      // path, including a valid earliest-braking target, without a steering kink.
+      // A route handoff can shorten the input before a retained collision.
+      // If its buffered target is beyond the cropped path, preserve a stop
+      // at that earlier endpoint. An empty target behind the input still
+      // holds current progress, rather than releasing the active stop.
+      const bool buffered_target_beyond_end = !stop_pose && can_stop_before_limit &&
+        autoware::motion_utils::calcSignedArcLength(
+          ego_data.trajectory, ego_data.trajectory.back().pose.position, *earliest_collision) >
+        params_.ego_longitudinal_offset + params_.stop_distance_buffer;
+      const auto & target_pose = stop_pose ? *stop_pose :
+        (buffered_target_beyond_end ? ego_data.trajectory.back().pose : ego_data.pose);
+      const auto & output_trajectory =
+        raw_trajectory_points.empty() ? ego_data.trajectory : raw_trajectory_points;
+      const auto path_pose = autoware::motion_utils::calcLongitudinalOffsetPose(
+        output_trajectory, target_pose.position, 0.0);
+      if (path_pose) return *path_pose;
+      const auto nearest = autoware::motion_utils::findNearestIndex(
+        output_trajectory, target_pose.position);
+      return output_trajectory.at(nearest).pose;
+    }();
+    debug_data_.stop_pose = retained_stop_pose;
+    result.stop_points.push_back(retained_stop_pose.position);
+    planning_factor_interface_->add(
+      smoothed_trajectory_points, ego_data.pose, retained_stop_pose, PlanningFactor::STOP,
+      SafetyFactorArray{});
+    create_virtual_walls();
+  }
+
+  // Add an earlier reserve stop; keep the original collision stop unchanged.
+  // This guarantees that anticipation cannot move an existing stop forward.
+  for (const auto & entry : object_map_) {
+    const auto & decision = entry.second;
+    if (!decision.should_be_avoided() || !decision.anticipatory_stop_pose) continue;
+    const auto & selected = *decision.anticipatory_stop_pose;
+    const auto & output = raw_trajectory_points.empty() ? ego_data.trajectory : raw_trajectory_points;
+    const auto projected = autoware::motion_utils::calcLongitudinalOffsetPose(
+      output, selected.position, 0.0);
+    const auto pose = projected ? *projected :
+      output.at(autoware::motion_utils::findNearestIndex(output, selected.position)).pose;
+    result.stop_points.push_back(pose.position);
+    planning_factor_interface_->add(
+      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP, SafetyFactorArray{});
+  }
+
+  // The forward planner footprint starts at base_link. Keep that pipeline
+  // unchanged and add protection for vehicles starting across the actual rear.
+  // Proximity/unavoidable filters intended for front oncoming traffic must not
+  // hide a side crossing of this currently occupied part of the body.
+  std::vector<autoware_perception_msgs::msg::PredictedObject> rear_objects;
+  const bool rear_active = std::any_of(rear_object_map_.begin(), rear_object_map_.end(),
+    [](const auto & item) { return item.second.should_be_avoided(); });
+  const double rear_hysteresis = rear_active ? params_.hysteresis : hysteresis;
+  for (const auto & entry : planner_data->objects) {
+    const auto & object = entry->predicted_object;
+    if (dynamic_obstacle_stop::is_vehicle(object) &&
+        object.kinematics.initial_twist_with_covariance.twist.linear.x >= params_.minimum_object_velocity &&
+        dynamic_obstacle_stop::is_in_range(object, ego_data.trajectory, params_, rear_hysteresis)) {
+      rear_objects.push_back(object);
     }
+  }
+  const auto rear_predictions = dynamic_obstacle_stop::make_forward_footprints(
+    rear_objects, params_, rear_hysteresis);
+  const auto rear_collisions = dynamic_obstacle_stop::find_rear_collisions(
+    ego_data, rear_objects, rear_predictions, params_);
+  std::unordered_set<std::string> immediate_rear;
+  for (const auto & collision : rear_collisions) immediate_rear.insert(collision.object_uuid);
+  // A prediction reaching the presently occupied rear has no forward reserve
+  // in which to spend confirmation delay. Retain the existing release buffer.
+  update_object_map(rear_object_map_, rear_collisions, clock_->now(), ego_data.trajectory,
+    params_, immediate_rear);
+  for (auto & entry : rear_object_map_) {
+    auto & decision = entry.second;
+    if (!decision.should_be_avoided()) continue;
+    if (!decision.anticipatory_stop_pose) {
+      const double propagation_travel = std::max(0.0,
+        planner_data->current_odometry.twist.twist.linear.x) * params_.add_duration_buffer;
+      decision.anticipatory_stop_pose = autoware::motion_utils::calcLongitudinalOffsetPose(
+        ego_data.trajectory, ego_data.pose.position, min_stop_distance + propagation_travel)
+        .value_or(ego_data.trajectory.back().pose);
+    }
+    const auto & output = raw_trajectory_points.empty() ? ego_data.trajectory : raw_trajectory_points;
+    const auto & selected = *decision.anticipatory_stop_pose;
+    const auto projected = autoware::motion_utils::calcLongitudinalOffsetPose(
+      output, selected.position, 0.0);
+    const auto pose = projected ? *projected :
+      output.at(autoware::motion_utils::findNearestIndex(output, selected.position)).pose;
+    result.stop_points.push_back(pose.position);
+    planning_factor_interface_->add(
+      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP, SafetyFactorArray{});
   }
 
   debug_publisher_->publish(create_debug_marker_array());
@@ -184,7 +354,10 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
     "%2.2fus\n\tcollisions = %2.2fus\n",
     total_time_us, preprocessing_duration_us, footprints_duration_us, collisions_duration_us);
   debug_data_.ego_footprints = ego_data.trajectory_footprints;
-  debug_data_.obstacle_footprints = obstacle_forward_footprints;
+  debug_data_.obstacle_footprints.clear();
+  for (const auto & object_sweeps : obstacle_forward_footprints) {
+    for (const auto & sweep : object_sweeps) debug_data_.obstacle_footprints.push_back(sweep.polygon);
+  }
   debug_data_.z = ego_data.pose.position.z;
   std::map<std::string, double> processing_times;
   processing_times["preprocessing"] = preprocessing_duration_us / 1000;
@@ -204,6 +377,11 @@ visualization_msgs::msg::MarkerArray DynamicObstacleStopModule::create_debug_mar
     dynamic_obstacle_stop::debug::make_collision_markers(object_map_, ns, z, clock_->now());
   dynamic_obstacle_stop::debug::add_markers(
     array, debug_data_.prev_collisions_nb, collision_markers, ns);
+  ns = "rear_collisions";
+  const auto rear_markers = dynamic_obstacle_stop::debug::make_collision_markers(
+    rear_object_map_, ns, z, clock_->now());
+  dynamic_obstacle_stop::debug::add_markers(
+    array, debug_data_.prev_rear_collisions_nb, rear_markers, ns);
   ns = "dynamic_obstacles_footprints";
   const auto obstacle_footprint_markers =
     dynamic_obstacle_stop::debug::make_polygon_markers(debug_data_.obstacle_footprints, ns, z);

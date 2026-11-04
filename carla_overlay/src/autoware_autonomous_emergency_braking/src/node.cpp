@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "autoware/autonomous_emergency_braking/collision_height.hpp"
+
 #include <autoware/autonomous_emergency_braking/node.hpp>
 #include <autoware/autonomous_emergency_braking/utils.hpp>
 #include <autoware/motion_utils/marker/marker_helper.hpp>
@@ -346,6 +348,7 @@ void AEB::onPointCloud(const PointCloud2::ConstSharedPtr input_msg)
 
 bool AEB::fetchLatestData()
 {
+  kinematic_state_ptr_ = sub_kinematic_state_.take_data();
   const auto missing = [this](const auto & name) {
     RCLCPP_INFO_SKIPFIRST_THROTTLE(get_logger(), *get_clock(), 5000, "[AEB] waiting for %s", name);
     return false;
@@ -834,8 +837,40 @@ void AEB::createObjectDataUsingPredictedObjects(
   if (!longitudinal_offset_opt.has_value()) return;
   const auto longitudinal_offset = longitudinal_offset_opt.value();
 
+  // Both envelopes must be expressed in the objects' frame. A fresh covariance
+  // message is optional: without it, retain the original 2D checks unchanged.
+  Path height_path;
+  const double object_age = (now() - rclcpp::Time(stamp)).seconds();
+  bool height_input_valid = false;
+  if (kinematic_state_ptr_) {
+    const double ego_age = (now() - rclcpp::Time(kinematic_state_ptr_->header.stamp)).seconds();
+    height_input_valid =
+      kinematic_state_ptr_->header.frame_id == predicted_objects_ptr_->header.frame_id &&
+      std::isfinite(ego_age) && ego_age >= 0.0 && ego_age <= 0.5 &&
+      std::isfinite(object_age) && object_age >= 0.0 && object_age <= 0.5;
+  }
+  if (height_input_valid) {
+    tf2::Transform base_from_objects;
+    tf2::fromMsg(transform_stamped_opt->transform, base_from_objects);
+    geometry_msgs::msg::TransformStamped objects_from_base;
+    objects_from_base.transform = tf2::toMsg(base_from_objects.inverse());
+    height_path.reserve(ego_path.size());
+    for (const auto & pose : ego_path) {
+      geometry_msgs::msg::Pose transformed;
+      tf2::doTransform(pose, transformed, objects_from_base);
+      height_path.push_back(transformed);
+    }
+  }
+  const double height_horizon =
+    std::max(imu_prediction_time_horizon_, mpc_prediction_time_horizon_) +
+    std::max(0.0, object_age);
+
   // Check which objects collide with the ego footprints
   std::for_each(objects.begin(), objects.end(), [&](const auto & predicted_object) {
+    if (height_input_valid && !height::collision_height_possible(
+        height_path, *kinematic_state_ptr_, vehicle_info_, predicted_object, height_horizon)) {
+      return;
+    }
     // get objects in base_link frame
     const auto & transform_stamped = transform_stamped_opt.value();
     const auto t_predicted_object =

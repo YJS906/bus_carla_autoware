@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-04T11:21:01.721696+00:00",
+  "runtime": "selfcar-2026-carla:bus-auto50-20261103-r79",
+  "service": "R80followingfootprint+R71/R73/R77",
+  "scope": "NPCfollowinggeometryonly;native3DbusboxuniondeployedAutowarefootprint. Existing0.75buffer/recoveryrate/brakehold/TMrulesunchanged.",
+  "files": {
+    "tools/carla_bus_following.py": "fd335821c8b7c3f6874e8dc93307c0ef23316bc7120690427d3a1d9ceff243cf",
+    "tools/carla_bus_course_traffic.py": "52d9686e214eeae9d19f9ad0b58feab28a53d2f59752a105e3ac2985fd125231",
+    "tools/tests/test_carla_bus_planning_footprint.py": "6466397cebfb4fb7b2f9512633d27f66b38d6b9eb595324869bb9a56110f9e48",
+    "tools/tests/fixtures/bus_following_curve327.json": "50e9e7f316647a1f1a6ddcf0b589b3d03fb9b2a222544edd6ae614154689474e"
+  },
+  "tests_passed": 66,
+  "recorded_evidence": "attempt63NPC578at636.8:2D reconstructed nativegeometrycap20kmh,uniongeometry4.98kmh",
+  "limitations": [
+    "Only 2 recorded frames change by more than 0.1 km/h. Attempt 64 passed the prior deadlock location, but causal sufficiency and full-route reliability remain unproved.",
+    "Recordedprojectiondoesnotinclude3Droll/pitch;runtimeunionretainsallnative3Dvertices.",
+    "Additionalbus-brakingforecastcandidateNOTpromoted.",
+    "No generalBVP latezerodiststopfix."
+  ],
+  "closed_loop": {
+    "attempt": 64,
+    "result": "partial_user_requested_stop",
+    "travel_distance_m": 439.2780059093793,
+    "route_progress_m": 443.583246921,
+    "previous_327m_deadlock_location_passed": true,
+    "strict_acceptance": false
+  },
+  "additional_diagnostics": "Eachfollowingframe records exactbusnative/plannervertices andnearbyNPCpolygon/forecastvelocity/yawrate forfutureexactoffline replay.",
+  "updated": "2026-11-04T11:43:25.052947+00:00"
+}

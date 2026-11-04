@@ -276,7 +276,8 @@ BehaviorModuleOutput NormalLaneChange::braking_wait_output() const
       motion_utils::calcInterpolatedPose(output.path.points, profile_origin + profile->distance());
     preparation.info.duration = {profile->duration(), 0.0};
     const auto predictions =
-      utils::lane_change::convert_to_predicted_paths(common_data_ptr_, preparation, 1);
+      utils::lane_change::convert_braking_preparation_to_predicted_paths(
+        common_data_ptr_, preparation);
     CollisionCheckDebugMap debug;
     if (!isLaneChangePathSafe(
            preparation, predictions, get_target_objects(filtered_objects_, get_current_lanes()),

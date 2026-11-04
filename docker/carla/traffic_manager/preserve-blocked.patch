@@ -1,0 +1,35 @@
+--- a/LibCarla/source/carla/trafficmanager/ALSM.cpp
++++ b/LibCarla/source/carla/trafficmanager/ALSM.cpp
+@@ -1,5 +1,7 @@
+ 
+ #include "boost/pointer_cast.hpp"
++#include <cstdlib>
++#include <iostream>
+ 
+ #include "carla/client/Actor.h"
+ #include "carla/client/Vehicle.h"
+@@ -94,9 +96,21 @@
+   if (IsVehicleStuck(max_idle_time.first)
+       && (current_timestamp.elapsed_seconds - elapsed_last_actor_destruction) > DELTA_TIME_BETWEEN_DESTRUCTIONS
+       && hero_actors.find(max_idle_time.first) == hero_actors.end()) {
+-    registered_vehicles.Destroy(max_idle_time.first);
+-    RemoveActor(max_idle_time.first, true);
+-    elapsed_last_actor_destruction = current_timestamp.elapsed_seconds;
++    // An owned validation run must not resolve a traffic deadlock by deleting
++    // its participants. Keep the actor, its route and all collision/light rules.
++    // This opt-in affects only the dedicated bus TM process.
++    if (std::getenv("CARLA_BUS_PRESERVE_BLOCKED_ACTORS")) {
++      static std::set<ActorId> reported_blocked;
++      if (reported_blocked.insert(max_idle_time.first).second) {
++        std::cout << "{\"event\":\"blocked_actor_retained\",\"actor_id\":"
++                  << max_idle_time.first << ",\"sim_time\":"
++                  << current_timestamp.elapsed_seconds << "}" << std::endl;
++      }
++    } else {
++      registered_vehicles.Destroy(max_idle_time.first);
++      RemoveActor(max_idle_time.first, true);
++      elapsed_last_actor_destruction = current_timestamp.elapsed_seconds;
++    }
+   }
+ 
+   // Destorying vehicles for marked for removal by stages.

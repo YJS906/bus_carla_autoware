@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "footprint.hpp"
+#include "height.hpp"
 
 #include <autoware_utils/geometry/boost_polygon_utils.hpp>
 #include <tf2/utils.hpp>
@@ -20,24 +21,126 @@
 #include <geometry_msgs/msg/pose.hpp>
 
 #include <boost/geometry/algorithms/envelope.hpp>
+#include <boost/geometry/algorithms/convex_hull.hpp>
+#include <boost/geometry/algorithms/correct.hpp>
 
 #include <lanelet2_core/geometry/Polygon.h>
 
+#include <algorithm>
+#include <cmath>
+#include <set>
 #include <utility>
 #include <vector>
 
 namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 {
-autoware_utils::MultiPolygon2d make_forward_footprints(
+namespace
+{
+bool finite_pose(const geometry_msgs::msg::Pose & pose)
+{
+  const auto & p = pose.position;
+  const auto & q = pose.orientation;
+  const auto n = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+  return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
+    std::isfinite(n) && n > 1e-12;
+}
+
+SweptObjectFootprint body_sweep(
+  const geometry_msgs::msg::Pose & from, const geometry_msgs::msg::Pose & to,
+  const double half_length, const double half_width)
+{
+  const autoware_utils::Polygon2d rectangle{
+    {{-half_length, -half_width}, {half_length, -half_width},
+     {half_length, half_width}, {-half_length, half_width}, {-half_length, -half_width}}, {}};
+  const auto a = project_to_pose(rectangle, from);
+  const auto b = project_to_pose(rectangle, to);
+  const auto angle = autoware_utils::normalize_radian(
+    tf2::getYaw(to.orientation) - tf2::getYaw(from.orientation));
+  // The corner arc can extend beyond the endpoint chord. A square with this
+  // half-size encloses that circular sag, including every intermediate body.
+  const auto sag = std::hypot(half_length, half_width) * (1.0 - std::cos(angle / 2.0));
+  autoware_utils::MultiPoint2d corners;
+  for (const auto & polygon : {a, b}) {
+    for (const auto & point : polygon.outer()) {
+      for (const auto dx : {-sag, sag}) {
+        for (const auto dy : {-sag, sag}) corners.emplace_back(point.x() + dx, point.y() + dy);
+      }
+    }
+  }
+  SweptObjectFootprint result;
+  boost::geometry::convex_hull(corners, result.polygon);
+  boost::geometry::correct(result.polygon);
+  result.start_pose = from;
+  result.end_pose = to;
+  return result;
+}
+}  // namespace
+
+ObjectFootprintPredictions make_forward_footprints(
   const std::vector<autoware_perception_msgs::msg::PredictedObject> & obstacles,
   const PlannerParam & params, const double hysteresis)
 {
-  autoware_utils::MultiPolygon2d forward_footprints;
-  for (const auto & obstacle : obstacles)
-    forward_footprints.push_back(project_to_pose(
-      make_forward_footprint(obstacle, params, hysteresis),
-      obstacle.kinematics.initial_pose_with_covariance.pose));
-  return forward_footprints;
+  ObjectFootprintPredictions result;
+  result.reserve(obstacles.size());
+  for (const auto & object : obstacles) {
+    std::vector<SweptObjectFootprint> sweeps;
+    const auto & initial = object.kinematics.initial_pose_with_covariance.pose;
+    bool fallback = object.kinematics.predicted_paths.empty();
+    std::set<std::vector<double>> seen;
+    for (const auto & path : object.kinematics.predicted_paths) {
+      const auto dt = path.time_step.sec + path.time_step.nanosec * 1e-9;
+      if (!(dt > 0.0) || !std::isfinite(dt) || path.path.empty() || !finite_pose(initial) ||
+          !(params.time_horizon > 0.0) || !(object.shape.dimensions.x > 0.0) ||
+          !(object.shape.dimensions.y > 0.0)) {
+        fallback = true;
+        continue;
+      }
+      if ((path.path.size() - 1) * dt + 1e-9 < params.time_horizon) fallback = true;
+      std::vector<geometry_msgs::msg::Pose> poses{initial};
+      for (size_t i = 0; i < path.path.size(); ++i) {
+        if (!finite_pose(path.path[i])) {
+          fallback = true;
+          break;
+        }
+        if (i * dt <= params.time_horizon + 1e-9) {
+          poses.push_back(path.path[i]);
+          if (i * dt + 1e-9 >= params.time_horizon) break;
+        } else {
+          if (i > 0 && (i - 1) * dt < params.time_horizon) {
+            const auto ratio = (params.time_horizon - (i - 1) * dt) / dt;
+            auto pose = path.path[i - 1];
+            const auto & next = path.path[i];
+            pose.position.x += ratio * (next.position.x - pose.position.x);
+            pose.position.y += ratio * (next.position.y - pose.position.y);
+            pose.position.z += ratio * (next.position.z - pose.position.z);
+            const auto angle = autoware_utils::normalize_radian(
+              tf2::getYaw(next.orientation) - tf2::getYaw(pose.orientation));
+            pose.orientation = autoware_utils::create_quaternion_from_yaw(
+              tf2::getYaw(pose.orientation) + ratio * angle);
+            poses.push_back(pose);
+          }
+          break;
+        }
+      }
+      std::vector<double> key;
+      for (const auto & pose : poses) {
+        key.insert(key.end(), {pose.position.x, pose.position.y, tf2::getYaw(pose.orientation)});
+      }
+      // Duplicate hypotheses have identical geometry; every distinct branch is kept.
+      if (!seen.insert(key).second) continue;
+      const auto half_length = object.shape.dimensions.x / 2.0;
+      const auto half_width = (object.shape.dimensions.y + params.extra_object_width) / 2.0 + hysteresis;
+      for (size_t i = 1; i < poses.size(); ++i) {
+        sweeps.push_back(body_sweep(poses[i - 1], poses[i], half_length, half_width));
+      }
+    }
+    if (fallback || sweeps.empty()) {
+      sweeps.push_back({project_to_pose(make_forward_footprint(object, params, hysteresis), initial),
+        initial, initial});
+    }
+    result.push_back(std::move(sweeps));
+  }
+  return result;
 }
 
 autoware_utils::Polygon2d make_forward_footprint(
@@ -75,6 +178,12 @@ void make_ego_footprint_rtree(EgoData & ego_data, const PlannerParam & params)
     ego_data.trajectory_footprints.push_back(
       autoware_utils::to_footprint(
         p.pose, params.ego_longitudinal_offset, 0.0, params.ego_lateral_offset * 2.0));
+  ego_data.trajectory_height_ranges.clear();
+  ego_data.trajectory_height_ranges.reserve(ego_data.trajectory.size());
+  for (const auto & point : ego_data.trajectory) {
+    ego_data.trajectory_height_ranges.push_back(sphere_height_range(
+      point.pose, params.ego_bounding_center, params.ego_bounding_radius, ego_data.height_padding));
+  }
   std::vector<BoxIndexPair> rtree_nodes;
   rtree_nodes.reserve(ego_data.trajectory_footprints.size());
   for (auto i = 0UL; i < ego_data.trajectory_footprints.size(); ++i) {

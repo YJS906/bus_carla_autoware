@@ -21,11 +21,24 @@
 ```bash
 # S03 2명, S06 1명, S09 2명 배치. 출발 버튼과 Space로 조작
 ./scripts/carla/run_bus_service /tmp/bus-demand --demand-service
+# 경로를 먼저 설정하고 RViz의 AUTO 입력 대기. 정차 후 재출발도 사용자가 AUTO 선택
+./scripts/carla/run_bus_service /tmp/bus-demand-manual --demand-service --manual-engage
 # 정류장별 승객 수 직접 지정. 생략한 정류장은 0명, 각 정류장 0~3명
 ./scripts/carla/run_bus_service /tmp/bus-demand-custom --demand-service --passenger-stops S02:1,S03:2,S06:1
 # 네 가지 조합을 포함하는 무개입 시험: 승객 배치와 하차벨 시점을 시드로 재현
 ./scripts/carla/run_bus_service /tmp/bus-demand-random --demand-service --laps 2 --random-bell-seed 26027 --auto-start
+# 노선 인근 차량 50대, 대기 승객 없이 하차벨로 한 바퀴. AUTO는 직접 선택
+./scripts/carla/run_bus_service /tmp/bus-traffic-50 --demand-service --manual-engage \
+  --laps 1 --with-traffic --traffic-count 50 --passenger-stops '' --speed-kmh 20
 ```
+
+`--traffic-count`는 `--with-traffic --traffic-layout course`에서 1~160대의 초기 배치를
+요청한다. 노선 인근의 실제 주행 차로에서 교차로와 객체 간격을 확보하며, 공간이
+부족하면 실제 대수는 요청보다 적고 `course_traffic_density`에 기록한다. 이 모드의
+NPC는 도심 20km/h·순환로 30km/h를 목표로 하며, 교차로 분기에서 버스 노선 주변으로
+이어지는 실제 차로를 우선한다. 버스와 동일한 한 바퀴 경로를 보장하지는 않는다.
+이 옵션을 생략하면 기존 16대 배치를 사용한다. 화면 FPS와 별도로 주행 중 경로 생성
+주기 및 AUTO 가용성을 확인해야 하며, 정차 상태의 부하 측정만으로 대수를 정하지 않는다.
 
 승객은 정류장 쉼터 옆의 실제 인도 위에 CARLA 보행자 액터로 배치한다. 이 단계의
 승객 판단은 지정 구역에 생성한 액터의 상태를 읽는 GT 방식이며 카메라 인식이 아니다.
@@ -46,6 +59,8 @@
 모드와 기본 버스 프로필은 바꾸지 않는다. 종료 시 STOP/경로 정리 뒤 이전 값을 복원하고
 실제 복원 결과를 기록한다. 출발 계획의 후진 옵션 두 개도 세션 동안 끄며, 실제
 종방향 속도가 -0.2m/s 미만이면 즉시 중단한다. 후진 옵션도 종료 시 이전 값으로 복원한다.
+순환로 R02~R05는 1차로를 유지하며 3차로 이동·복귀를 요청하지 않는다.
+순환로 상한은 20km/h이며, 커브에서도 기준 경로를 추종하도록 최적화한다.
 정류장 접근·통과 상한은 10km/h다. 무요청 중간 정류장에는 불필요한 바깥 차로 접근을
 강제하지 않는다. R06은 검증된 바깥 접근을 유지하고, 무요청 S06에서는 미리 출구 차로를 선택한다.
 
@@ -186,3 +201,16 @@ STOP 확인에 실패하면 기존 검증 도구의 시뮬레이터 차량 고�
 
 [검증 결과와 초기 실패 기록](validation/carla-bus-service-20261026/README.md)을 참고한다.
 전체 요구사항과 남은 단계는 [미션 설계](carla-bus-mission.md)를 따른다.
+
+### 움직이는 차량과 전체 노선 운행
+
+`./scripts/carla/run_bus_service log/bus-demand-traffic --demand-service --manual-engage --laps 1 --with-traffic`
+
+동일 방향 8대·반대 방향 8대를 배치한다. NPC는 신호·차량·보행자를 인식하고,
+목표 속도는 도심 20km/h·순환로 40km/h다. 버스의 순환로 상한 20km/h는 유지한다.
+AUTO 대기 및 승하차 중에도 NPC 뒤따르기·상태 검사를 계속하고 종료 시 소유 차량을 제거한다.
+AUTO와 하차벨은 사용자가 조작한다.
+
+일반 서비스의 배경 차량이 시뮬레이터에서 제거되면 해당 차량의 소멸을 기록하고
+나머지 교통과 버스 운행을 유지한다. 전용 `run_bus_lap --with-traffic` 검증에서는
+기존처럼 차량 소멸을 오류로 처리한다. 버스 접촉과 비정상 제어 입력 검사는 유지한다.

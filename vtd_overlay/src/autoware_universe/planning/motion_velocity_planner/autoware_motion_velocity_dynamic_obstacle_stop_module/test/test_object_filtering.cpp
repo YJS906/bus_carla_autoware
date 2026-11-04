@@ -13,6 +13,10 @@
 // limitations under the License.
 
 #include "../src/object_filtering.hpp"
+#include "../src/collision.hpp"
+#include "../src/footprint.hpp"
+#include "../src/height.hpp"
+#include "../src/object_stop_decision.hpp"
 
 #include <autoware/motion_velocity_planner_common/planner_data.hpp>
 #include <autoware_utils/geometry/geometry.hpp>
@@ -24,6 +28,8 @@
 #include <autoware_planning_msgs/msg/trajectory_point.hpp>
 #include <geometry_msgs/msg/pose.hpp>
 
+#include <boost/geometry/algorithms/covered_by.hpp>
+#include <limits>
 #include <gtest/gtest.h>
 #include <lanelet2_core/geometry/LineString.h>
 
@@ -211,4 +217,510 @@ TEST(TestObjectFiltering, filterPredictedObjects)
   autoware::motion_velocity_planner::dynamic_obstacle_stop::PlannerParam params;
   double hysteresis{};
   EXPECT_NO_THROW(filter_predicted_objects(objects, ego_data, params, hysteresis));
+}
+
+TEST(TestObjectFiltering, includesApproachingCrossingFootprintBeforeCurrentLateralRange)
+{
+  using autoware::motion_velocity_planner::dynamic_obstacle_stop::is_in_range;
+  autoware::motion_velocity_planner::dynamic_obstacle_stop::TrajectoryPoints trajectory;
+  for (double x = -50.0; x <= 50.0; x += 1.0) {
+    autoware_planning_msgs::msg::TrajectoryPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    trajectory.push_back(point);
+  }
+  autoware::motion_velocity_planner::dynamic_obstacle_stop::PlannerParam params;
+  params.minimum_object_distance_from_ego_trajectory = 1.0;
+  params.ego_lateral_offset = 2.0;
+  params.time_horizon = 5.0;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0;
+  object.shape.dimensions.y = 2.0;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 10.0;
+  pose.position.y = 15.0;
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 3.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  EXPECT_TRUE(is_in_range(object, trajectory, params, 0.0));
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  EXPECT_FALSE(is_in_range(object, trajectory, params, 0.0));
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(0.0);
+  EXPECT_FALSE(is_in_range(object, trajectory, params, 0.0));
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  params.time_horizon = 1.0;
+  EXPECT_FALSE(is_in_range(object, trajectory, params, 0.0));
+  pose.position.y = 2.0;
+  EXPECT_TRUE(is_in_range(object, trajectory, params, 0.0));
+}
+
+TEST(TestObjectFiltering, lateralCrossingIsNotDiscardedByLongitudinalProximity)
+{
+  using autoware::motion_velocity_planner::dynamic_obstacle_stop::is_laterally_separated_crossing;
+  autoware::motion_velocity_planner::dynamic_obstacle_stop::EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  autoware::motion_velocity_planner::dynamic_obstacle_stop::PlannerParam params;
+  params.ego_lateral_offset = 2.0;
+  params.hysteresis = 1.0;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0;
+  object.shape.dimensions.y = 2.0;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 0.0;
+  pose.position.y = 10.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  EXPECT_TRUE(is_laterally_separated_crossing(object, ego, params));
+  pose.position.y = 3.0;
+  EXPECT_FALSE(is_laterally_separated_crossing(object, ego, params));
+  pose.position.y = 10.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(0.0);
+  EXPECT_FALSE(is_laterally_separated_crossing(object, ego, params));
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI);
+  EXPECT_FALSE(is_laterally_separated_crossing(object, ego, params));
+}
+
+TEST(TestObjectFiltering, imminentCrossingConfirmsImmediatelyAndKeepsReleaseDelay)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  ObjectStopDecisionMap objects;
+  PlannerParam params;
+  params.add_duration_buffer = 0.5;
+  params.remove_duration_buffer = 1.0;
+  TrajectoryPoints trajectory;
+  for (double x = 0.0; x <= 20.0; x += 1.0) {
+    autoware_planning_msgs::msg::TrajectoryPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    trajectory.push_back(point);
+  }
+  Collision normal, imminent;
+  normal.object_uuid = "normal";
+  normal.point.x = 10.0;
+  imminent.object_uuid = "crossing";
+  imminent.point.x = 5.0;
+  update_object_map(objects, {normal, imminent}, rclcpp::Time(10, 0), trajectory, params, {"crossing"});
+  EXPECT_FALSE(objects.at("normal").should_be_avoided());
+  EXPECT_TRUE(objects.at("crossing").should_be_avoided());
+  update_object_map(objects, {normal, imminent}, rclcpp::Time(10, 500000000), trajectory, params);
+  EXPECT_TRUE(objects.at("normal").should_be_avoided());
+  EXPECT_TRUE(objects.at("crossing").should_be_avoided());
+  update_object_map(objects, {}, rclcpp::Time(11, 400000000), trajectory, params);
+  EXPECT_TRUE(objects.at("normal").should_be_avoided());
+  EXPECT_TRUE(objects.at("crossing").should_be_avoided());
+  update_object_map(objects, {}, rclcpp::Time(11, 500000000), trajectory, params);
+  EXPECT_TRUE(objects.empty());
+}
+
+
+TEST(TestObjectStopDecision, approachingVehicleReservesBrakingTime)
+{
+  using autoware::motion_velocity_planner::dynamic_obstacle_stop::approaching_stop_margin;
+  EXPECT_DOUBLE_EQ(approaching_stop_margin(3., 0., -3., -2., 1., 5., .5), 0.);
+  EXPECT_DOUBLE_EQ(approaching_stop_margin(0., 0., -3., -2., 1., -5., .5), 0.);
+  const auto reserve = approaching_stop_margin(3., 0., -3., -2., 1., -5., .5);
+  EXPECT_GT(reserve, 5. * (3. / 3. + .5));
+  EXPECT_GT(approaching_stop_margin(3., 1., -3., -2., 1., -5., .5), reserve);
+  EXPECT_GT(approaching_stop_margin(6., 0., -3., -2., 1., -5., .5), reserve);
+  EXPECT_GT(approaching_stop_margin(3., 0., -3., -1., 1., -5., .5), reserve);
+  EXPECT_NEAR(approaching_stop_margin(3., 0., -3., -2., 1., -10., .5), 2. * reserve, 1e-10);
+}
+
+
+TEST(TestObjectStopDecision, tracksApproachingCollisionPointWithoutWeakeningMemory)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  TrajectoryPoints trajectory;
+  for (int x = -10; x <= 100; ++x) {
+    autoware_planning_msgs::msg::TrajectoryPoint p;
+    p.pose.position.x = x;
+    p.pose.orientation.w = 1.;
+    trajectory.push_back(p);
+  }
+  PlannerParam params{};
+  params.add_duration_buffer = 0.;
+  params.remove_duration_buffer = 1.;
+  ObjectStopDecisionMap decisions;
+  Collision collision; collision.object_uuid = "approaching"; collision.point.x = 50.;
+  update_object_map(decisions, {collision}, rclcpp::Time(0, 0, RCL_ROS_TIME), trajectory, params);
+  collision.point.x = 46.;
+  update_object_map(decisions, {collision}, rclcpp::Time(0, 200000000, RCL_ROS_TIME), trajectory, params);
+  EXPECT_NEAR(decisions.at("approaching").collision_approach_speed, 20., 1e-8);
+  collision.point.x = 48.;
+  update_object_map(decisions, {collision}, rclcpp::Time(0, 400000000, RCL_ROS_TIME), trajectory, params);
+  EXPECT_DOUBLE_EQ(decisions.at("approaching").collision_point.x, 46.);
+  EXPECT_NEAR(decisions.at("approaching").collision_approach_speed, 20., 1e-8);
+  EXPECT_TRUE(decisions.at("approaching").should_be_avoided());
+  update_object_map(decisions, {}, rclcpp::Time(1, 500000000, RCL_ROS_TIME), trajectory, params);
+  EXPECT_TRUE(decisions.empty());
+}
+
+
+TEST(TestObjectFiltering, directApproachRequiresCurrentForwardCorridor)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  EgoData ego;
+  ego.pose.orientation.w = 1.;
+  PlannerParam params{};
+  params.ego_lateral_offset = 2.1;
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.8;
+  object.shape.dimensions.y = 2.2;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 40.;
+  pose.position.y = 4.1;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI);
+  EXPECT_TRUE(is_directly_approaching(object, ego, params));
+  pose.position.x = -40.;
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  pose.position.x = 40.;
+  pose.position.y = 28.;
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  pose.position.y = 4.1;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(2.0 * M_PI / 3.0);
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(0.);
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+}
+
+
+TEST(TestObjectFiltering, crossingApproachMustReachCurrentBusFootprint)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  EgoData ego;
+  ego.pose.orientation.w = 1.;
+  PlannerParam params{};
+  params.ego_lateral_offset = 2.1;
+  params.ego_longitudinal_offset = 7.3;
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  params.time_horizon = 5.;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.8;
+  object.shape.dimensions.y = 2.2;
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 3.;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 3.;
+  pose.position.y = 12.;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  EXPECT_TRUE(is_directly_approaching(object, ego, params));
+  pose.position.x = 80.;
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  pose.position.x = 3.;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+}
+
+
+TEST(TestObjectFiltering, localPathCorridorRetainsApproachDuringLaneReturn)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  EgoData ego;
+  ego.pose.orientation = autoware_utils::create_quaternion_from_yaw(-1.5 * M_PI / 180.0);
+  PlannerParam params{};
+  params.ego_lateral_offset = 2.1;
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.8;
+  object.shape.dimensions.y = 2.2;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 55.;
+  pose.position.y = 3.9;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI);
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  ego.trajectory.resize(2);
+  ego.trajectory[0].pose.orientation.w = 1.;
+  ego.trajectory[1].pose.position.x = 1.;
+  ego.trajectory[1].pose.orientation.w = 1.;
+  EXPECT_TRUE(is_directly_approaching(object, ego, params));
+  pose.position.y = 28.;
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  pose.position.x = -55.;
+  pose.position.y = 3.9;
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+}
+
+
+TEST(TestObjectFiltering, verticalSeparationUsesWholeBodiesAndFutureTrajectoryHeight)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.306;
+  params.ego_lateral_offset = 2.093;
+  params.ego_bounding_center.x = 2.170;
+  params.ego_bounding_center.z = 2.1265;
+  params.ego_bounding_radius = 0.5 * std::hypot(10.273, 4.041, 4.253);
+  params.time_horizon = 5.;
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  EgoData ego;
+  ego.pose.orientation.w = 1.;
+  // Current localization alone must not decide a future ramp collision.
+  ego.pose.position.z = 0.;
+  ego.trajectory.resize(2);
+  for (auto & point : ego.trajectory) {
+    point.pose.position.z = 10.;
+    point.pose.orientation.w = 1.;
+  }
+  ego.trajectory[1].pose.position.x = 1.;
+  make_ego_footprint_rtree(ego, params);
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.;
+  object.shape.dimensions.y = 2.;
+  object.shape.dimensions.z = 1.5;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 4.;
+  pose.position.y = -5.;
+  pose.position.z = 0.77;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 3.;
+  const auto collides = [&]() {
+    const std::vector<autoware_perception_msgs::msg::PredictedObject> objects{object};
+    return !find_collisions(
+      ego, objects, make_forward_footprints(objects, params, params.hysteresis), params).empty();
+  };
+  EXPECT_FALSE(collides());  // Ground road is below the elevated trajectory.
+  pose.position.z = 10.77;
+  EXPECT_TRUE(collides());   // Identical XY encounter on the same road is retained.
+  pose.position.z = 0.77;
+  object.kinematics.predicted_paths.resize(1);
+  object.kinematics.predicted_paths[0].path.push_back(pose);
+  object.kinematics.predicted_paths[0].path.back().position.z = 10.77;
+  EXPECT_TRUE(collides());   // A possible future ramp connection is retained.
+  object.kinematics.predicted_paths.clear();
+  object.shape.dimensions.z = 0.;
+  EXPECT_TRUE(collides());   // Unknown physical height cannot remove a stop.
+  object.shape.dimensions.z = 1.5;
+  object.kinematics.initial_pose_with_covariance.covariance[14] = -1.;
+  EXPECT_TRUE(collides());   // Unknown vertical uncertainty cannot remove a stop.
+}
+
+TEST(TestObjectFiltering, verticalIntervalsKeepContactAndUnknownGeometry)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  EXPECT_TRUE(height_ranges_overlap(HeightRange{0., 1.}, HeightRange{1., 2.}));
+  EXPECT_FALSE(height_ranges_overlap(HeightRange{0., 1.}, HeightRange{1.01, 2.}));
+  EXPECT_TRUE(height_ranges_overlap(std::nullopt, HeightRange{10., 20.}));
+  geometry_msgs::msg::Pose pose;
+  pose.orientation = autoware_utils::create_quaternion_from_rpy(0., M_PI_2, 0.);
+  geometry_msgs::msg::Point center;
+  center.x = 2.;
+  const auto range = sphere_height_range(pose, center, 6., 0.1);
+  ASSERT_TRUE(range);
+  EXPECT_NEAR(range->first, -8.1, 1e-8);
+  EXPECT_NEAR(range->second, 4.1, 1e-8);
+}
+
+
+TEST(TestObjectFiltering, predictedSweepsKeepEveryBranchAndFallback)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.3;
+  params.ego_lateral_offset = 2.1;
+  params.minimum_object_distance_from_ego_trajectory = 1.;
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  params.time_horizon = 5.;
+  EgoData ego;
+  ego.pose.orientation.w = 1.;
+  ego.trajectory.resize(31);
+  for (size_t i = 0; i < ego.trajectory.size(); ++i) {
+    ego.trajectory[i].pose.position.x = i;
+    ego.trajectory[i].pose.orientation.w = 1.;
+  }
+  make_ego_footprint_rtree(ego, params);
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.8;
+  object.shape.dimensions.y = 2.2;
+  object.shape.dimensions.z = 1.5;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 10.;
+  pose.position.y = 15.;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 3.;
+  const auto collides = [&]() {
+    const std::vector<autoware_perception_msgs::msg::PredictedObject> objects{object};
+    return !find_collisions(ego, objects,
+      make_forward_footprints(objects, params, params.hysteresis), params).empty();
+  };
+  EXPECT_TRUE(collides());  // Missing prediction keeps the full CV fallback.
+  autoware_perception_msgs::msg::PredictedPath curved;
+  curved.time_step.sec = 1;
+  curved.confidence = 1.;
+  const std::vector<std::array<double, 3>> positions{
+    {10., 15., -M_PI_2}, {10., 12., -M_PI_4}, {13., 11., 0.},
+    {16., 11., 0.}, {19., 11., 0.}, {22., 11., 0.}};
+  for (const auto & values : positions) {
+    auto point = pose;
+    point.position.x = values[0];
+    point.position.y = values[1];
+    point.orientation = autoware_utils::create_quaternion_from_yaw(values[2]);
+    curved.path.push_back(point);
+  }
+  object.kinematics.predicted_paths = {curved};
+  EXPECT_FALSE(collides());  // Complete curve stays clear at unchanged body/buffers.
+  auto crossing = curved;
+  crossing.confidence = 0.001F;  // A low-confidence collision branch must remain.
+  for (size_t i = 0; i < crossing.path.size(); ++i) {
+    crossing.path[i] = pose;
+    crossing.path[i].position.y -= 3. * i;
+  }
+  object.kinematics.predicted_paths.push_back(crossing);
+  EXPECT_TRUE(collides());
+  curved.path.resize(2);
+  object.kinematics.predicted_paths = {curved};
+  EXPECT_TRUE(collides());  // Partial horizon also retains CV fallback.
+  curved.path[0].position.x = std::numeric_limits<double>::quiet_NaN();
+  object.kinematics.predicted_paths = {curved};
+  EXPECT_TRUE(collides());  // Invalid prediction cannot suppress the original check.
+
+  pose.position.x = -10.;
+  pose.position.y = 10.;
+  pose.orientation.w = 1.;
+  pose.orientation.z = 0.;
+  object.kinematics.predicted_paths.clear();
+  EXPECT_FALSE(collides());
+  EXPECT_FALSE(is_in_range(object, ego.trajectory, params, params.hysteresis));
+  autoware_perception_msgs::msg::PredictedPath turn;
+  turn.time_step.sec = 1;
+  turn.confidence = 1.;
+  const std::vector<std::array<double, 3>> turning{
+    {-10., 10., 0.}, {-7., 10., 0.}, {-4., 10., -M_PI / 6.},
+    {-1., 8., -M_PI / 3.}, {1., 5., -M_PI_2}, {1., 2., -M_PI_2}};
+  for (const auto & values : turning) {
+    auto point = pose;
+    point.position.x = values[0];
+    point.position.y = values[1];
+    point.orientation = autoware_utils::create_quaternion_from_yaw(values[2]);
+    turn.path.push_back(point);
+  }
+  object.kinematics.predicted_paths = {turn};
+  EXPECT_TRUE(is_in_range(object, ego.trajectory, params, params.hysteresis));
+  EXPECT_TRUE(collides());  // Turning conflict outside the old straight strip is detected.
+}
+
+TEST(TestObjectFiltering, predictedSweepEnclosesRotatingBodyCorners)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.extra_object_width = 1.;
+  params.hysteresis = 1.;
+  params.time_horizon = 5.;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.8;
+  object.shape.dimensions.y = 2.2;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.orientation.w = 1.;
+  autoware_perception_msgs::msg::PredictedPath path;
+  path.time_step.sec = 5;
+  path.path.push_back(pose);
+  auto end = pose;
+  end.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  path.path.push_back(end);
+  object.kinematics.predicted_paths.push_back(path);
+  const auto sweeps = make_forward_footprints({object}, params, params.hysteresis);
+  for (size_t i = 0; i <= 40; ++i) {
+    const auto angle = M_PI_2 * i / 40.;
+    for (const auto x : {-2.4, 2.4}) {
+      for (const auto y : {-2.6, 2.6}) {
+        const autoware_utils::Point2d point(
+          x * std::cos(angle) - y * std::sin(angle),
+          x * std::sin(angle) + y * std::cos(angle));
+        EXPECT_TRUE(std::any_of(sweeps[0].begin(), sweeps[0].end(), [&](const auto & sweep) {
+          return boost::geometry::covered_by(point, sweep.polygon);
+        }));
+      }
+    }
+  }
+}
+
+TEST(TestObjectFiltering, solidContainmentStillProducesCollision)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.3;
+  params.ego_lateral_offset = 2.1;
+  EgoData ego;
+  ego.pose.orientation.w = 1.;
+  ego.trajectory.resize(2);
+  ego.trajectory[0].pose.orientation.w = 1.;
+  ego.trajectory[1].pose.orientation.w = 1.;
+  ego.trajectory[1].pose.position.x = 1.;
+  make_ego_footprint_rtree(ego, params);
+  geometry_msgs::msg::Pose object_pose;
+  object_pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  const autoware_utils::Polygon2d enclosing{
+    {{-10., -10.}, {-10., 10.}, {20., 10.}, {20., -10.}, {-10., -10.}}, {}};
+  EXPECT_TRUE(find_closest_collision_point(ego, object_pose, enclosing));
+}
+// A vehicle starting across the rear of a long bus must be visible before
+// full-body drivable-area checks have to stop the already accelerating bus.
+TEST(TestObjectFiltering, AdditionalRearCrossingGuardPreservesFrontPipeline)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.306164827;
+  params.ego_rear_offset = 2.9665202;
+  params.ego_lateral_offset = 2.092953019;
+  params.extra_object_width = 1.0;
+  params.hysteresis = 1.0;
+  params.time_horizon = 5.0;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  for (int i = 0; i < 11; ++i) {
+    autoware_planning_msgs::msg::TrajectoryPoint point;
+    point.pose = ego.pose;
+    point.pose.position.x = i;
+    ego.trajectory.push_back(point);
+  }
+  make_ego_footprint_rtree(ego, params);
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0;
+  object.shape.dimensions.y = 1.8;
+  object.shape.dimensions.z = 1.5;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = -2.5;
+  pose.position.y = 7.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 1.2;
+  std::vector<autoware_perception_msgs::msg::PredictedObject> objects{object};
+  EXPECT_TRUE(is_laterally_separated_crossing(object, ego, params));
+  EXPECT_FALSE(is_directly_approaching(object, ego, params));
+  EXPECT_TRUE(find_collisions(ego, objects, make_forward_footprints(objects, params, 0.0), params).empty());
+  EXPECT_FALSE(find_rear_collisions(ego, objects, make_forward_footprints(objects, params, 0.0), params).empty());
+  // A physically separated crossing behind the complete rear remains clear.
+  pose.position.x = -8.0;
+  objects = {object};
+  EXPECT_TRUE(find_rear_collisions(ego, objects, make_forward_footprints(objects, params, 0.0), params).empty());
+}
+
+TEST(TestObjectFiltering, RearGuardAppliesExistingStopBufferBeforePhysicalIntersection)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_rear_offset = 3.0;
+  params.ego_lateral_offset = 2.0;
+  params.time_horizon = 5.0;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0;
+  object.shape.dimensions.y = 2.0;
+  object.shape.dimensions.z = 1.5;
+  auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = -4.5;
+  pose.position.y = 7.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 1.2;
+  std::vector<autoware_perception_msgs::msg::PredictedObject> objects{object};
+  auto predictions = make_forward_footprints(objects, params, 0.0);
+  EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
+  params.stop_distance_buffer = 1.0;
+  EXPECT_FALSE(find_rear_collisions(ego, objects, predictions, params).empty());
+  pose.position.x = -7.0;
+  objects = {object};
+  predictions = make_forward_footprints(objects, params, 0.0);
+  EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
 }

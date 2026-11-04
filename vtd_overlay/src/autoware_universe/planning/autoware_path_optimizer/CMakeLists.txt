@@ -75,6 +75,12 @@ rclcpp_components_register_node(${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
+  ament_add_gtest(test_osqp_sparsity test/test_osqp_sparsity.cpp)
+  target_link_libraries(test_osqp_sparsity ${PROJECT_NAME})
+  ament_add_gtest(test_optimized_resampling test/test_optimized_resampling.cpp)
+  target_link_libraries(test_optimized_resampling ${PROJECT_NAME})
+  ament_add_gtest(test_state_equation_frames test/test_state_equation_frames.cpp)
+  target_link_libraries(test_state_equation_frames ${PROJECT_NAME})
   ament_add_gtest(test_boundary_cold_retry test/test_drivable_area_recovery.cpp)
   target_include_directories(test_boundary_cold_retry PRIVATE include)
   ament_add_ros_isolated_gtest(test_${PROJECT_NAME} test/test_path_optimizer_node_interface.cpp)

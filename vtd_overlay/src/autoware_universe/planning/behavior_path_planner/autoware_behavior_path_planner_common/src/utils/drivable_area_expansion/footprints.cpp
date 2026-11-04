@@ -22,8 +22,10 @@
 #include <tf2/utils.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
+#include <set>
 
 #include <boost/geometry/strategies/transform/matrix_transformers.hpp>
 
@@ -120,6 +122,21 @@ MultiPolygon2d create_object_footprints_impl(
 
   for (const auto & object : objects.objects) {
     const auto base_footprint = get_base_footprint(object);
+    // Prediction branches often share identical poses (especially a stationary
+    // vehicle or the common prefix before a junction). The geometric exclusion
+    // is a union, so an exactly repeated pose adds no protected space. Retain
+    // every distinct pose, without rounding, confidence filtering or changing
+    // the original prediction message consumed by temporal collision checks.
+    std::set<std::array<double, 7>> seen_poses;
+    const auto append_footprint = [&](const geometry_msgs::msg::Pose & pose) {
+      const auto & p = pose.position;
+      const auto & q = pose.orientation;
+      const std::array<double, 7> key{p.x, p.y, p.z, q.x, q.y, q.z, q.w};
+      const bool finite = std::all_of(key.begin(), key.end(), [](double v) { return std::isfinite(v); });
+      if (!finite || seen_poses.insert(key).second) {
+        footprints.push_back(create_footprint(pose, base_footprint));
+      }
+    };
     if (params.object_exclusion.exclude_dynamic) {
       using Classification = autoware_perception_msgs::msg::ObjectClassification;
       const bool road_vehicle = std::any_of(
@@ -138,7 +155,7 @@ MultiPolygon2d create_object_footprints_impl(
           // in the original object message for collision/RSS checks instead.
           continue;
         }
-        footprints.push_back(current);  // includes the full existing safety margins
+        append_footprint(pose);  // includes the full existing safety margins
       }
       for (const auto & path : object.kinematics.predicted_paths) {
         const double step = path.time_step.sec + path.time_step.nanosec * 1e-9;
@@ -150,7 +167,7 @@ MultiPolygon2d create_object_footprints_impl(
           constexpr double geometry_prediction_horizon = 3.0;
           if (ego_pose && road_vehicle && step > 0.0 &&
               i * step > geometry_prediction_horizon) break;
-          footprints.push_back(create_footprint(path.path[i], base_footprint));
+          append_footprint(path.path[i]);
         }
       }
       continue;

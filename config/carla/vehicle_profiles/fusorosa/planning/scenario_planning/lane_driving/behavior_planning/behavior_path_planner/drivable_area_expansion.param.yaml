@@ -8,15 +8,15 @@
       enabled: true
       print_runtime: false
       max_expansion_distance: 3.5
-      min_bound_interval: 1.0
+      min_bound_interval: 0.5
       smoothing:
-        curvature_average_window: 3
-        max_bound_rate: 1.0
-        arc_length_range: 8.0
+        curvature_average_window: 5
+        max_bound_rate: 0.15
+        arc_length_range: 20.0
       ego:
         extra_wheelbase: 0.0
         extra_front_overhang: 0.5
-        extra_width: 1.4 # request 0.4 m more free corridor; road/object expansion limits still apply
+        extra_width: 2.0 # total clearance; also requests 1 m outside each existing bound where allowed
       object_exclusion:
         exclude_static: true
         exclude_dynamic: true
@@ -27,8 +27,8 @@
           left: 0.75
           right: 0.75
       path_preprocessing:
-        max_arc_length: 100.0
-        resample_interval: 2.0
+        max_arc_length: 0.0 # use the complete current path for corridor clearance
+        resample_interval: 1.0
         reuse_max_deviation: 0.5
       avoid_linestring:
         types:

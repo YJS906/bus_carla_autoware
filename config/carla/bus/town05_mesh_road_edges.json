@@ -1,0 +1,1662 @@
+{
+  "source": "carla_mesh_junction_road_edge_v1",
+  "town": "Town05_Opt",
+  "xodr_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+  "coordinate_frame": "map_ros_x_y",
+  "reason": "Physical pavement edge absent from junction lanelet boundary classification; attempt33 four front-corner sidewalk probes.",
+  "measurement": {
+    "ray_step_m": 0.05,
+    "vertex_interval_m": 0.25,
+    "inside_inset_m": 0.01,
+    "outside_probe_offset_m": 0.05,
+    "max_height_error_m": 0.05
+  },
+  "segments": [
+    {
+      "name": "ring_exit_east_sidewalk",
+      "node_id_start": 90000000,
+      "way_id": 90001000,
+      "points": [
+        [
+          38.81421875,
+          -150.25,
+          0.0
+        ],
+        [
+          38.5651953125,
+          -150.5,
+          0.0
+        ],
+        [
+          38.3503515625,
+          -150.75,
+          0.0
+        ],
+        [
+          38.159921875,
+          -151.0,
+          0.0
+        ],
+        [
+          37.99634765625,
+          -151.25,
+          0.0
+        ],
+        [
+          37.8523046875,
+          -151.5,
+          0.0
+        ],
+        [
+          37.72779296875,
+          -151.75,
+          0.0
+        ],
+        [
+          37.62037109375,
+          -152.0,
+          0.0
+        ],
+        [
+          37.5446875,
+          -152.25,
+          0.0
+        ],
+        [
+          37.45923828125,
+          -152.5,
+          0.0
+        ],
+        [
+          37.39576171875,
+          -152.75,
+          0.0
+        ],
+        [
+          37.349375,
+          -153.0,
+          0.0
+        ],
+        [
+          37.320078125,
+          -153.25,
+          0.0
+        ],
+        [
+          37.300546875,
+          -153.5,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -153.75,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -154.0,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -154.25,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -154.5,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -154.75,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -155.0,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -155.25,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -155.5,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -155.75,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -156.0,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -156.25,
+          0.0
+        ],
+        [
+          37.28833984375,
+          -156.5,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "validation_samples": [
+    {
+      "x": 38.81421875,
+      "y": -150.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.7644140625,
+      "y": -150.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.714609375,
+      "y": -150.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.6648046875,
+      "y": -150.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.615,
+      "y": -150.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.5651953125,
+      "y": -150.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.5651953125,
+      "y": -150.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.5222265625,
+      "y": -150.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.4792578125,
+      "y": -150.6,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.4362890625,
+      "y": -150.65,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.3933203125,
+      "y": -150.7,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.3503515625,
+      "y": -150.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.3503515625,
+      "y": -150.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.312265625,
+      "y": -150.8,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.2741796875,
+      "y": -150.85,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.23609375,
+      "y": -150.9,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.1980078125,
+      "y": -150.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.159921875,
+      "y": -151.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.159921875,
+      "y": -151.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.12720703125,
+      "y": -151.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.0944921875,
+      "y": -151.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.06177734375,
+      "y": -151.15,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 38.0290625,
+      "y": -151.2,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.99634765625,
+      "y": -151.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.99634765625,
+      "y": -151.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.9675390625,
+      "y": -151.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.93873046875,
+      "y": -151.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.909921875,
+      "y": -151.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.88111328125,
+      "y": -151.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.8523046875,
+      "y": -151.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.8523046875,
+      "y": -151.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.82740234375,
+      "y": -151.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.8025,
+      "y": -151.6,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.77759765625,
+      "y": -151.65,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.7526953125,
+      "y": -151.7,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.72779296875,
+      "y": -151.75,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.72779296875,
+      "y": -151.75,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.70630859375,
+      "y": -151.8,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.68482421875,
+      "y": -151.85,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.66333984375,
+      "y": -151.9,
+      "inside_labels": [
+        "RoadLines"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.64185546875,
+      "y": -151.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.62037109375,
+      "y": -152.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.62037109375,
+      "y": -152.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.605234375,
+      "y": -152.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.59009765625,
+      "y": -152.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.5749609375,
+      "y": -152.15,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.55982421875,
+      "y": -152.2,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.5446875,
+      "y": -152.25,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.5446875,
+      "y": -152.25,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.52759765625,
+      "y": -152.3,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.5105078125,
+      "y": -152.35,
+      "inside_labels": [
+        "Sidewalks",
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.49341796875,
+      "y": -152.4,
+      "inside_labels": [
+        "Roads",
+        "Sidewalks"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.476328125,
+      "y": -152.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.45923828125,
+      "y": -152.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.45923828125,
+      "y": -152.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.44654296875,
+      "y": -152.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.43384765625,
+      "y": -152.6,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.42115234375,
+      "y": -152.65,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.40845703125,
+      "y": -152.7,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.39576171875,
+      "y": -152.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.39576171875,
+      "y": -152.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.386484375,
+      "y": -152.8,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.37720703125,
+      "y": -152.85,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.3679296875,
+      "y": -152.9,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.35865234375,
+      "y": -152.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.349375,
+      "y": -153.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.349375,
+      "y": -153.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.343515625,
+      "y": -153.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.33765625,
+      "y": -153.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.331796875,
+      "y": -153.15,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.3259375,
+      "y": -153.2,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.320078125,
+      "y": -153.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.320078125,
+      "y": -153.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.316171875,
+      "y": -153.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.312265625,
+      "y": -153.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.308359375,
+      "y": -153.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.304453125,
+      "y": -153.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.300546875,
+      "y": -153.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.300546875,
+      "y": -153.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.29810546875,
+      "y": -153.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.2956640625,
+      "y": -153.6,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.29322265625,
+      "y": -153.65,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.29078125,
+      "y": -153.7,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.8,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.85,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.9,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -153.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.15,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.2,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.6,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.65,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.7,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.8,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.85,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.9,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -154.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.15,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.2,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.55,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.6,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.65,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.7,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.75,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.8,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.85,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.9,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -155.95,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.0,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.05,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.1,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.15,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.2,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.25,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.3,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.35,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.4,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.45,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    },
+    {
+      "x": 37.28833984375,
+      "y": -156.5,
+      "inside_labels": [
+        "Roads"
+      ],
+      "outside_5cm_labels": [
+        "Sidewalks"
+      ]
+    }
+  ]
+}

@@ -59,3 +59,29 @@ TEST(CurrentLaneFollower, SourceFollowerPredictedToCutIntoTargetRemainsChecked)
   o.predicted_paths.push_back(prediction);
   EXPECT_FALSE(skip(o));
 }
+
+TEST(CurrentLaneFollower, RepeatedBranchPrefixesDoNotHideALaterCutIn)
+{
+  auto o = follower();
+  path_safety_checker::PredictedPathWithPolygon prediction;
+  for (size_t i = 0; i < 40; ++i) {
+    prediction.path.emplace_back(0.5 * i, o.initial_pose, 0., o.initial_polygon);
+  }
+  for (size_t branch = 0; branch < 38; ++branch) o.predicted_paths.push_back(prediction);
+  EXPECT_TRUE(skip(o));
+  o.predicted_paths.back().path.emplace_back(
+    20., o.initial_pose, 3., rectangle(-8, -4, 2.5, 4.5));
+  EXPECT_FALSE(skip(o));
+}
+
+TEST(CurrentLaneFollower, NearlyEqualFootprintsRemainDistinctAtTheLaneBoundary)
+{
+  auto o = follower();
+  path_safety_checker::PredictedPathWithPolygon prediction;
+  prediction.path.emplace_back(1., o.initial_pose, 3., rectangle(-8, -4, -.25, 1.75 - 1e-6));
+  o.predicted_paths.push_back(prediction);
+  EXPECT_TRUE(skip(o));
+  o.predicted_paths.back().path.emplace_back(
+    2., o.initial_pose, 3., rectangle(-8, -4, -.25, 1.75 + 1e-6));
+  EXPECT_FALSE(skip(o));
+}

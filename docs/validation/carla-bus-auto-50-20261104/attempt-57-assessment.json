@@ -1,0 +1,188 @@
+{
+  "attempt": "attempt-57",
+  "seed": 20261103,
+  "runtime_image_id": "sha256:d07b1c84afbd92760f0507387eca7333c318caffc0ea53595d39dd251f9551b6",
+  "continuous_lap_finished": true,
+  "strict_acceptance": false,
+  "travel_distance_m": 2003.7926860333762,
+  "service_result": "demand_service_validation_completed",
+  "terminal": {
+    "event": "validation_end_stop",
+    "sim_time": 2129.300031729,
+    "completed_laps": 1,
+    "goal_error_m": 0.0774763897061348
+  },
+  "npc_count_range": [
+    50,
+    50
+  ],
+  "npc_losses": [],
+  "npc_collision_event_count": 0,
+  "bus_collisions": [],
+  "signal_violations": [],
+  "signal_crossing_count": 14,
+  "service_events": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 112.950001683,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.42149016902620196,
+      "lateral_error_m": 0.00682487158549682,
+      "speed_mps": 1.3689631527572099e-06,
+      "road": 8,
+      "lane": 2
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 343.300005115,
+      "hold_sim_s": 5.100000075999958,
+      "longitudinal_error_m": -0.3841096398009873,
+      "lateral_error_m": -0.04563544120875673,
+      "speed_mps": 1.1730211176493682e-06,
+      "road": 1,
+      "lane": 2
+    }
+  ],
+  "restart_events": [
+    {
+      "key": "0:S02",
+      "sim_time": 123.900001846
+    },
+    {
+      "key": "0:S04",
+      "sim_time": 354.700005285
+    }
+  ],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": true,
+      "progress_m": 69.38426396741994,
+      "speed_mps": 1.2508295421885,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": false,
+      "progress_m": 125.73327622747433,
+      "speed_mps": 2.3146577847245036,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": true,
+      "progress_m": 223.86145363687183,
+      "speed_mps": 1.248837500756949,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": false,
+      "progress_m": 392.24710147423457,
+      "speed_mps": 1.280423056547806,
+      "waiting": 0
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "served": false,
+      "progress_m": 1536.9230670041663,
+      "speed_mps": 2.099383979020603,
+      "waiting": 0
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "served": false,
+      "progress_m": 1633.8981623564073,
+      "speed_mps": 1.324801564719794,
+      "waiting": 0
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "served": false,
+      "progress_m": 1727.6303918201056,
+      "speed_mps": 1.1669264472360739,
+      "waiting": 0
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "served": false,
+      "progress_m": 1851.1564009193098,
+      "speed_mps": 1.2871709136781373,
+      "waiting": 0
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "served": false,
+      "progress_m": 1915.913006638099,
+      "speed_mps": 1.3291415057280729,
+      "waiting": 0
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "served": false,
+      "progress_m": 2000.842400379599,
+      "speed_mps": 2.288777324109076,
+      "waiting": 0
+    }
+  ],
+  "emergency_episodes": [
+    {
+      "start_sim_s": 1336.000019907,
+      "faults": [
+        "/autoware/modes/pull_over: ",
+        "/autoware/modes/comfortable_stop: ",
+        "/autoware/debug/tools: ",
+        "/autoware/system/service_log_checker: ",
+        "service_log_checker: response_status: OK",
+        "/autoware/modes/autonomous: ",
+        "/autoware/control: ",
+        "/autoware/control/performance_monitoring/control_state: ",
+        "controller_node_exe: control_state: emergency occurred due to "
+      ],
+      "end_sim_s": 1336.100019909,
+      "duration_sim_s": 0.1000000019998879
+    }
+  ],
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "mesh_audit": {
+    "native_edge_probe_count": 10427,
+    "without_road_or_roadline_hit": 0,
+    "note": "5 Hz sampled perimeter, not a continuous swept-body proof. All ray hits retained; elevated unlabelled geometry can precede the underlying road."
+  },
+  "performance": {
+    "trajectory_hz_median": 9.884013212837507,
+    "trajectory_hz_min": 0,
+    "world_tick_fps_median": 19.975299000729624,
+    "host_cpu_median": 39.30645860248742,
+    "available_memory_min_gib": 14.95779037475586,
+    "control_hz_median": 19.975402950325478
+  },
+  "acceptance_reason": "Physical continuous lap completed. Late intersection stop at1334.45 caused controller overshoot emergency0.1s; follow-up correction/retest required rather than treating this as strictsuccess. Geometry waits up to23.114s and92.335s periodic-performance monitor gap remain documented.",
+  "remaining_signal_scenario": "Fixed30s green during driving; all54lights restored10s aftercleanup."
+}

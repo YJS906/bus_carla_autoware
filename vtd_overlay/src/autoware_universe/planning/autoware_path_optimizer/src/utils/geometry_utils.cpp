@@ -198,7 +198,8 @@ bool isOutsideDrivableAreaFromRectangleFootprint(
       bg::intersects(footprint_polygon, back_bound_line)) {
       return true;
     }
-    return false;
+    // Edge intersection supplements containment. A footprint wholly outside
+    // the corridor need not intersect either boundary line.
   }
 
   const bool front_top_left = isFrontDrivableArea(top_left_pos, left_bound, right_bound);

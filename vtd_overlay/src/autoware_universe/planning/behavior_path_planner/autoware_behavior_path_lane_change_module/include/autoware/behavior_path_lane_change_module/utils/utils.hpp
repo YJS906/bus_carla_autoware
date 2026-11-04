@@ -461,6 +461,13 @@ std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths(
   const CommonDataPtr & common_data_ptr, const LaneChangePath & lane_change_path,
   const size_t deceleration_sampling_num, const bool is_approved = false);
 
+// Longitudinal preparation stays in the current lane. Start from measured
+// acceleration within the existing common bounds, and recover into the tighter
+// lane-change command bounds with the unchanged jerk limits. This does not
+// approve lateral motion; full lane-change prediction retains its own bounds.
+std::vector<std::vector<PoseWithVelocityStamped>> convert_braking_preparation_to_predicted_paths(
+  const CommonDataPtr & common_data_ptr, const LaneChangePath & preparation);
+
 /**
  * @brief Validates whether a given pose is a valid starting point for a lane change.
  *

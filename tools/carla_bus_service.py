@@ -24,6 +24,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from carla_bus_lap import BusLap
 from carla_closed_loop_validation import speed, xyz
 from carla_bus_service_policy import ServicePolicy, acceptance_distance, route_progress
+from carla_bus_wait_policy import ProgressWatchdog, traffic_wait_evidence
 
 
 class Channel:
@@ -65,6 +66,16 @@ class BusService(BusLap):
         self.auto_bell_sent = False
         self.passed_station = False
         self.restart_origin = None
+        self.stop_observed_since = None
+        self.stop_capture_stage = 0
+        self.stop_capture_index = 0
+        self.stop_factor_signature = None
+        self.stop_factor_changed_at = None
+        self.stop_change_capture_count = 0
+        self.progress_watchdog = ProgressWatchdog()
+        self.wait_watchdog_report_wall = 0.
+        self.wait_reason_key = None
+        self.result['traffic_wait_watchdog'] = []
         self.result.update(case='bus_service', full_course=False, service_station='S10',
                            terminal='S01', service_events=[], bell_events=[], restart_verified=False,
                            service_goal_reference='rear axle / base_link, 0.45 m inward from lane centre',
@@ -142,6 +153,7 @@ class BusService(BusLap):
         rear = self.rear_pose()
         velocity = speed(self.ego)
         control = self.ego.get_control()
+        self.capture_stop(velocity, now, sim)
         values = (*xyz(rear), velocity, control.throttle, control.brake, control.steer)
         if not all(math.isfinite(v) for v in values):
             raise RuntimeError('Non-finite position or control')
@@ -156,8 +168,23 @@ class BusService(BusLap):
         if self.last_moving_position is None or rear.distance(self.last_moving_position) > 1.:
             self.last_moving_position = rear
             self.last_progress_wall = now
-        if now-self.last_progress_wall > 120:
-            raise RuntimeError('No progress for 120 seconds')
+        wait_reason, wait_inputs_healthy = self.traffic_wait_context(velocity, now, sim)
+        wait_key = (json.dumps((wait_reason['kind'], wait_reason.get('group_id'),
+                               wait_reason.get('state'), wait_reason.get('module'),
+                               [x['uuid'] for x in wait_reason.get('hazards', [])]))
+                    if wait_reason else None)
+        if wait_key != self.wait_reason_key:
+            self.event('traffic_wait_evidence', evidence=wait_reason,
+                       progress_m=self.progress_m)
+            self.wait_reason_key = wait_key
+        watchdog = self.progress_watchdog.observe(
+            now, self.last_progress_wall, wait_reason,
+            allow_release_grace=wait_inputs_healthy,
+            motion_confirmed=(velocity >= .1 and rear.distance(self.last_moving_position) > .1))
+        if watchdog and now-self.wait_watchdog_report_wall >= 10.:
+            self.event('traffic_wait_watchdog_observation', **watchdog)
+            self.result['traffic_wait_watchdog'].append(dict(sim_time=sim, **watchdog))
+            self.wait_watchdog_report_wall = now
         for crossing in self.signal_audit.sample(self.ego):
             self.result['signal_crossings'].append(crossing)
             self.event('signal_stop_line_crossing', **crossing)
@@ -177,6 +204,121 @@ class BusService(BusLap):
                 self.result['restart_verified'] = True
                 self.event('service_restart_verified', distance_m=rear.distance(self.restart_origin))
         return sim, rear, velocity, wp
+
+    def traffic_wait_context(self, velocity, wall, sim):
+        """Read-only evidence; never releases a stop, clears a fault or resets progress."""
+        hazard = self.latest_hazard_status
+        mode = self.last.get('mode')
+        if (hazard is None or mode is None or self.phase != 'DRIVING' or
+                mode.mode != OperationModeState.AUTONOMOUS or
+                not mode.is_autoware_control_enabled or mode.is_in_transition):
+            return None, False
+        stamp = hazard.stamp.sec+hazard.stamp.nanosec*1e-9
+        if (not 0 <= sim-stamp <= .5 or hazard.status.level >= 2 or
+                hazard.status.emergency or hazard.status.emergency_holding or
+                any(wall-self.received.get(k, 0) > .5
+                    for k in ('odom', 'objects', 'trajectory'))):
+            return None, False
+        factors = {name: dict(age=wall-self.factor_received[name],
+                              message=message_to_ordereddict(message))
+                   for name, message in self.latest_factors.items()}
+        if any(factors.get(name, {}).get('message', {}).get('factors')
+               for name in ('path_optimizer', 'out_of_lane')):
+            return None, False
+        if velocity >= .1:
+            return None, True
+        control = self.ego.get_control()
+        if control.throttle > .01 or control.brake <= 0:
+            return None, True
+        ids = {tuple(o.object_id.uuid) for o in self.last['objects'].objects}
+        signals = [dict(group_id=group['group_id'], state=str(actor.get_state()),
+                        start=start, end=end, directions=directions)
+                   for group, actor, start, end, directions in self.signal_audit.lines]
+        transform = self.ego.get_transform()
+        forward = transform.get_forward_vector()
+        rear = self.rear_pose()
+        offset = ((rear.x-transform.location.x)*forward.x +
+                  (rear.y-transform.location.y)*forward.y +
+                  (rear.z-transform.location.z)*forward.z)
+        front_offset = self.ego.bounding_box.location.x+self.ego.bounding_box.extent.x-offset
+        return traffic_wait_evidence(factors, ids, signals, front_offset), True
+
+    def capture_stop(self, velocity, wall, sim):
+        """Record current evidence before the no-progress watchdog, without changing motion."""
+        if velocity >= .1 or self.phase != 'DRIVING':
+            if self.stop_observed_since is not None:
+                self.event('stop_observation_ended', duration_wall_s=wall-self.stop_observed_since,
+                           phase=self.phase, speed_mps=velocity)
+            self.stop_observed_since = None
+            self.stop_capture_stage = 0
+            self.stop_factor_signature = None
+            self.stop_factor_changed_at = None
+            return
+        if self.stop_observed_since is None:
+            self.stop_observed_since = wall
+            self.stop_capture_index += 1
+            self.stop_change_capture_count = 0
+        signature = tuple(sorted(
+            (name, tuple(factor.detail for factor in message.factors))
+            for name, message in self.latest_factors.items() if message.factors))
+        if self.stop_factor_signature is not None and signature != self.stop_factor_signature:
+            self.event('stop_reason_changed', previous=self.stop_factor_signature,
+                       current=signature, progress_m=self.progress_m)
+            self.stop_factor_changed_at = wall
+        self.stop_factor_signature = signature
+        thresholds = (3., 10., 30., 90.)
+        elapsed = wall-self.stop_observed_since
+        scheduled_due = (self.stop_capture_stage < len(thresholds) and
+                         elapsed >= thresholds[self.stop_capture_stage])
+        changed_due = (self.stop_factor_changed_at is not None and
+                       wall-self.stop_factor_changed_at >= 3.)
+        if not scheduled_due and not changed_due:
+            return
+        if scheduled_due:
+            self.stop_capture_stage += 1
+            capture_label = str(self.stop_capture_stage)
+        else:
+            self.stop_change_capture_count += 1
+            capture_label = f'reason-{self.stop_change_capture_count}'
+        self.stop_factor_changed_at = None
+        active = {key: {'age_wall_s': wall-self.factor_received[key],
+                        'message': message_to_ordereddict(value)}
+                  for key,value in self.latest_factors.items()}
+        data = {key: message_to_ordereddict(value) for key,value in self.diagnostic_paths.items()}
+        for key, topic in [('odom','/localization/kinematic_state'),
+                           ('objects','/perception/object_recognition/objects'),
+                           ('trajectory','/planning/trajectory'),('control','/control/command/control_cmd')]:
+            if key in self.last:
+                data[topic] = message_to_ordereddict(self.last[key])
+        data.update(sim_time=sim, phase=self.phase, elapsed_wall_s=elapsed,
+                    factors=active, progress_m=self.progress_m,
+                    hazard=message_to_ordereddict(self.latest_hazard_status)
+                           if self.latest_hazard_status is not None else None,
+                    operation_mode=message_to_ordereddict(self.last['mode']),
+                    bell_pending=self.bell_pending())
+        control=self.ego.get_control()
+        data['native_control']={'throttle':control.throttle,'brake':control.brake,
+                                'steer':control.steer,'gear':control.gear}
+        data['signals']=[{'group_id':group['group_id'],'state':str(actor.get_state()),
+                          'start':start,'end':end}
+                         for group,actor,start,end,_ in self.signal_audit.lines]
+        actors=[]
+        for actor in self.world.get_actors().filter('vehicle.*'):
+            t=actor.get_transform();v=actor.get_velocity();b=actor.bounding_box
+            actors.append(dict(id=actor.id,type=actor.type_id,role=actor.attributes.get('role_name'),
+                xyz=xyz(t.location),yaw=t.rotation.yaw,velocity=xyz(v),
+                bbox_extent=xyz(b.extent),bbox_location=xyz(b.location)))
+        data['actors']=actors
+        folder=self.args.output.with_suffix('')
+        folder=folder.with_name(folder.name+'-stops')
+        folder.mkdir(parents=True,exist_ok=True)
+        path=folder/f'{self.stop_capture_index:03d}-{capture_label}.json'
+        path.write_text(json.dumps(data)+'\n')
+        self.event('stop_snapshot', file=str(path), elapsed_wall_s=elapsed, progress_m=self.progress_m,
+            current_factors={key:[{'detail':f.detail,'distances':[p.distance for p in f.control_points]}
+                                 for f in value.factors]
+                             for key,value in self.latest_factors.items()
+                             if wall-self.factor_received[key]<1 and value.factors})
 
     def update_progress(self, rear):
         self.progress_m = max(self.progress_m, route_progress(self.reference, rear.x, rear.y))
@@ -394,7 +536,8 @@ def panel(args, channel):
             channel.commands.put(dict(action='bell',source=source))
     bell = ttk.Button(frame, text='하차벨  ·  Space', style='Bell.TButton', command=lambda: send_bell('button'))
     bell.pack(fill='x', ipady=15, pady=8)
-    start = ttk.Button(frame, text='시범 운행 출발', command=lambda: channel.commands.put('start'))
+    start = ttk.Button(frame, text='RViz에서 AUTO를 눌러 출발' if args.manual_engage else '시범 운행 출발',
+                       command=lambda: channel.commands.put('start'))
     start.pack(fill='x', ipady=6, pady=4)
     def request_stop():
         if not args.cleaning:
@@ -436,13 +579,14 @@ def panel(args, channel):
             root.after(100, close)
     root.protocol('WM_DELETE_WINDOW', close)
     labels = dict(PREPARING='준비 중', READY='출발 대기', DRIVING='주행 / 정류장 접근',
+                  WAITING_AUTO='경로 준비 완료 · RViz AUTO 대기',
                   DWELLING='승하차 대기', RESTARTING='재출발 준비', DEPARTED='S01로 이동',
                   CLEANUP='정지 확인 중', DONE='시험 완료', ERROR='중단 / 오류')
     def refresh():
         s = channel.snapshot()
         stale = time.monotonic()-s.get('heartbeat', 0) > 3 or not s.get('connected', False)
         phase = s['phase']
-        flashing = s.get('requested') and phase in ('READY', 'DRIVING', 'DWELLING')
+        flashing = s.get('requested') and phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING')
         if flashing:
             colour = '#cf2338' if int(time.monotonic()*2) % 2 == 0 else '#8f1525'
             style.configure('Bell.TButton', background=colour)
@@ -455,8 +599,8 @@ def panel(args, channel):
             style.map('Bell.TButton',foreground=[('disabled','#566579')])
             bell.configure(text='자동 시험 · 수동 입력 잠금' if automatic_test else '하차벨  ·  Space')
         bell.state(['!disabled'] if not automatic_test and not stale and (s.get('accepting') or s.get('requested')) and
-                   phase in ('READY', 'DRIVING', 'DWELLING') else ['disabled'])
-        start.state(['!disabled'] if phase == 'READY' and not stale else ['disabled'])
+                   phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING') else ['disabled'])
+        start.state(['!disabled'] if phase == 'READY' and not stale and not args.manual_engage else ['disabled'])
         finished_loop = args.continuous and phase == 'DONE'
         next_stop = '검증 종료' if finished_loop else s.get('next_stop', 'S10 · 서부 남단')
         lines = [f"상태: {labels.get(phase, phase)}", f"다음: {next_stop}",
@@ -495,6 +639,15 @@ def main():
     parser.add_argument('--map-dir', type=Path, default=Path('/home/aw/autoware_data/maps/Town05Bus'))
     parser.add_argument('--headless', action='store_true')
     parser.add_argument('--auto-start', action='store_true')
+    parser.add_argument('--with-traffic', action='store_true',
+                        help='Spawn owned moving vehicles along the full course')
+    parser.add_argument('--traffic-layout', choices=['course', 'following', 'opposing'], default='course')
+    parser.add_argument('--traffic-count', type=int,
+                        help='Requested vehicles near the bus route (1..160), with --with-traffic')
+    parser.add_argument('--traffic-green-seconds', type=float,
+                        help='Fixed mapped-signal green duration for this owned scenario; restored on cleanup')
+    parser.add_argument('--manual-engage', action='store_true',
+                        help='Prepare demand-service routes and wait for RViz AUTO at every departure')
     parser.add_argument('--bell', action='store_true', help='Inject a bell request before departure')
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
@@ -506,6 +659,15 @@ def main():
     parser.add_argument('--speed-kmh', type=float)
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
+    if args.traffic_green_seconds is not None and (not args.with_traffic or
+            not math.isfinite(args.traffic_green_seconds) or not 0 < args.traffic_green_seconds <= 90):
+        parser.error('--traffic-green-seconds requires --with-traffic and a finite duration in (0,90]')
+    if args.traffic_count is not None and (not args.with_traffic or
+            args.traffic_layout != 'course' or not 1 <= args.traffic_count <= 160):
+        parser.error('--traffic-count requires --with-traffic --traffic-layout course and 1..160')
+    if args.manual_engage and (not args.demand_service or args.auto_start or args.headless or
+                               args.random_bell_seed is not None):
+        parser.error('--manual-engage requires interactive --demand-service without automatic testing')
     if args.demand_service:
         args.continuous = True
         args.service_stops = args.service_stops or args.route.with_name('town05_bus_service_stops.json')
@@ -533,7 +695,8 @@ def main():
     args.host='127.0.0.1'; args.port=2000; args.input_mode='ground_truth'
     args.start_anchor='S01' if args.continuous else 'S09'
     args.end_anchor='S01'; args.resume_current_pose=False
-    args.stop_at_all_stops=False; args.preflight=False; args.with_traffic=False
+    args.stop_at_all_stops=False; args.preflight=False
+    args.traffic_actor_loss_fatal=args.random_bell_seed is not None
     args.interrupted=False; args.cleaning=False
     rclpy.init(args=[], signal_handler_options=SignalHandlerOptions.NO)
     def interrupt(*_):

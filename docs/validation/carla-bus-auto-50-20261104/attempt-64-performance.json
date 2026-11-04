@@ -1,0 +1,241 @@
+{
+  "window": "Periodic samples while AUTO and50 NPC; latency/resource rows within first/last selected sample wall times. Startup excluded.",
+  "world_fps": {
+    "samples": 74,
+    "min": 19.88481871445998,
+    "median": 19.97072860979297,
+    "p95": 20.027202109673144,
+    "max": 20.055730494721352
+  },
+  "trajectory_hz": {
+    "samples": 74,
+    "min": 8.01871657445814,
+    "median": 9.9230093749734,
+    "p95": 10.01346321140876,
+    "max": 10.036793079815352
+  },
+  "trajectory_max_gap_wall_s": {
+    "samples": 74,
+    "min": 0.11328161600977182,
+    "median": 0.14525051999953575,
+    "p95": 0.18330507501377724,
+    "max": 0.34137713801465
+  },
+  "host_cpu_percent": {
+    "samples": 74,
+    "min": 27.452391028353784,
+    "median": 38.65980807902584,
+    "p95": 44.19746814005674,
+    "max": 48.66124385697339
+  },
+  "available_memory_gib": {
+    "samples": 74,
+    "min": 16.01541519165039,
+    "median": 16.537364959716797,
+    "p95": 16.85784912109375,
+    "max": 16.90121078491211
+  },
+  "gpu_util_percent": {
+    "samples": 74,
+    "min": 25.0,
+    "median": 35.0,
+    "p95": 43.0,
+    "max": 44.0
+  },
+  "gpu_used_memory_mib": {
+    "samples": 74,
+    "min": 5401.0,
+    "median": 5419.0,
+    "p95": 5453.0,
+    "max": 5482.0
+  },
+  "control": {
+    "hz": {
+      "samples": 74,
+      "min": 19.967453961121183,
+      "median": 19.976046324362137,
+      "p95": 19.9778935873754,
+      "max": 19.982751862649845
+    },
+    "max_gap_wall_s": {
+      "samples": 74,
+      "min": 0.05142521901871078,
+      "median": 0.053466902012587525,
+      "p95": 0.05972535299952142,
+      "max": 0.06124153800192289
+    },
+    "mean_stamp_age_sim_s": {
+      "samples": 74,
+      "min": -1.0944554385493819e-15,
+      "median": -6.711198742191064e-17,
+      "p95": 8.066499262219905e-16,
+      "max": 1.1660267918583728e-15
+    },
+    "max_stamp_age_sim_s": {
+      "samples": 74,
+      "min": 7.077671781985373e-15,
+      "median": 2.833844270355712e-14,
+      "p95": 5.67323965583455e-14,
+      "max": 5.684341886080802e-14
+    }
+  },
+  "actuation": {
+    "hz": {
+      "samples": 74,
+      "min": 19.967722790214847,
+      "median": 19.975849143528556,
+      "p95": 19.97806852617527,
+      "max": 19.982790639979317
+    },
+    "max_gap_wall_s": {
+      "samples": 74,
+      "min": 0.05146108500775881,
+      "median": 0.05346523699699901,
+      "p95": 0.05951334201381542,
+      "max": 0.06127663000370376
+    },
+    "mean_stamp_age_sim_s": {
+      "samples": 74,
+      "min": -1.0944554385493819e-15,
+      "median": -6.711198742191064e-17,
+      "p95": 8.066499262219905e-16,
+      "max": 1.1660267918583728e-15
+    },
+    "max_stamp_age_sim_s": {
+      "samples": 74,
+      "min": 7.077671781985373e-15,
+      "median": 2.833844270355712e-14,
+      "p95": 5.67323965583455e-14,
+      "max": 5.684341886080802e-14
+    }
+  },
+  "path": {
+    "hz": {
+      "samples": 74,
+      "min": 9.777349933302876,
+      "median": 9.99065037867448,
+      "p95": 10.028581888910935,
+      "max": 10.050599545406685
+    },
+    "max_gap_wall_s": {
+      "samples": 74,
+      "min": 0.10543031699489802,
+      "median": 0.1276322354824515,
+      "p95": 0.1514585750119295,
+      "max": 0.2532910699956119
+    },
+    "mean_stamp_age_sim_s": {
+      "samples": 74,
+      "min": -7.727485220042656e-16,
+      "median": 0.05298762454346696,
+      "p95": 0.08800000128000088,
+      "max": 0.11683673642857087
+    },
+    "max_stamp_age_sim_s": {
+      "samples": 74,
+      "min": 6.994405055138486e-15,
+      "median": 0.10000000200001413,
+      "p95": 0.15000000200004715,
+      "max": 0.2000000030000273
+    }
+  },
+  "trajectory": {
+    "hz": {
+      "samples": 74,
+      "min": 8.089730896291409,
+      "median": 9.943402190075037,
+      "p95": 10.020163496063223,
+      "max": 10.048394624010141
+    },
+    "max_gap_wall_s": {
+      "samples": 74,
+      "min": 0.11048615199979395,
+      "median": 0.14546901399444323,
+      "p95": 0.19417193901608698,
+      "max": 0.3392924390209373
+    },
+    "mean_stamp_age_sim_s": {
+      "samples": 74,
+      "min": 0.0015000000300006858,
+      "median": 0.19625000294504819,
+      "p95": 0.2773255855348821,
+      "max": 0.32988506233333914
+    },
+    "max_stamp_age_sim_s": {
+      "samples": 74,
+      "min": 0.0500000010000059,
+      "median": 0.2500000040000514,
+      "p95": 0.35000000600005526,
+      "max": 0.45000000600005663
+    }
+  },
+  "planning_pipeline_reported_ms": {
+    "mean": {
+      "samples": 74,
+      "min": 1.5000000300000003,
+      "median": 190.98737660212123,
+      "p95": 274.50000408,
+      "max": 328.00000481999996
+    },
+    "max": {
+      "samples": 74,
+      "min": 50.000001000000005,
+      "median": 250.000004,
+      "p95": 350.000006,
+      "max": 450.000006
+    }
+  },
+  "total_pipeline_reported_ms": {
+    "mean": {
+      "samples": 74,
+      "min": 263.21285003,
+      "median": 452.83110288,
+      "p95": 537.40464411,
+      "max": 590.32568482
+    },
+    "max": {
+      "samples": 74,
+      "min": 312.167001,
+      "median": 517.1425035,
+      "p95": 619.506005,
+      "max": 707.400006
+    }
+  },
+  "lateral_compute_reported_ms": {
+    "mean": {
+      "samples": 74,
+      "min": 0.918655,
+      "median": 1.0072325,
+      "p95": 1.176925,
+      "max": 1.213665
+    },
+    "max": {
+      "samples": 74,
+      "min": 1.354,
+      "median": 1.648,
+      "p95": 2.114,
+      "max": 2.297
+    }
+  },
+  "longitudinal_compute_reported_ms": {
+    "mean": {
+      "samples": 74,
+      "min": 0.03596,
+      "median": 0.045630000000000004,
+      "p95": 0.055584999999999996,
+      "max": 0.058545
+    },
+    "max": {
+      "samples": 74,
+      "min": 0.072,
+      "median": 0.1,
+      "p95": 0.43,
+      "max": 0.8
+    }
+  },
+  "limitations": [
+    "Planning/control header ages and reported total pipeline time have different reference stamps; they are not interchangeable end-to-end measurements.",
+    "Reported control pipeline0ms is not proof of zero actuation latency.",
+    "Read-only logging and native state/parameter captures were active; no isolated optimizer replay or rebuild was run during attempt 64."
+  ]
+}

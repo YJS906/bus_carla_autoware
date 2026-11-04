@@ -35,6 +35,11 @@ void expand_drivable_area(
   PathWithLaneId & path,
   const std::shared_ptr<const autoware::behavior_path_planner::PlannerData> planner_data);
 
+/// @brief Restore any original lane area lost when joining expanded boundary vertices.
+void preserve_lane_envelope(
+  std::vector<Point> & expanded, const std::vector<Point> & original,
+  const std::vector<Pose> & path_poses);
+
 /// @brief try to reuse the previous path poses and their previously calculated curvatures
 /// @details poses are reused if they do not deviate too much from the current path
 /// @param [in] path input path
@@ -94,6 +99,14 @@ Expansion calculate_expansion(
 /// @param [in] max_rate [m/m] maximum rate of lateral deviation over arc length
 void apply_bound_change_rate_limit(
   std::vector<double> & distances, const std::vector<Point> & bound, const double max_rate);
+
+/// Smooth absolute corridor width, widening notches without crossing per-vertex limits.
+/// A positive minimum_expansion requests clearance on both sides, even on wide straight lanes.
+/// Physical limits take precedence; the original corridor is never narrowed.
+void smooth_expansion_with_limits(
+  std::vector<double> & distances, const std::vector<Point> & bound,
+  const std::vector<Pose> & path_poses, const std::vector<double> & maximum_distances,
+  double max_rate, double minimum_expansion);
 
 /// @brief calculate the maximum distance by which a bound can be expanded
 /// @param [in] bound bound points

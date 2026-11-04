@@ -25,7 +25,15 @@ class VehicleGeometry:
     # Rear-axle ground projection, expressed in CARLA actor coordinates (m).
     base_offset: tuple
     wheelbase: float
-    max_steer_rad: float
+    max_steer_rad: float  # Native maximum INNER front wheel angle, not bicycle angle.
+    front_track: float = 0.0
+
+    @property
+    def max_tire_angle_rad(self):
+        """Equivalent front-axle centre angle at the native inner-wheel limit."""
+        k = self.front_track / (2.0 * self.wheelbase)
+        tangent = math.tan(self.max_steer_rad)
+        return math.atan(tangent / (1.0 + k * tangent))
 
     @classmethod
     def from_actor(cls, actor, physics):
@@ -47,7 +55,8 @@ class VehicleGeometry:
         # centre height, which changes with suspension travel.
         bbox = actor.bounding_box
         ground = bbox.location.z - bbox.extent.z
-        return cls((float(rear[0]), float(rear[1]), float(ground)), wheelbase, steer)
+        front_track = float(abs(wheels[0][1] - wheels[1][1]))
+        return cls((float(rear[0]), float(rear[1]), float(ground)), wheelbase, steer, front_track)
 
 
 def base_to_actor_sensor_transform(transform, base_offset):
@@ -78,7 +87,7 @@ def validate_vehicle_profile(actor, geometry, profile, tolerance=0.05):
         'width': 2 * b.extent.y,
         'left_extent': b.extent.y - b.location.y + y,
         'right_extent': b.extent.y + b.location.y - y,
-        'max_steer_angle': geometry.max_steer_rad,
+        'max_steer_angle': geometry.max_tire_angle_rad,
     }
     expected = dict(profile)
     expected['width'] = profile['wheel_tread'] + profile['left_overhang'] + profile['right_overhang']
@@ -114,12 +123,32 @@ def longitudinal_speed(actor_matrix, world_velocity):
     return float((np.asarray(actor_matrix)[:3, :3].T @ np.asarray(world_velocity))[0])
 
 
-def steering_command(tire_angle_ros, forward_speed_mps, max_steer_rad, curve):
+def equivalent_front_steering_angle(left_rad, right_rad):
+    """Ackermann front wheel angles -> virtual bicycle steering angle (radians).
+
+    The axle-centre turning radius is the mean of the two wheel radii, so
+    cot(delta_centre) = (cot(delta_left) + cot(delta_right)) / 2.
+    Both inputs must already use the same handedness as the output.
+    """
+    if not all(math.isfinite(v) for v in (left_rad, right_rad)):
+        raise ValueError("Non-finite wheel steering measurement")
+    left, right = math.tan(left_rad), math.tan(right_rad)
+    if abs(left) + abs(right) < 1e-10:
+        return 0.0
+    if abs(left + right) < 1e-10:
+        raise ValueError("Inconsistent opposite wheel steering measurements")
+    return math.atan(2.0 * left * right / (left + right))
+
+
+def steering_command(tire_angle_ros, forward_speed_mps, max_steer_rad, curve,
+                     front_track=0.0, wheelbase=None):
     """ROS radians -> CARLA normalized steer, including PhysX speed scaling.
 
     CARLA's steering-curve abscissa is km/h. Its NW PhysX implementation calls
     KmHToCmS(Key.Time) when constructing the speed/steer table. The simulator
-    applies this factor; invert it here rather than applying it twice.
+    applies this factor to the INNER wheel limit. Convert the requested bicycle
+    angle to that inner-wheel angle before normalization. A zero track preserves
+    the non-Ackermann conversion for callers without measured axle geometry.
     """
     values = [tire_angle_ros, forward_speed_mps, max_steer_rad]
     if not all(math.isfinite(v) for v in values) or max_steer_rad <= 0:
@@ -128,6 +157,19 @@ def steering_command(tire_angle_ros, forward_speed_mps, max_steer_rad, curve):
     if not keys or any(not math.isfinite(x + y) or y <= 0 for x, y in keys):
         raise ValueError("Invalid CARLA steering curve")
     ratio = float(np.interp(abs(forward_speed_mps) * 3.6, *zip(*keys)))
+    if not math.isfinite(front_track) or front_track < 0.0:
+        raise ValueError("Invalid front track")
+    if front_track:
+        if wheelbase is None or not math.isfinite(wheelbase) or wheelbase <= 0.0:
+            raise ValueError("Invalid wheelbase")
+        k = front_track / (2.0 * wheelbase)
+        inner_limit = max_steer_rad * ratio
+        tangent_limit = math.tan(inner_limit)
+        centre_limit = math.atan(tangent_limit / (1.0 + k * tangent_limit))
+        centre = min(abs(tire_angle_ros), centre_limit)
+        tangent = math.tan(centre)
+        inner = math.atan(tangent / (1.0 - k * tangent))
+        tire_angle_ros = math.copysign(inner, tire_angle_ros)
     return float(np.clip(-tire_angle_ros / (max_steer_rad * ratio), -1.0, 1.0))
 
 

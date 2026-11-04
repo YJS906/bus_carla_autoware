@@ -56,6 +56,17 @@ bool is_not_too_close(
   const autoware_perception_msgs::msg::PredictedObject & object, const EgoData & ego_data,
   const double & ego_longitudinal_offset);
 
+/// @brief include a crossing vehicle still outside the ego lateral envelope
+bool is_laterally_separated_crossing(
+  const autoware_perception_msgs::msg::PredictedObject & object, const EgoData & ego_data,
+  const PlannerParam & params);
+
+/// @brief whether an oncoming object occupies the current ego forward corridor
+/// Used only to qualify the extra anticipatory anchor, never the base collision test.
+bool is_directly_approaching(
+  const autoware_perception_msgs::msg::PredictedObject & object, const EgoData & ego_data,
+  const PlannerParam & params);
+
 /// @brief check if a collision would occur with the object, even if ego were stopping now
 /// @details we roughly check for a collision at the current ego pose or the earliest stop pose
 /// @param object a predicted object with a label to check

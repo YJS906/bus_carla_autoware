@@ -130,6 +130,17 @@ bool TrafficLightModule::modifyPathVelocity(PathWithLaneId * path)
 
     // Check if stop is coming.
     bool is_stop_signal = isStopSignal();
+    if (!is_stop_signal && traffic_signal_policy::crossedOnFreshGreen(
+          looking_tl_state_, traffic_signal_stamp_ ?
+            std::optional<double>{traffic_signal_stamp_->seconds()} : std::nullopt,
+          clock_->now().seconds(), planner_param_.tl_state_timeout,
+          signed_front_distance_to_line)) {
+      state_ = State::GO_OUT;
+      stop_signal_received_time_ptr_.reset();
+      is_prev_state_stop_ = false;
+      setSafe(true);
+      return true;
+    }
     const bool is_flashing = signal_policy_ == traffic_signal_policy::Signal::FLASHING_AMBER;
     const auto & velocity = planner_data_->current_velocity->twist.linear;
     const bool flashing_stop_required = flashing_stop_.update(
@@ -152,7 +163,10 @@ bool TrafficLightModule::modifyPathVelocity(PathWithLaneId * path)
       stop_signal_received_time_ptr_
         ? std::max((clock_->now() - *stop_signal_received_time_ptr_).seconds(), 0.0)
         : 0.0;
-    bool to_be_stopped = is_stop_signal && (is_flashing || is_prev_state_stop_ ||
+    // A fresh yellow has a stopping deadline. Debouncing it can carry a
+    // stoppable vehicle into the dilemma zone before the first decision.
+    const bool fresh_yellow = isTrafficSignalYellow() && !isTrafficSignalTimedOut();
+    bool to_be_stopped = is_stop_signal && (is_flashing || fresh_yellow || is_prev_state_stop_ ||
                                             time_diff > planner_param_.stop_time_hysteresis);
 
     debug_data_.is_remaining_time_used = false;

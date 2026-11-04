@@ -164,6 +164,41 @@ protected:
   double stop_x_{};
 };
 
+TEST_F(TrafficSignalPolicyTest, GreenCrossingDoesNotStopForLaterPhase)
+{
+  EXPECT_FALSE(stops(step(signal(Element::GREEN), 100.0, 0.8, -0.8)));
+  // Front crosses the physical line, not merely the 1 m upstream stop pose.
+  EXPECT_FALSE(stops(step(signal(Element::GREEN), 100.1, 0.8, -1.1)));
+  EXPECT_FALSE(stops(step(signal(Element::AMBER), 100.2, 0.8, -1.2)));
+  EXPECT_FALSE(stops(step(signal(Element::RED), 100.4, 0.8, -1.3)));
+}
+
+TEST_F(TrafficSignalPolicyTest, GreenBeforePhysicalLineDoesNotRetireRedStop)
+{
+  EXPECT_FALSE(stops(step(signal(Element::GREEN), 100.0, 0.5, -0.8)));
+  step(signal(Element::RED), 100.1, 0.5, -0.8);
+  EXPECT_TRUE(stops(step(signal(Element::RED), 100.3, 0.5, -0.8)));
+}
+
+TEST_F(TrafficSignalPolicyTest, RedOvershootDoesNotBecomeAuthorizedPassage)
+{
+  step(signal(Element::RED), 100.0, 0.5, -1.2);
+  EXPECT_TRUE(stops(step(signal(Element::RED), 100.2, 0.5, -1.3)));
+}
+
+TEST_F(TrafficSignalPolicyTest, PassageRequiresFreshExplicitSolidGreen)
+{
+  const auto green = signal(Element::GREEN);
+  using traffic_signal_policy::crossedOnFreshGreen;
+  EXPECT_TRUE(crossedOnFreshGreen(green, 100.0, 100.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(green, 100.0, 101.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(green, 101.0, 100.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(green, std::nullopt, 100.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(signal(Element::UNKNOWN), 100.0, 100.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(signal(Element::AMBER), 100.0, 100.1, 1.0, -0.1));
+  EXPECT_FALSE(crossedOnFreshGreen(signal(Element::GREEN, Element::FLASHING), 100.0, 100.1, 1.0, -0.1));
+}
+
 TEST_F(TrafficSignalPolicyTest, FreshUnknownPassesAndReleasesPreviousRed)
 {
   const auto red = signal(Element::RED);

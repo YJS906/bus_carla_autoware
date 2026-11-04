@@ -1,0 +1,26 @@
+diff --git a/LibCarla/source/carla/trafficmanager/MotionPlanStage.cpp b/LibCarla/source/carla/trafficmanager/MotionPlanStage.cpp
+index 31b694c..031214b 100644
+--- a/LibCarla/source/carla/trafficmanager/MotionPlanStage.cpp
++++ b/LibCarla/source/carla/trafficmanager/MotionPlanStage.cpp
+@@ -172,7 +172,11 @@ void MotionPlanStage::Update(const unsigned long index) {
+         dot_product *= -1.0f;
+       }
+       const float angular_deviation = dot_product;
+-      const float velocity_deviation = (dynamic_target_velocity - vehicle_speed) / dynamic_target_velocity;
++      // A zero target is a brake request, not a valid PID denominator. Keep
++      // finite history so a later positive target can resume on the same route.
++      const bool stop_target = dynamic_target_velocity <= 0.0f;
++      const float velocity_deviation = stop_target ? 0.0f :
++          (dynamic_target_velocity - vehicle_speed) / dynamic_target_velocity;
+       // If previous state for vehicle not found, initialize state entry.
+       if (pid_state_map.find(actor_id) == pid_state_map.end()) {
+         const auto initial_state = StateEntry{current_timestamp, 0.0f, 0.0f, 0.0f};
+@@ -202,7 +206,7 @@ void MotionPlanStage::Update(const unsigned long index) {
+       actuation_signal = PID::RunStep(current_state, previous_state,
+                                       longitudinal_parameters, lateral_parameters);
+ 
+-      if (emergency_stop) {
++      if (emergency_stop || stop_target) {
+         actuation_signal.throttle = 0.0f;
+         actuation_signal.brake = 1.0f;
+       }

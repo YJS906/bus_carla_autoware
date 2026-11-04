@@ -14,6 +14,7 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 if(BUILD_TESTING)
   # Add test executable
   ament_add_ros_isolated_gtest(test_${PROJECT_NAME}
+    test/test_collision_height.cpp
     test/test_decision_helpers.cpp
     test/test_obstacle_stop_module_outside_check.cpp
     test/test_parameters.cpp

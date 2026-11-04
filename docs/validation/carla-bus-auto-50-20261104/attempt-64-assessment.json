@@ -1,0 +1,160 @@
+{
+  "attempt": "attempt-64",
+  "seed": 20261103,
+  "runtime_image_id": "sha256:1793bb650e11024caf98008e6259ef2fabdd4af0c409402371ae9f289addddb9",
+  "continuous_lap_finished": false,
+  "strict_acceptance": false,
+  "travel_distance_m": 439.2780059093793,
+  "service_result": "interrupted",
+  "terminal": null,
+  "npc_count_range": [
+    50,
+    50
+  ],
+  "npc_losses": [],
+  "npc_collision_event_count": 0,
+  "bus_collisions": [],
+  "signal_violations": [],
+  "signal_crossing_count": 5,
+  "service_events": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 139.700002081,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.3127485296863166,
+      "lateral_error_m": -0.29217501772810567,
+      "speed_mps": 2.6752693579108752e-06,
+      "road": 8,
+      "lane": 2
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 373.450005564,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": -0.2423488203569303,
+      "lateral_error_m": -0.2644725633255334,
+      "speed_mps": 2.9092890110581534e-06,
+      "road": 1,
+      "lane": 2
+    }
+  ],
+  "restart_events": [
+    {
+      "key": "0:S02",
+      "sim_time": 150.950002249
+    },
+    {
+      "key": "0:S04",
+      "sim_time": 384.55000573
+    }
+  ],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": true,
+      "progress_m": 69.44042571137162,
+      "speed_mps": 1.2385172372963398,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": false,
+      "progress_m": 125.8235248761343,
+      "speed_mps": 2.5117774695865287,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": true,
+      "progress_m": 223.76270111720322,
+      "speed_mps": 1.2529207540425622,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": false,
+      "progress_m": 392.10752793006503,
+      "speed_mps": 1.272275028465342,
+      "waiting": 0
+    }
+  ],
+  "emergency_episodes": [],
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "mesh_audit": {
+    "native_edge_probe_count": 622,
+    "without_road_or_roadline_hit": 0,
+    "note": "5 Hz sampled perimeter, not a continuous swept-body proof. All ray hits retained; elevated unlabelled geometry can precede the underlying road."
+  },
+  "performance": {
+    "trajectory_hz_median": 9.891812718755489,
+    "trajectory_hz_min": 0,
+    "world_tick_fps_median": 19.970347550680877,
+    "host_cpu_median": 38.80354479163282,
+    "available_memory_min_gib": 16.01541519165039,
+    "control_hz_median": 19.97594097409243
+  },
+  "termination_classification": "user_requested_stop_after_current_fix",
+  "route_progress_m": 443.583246921,
+  "latest_fix": "R80 NPC following full footprint union",
+  "native_cleanup": {
+    "timestamp": "2026-11-04T11:40:15.327428+00:00",
+    "frame": 864885,
+    "vehicles": [
+      {
+        "id": 679,
+        "type": "vehicle.mitsubishi.fusorosa",
+        "role": "ego_vehicle"
+      }
+    ],
+    "walkers": 0,
+    "ego": {
+      "id": 679,
+      "speed_mps": 6.389618963131866e-07,
+      "brake": 1.0,
+      "hand_brake": true,
+      "throttle": 0.0,
+      "gear": 0
+    },
+    "signals": {
+      "count": 54,
+      "green_seconds": [
+        10.0
+      ],
+      "yellow_seconds": [
+        3.0
+      ],
+      "red_seconds": [
+        2.0
+      ],
+      "frozen_count": 0
+    },
+    "cleanup_verified": true
+  },
+  "limitations": [
+    "Partial attempt stopped at user request; not a continuous full lap.",
+    "Passed the previous 327 m deadlock location; this does not prove all related interactions are resolved.",
+    "Short stops at S02 approach and near 327 m, plus the final dynamic-obstacle stop, are not fully resolved or classified.",
+    "No closed-loop verification of the current 0.63 m clearance on the ring or later stations.",
+    "Sampled road-mesh checks do not prove continuous lane containment."
+  ]
+}

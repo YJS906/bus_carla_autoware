@@ -18,6 +18,7 @@
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/map_utils.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/parameters.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/path_projection.hpp"
+#include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/reference_envelope.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/types.hpp"
 
 #include <autoware/interpolation/linear_interpolation.hpp>
@@ -29,12 +30,32 @@
 #include <autoware_utils/system/stop_watch.hpp>
 
 #include <boost/geometry/strategies/strategies.hpp>
+#include <boost/geometry/algorithms/union.hpp>
+#include <boost/geometry/algorithms/correct.hpp>
+#include <boost/geometry/algorithms/is_valid.hpp>
+#include <boost/geometry/algorithms/covered_by.hpp>
+#include <boost/geometry/geometries/register/point.hpp>
 
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <utility>
 #include <vector>
+
+namespace
+{
+struct InitializedLongDoublePoint
+{
+  long double x{}, y{};
+  InitializedLongDoublePoint() = default;
+  InitializedLongDoublePoint(long double x_value, long double y_value)
+  : x(x_value), y(y_value) {}
+};
+}  // namespace
+
+BOOST_GEOMETRY_REGISTER_POINT_2D(
+  InitializedLongDoublePoint, long double, boost::geometry::cs::cartesian, x, y)
 
 namespace autoware::behavior_path_planner::drivable_area_expansion
 {
@@ -46,6 +67,30 @@ constexpr double kTurnCurvatureThreshold = 1.0e-4;
 Point2d convert_point(const Point & p)
 {
   return Point2d{p.x, p.y};
+}
+
+Projection project_bound_on_path(const Point2d & point, const LineString2d & path)
+{
+  auto projection = point_to_linestring_projection(point, path);
+  // Bounds extend past the planned start/goal by the vehicle envelope. Measure
+  // lateral distance against the endpoint tangent, not diagonal distance to
+  // the endpoint: longitudinal overhang must not become requested corridor width.
+  const auto extend_endpoint = [&](const Point2d & end, const Point2d & neighbour) {
+    const auto direction = end - neighbour;
+    const auto offset = point - end;
+    if (boost::geometry::distance(projection.projected_point, end) < 1e-6 &&
+        boost::geometry::distance(end, neighbour) > 1e-6 &&
+        offset.x() * direction.x() + offset.y() * direction.y() > 0.0) {
+      const auto lateral = point_to_line_projection(point, neighbour, end);
+      projection.projected_point = lateral.point;
+      projection.distance = lateral.distance;
+    }
+  };
+  if (path.size() > 1) {
+    extend_endpoint(path.front(), path[1]);
+    extend_endpoint(path.back(), path[path.size() - 2]);
+  }
+  return projection;
 }
 }  // namespace
 
@@ -161,29 +206,19 @@ void apply_arc_length_range_smoothing(
   Expansion & expansion, const std::vector<Point> & bound, const double arc_length_range,
   const Side side)
 {
-  const auto & bound_indexes =
-    side == LEFT ? expansion.left_bound_indexes : expansion.right_bound_indexes;
-  const auto & bound_projections =
-    side == LEFT ? expansion.left_projections : expansion.right_projections;
   auto & bound_expansions = side == LEFT ? expansion.left_distances : expansion.right_distances;
+  if (arc_length_range <= 0.0 || bound.empty()) return;
   const auto original_expansions = bound_expansions;
-  for (auto path_idx = 0UL; path_idx < bound_indexes.size(); ++path_idx) {
-    const auto bound_idx = bound_indexes[path_idx];
-    auto arc_length = boost::geometry::distance(
-      bound_projections[path_idx].point, convert_point(bound[bound_idx + 1]));
-    const auto update_arc_length_and_bound_expansions = [&](auto idx) {
-      arc_length += autoware_utils::calc_distance2d(bound[idx - 1], bound[idx]);
-      bound_expansions[idx] = std::max(bound_expansions[idx], original_expansions[bound_idx]);
-    };
-    for (auto up_bound_idx = bound_idx + 2; up_bound_idx < bound.size(); ++up_bound_idx) {
-      update_arc_length_and_bound_expansions(up_bound_idx);
-      if (arc_length > arc_length_range) break;
-    }
-    arc_length =
-      boost::geometry::distance(bound_projections[path_idx].point, convert_point(bound[bound_idx]));
-    for (auto down_offset_idx = 1LU; down_offset_idx < bound_idx; ++down_offset_idx) {
-      update_arc_length_and_bound_expansions(bound_idx - down_offset_idx);
-      if (arc_length > arc_length_range) break;
+  std::vector<double> arc_lengths(bound.size(), 0.0);
+  for (size_t i = 1; i < bound.size(); ++i) {
+    arc_lengths[i] = arc_lengths[i - 1] + autoware_utils::calc_distance2d(bound[i - 1], bound[i]);
+  }
+  // Include both endpoints and both directions. The former projection-index loop
+  // skipped immediate neighbours/vertex zero and updated a vertex beyond the range.
+  for (size_t i = 0; i < bound.size(); ++i) {
+    for (size_t j = i; j < bound.size() && arc_lengths[j] - arc_lengths[i] <= arc_length_range; ++j) {
+      bound_expansions[i] = std::max(bound_expansions[i], original_expansions[j]);
+      bound_expansions[j] = std::max(bound_expansions[j], original_expansions[i]);
     }
   }
 }
@@ -239,6 +274,45 @@ void apply_bound_change_rate_limit(
   for (auto idx = distances.size() - 1; idx > 0; --idx) apply_max_vel(distances, idx, idx - 1);
 }
 
+void smooth_expansion_with_limits(
+  std::vector<double> & distances, const std::vector<Point> & bound,
+  const std::vector<Pose> & path_poses, const std::vector<double> & maximum_distances,
+  const double max_rate, const double minimum_expansion)
+{
+  if (bound.empty() || path_poses.size() < 2) return;
+  if (minimum_expansion <= 0.0 &&
+      std::none_of(distances.begin(), distances.end(), [](double distance) { return distance > 0.0; })) {
+    return;
+  }
+  LineString2d path;
+  for (const auto & pose : path_poses) path.push_back(convert_point(pose.position));
+  std::vector<double> original(bound.size()), requested(bound.size()), limits(bound.size());
+  for (size_t i = 0; i < bound.size(); ++i) {
+    original[i] = project_bound_on_path(convert_point(bound[i]), path).distance;
+    const auto limit = std::max(0.0, maximum_distances[i]);
+    const auto clearance = std::clamp(std::max(distances[i], minimum_expansion), 0.0, limit);
+    requested[i] = original[i] + clearance;
+    limits[i] = original[i] + limit;
+  }
+  const auto rate = std::max(0.0, max_rate);
+  // Smooth the final lateral position, not just the added offset. Otherwise a
+  // lateral join or a short indentation in the original map remains a notch.
+  apply_bound_change_rate_limit(requested, bound, rate);
+  // Propagate tight physical limits BEFORE clipping, so clipping cannot create
+  // an isolated spike. This is the greatest rate-limited envelope below the caps.
+  const auto taper_limit = [&](size_t from, size_t to) {
+    limits[to] = std::min(
+      limits[to], limits[from] + rate * autoware_utils::calc_distance2d(bound[from], bound[to]));
+  };
+  for (size_t i = 1; i < bound.size(); ++i) taper_limit(i - 1, i);
+  for (size_t i = bound.size() - 1; i > 0; --i) taper_limit(i, i - 1);
+  for (size_t i = 0; i < bound.size(); ++i) {
+    distances[i] = std::clamp(
+      std::min(requested[i], limits[i]) - original[i], 0.0,
+      std::max(0.0, maximum_distances[i]));
+  }
+}
+
 std::vector<double> calculate_maximum_distance(
   const std::vector<Point> & bound, const SegmentRtree & uncrossable_segments,
   const std::vector<Polygon2d> & uncrossable_polygons,
@@ -250,6 +324,18 @@ std::vector<double> calculate_maximum_distance(
   for (const auto & p : path_poses) path_ls.push_back(convert_point(p.position));
   LineString2d bound_ls;
   for (const auto & p : bound) bound_ls.push_back(convert_point(p));
+  struct ObjectBox { double min_x, min_y, max_x, max_y; bool finite; };
+  std::vector<ObjectBox> object_boxes;
+  object_boxes.reserve(uncrossable_polygons.size());
+  for (const auto & polygon : uncrossable_polygons) {
+    ObjectBox box{INFINITY, INFINITY, -INFINITY, -INFINITY, !polygon.outer().empty()};
+    for (const auto & p : polygon.outer()) {
+      box.finite = box.finite && std::isfinite(p.x()) && std::isfinite(p.y());
+      box.min_x = std::min(box.min_x, p.x()); box.max_x = std::max(box.max_x, p.x());
+      box.min_y = std::min(box.min_y, p.y()); box.max_y = std::max(box.max_y, p.y());
+    }
+    object_boxes.push_back(box);
+  }
   for (auto i = 0UL; i + 1 < bound_ls.size(); ++i) {
     const Segment2d segment_ls = {bound_ls[i], bound_ls[i + 1]};
     const auto segment_vector = segment_ls.second - segment_ls.first;
@@ -303,7 +389,27 @@ std::vector<double> calculate_maximum_distance(
         maximum_distances[idx] = std::min(maximum_distances[idx], point_limit);
       }
     }
-    for (const auto & uncrossable_poly : uncrossable_polygons) {
+    // A polygon beyond this box cannot intersect the segment or reduce its
+    // final expansion cap. Preserve every nearby polygon and the original
+    // exact distance/intersection checks, including invalid input fallback.
+    const auto limit = params.max_expansion_distance;
+    const bool bounded = limit > 0.0 && std::isfinite(limit);
+    const double min_x = std::nextafter(
+      std::min(segment_ls.first.x(), segment_ls.second.x()) - limit, -INFINITY);
+    const double min_y = std::nextafter(
+      std::min(segment_ls.first.y(), segment_ls.second.y()) - limit, -INFINITY);
+    const double max_x = std::nextafter(
+      std::max(segment_ls.first.x(), segment_ls.second.x()) + limit, INFINITY);
+    const double max_y = std::nextafter(
+      std::max(segment_ls.first.y(), segment_ls.second.y()) + limit, INFINITY);
+    for (size_t polygon_index = 0; polygon_index < uncrossable_polygons.size(); ++polygon_index) {
+      const auto & uncrossable_poly = uncrossable_polygons[polygon_index];
+      const auto & box = object_boxes[polygon_index];
+      if (box.finite && bounded) {
+        if (box.max_x < min_x || box.min_x > max_x || box.max_y < min_y || box.min_y > max_y) {
+          continue;
+        }
+      }
       if (boost::geometry::intersects(uncrossable_poly.outer(), segment_ls)) {
         maximum_distances[i] = 0.0;
         maximum_distances[i + 1] = 0.0;
@@ -332,38 +438,166 @@ void expand_bound(
   for (auto idx = 0LU; idx < bound.size(); ++idx) {
     if (expansions[idx] > 0.0) {
       const auto bound_p = convert_point(bound[idx]);
-      const auto projection = point_to_linestring_projection(bound_p, path_ls);
+      const auto projection = project_bound_on_path(bound_p, path_ls);
+      if (projection.distance < 1e-6) continue;
       const auto expansion_ratio = (expansions[idx] + projection.distance) / projection.distance;
       const auto & path_p = projection.projected_point;
       auto expanded_p = lerp_point(path_p, bound_p, expansion_ratio);
       // push the bound again if it got too close to another part of the path
-      const auto new_projection = point_to_linestring_projection(expanded_p, path_ls);
-      if (new_projection.distance < projection.distance) {
+      const auto new_projection = project_bound_on_path(expanded_p, path_ls);
+      if (new_projection.distance > 1e-6 && new_projection.distance < projection.distance) {
         const auto new_expansion_ratio = (projection.distance) / new_projection.distance;
         expanded_p = lerp_point(new_projection.projected_point, expanded_p, new_expansion_ratio);
+      }
+      // The correction above must not exceed the proven road/object clearance.
+      const auto displacement = boost::geometry::distance(bound_p, expanded_p);
+      if (displacement > expansions[idx]) {
+        expanded_p = lerp_point(bound_p, expanded_p, expansions[idx] / displacement);
       }
       bound[idx].x = expanded_p.x();
       bound[idx].y = expanded_p.y();
     }
   }
 
-  // remove any self intersection by skipping the points inside of the loop
-  std::vector<Point> no_loop_bound = {bound.front()};
-  for (auto idx = 1LU; idx < bound.size(); ++idx) {
-    bool is_intersecting = false;
-    for (auto succ_idx = idx + 1; succ_idx < bound.size(); ++succ_idx) {
-      const auto intersection =
-        autoware_utils::intersect(bound[idx - 1], bound[idx], bound[succ_idx - 1], bound[succ_idx]);
-      if (
-        intersection && autoware_utils::calc_distance2d(*intersection, bound[idx - 1]) > 1e-3 &&
-        autoware_utils::calc_distance2d(*intersection, bound[idx]) > 1e-3) {
-        idx = succ_idx;
-        is_intersecting = true;
+  // Remove loops at the actual crossing, not by a shortcut between remote vertices.
+  std::vector<Point> no_loop_bound;
+  for (const auto & point : bound) {
+    bool clipped = false;
+    if (no_loop_bound.size() >= 3) {
+      for (size_t i = 0; i + 2 < no_loop_bound.size(); ++i) {
+        const auto crossing = autoware_utils::intersect(
+          no_loop_bound[i], no_loop_bound[i + 1], no_loop_bound.back(), point);
+        if (crossing) {
+          no_loop_bound.resize(i + 1);
+          no_loop_bound.push_back(*crossing);
+          clipped = true;
+          break;
+        }
       }
     }
-    if (!is_intersecting) no_loop_bound.push_back(bound[idx]);
+    if (!clipped || autoware_utils::calc_distance2d(no_loop_bound.back(), point) > 1e-6) {
+      no_loop_bound.push_back(point);
+    }
   }
   bound = no_loop_bound;
+}
+
+void preserve_lane_envelope(
+  std::vector<Point> & expanded, const std::vector<Point> & original,
+  const std::vector<Pose> & path_poses)
+{
+  if (original.size() < 2 || expanded.size() < 2 || path_poses.size() < 2) return;
+  // Outward vertex offsets alone do not imply an outward polyline: a chord
+  // across a concave corner (or removed loop) can cut through the original lane.
+  // Union each half corridor with its original area, preserving the centre path.
+  const auto polygon = [&](const std::vector<Point> & bound) {
+    Polygon2d result;
+    for (const auto & p : bound) result.outer().push_back(convert_point(p));
+    for (auto it = path_poses.rbegin(); it != path_poses.rend(); ++it) {
+      result.outer().push_back(convert_point(it->position));
+    }
+    boost::geometry::correct(result);
+    return result;
+  };
+  const auto before = polygon(original);
+  const auto after = polygon(expanded);
+  if (!boost::geometry::is_valid(before)) return;
+  if (!boost::geometry::is_valid(after)) {
+    expanded = original;
+    return;
+  }
+  if (boost::geometry::covered_by(before, after)) return;
+  std::vector<Polygon2d> merged;
+  boost::geometry::union_(before, after, merged);
+  const auto valid_union = [&]() {
+    return merged.size() == 1 && merged.front().inners().empty() &&
+           boost::geometry::is_valid(merged.front());
+  };
+  if (!valid_union()) {
+    // Both inputs share the centre path and its goal endpoint. Double-precision
+    // overlay can create a tiny crossing at that shared endpoint, even when
+    // both input polygons are valid. Retry the same union with wider arithmetic;
+    // keep the original validity checks after conversion to published doubles.
+    using PrecisePolygon = boost::geometry::model::polygon<InitializedLongDoublePoint>;
+    const auto precise = [](const Polygon2d & input) {
+      PrecisePolygon output;
+      for (const auto & point : input.outer()) {
+        output.outer().emplace_back(point.x(), point.y());
+      }
+      return output;
+    };
+    std::vector<PrecisePolygon> precise_merged;
+    boost::geometry::union_(precise(before), precise(after), precise_merged);
+    if (precise_merged.size() == 1 && precise_merged.front().inners().empty()) {
+      // Overlay can emit two centre-path endpoint vertices that differ only
+      // below the resolution of the published double coordinates. Canonicalize
+      // to those exact output coordinates and remove only exact consecutive
+      // duplicates. Validate both the canonical precise polygon and the final
+      // double polygon; never discard validity checks or fill excluded holes.
+      PrecisePolygon canonical;
+      Polygon2d result;
+      for (const auto & point : precise_merged.front().outer()) {
+        const double x = static_cast<double>(point.x);
+        const double y = static_cast<double>(point.y);
+        if (!result.outer().empty() && result.outer().back().x() == x &&
+            result.outer().back().y() == y) continue;
+        result.outer().emplace_back(x, y);
+        canonical.outer().emplace_back(x, y);
+      }
+      if (boost::geometry::is_valid(canonical) && boost::geometry::is_valid(result)) {
+        merged = {std::move(result)};
+      }
+    }
+  }
+  if (!valid_union()) {
+    expanded = original;
+    return;
+  }
+  const auto & ring = merged.front().outer();
+  const auto n = ring.size() - 1;
+  const auto closest = [&](const Point & p) {
+    size_t best = 0;
+    for (size_t i = 1; i < n; ++i) {
+      if (boost::geometry::distance(ring[i], convert_point(p)) <
+          boost::geometry::distance(ring[best], convert_point(p))) best = i;
+    }
+    return best;
+  };
+  const auto start = closest(path_poses.front().position);
+  const auto finish = closest(path_poses.back().position);
+  if (start == finish) {
+    expanded = original;
+    return;
+  }
+  LineString2d path;
+  for (const auto & pose : path_poses) path.push_back(convert_point(pose.position));
+  std::vector<Point> candidates[2];
+  double scores[2] = {0.0, 0.0};
+  for (size_t direction = 0; direction < 2; ++direction) {
+    for (auto i = (start + (direction == 0 ? 1 : n - 1)) % n;
+         i != finish; i = (i + (direction == 0 ? 1 : n - 1)) % n) {
+      const auto lateral_distance = project_bound_on_path(ring[i], path).distance;
+      // Overlay arithmetic can leave two almost identical centre-path endpoint
+      // vertices. Never let either become a lateral boundary closing the goal.
+      if (lateral_distance < 1e-5) continue;
+      Point p;
+      p.x = ring[i].x(); p.y = ring[i].y();
+      // Keep the elevation of the nearest original boundary point.
+      const auto nearest = std::min_element(original.begin(), original.end(),
+        [&](const auto & a, const auto & b) {
+          return autoware_utils::calc_distance2d(a, p) <
+                 autoware_utils::calc_distance2d(b, p);
+        });
+      p.z = nearest->z;
+      if (candidates[direction].empty() ||
+          autoware_utils::calc_distance2d(candidates[direction].back(), p) > 1e-5) {
+        candidates[direction].push_back(p);
+        scores[direction] += lateral_distance;
+      }
+    }
+  }
+  const auto & outer = candidates[scores[0] > scores[1] ? 0 : 1];
+  if (outer.size() >= 2) expanded = outer;
 }
 
 std::vector<double> calculate_smoothed_curvatures(
@@ -464,6 +698,9 @@ void expand_drivable_area(
   stop_watch.tic("overall");
   stop_watch.tic("preprocessing");
   const auto & params = planner_data->drivable_area_expansion_parameters;
+  std::vector<Pose> full_path_poses;
+  full_path_poses.reserve(path.points.size());
+  for (const auto & point : path.points) full_path_poses.push_back(point.point.pose);
   const auto & route_handler = *planner_data->route_handler;
   const auto uncrossable_segments = extract_uncrossable_segments(
     *route_handler.getLaneletMapPtr(), planner_data->self_odometry->pose.pose.position, params);
@@ -478,6 +715,7 @@ void expand_drivable_area(
   const auto uncrossable_polygons = create_object_footprints(
     *planner_data->dynamic_object, params, planner_data->self_odometry->pose.pose, path_poses);
   add_bound_points(path.left_bound, path.right_bound, path_poses, params.min_bound_interval);
+  const auto unexpanded_path = path;
 
   stop_watch.tic("curvatures_expansion");
   // Only add curvatures for the new points. Curvatures of reused path points are not updated.
@@ -493,6 +731,8 @@ void expand_drivable_area(
     std::cerr << "[drivable_area_expansion] could not calculate path curvatures\n";
     curvatures.resize(path_poses.size(), 0.0);
   }
+  const auto left_before_verified_margin = path.left_bound;
+  const auto right_before_verified_margin = path.right_bound;
   apply_verified_straight_margins(
     path.left_bound, *route_handler.getLaneletMapPtr(), uncrossable_polygons, path_poses);
   apply_verified_straight_margins(
@@ -502,10 +742,23 @@ void expand_drivable_area(
   const auto curvature_expansion_ms = stop_watch.toc("curvatures_expansion");
 
   stop_watch.tic("max_dist");
-  const auto max_left_expansions = calculate_maximum_distance(
-    path.left_bound, uncrossable_segments, uncrossable_polygons, params, LEFT, path_poses);
-  const auto max_right_expansions = calculate_maximum_distance(
-    path.right_bound, uncrossable_segments, uncrossable_polygons, params, RIGHT, path_poses);
+  auto max_left_expansions = calculate_maximum_distance(
+    path.left_bound, uncrossable_segments, uncrossable_polygons, params, LEFT, full_path_poses);
+  auto max_right_expansions = calculate_maximum_distance(
+    path.right_bound, uncrossable_segments, uncrossable_polygons, params, RIGHT, full_path_poses);
+  // The verified pavement margin has already consumed all proven space beyond
+  // that map edge. The original edge is now behind the bound and no longer found
+  // by the outward-only search; do not add a second unverified expansion there.
+  for (size_t i = 0; i < path.left_bound.size(); ++i) {
+    if (autoware_utils::calc_distance2d(path.left_bound[i], left_before_verified_margin[i]) > 1e-6) {
+      max_left_expansions[i] = 0.0;
+    }
+  }
+  for (size_t i = 0; i < path.right_bound.size(); ++i) {
+    if (autoware_utils::calc_distance2d(path.right_bound[i], right_before_verified_margin[i]) > 1e-6) {
+      max_right_expansions[i] = 0.0;
+    }
+  }
   const auto max_dist_ms = stop_watch.toc("max_dist");
 
   calculate_expansion_distances(expansion, max_left_expansions, max_right_expansions);
@@ -513,8 +766,12 @@ void expand_drivable_area(
   apply_arc_length_range_smoothing(expansion, path.right_bound, params.arc_length_range, RIGHT);
 
   stop_watch.tic("smooth");
-  apply_bound_change_rate_limit(expansion.left_distances, path.left_bound, params.max_bound_rate);
-  apply_bound_change_rate_limit(expansion.right_distances, path.right_bound, params.max_bound_rate);
+  smooth_expansion_with_limits(
+    expansion.left_distances, path.left_bound, full_path_poses, max_left_expansions,
+    params.max_bound_rate, std::max(0.0, params.extra_width) / 2.0);
+  smooth_expansion_with_limits(
+    expansion.right_distances, path.right_bound, full_path_poses, max_right_expansions,
+    params.max_bound_rate, std::max(0.0, params.extra_width) / 2.0);
   const auto smooth_ms = stop_watch.toc("smooth");
   // reapply expansion limits that may have been broken by the previous smoothing
   for (auto i = 0LU; i < expansion.left_distances.size(); ++i)
@@ -523,8 +780,89 @@ void expand_drivable_area(
     expansion.right_distances[i] = std::min(expansion.right_distances[i], max_right_expansions[i]);
 
   stop_watch.tic("expand");
-  expand_bound(path.left_bound, path_poses, expansion.left_distances);
-  expand_bound(path.right_bound, path_poses, expansion.right_distances);
+  expand_bound(path.left_bound, full_path_poses, expansion.left_distances);
+  expand_bound(path.right_bound, full_path_poses, expansion.right_distances);
+  preserve_lane_envelope(path.left_bound, left_before_verified_margin, full_path_poses);
+  preserve_lane_envelope(path.right_bound, right_before_verified_margin, full_path_poses);
+  if (!uncrossable_polygons.empty()) {
+    // Compute the road-only ceiling independently; it is never published by
+    // itself. Object predictions are subtracted from every proposed addition.
+    // This repairs a tapered dynamic cap cutting into a collision-free reference
+    // footprint after a crossing vehicle has passed behind the bus.
+    auto road_path = unexpanded_path;
+    apply_verified_straight_margins(
+      road_path.left_bound, *route_handler.getLaneletMapPtr(), {}, path_poses);
+    apply_verified_straight_margins(
+      road_path.right_bound, *route_handler.getLaneletMapPtr(), {}, path_poses);
+    auto road_expansion = calculate_expansion(
+      path_poses, road_path.left_bound, road_path.right_bound, curvatures, params);
+    auto road_left_limits = calculate_maximum_distance(
+      road_path.left_bound, uncrossable_segments, {}, params, LEFT, full_path_poses);
+    auto road_right_limits = calculate_maximum_distance(
+      road_path.right_bound, uncrossable_segments, {}, params, RIGHT, full_path_poses);
+    for (size_t i = 0; i < road_path.left_bound.size(); ++i) {
+      if (autoware_utils::calc_distance2d(
+            road_path.left_bound[i], unexpanded_path.left_bound[i]) > 1e-6) road_left_limits[i] = 0.0;
+    }
+    for (size_t i = 0; i < road_path.right_bound.size(); ++i) {
+      if (autoware_utils::calc_distance2d(
+            road_path.right_bound[i], unexpanded_path.right_bound[i]) > 1e-6) road_right_limits[i] = 0.0;
+    }
+    calculate_expansion_distances(road_expansion, road_left_limits, road_right_limits);
+    apply_arc_length_range_smoothing(road_expansion, road_path.left_bound, params.arc_length_range, LEFT);
+    apply_arc_length_range_smoothing(road_expansion, road_path.right_bound, params.arc_length_range, RIGHT);
+    smooth_expansion_with_limits(
+      road_expansion.left_distances, road_path.left_bound, full_path_poses,
+      road_left_limits, params.max_bound_rate, std::max(0.0, params.extra_width) / 2.0);
+    smooth_expansion_with_limits(
+      road_expansion.right_distances, road_path.right_bound, full_path_poses,
+      road_right_limits, params.max_bound_rate, std::max(0.0, params.extra_width) / 2.0);
+    expand_bound(road_path.left_bound, full_path_poses, road_expansion.left_distances);
+    expand_bound(road_path.right_bound, full_path_poses, road_expansion.right_distances);
+    preserve_lane_envelope(road_path.left_bound, unexpanded_path.left_bound, full_path_poses);
+    preserve_lane_envelope(road_path.right_bound, unexpanded_path.right_bound, full_path_poses);
+
+    const auto & vehicle = params.vehicle_info;
+    const double front = vehicle.wheel_base_m + vehicle.front_overhang_m +
+      params.extra_front_overhang + params.extra_wheelbase;
+    const double rear = -vehicle.rear_overhang_m;
+    const double left = vehicle.wheel_tread_m / 2.0 + vehicle.left_overhang_m +
+      std::max(0.0, params.extra_width) / 2.0;
+    const double right = -vehicle.wheel_tread_m / 2.0 - vehicle.right_overhang_m -
+      std::max(0.0, params.extra_width) / 2.0;
+    Polygon2d reference_body;
+    reference_body.outer() = {{front,left},{front,right},{rear,right},{rear,left},{front,left}};
+    LineString2d centre;
+    for (const auto & pose : full_path_poses) centre.push_back(convert_point(pose.position));
+    const double ego_arc = point_to_linestring_projection(
+      convert_point(planner_data->self_odometry->pose.pose.position), centre).arc_length;
+    // Bound the geometric workload to nearby reference poses. Selection uses ego
+    // progress, but footprint position/orientation always comes from the reference
+    // path: this does not fit the corridor to tracking error or an off-road ego.
+    MultiPolygon2d reference_footprints;
+    double arc = 0.0;
+    const double length = vehicle.vehicle_length_m;
+    for (size_t i = 0; i < full_path_poses.size(); ++i) {
+      if (i > 0) arc += autoware_utils::calc_distance2d(full_path_poses[i-1], full_path_poses[i]);
+      if (arc >= ego_arc-length && arc <= ego_arc+2.0*length) {
+        reference_footprints.push_back(create_footprint(full_path_poses[i], reference_body));
+      }
+    }
+    const auto before_left = path.left_bound, before_right = path.right_bound;
+    preserve_free_reference_envelope(
+      path.left_bound, road_path.left_bound, full_path_poses, reference_footprints, uncrossable_polygons);
+    preserve_free_reference_envelope(
+      path.right_bound, road_path.right_bound, full_path_poses, reference_footprints, uncrossable_polygons);
+    Polygon2d whole;
+    for (const auto & p : path.left_bound) whole.outer().push_back(convert_point(p));
+    for (auto it = path.right_bound.rbegin(); it != path.right_bound.rend(); ++it) {
+      whole.outer().push_back(convert_point(*it));
+    }
+    boost::geometry::correct(whole);
+    if (!boost::geometry::is_valid(whole)) {
+      path.left_bound = before_left; path.right_bound = before_right;
+    }
+  }
   const auto expand_ms = stop_watch.toc("expand");
 
   const auto total_ms = stop_watch.toc("overall");

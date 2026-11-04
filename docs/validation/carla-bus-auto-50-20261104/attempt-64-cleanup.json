@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-04T11:40:15.327428+00:00",
+  "frame": 864885,
+  "vehicles": [
+    {
+      "id": 679,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle"
+    }
+  ],
+  "walkers": 0,
+  "ego": {
+    "id": 679,
+    "speed_mps": 6.389618963131866e-07,
+    "brake": 1.0,
+    "hand_brake": true,
+    "throttle": 0.0,
+    "gear": 0
+  },
+  "signals": {
+    "count": 54,
+    "green_seconds": [
+      10.0
+    ],
+    "yellow_seconds": [
+      3.0
+    ],
+    "red_seconds": [
+      2.0
+    ],
+    "frozen_count": 0
+  },
+  "cleanup_verified": true
+}

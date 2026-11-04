@@ -29,7 +29,7 @@ namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 /// @param [in] params parameters used to create the footprint
 /// @param [in] hysteresis [m] extra lateral distance to add to the footprints
 /// @return forward footprint of the obstacle
-autoware_utils::MultiPolygon2d make_forward_footprints(
+ObjectFootprintPredictions make_forward_footprints(
   const std::vector<autoware_perception_msgs::msg::PredictedObject> & obstacles,
   const PlannerParam & params, const double hysteresis);
 /// @brief create the footprint of the given obstacle and its projection over a fixed time horizon

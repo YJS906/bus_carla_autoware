@@ -26,12 +26,15 @@ def generate():
     wheel_names=['Wheel_Front_Left','Wheel_Front_Right','Wheel_Rear_Left','Wheel_Rear_Right']
     min_y=min(centre[1]-extent[1],*[p[1]-radii[n] for p,n in zip(ws,wheel_names)])
     max_y=max(centre[1]+extent[1],*[p[1]+radii[n] for p,n in zip(ws,wheel_names)])
+    inner_max=math.radians(max(w['max_steer_angle_deg'] for w in d['wheels']))
+    centre_max=math.atan(math.tan(inner_max)/
+        (1+tread/(2*(front[0]-rear[0]))*math.tan(inner_max)))
     profile=dict(wheel_radius=.63,wheel_width=.30,wheel_base=float(front[0]-rear[0]),
         wheel_tread=float(tread),front_overhang=float(centre[0]+extent[0]-front[0]),
         rear_overhang=float(rear[0]-centre[0]+extent[0]),
         left_overhang=float(-min_y+rear[1]-tread/2),
         right_overhang=float(max_y-rear[1]-tread/2),vehicle_height=float(2*extent[2]),
-        max_steer_angle=math.radians(max(w['max_steer_angle_deg'] for w in d['wheels'])))
+        max_steer_angle=centre_max)
     (out/'vehicle_info.param.yaml').write_text(
         '# CARLA 0.9.16 Fuso Rosa, measured 2026-10-22. Rear axle ground base_link.\n'
         '# wheel_width is descriptive (not exposed by CARLA); envelope dimensions are measured.\n'

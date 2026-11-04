@@ -177,7 +177,8 @@ TEST(FootprintTest, FollowingPredictionDoesNotEraseEgoCorridor)
       createPose(-4., 0., 0., 0., 0., 0.),  // safety envelope overlaps ego rear
       createPose(10., 0., 0., 0., 0., 0.)}) {  // lead vehicle
     objects.objects.front().kinematics.initial_pose_with_covariance.pose = pose;
-    EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 3U);
+    EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(),
+      pose == prediction.path.back() ? 2U : 3U);
   }
   // A parallel adjacent follower must not rewrite the historical corridor either.
   objects.objects.front().kinematics.initial_pose_with_covariance.pose =
@@ -218,11 +219,59 @@ TEST(FootprintTest, RoadGeometryKeepsCurrentAndNearTermCrossingPredictions)
   prediction.time_step.sec = 1;
   for (int i = 0; i < 7; ++i) prediction.path.push_back(createPose(10., i, 0., 0., 0., 1.57));
   object.kinematics.predicted_paths = {prediction}; objects.objects = {object};
-  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 5U);
+  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 4U);
   EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 7U);
   objects.objects.front().classification.front().label = classification.PEDESTRIAN;
-  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 8U);
+  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 7U);
   objects.objects.front().classification.front().label = classification.CAR;
   objects.objects.front().kinematics.predicted_paths.front().time_step.sec = 0;
-  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 8U);
+  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 7U);
+}
+
+TEST(FootprintTest, DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  DrivableAreaExpansionParameters params;
+  params.object_exclusion.exclude_dynamic = true;
+  params.object_exclusion.front_offset = 0.75;
+  params.object_exclusion.rear_offset = 0.75;
+  params.object_exclusion.left_offset = 0.75;
+  params.object_exclusion.right_offset = 0.75;
+  autoware_perception_msgs::msg::PredictedObjects objects;
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0; object.shape.dimensions.y = 2.0;
+  const auto pose = createPose(10., 0., 0., 0., 0., 0.);
+  const auto close_pose = createPose(10. + 1e-8, 0., 0., 0., 0., 0.);
+  const auto turn_pose = createPose(10., 0., 0., 0., 0., 0.1);
+  object.kinematics.initial_pose_with_covariance.pose = pose;
+  autoware_perception_msgs::msg::PredictedPath prediction;
+  prediction.path = {pose, pose, close_pose, turn_pose, turn_pose};
+  object.kinematics.predicted_paths = {prediction, prediction, prediction};
+  objects.objects = {object};
+  const auto footprints = create_object_footprints(objects, params);
+  ASSERT_EQ(footprints.size(), 3U);
+  // Compare the exact protected corners to an independent no-duplicates input.
+  object.kinematics.predicted_paths.front().path = {pose, close_pose, turn_pose};
+  object.kinematics.predicted_paths.resize(1);
+  autoware_perception_msgs::msg::PredictedObjects unique;
+  unique.objects = {object};
+  const auto expected = create_object_footprints(unique, params);
+  ASSERT_EQ(footprints.size(), expected.size());
+  for (size_t i = 0; i < footprints.size(); ++i) {
+    ASSERT_EQ(footprints[i].outer().size(), expected[i].outer().size());
+    for (size_t j = 0; j < footprints[i].outer().size(); ++j) {
+      EXPECT_DOUBLE_EQ(footprints[i].outer()[j].x(), expected[i].outer()[j].x());
+      EXPECT_DOUBLE_EQ(footprints[i].outer()[j].y(), expected[i].outer()[j].y());
+    }
+  }
+  EXPECT_DOUBLE_EQ(footprints.front().outer().front().x(), 12.75);
+  EXPECT_DOUBLE_EQ(footprints.front().outer().front().y(), 1.75);
+  // A second object at the same pose keeps its own larger physical envelope.
+  object.shape.dimensions.y = 4.0;
+  objects.objects.push_back(object);
+  const auto different_objects = create_object_footprints(objects, params);
+  ASSERT_EQ(different_objects.size(), 6U);
+  EXPECT_DOUBLE_EQ(different_objects[3].outer().front().y(), 2.75);
+  EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.size(), 3U);
+  EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 5U);
 }

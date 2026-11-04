@@ -21,6 +21,7 @@ from autoware_planning_msgs.srv import SetPreferredPrimitive
 from std_msgs.msg import Header
 from visualization_msgs.msg import MarkerArray
 from tier4_planning_msgs.msg import RerouteAvailability
+from tier4_rtc_msgs.msg import CooperateStatusArray
 from autoware_system_msgs.msg import HazardStatusStamped
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ChangeOperationMode, ClearRoute, SetRoutePoints
@@ -28,7 +29,7 @@ from autoware_internal_planning_msgs.msg import PlanningFactorArray, VelocityLim
 from rosidl_runtime_py.convert import message_to_ordereddict
 
 from carla_bus_control_validation import BusValidation
-from carla_closed_loop_validation import speed, xyz
+from carla_closed_loop_validation import speed, xyz, DeferredRosMessage, perceived_object_count
 from carla_bus_signal_audit import SignalAudit
 from carla_bus_ring_policy import RingPolicy
 from carla_bus_route_policy import CentralUrbanMergePolicy, station_exit_preferences
@@ -39,6 +40,7 @@ class BusLap(BusValidation):
     def __init__(self, args):
         super().__init__(args)
         self.course_traffic = None
+        self.traffic_sampling_enabled = False
         self.course = json.loads(args.route.read_text())
         anchors = self.course['anchors']
         self.start_index = next((i for i, a in enumerate(anchors) if a['id'] == args.start_anchor), None)
@@ -54,6 +56,7 @@ class BusLap(BusValidation):
             '/planning/planning_factors/path_optimizer', self.optimizer_factor, self.stream))
         self.diagnostic_paths = {}
         self.latest_optimizer_factor = None
+        self.latest_hazard_status = None
         self.last_hazard_key = None
         self.result['hazard_events'] = []
         self.subs.append(self.create_subscription(HazardStatusStamped,
@@ -61,6 +64,7 @@ class BusLap(BusValidation):
         for topic, message_type in (
             ('/planning/scenario_planning/lane_driving/behavior_planning/path', PlanningPath),
             ('/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/mpt_traj', Trajectory),
+            ('/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path', PlanningPath),
         ):
             self.subs.append(self.create_subscription(message_type, topic,
                 lambda message, key=topic: self.diagnostic_paths.update({key: message}), self.stream))
@@ -71,7 +75,14 @@ class BusLap(BusValidation):
         for module in ('lane_change_left','lane_change_right'):
             topic='/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/'+module
             self.subs.append(self.create_subscription(MarkerArray,topic,
-                lambda message,key=topic:self.diagnostic_paths.update({key:message}),self.stream))
+                lambda data,key=topic:self.diagnostic_paths.update(
+                    {key:DeferredRosMessage(data, MarkerArray)}),self.stream,raw=True))
+            for topic, message_type in (
+                ('/planning/path_candidate/'+module, PlanningPath),
+                ('/planning/cooperate_status/'+module, CooperateStatusArray),
+            ):
+                self.subs.append(self.create_subscription(message_type, topic,
+                    lambda message,key=topic:self.diagnostic_paths.update({key:message}),self.stream))
         self.reset_optimizer_pub = self.create_publisher(Header, '/planning/path_optimizer/reset_previous', 1)
         self.preferred_client = self.create_client(SetPreferredPrimitive,
             '/planning/mission_planning/mission_planner/set_preferred_primitive')
@@ -108,6 +119,8 @@ class BusLap(BusValidation):
         super().spin(seconds)
         if getattr(self.args, "interrupted", False):
             raise RuntimeError("Lap interrupted")
+        if getattr(self, 'traffic_sampling_enabled', False):
+            self.course_traffic.sample()
 
     def prefer_station_lanes(self, anchors):
         route = self.last['route']
@@ -210,7 +223,9 @@ class BusLap(BusValidation):
 
     def request_ring_lane(self, lane, initial=False):
         route = self.last['route']
-        anchor_id = {-1:'R05', -2:'R02', -3:'R03'}[lane]
+        if lane != -1:
+            raise ValueError('The ring route is restricted to the inner first lane')
+        anchor_id = 'R05'
         lanelet_id = next(a['lanelet_id'] for a in self.course['anchors'] if a['id']==anchor_id)
         request = SetPreferredPrimitive.Request()
         request.uuid = route.uuid
@@ -246,8 +261,15 @@ class BusLap(BusValidation):
         yaw = math.atan2(math.sin(yaw),math.cos(yaw))
         if wp.road_id == 37:
             stage_before = self.ring_policy.stage
-            target = self.ring_policy.observe(wp.s,wp.lane_id,offset,yaw,
-                                              self.get_clock().now().nanoseconds/1e9)
+            try:
+                target = self.ring_policy.observe(wp.s,wp.lane_id,offset,yaw,
+                                                  self.get_clock().now().nanoseconds/1e9)
+            except RuntimeError as error:
+                self.event('ring_guard_failure', reason=str(error), native_s=wp.s,
+                           road=wp.road_id, lane=wp.lane_id, center_offset_m=offset,
+                           heading_error_rad=yaw, rear_xyz=[rear.x, rear.y, rear.z],
+                           speed_mps=speed(self.ego))
+                raise
             if (target is not None and self.can_request_reroute() and
                     time.monotonic() >= self.ring_request_attempt):
                 self.ring_request_attempt = time.monotonic()+2.
@@ -292,6 +314,7 @@ class BusLap(BusValidation):
             self.event('course_speed_cap', cap_kmh=cap, reason=reason)
 
     def hazard_status(self, message):
+        self.latest_hazard_status = message
         if not self.case_running: return
         status = message.status
         # Safe diagnostic faults do not trigger MRM; keep this log focused on
@@ -317,6 +340,8 @@ class BusLap(BusValidation):
 
     def optimizer_factor(self, message):
         self.latest_optimizer_factor = message
+        self.latest_factors['path_optimizer'] = message
+        self.factor_received['path_optimizer'] = time.monotonic()
         if self.case_running and message.factors:
             self.result['planning_factors']['path_optimizer'] = message_to_ordereddict(message)
 
@@ -368,6 +393,12 @@ class BusLap(BusValidation):
         self.spin(.5)
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
+        if getattr(self.args, 'with_traffic', False):
+            self.course_traffic = CourseTraffic(self)
+            self.course_traffic.spawn()
+            self.traffic_sampling_enabled = True
+            self.until(lambda: 'objects' in self.last and perceived_object_count(self.last['objects'])>0,
+                       15, 'traffic visible to Autoware')
 
     def submit(self, anchors):
         request = SetRoutePoints.Request()
@@ -383,11 +414,7 @@ class BusLap(BusValidation):
         self.ring_policy = None
         if any(a['id']=='R02' for a in anchors) or self.args.start_anchor in ('R02','R03','R04'):
             self.ring_policy = RingPolicy()
-            if self.args.start_anchor in ('R03','R04'):
-                self.ring_policy.stage = 'outer_cruise'
-                self.request_ring_lane(-3, initial=True)
-            else:
-                self.request_ring_lane(-2, initial=True)
+            self.request_ring_lane(-1, initial=True)
         self.result['legs'].append(message_to_ordereddict(self.last['route']))
         self.until(lambda: self.received.get('trajectory', 0)>requested and
                    len(self.last['trajectory'].points)>2, 30, 'fresh trajectory')
@@ -400,6 +427,39 @@ class BusLap(BusValidation):
                    10, 'speed cap applied')
         if self.args.preflight:
             return
+        self.start_autonomous()
+
+    def start_autonomous(self):
+        if getattr(self.args, 'random_bell_seed', None) is not None:
+            # A single available sample can precede the trajectory-rate monitor's
+            # warm-up. Keep a validation departure stopped until planning has
+            # sustained headroom above its unchanged 5 Hz warning threshold.
+            started = time.monotonic()
+            stable_since = None
+            minimum_wait = 10. if not getattr(self, 'departure_checked', False) else 2.
+            while time.monotonic() - started < 45.:
+                self.spin(.05)
+                now = time.monotonic()
+                received = self.received.get('trajectory', 0.)
+                # Count every callback, including several processed in one spin.
+                # Polling only the latest receipt aliases a healthy stream when
+                # traffic sampling makes the outer loop slower than its rate.
+                arrivals = [t for t in self.trajectory_arrivals
+                            if t >= started and now-t <= 2.]
+                span = arrivals[-1]-arrivals[0] if len(arrivals)>1 else 0.
+                hz = (len(arrivals)-1)/span if span>0 else 0.
+                ready = (span>=1.5 and hz>=6. and now-received<.3 and
+                         now-self.actuation_received<1. and
+                         self.last['mode'].is_autonomous_mode_available)
+                stable_since = (stable_since or now) if ready else None
+                if stable_since and now-stable_since>=2. and now-started>=minimum_wait:
+                    self.event('departure_readiness', waited_wall_s=now-started,
+                               trajectory_rate_wall_hz=hz, stable_wall_s=now-stable_since)
+                    self.departure_checked = True
+                    break
+            else:
+                self.event('departure_readiness_failed', trajectory_rate_wall_hz=hz)
+                raise RuntimeError('Planning did not sustain departure readiness; inspect rates and diagnostics')
         self.until(lambda: self.last['mode'].is_autonomous_mode_available, 30, 'AUTO available')
         self.until(lambda: time.monotonic()-self.actuation_received<1, 10, 'actuation')
         if not self.last['mode'].is_autoware_control_enabled:
@@ -428,7 +488,6 @@ class BusLap(BusValidation):
         while time.monotonic()-started < self.args.duration:
             self.spin(.1)
             if self.course_traffic:
-                self.course_traffic.sample()
                 if time.monotonic()-self.received.get('objects', 0)>1:
                     raise RuntimeError('Stale object input during traffic test')
             if self.carla.get_world().id != self.world_id:
@@ -524,11 +583,6 @@ class BusLap(BusValidation):
 
     def run(self):
         self.initialise()
-        if self.args.with_traffic:
-            self.course_traffic = CourseTraffic(self)
-            self.course_traffic.spawn()
-            self.until(lambda: 'objects' in self.last and len(self.last['objects'].objects)>0,
-                       15, 'traffic visible to Autoware')
         remaining = self.course['anchors'][self.start_index+1:]
         if self.args.end_anchor:
             end = next((i for i,a in enumerate(remaining) if a['id']==self.args.end_anchor),None)
@@ -556,6 +610,8 @@ class BusLap(BusValidation):
                            total_distance_m=total_distance)
 
     def cleanup(self):
+        # Stop traffic checks before cleanup spins, even after a traffic fault.
+        self.traffic_sampling_enabled = False
         # Keep collision evidence and remove our sensor even if ROS cleanup fails.
         try:
             super().cleanup()

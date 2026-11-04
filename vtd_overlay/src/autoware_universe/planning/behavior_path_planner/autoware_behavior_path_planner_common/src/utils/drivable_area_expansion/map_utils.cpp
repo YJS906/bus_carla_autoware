@@ -33,7 +33,7 @@ SegmentRtree extract_uncrossable_segments(
   const lanelet::LaneletMap & lanelet_map, const Point & ego_point,
   const DrivableAreaExpansionParameters & params)
 {
-  SegmentRtree uncrossable_segments_in_range;
+  std::vector<Segment2d> uncrossable_segments_in_range;
   LineString2d line;
   const auto ego_p = Point2d{ego_point.x, ego_point.y};
   const auto linestrings = [&]() {
@@ -57,12 +57,14 @@ SegmentRtree extract_uncrossable_segments(
         if (
           params.max_path_arc_length <= 0.0 ||
           boost::geometry::distance(segment, ego_p) < params.max_path_arc_length) {
-          uncrossable_segments_in_range.insert(segment);
+          uncrossable_segments_in_range.push_back(segment);
         }
       }
     }
   }
-  return uncrossable_segments_in_range;
+  // Bulk construction retains every protected segment and avoids repeated
+  // R*-tree reinsertion work on each planning cycle.
+  return SegmentRtree(uncrossable_segments_in_range.begin(), uncrossable_segments_in_range.end());
 }
 
 bool has_types(
@@ -78,7 +80,7 @@ bool has_types(
 
 void apply_verified_straight_margins(
   std::vector<Point> & bound, const lanelet::LaneletMap & map,
-  const std::vector<Polygon2d> & objects, const std::vector<Pose> & path_poses)
+  const std::vector<Polygon2d> & objects, const std::vector<Pose> & /* path_poses */)
 {
   if (bound.empty()) return;
   double min_x = bound.front().x, max_x = min_x;
@@ -90,62 +92,50 @@ void apply_verified_straight_margins(
   const auto lines = map.lineStringLayer.search(lanelet::BoundingBox2d{
     lanelet::BasicPoint2d{min_x - 1.0, min_y - 1.0},
     lanelet::BasicPoint2d{max_x + 1.0, max_y + 1.0}});
+  // Map metadata and segment geometry are independent of the boundary point.
+  // Resolve them once, retaining the original line/segment order and all proof
+  // conditions. Most nearby map lines do not carry a verified roadside margin.
+  struct VerifiedSegment
+  {
+    double ax, ay, az, bz, dx, dy, length, sign, ma, mb;
+  };
+  std::vector<VerifiedSegment> verified;
+  for (const auto & ls : lines) {
+    const auto source = ls.attributeOr("bus:margin_source", std::string{});
+    // Pavement is not permission to occupy an opposing lane. Only proven
+    // roadside shoulders qualify; painted dividers remain excluded.
+    if ((source != "carla_paved_straight_v1" && source != "carla_paved_straight_v2") ||
+        ls.attributeOr("type", std::string{}) != "road_border") continue;
+    const double sign = ls.attributeOr("bus:outward_sign", 0.0);
+    if (std::abs(sign) != 1.0) continue;
+    const auto key = "bus:margin:" + std::to_string(ls.id());
+    for (size_t i = 1; i < ls.size(); ++i) {
+      const auto & a = ls[i - 1]; const auto & b = ls[i];
+      const double dx = b.x() - a.x(), dy = b.y() - a.y();
+      const double length = std::hypot(dx, dy);
+      if (length < 1e-6) continue;
+      const double ma = a.attributeOr(key, 0.0), mb = b.attributeOr(key, 0.0);
+      if (ma <= 0.0 || mb <= 0.0 || ma > 0.65 || mb > 0.65) continue;
+      verified.push_back({a.x(), a.y(), a.z(), b.z(), dx, dy, length, sign, ma, mb});
+    }
+  }
   for (auto & p : bound) {
-    // Straight-road limits, body-length context and tapering are proven in
-    // the native map metadata. Do not toggle this physical space based on a
-    // changing planned-path curvature (for example a nearby offset goal).
-    bool matched = false;
-    for (const auto & ls : lines) {
-      const auto source = ls.attributeOr("bus:margin_source", std::string{});
-      const bool painted_divider = source == "carla_paved_straight_v2" &&
-        ls.attributeOr("type", std::string{}) == "line_thin" &&
-        ls.attributeOr("subtype", std::string{}) == "solid" &&
-        ls.attributeOr("carla:bus_boundary_source", std::string{}) == "native_nonjunction_edges_v1";
-      if ((source != "carla_paved_straight_v1" && source != "carla_paved_straight_v2") ||
-          (!painted_divider && ls.attributeOr("type", std::string{}) != "road_border")) continue;
-      double sign = ls.attributeOr("bus:outward_sign", 0.0);
-      if ((!painted_divider && std::abs(sign) != 1.0) || (painted_divider && sign != 0.0)) continue;
-      const auto key = "bus:margin:" + std::to_string(ls.id());
-      for (size_t i = 1; i < ls.size(); ++i) {
-        const auto & a = ls[i - 1]; const auto & b = ls[i];
-        const double dx = b.x() - a.x(), dy = b.y() - a.y();
-        const double length = std::hypot(dx, dy);
-        if (length < 1e-6) continue;
-        const double t = ((p.x - a.x()) * dx + (p.y - a.y()) * dy) / (length * length);
-        if (t < 0.0 || t > 1.0 ||
-            std::hypot(p.x - a.x() - t * dx, p.y - a.y() - t * dy) > 0.12 ||
-            std::abs(p.z - a.z() - t * (b.z() - a.z())) > 0.1) continue;
-        // Interpolate only between verified vertices; an unverified endpoint
-        // prevents crossing a gap in the mesh proof.
-        const double ma = a.attributeOr(key, 0.0), mb = b.attributeOr(key, 0.0);
-        if (ma <= 0.0 || mb <= 0.0 || ma > 0.65 || mb > 0.65) continue;
-        if (painted_divider) {
-          if (ma > 0.5 || mb > 0.5 || path_poses.empty()) continue;
-          const auto nearest = std::min_element(path_poses.begin(), path_poses.end(),
-            [&](const auto & q, const auto & r) {
-              return std::hypot(q.position.x - p.x, q.position.y - p.y) <
-                     std::hypot(r.position.x - p.x, r.position.y - p.y);
-            });
-          const double inside = (dx * (nearest->position.y - p.y) -
-                                 dy * (nearest->position.x - p.x)) / length;
-          if (std::abs(inside) < 0.25) continue;
-          // A shared painted divider has two travel directions. Expand away
-          // from the current path, without altering either route centreline.
-          sign = inside > 0.0 ? -1.0 : 1.0;
-        }
-        const double margin = ma + t * (mb - ma);
-        Point target = p;
-        target.x -= sign * dy / length * margin;
-        target.y += sign * dx / length * margin;
-        const Segment2d swept{{p.x, p.y}, {target.x, target.y}};
-        const bool blocked = std::any_of(objects.begin(), objects.end(), [&](const auto & object) {
-          return boost::geometry::distance(swept, object) < 0.01;
-        });
-        if (!blocked) p = target;
-        matched = true;
-        break;
-      }
-      if (matched) break;
+    for (const auto & v : verified) {
+      const double t = ((p.x - v.ax) * v.dx + (p.y - v.ay) * v.dy) /
+        (v.length * v.length);
+      if (t < 0.0 || t > 1.0 ||
+          std::hypot(p.x - v.ax - t * v.dx, p.y - v.ay - t * v.dy) > 0.12 ||
+          std::abs(p.z - v.az - t * (v.bz - v.az)) > 0.1) continue;
+      const double margin = v.ma + t * (v.mb - v.ma);
+      Point target = p;
+      target.x -= v.sign * v.dy / v.length * margin;
+      target.y += v.sign * v.dx / v.length * margin;
+      const Segment2d swept{{p.x, p.y}, {target.x, target.y}};
+      const bool blocked = std::any_of(objects.begin(), objects.end(), [&](const auto & object) {
+        return boost::geometry::distance(swept, object) < 0.01;
+      });
+      if (!blocked) p = target;
+      break;
     }
   }
 }

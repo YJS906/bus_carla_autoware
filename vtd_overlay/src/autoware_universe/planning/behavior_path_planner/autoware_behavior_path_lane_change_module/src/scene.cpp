@@ -19,6 +19,7 @@
 #include "autoware/behavior_path_lane_change_module/utils/calculation.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/current_lane_follower.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/path.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/stationary_preparation.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/target_landing.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/utils.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/static_drivable_area.hpp"
@@ -238,7 +239,7 @@ void NormalLaneChange::update_transient_data(const bool is_approved)
 
   transient_data.distance_to_static_obstacle = std::numeric_limits<double>::infinity();
   if (planner_data_->dynamic_object && prev_module_output_.path.points.size() >= 2) {
-    const auto & path = prev_module_output_.path;
+    const auto path = get_preparation_reference();
     const auto ego_arc =
       calcSignedArcLength(path.points, path.points.front().point.pose.position, getEgoPosition());
     const auto collision = utils::path_safety_checker::checkStaticTrajectory(
@@ -1282,6 +1283,17 @@ void NormalLaneChange::filterOncomingObjects(PredictedObjects & objects) const
   });
 }
 
+PathWithLaneId NormalLaneChange::get_preparation_reference() const
+{
+  if (!is_activated_ && std::abs(getEgoVelocity()) <= 0.01 && getStopTime() >= 1.0) {
+    const auto path = utils::lane_change::stationary_preparation_reference(
+      prev_module_output_.path, getEgoPose(),
+      std::min(5.0, std::max(0.0, common_data_ptr_->transient_data.dist_to_terminal_start)));
+    if (path) return *path;
+  }
+  return prev_module_output_.path;
+}
+
 std::vector<LaneChangePhaseMetrics> NormalLaneChange::get_prepare_metrics() const
 {
   const auto & current_lanes = common_data_ptr_->lanes_ptr->current;
@@ -1434,6 +1446,7 @@ bool NormalLaneChange::get_lane_change_paths(LaneChangePaths & candidate_paths) 
   const auto target_objects = get_target_objects(filtered_objects_, current_lanes);
 
   const auto prepare_phase_metrics = get_prepare_metrics();
+  RCLCPP_DEBUG(logger_, "LC preparation: samples=%zu static_obstacle_distance=%.3f path_velocity=%.3f ego_velocity=%.3f", prepare_phase_metrics.size(), common_data_ptr_->transient_data.distance_to_static_obstacle, common_data_ptr_->transient_data.current_path_velocity, getEgoVelocity());
 
   const auto sorted_lane_ids = utils::lane_change::get_sorted_lane_ids(common_data_ptr_);
   if (
@@ -1472,7 +1485,7 @@ bool NormalLaneChange::get_path_using_frenet(
           continue;
         if (stop_watch_.toc(__func__) >= lane_change_parameters_->time_limit) return false;
         const auto frenet_candidates = utils::lane_change::generate_frenet_candidates(
-          common_data_ptr_, prev_module_output_.path, {metric});
+          common_data_ptr_, get_preparation_reference(), {metric});
         for (const auto & frenet_candidate : frenet_candidates) {
           if (stop_watch_.toc(__func__) >= lane_change_parameters_->time_limit) {
             return false;
@@ -1565,7 +1578,7 @@ bool NormalLaneChange::get_path_using_path_shifter(
       PathWithLaneId prepare_segment;
       try {
         if (!utils::lane_change::get_prepare_segment(
-              common_data_ptr_, prev_module_output_.path, prep_metric.length, prepare_segment,
+              common_data_ptr_, get_preparation_reference(), prep_metric.length, prepare_segment,
               prep_metric.braking_profile.has_value())) {
           debug_print("Reject: failed to get valid prepare segment!");
           continue;
@@ -1790,7 +1803,7 @@ std::optional<PathWithLaneId> NormalLaneChange::compute_terminal_lane_change_pat
   PathWithLaneId prepare_segment;
   try {
     if (!utils::lane_change::get_prepare_segment(
-          common_data_ptr_, prev_module_output_.path, dist_to_terminal_start, prepare_segment)) {
+          common_data_ptr_, get_preparation_reference(), dist_to_terminal_start, prepare_segment)) {
       RCLCPP_DEBUG(logger_, "failed to get valid prepare segment for terminal LC path");
       return std::nullopt;
     }

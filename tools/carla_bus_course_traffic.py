@@ -1,10 +1,21 @@
 """Owned, signal-obeying traffic for the bus course; the bridge owns all ticks."""
 import math
+import random
+import hashlib
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import time
 
 import carla
+import yaml
 
-from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz
-from carla_bus_following import following_speed_limit
+from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, perceived_object_count
+from carla_bus_following import (
+    FollowingSpeedRecovery, planning_footprint_local_corners, predictive_following_speed_limit)
+from carla_bus_signal_timing import SignalTimingProfile
 
 
 # (road, same-direction lane/s, opposite-direction lane/s). Native legal lanes.
@@ -23,13 +34,400 @@ class CourseTraffic:
         self.caps = {}
         self.sensors = []
         self.last_sample = -math.inf
-        self.tm = node.carla.get_trafficmanager(8000)
         self.report = dict(spawned=[], skipped=[], samples=[], encounters={}, collisions=[],
-                           following_cap_samples=0, unexpected_actor_loss=[], nonfinite_controls=[], cleanup_removed_ids=[])
+                           following_cap_samples=0, unexpected_actor_loss=[], nonfinite_controls=[], cleanup_removed_ids=[],
+                           route_refreshes=[])
         node.result['course_traffic'] = self.report
+        self.dense_candidates = None
+        self.route_points = [p for segment in getattr(node, 'course', {}).get('segments', [])
+                             for p in segment['points'][::10]]
+        self.next_route_refresh = {}
+        self.following_holds = {}
+        self.following_hold_started = {}
+        self.resume_checks = {}
+        self.resume_attempts = {}
+        self.report['following_hold_events'] = []
+        # Match the bus planner's object buffer. A narrower NPC reserve lets
+        # adjacent followers enter that buffer and lock both vehicles at rest.
+        self.following_lateral_clearance = .75
+        self.report['following_lateral_clearance_m'] = self.following_lateral_clearance
+        vehicle_info_path = Path('/opt/carla-config/vehicle_profiles/fusorosa/vehicle_info.param.yaml')
+        vehicle_info_text = vehicle_info_path.read_text()
+        vehicle_info = yaml.safe_load(vehicle_info_text)['/**']['ros__parameters']
+        self.planning_footprint_corners = planning_footprint_local_corners(
+            vehicle_info, node.base_offset)
+        self.report['following_bus_envelope'] = dict(
+            policy='native_3d_box_union_deployed_planning_footprint',
+            vehicle_info_sha256=hashlib.sha256(vehicle_info_text.encode()).hexdigest(),
+            planner_local_corners=self.planning_footprint_corners)
+        self.speed_recovery = FollowingSpeedRecovery(1.0)
+        self.report['following_recovery_acceleration_mps2'] = 1.0
+        self.report['standstill_recovery_threshold_kmh'] = 0.2
+        self.report['standstill_recovery_launch_allowance_s'] = 0.25
+        self.report['standstill_recovery_excludes_owned_brake_holds'] = True
+        self.report['following_recovery_limited_samples'] = 0
+        self.tm_port = 8000
+        self.tm_process = None
+        self.tm_log = None
+        self.zero_target_brake_fix = False
+        self.signal_timing = None
+        helper = Path('/opt/carla-bus/bin/carla_bus_traffic_manager')
+        if helper.is_file():
+            self.start_owned_traffic_manager(helper)
+        else:
+            self.tm = node.carla.get_trafficmanager(self.tm_port)
+
+    def start_owned_traffic_manager(self, helper):
+        """Use an isolated, patched TM; never take over another TM process."""
+        self.tm_port = 8050
+        with socket.socket() as probe:
+            if probe.connect_ex(('127.0.0.1', self.tm_port)) == 0:
+                raise RuntimeError('The dedicated bus traffic-manager port is already in use')
+        output = Path(getattr(self.node.args, 'output', f'/tmp/bus-traffic-{os.getpid()}.json'))
+        log_path = output.with_suffix('.traffic-manager.log')
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        self.tm_log = log_path.open('w')
+        try:
+            self.tm_process = subprocess.Popen([str(helper), str(self.tm_port)],
+                stdout=self.tm_log, stderr=subprocess.STDOUT,
+                env=dict(os.environ, CARLA_BUS_PRESERVE_BLOCKED_ACTORS='1'))
+            deadline = time.monotonic() + 15.
+            ready = None
+            while time.monotonic() < deadline:
+                if self.tm_process.poll() is not None:
+                    raise RuntimeError('Dedicated traffic manager exited during startup')
+                for line in log_path.read_text().splitlines():
+                    try:
+                        value = json.loads(line)
+                    except ValueError:
+                        continue
+                    if value.get('event') == 'traffic_manager_ready':
+                        ready = value
+                if ready:
+                    break
+                time.sleep(.1)
+            if not ready or not ready.get('zero_target_brake_fix'):
+                raise RuntimeError('Patched traffic manager readiness was not confirmed')
+            if not ready.get('preserve_blocked_actors'):
+                raise RuntimeError('Traffic manager must retain blocked trial actors')
+            self.tm = self.node.carla.get_trafficmanager(self.tm_port)
+            self.zero_target_brake_fix = True
+            self.report['traffic_manager'] = dict(
+                port=self.tm_port, pid=self.tm_process.pid, executable=str(helper),
+                sha256=hashlib.sha256(helper.read_bytes()).hexdigest(),
+                zero_target_brake_fix=True, preserve_blocked_actors=True, log=str(log_path),
+                seed=ready.get('seed'), initial_light_reset=ready.get('initial_light_reset', False))
+        except BaseException:
+            if self.tm_process and self.tm_process.poll() is None:
+                self.tm_process.terminate()
+                self.tm_process.wait(timeout=10)
+            self.tm_log.close()
+            raise
+
+    def apply_persistent_tm_cap(self, actor, cap, now):
+        """Retain TM's route/PID registration while a zero target applies brakes."""
+        held = actor.id in self.following_holds
+        if cap <= 0.0 and not held:
+            self.following_holds[actor.id] = None
+            self.following_hold_started[actor.id] = now
+            self.report['following_hold_events'].append(dict(
+                actor_id=actor.id, sim_time=now, event='brake_hold', registration_retained=True))
+            held = True
+        if held:
+            if cap >= 2.0:
+                ready = self.following_holds[actor.id]
+                if ready is None:
+                    self.following_holds[actor.id] = now
+                elif now - ready >= .5 and speed(actor) < .1:
+                    del self.following_holds[actor.id]
+                    del self.following_hold_started[actor.id]
+                    held = False
+                    self.report['following_hold_events'].append(dict(
+                        actor_id=actor.id, sim_time=now, event='tm_resume', cap_kmh=cap,
+                        registration_retained=True))
+            else:
+                self.following_holds[actor.id] = None
+        applied_cap = 0.0 if held else max(.01, cap)
+        if self.caps[actor.id] != applied_cap:
+            self.tm.set_desired_speed(actor, applied_cap)
+            self.caps[actor.id] = applied_cap
+        return applied_cap
+
+    def recover_speed_ceiling(self, actor, cap, now, actual_speed_kmh):
+        # An owned following hold requires a continuously clear >=2 km/h
+        # ceiling before releasing its brakes. Its stationary speed is caused
+        # by those brakes, not by an independent TM traffic-light stop.
+        # Preserve the existing ceiling ramp until that handshake completes;
+        # otherwise re-anchoring at zero would prevent release indefinitely.
+        measured = None if (actor.id in self.following_holds or
+                            actor.id in self.resume_checks) else actual_speed_kmh
+        return self.speed_recovery.update(actor.id, cap, now, measured)
+
+    def apply_following_cap(self, actor, cap, now):
+        """Brake an owned follower while retaining all signal/collision rules.
+
+        The patched server keeps the actor registered and preserves its route.
+        Older runtimes use explicit braking and verify the route on re-registration.
+        The actor and its collision sensor remain present throughout.
+        """
+        if not math.isfinite(cap):
+            raise RuntimeError(f'Non-finite following speed limit for traffic actor {actor.id}')
+        if getattr(self, 'zero_target_brake_fix', False):
+            return self.apply_persistent_tm_cap(actor, cap, now)
+        pending = self.resume_checks.get(actor.id)
+        if pending is not None:
+            # Registration inside a junction can seed TM with a nearby crossing
+            # lane. Bound any movement while checking the imported route.
+            moved = math.dist(xyz(actor.get_location()), pending['start_xyz'])
+            if moved > .05:
+                actor.set_autopilot(False, self.tm_port)
+                control = actor.get_control()
+                control.throttle, control.brake = 0.0, 1.0
+                self.node.carla.apply_batch_sync(
+                    [carla.command.ApplyVehicleControl(actor.id, control)], False)
+                raise RuntimeError(f'Traffic actor {actor.id} moved before route verification: {moved:.3f} m')
+            if cap >= 2.0 and now - pending['started'] >= .15:
+                actions = self.tm.get_all_actions(actor)
+                if self.resume_path_matches(actor, actions, pending['route']):
+                    self.tm.set_desired_speed(actor, cap)
+                    self.caps[actor.id] = cap
+                    del self.resume_checks[actor.id]
+                    self.resume_attempts.pop(actor.id, None)
+                    self.next_route_refresh[actor.id] = now + 30.
+                    self.report['following_hold_events'].append(dict(
+                        actor_id=actor.id, sim_time=now, event='tm_resume', cap_kmh=cap,
+                        route_verified=True, verification_movement_m=moved))
+                    return cap
+                if now - pending['started'] < .6:
+                    return pending['cap_kmh']
+                self.resume_attempts[actor.id] = self.resume_attempts.get(actor.id, 0) + 1
+                self.report['following_hold_events'].append(dict(
+                    actor_id=actor.id, sim_time=now, event='tm_resume_rejected',
+                    actions=[dict(action=str(action), road=wp.road_id, lane=wp.lane_id,
+                                  xyz=xyz(wp.transform.location), yaw=wp.transform.rotation.yaw)
+                             for action, wp in actions]))
+            elif cap >= 2.0:
+                return pending['cap_kmh']
+            actor.set_autopilot(False, self.tm_port)
+            del self.resume_checks[actor.id]
+            self.following_holds[actor.id] = None
+            self.following_hold_started[actor.id] = now
+            cap = 0.0
+        held = actor.id in self.following_holds
+        if cap <= 0.0 and not held:
+            actor.set_autopilot(False, self.tm_port)
+            self.following_holds[actor.id] = None
+            self.following_hold_started[actor.id] = now
+            self.report['following_hold_events'].append(dict(
+                actor_id=actor.id, sim_time=now, event='brake_hold'))
+            held = True
+        if held:
+            if cap >= 2.0:
+                ready = self.following_holds[actor.id]
+                if ready is None:
+                    self.following_holds[actor.id] = now
+                elif now - ready >= .5 and speed(actor) < .1:
+                    # TM 0.9.16 normalizes its PID error by target speed. Zero
+                    # corrupts its PID history with NaN/Inf even at standstill.
+                    # A positive 0.01 km/h verification target avoids that input;
+                    # actual zero-speed holds still use explicit brakes above.
+                    verification_cap = .01
+                    self.tm.set_desired_speed(actor, verification_cap)
+                    self.caps[actor.id] = verification_cap
+                    self.tm.ignore_lights_percentage(actor, 0)
+                    self.tm.ignore_signs_percentage(actor, 0)
+                    self.tm.ignore_vehicles_percentage(actor, 0)
+                    self.tm.ignore_walkers_percentage(actor, 0)
+                    self.tm.collision_detection(actor, self.node.ego, True)
+                    self.tm.distance_to_leading_vehicle(actor, 4.)
+                    self.tm.auto_lane_change(actor, False)
+                    actor.set_autopilot(True, self.tm_port)
+                    offsets = (4., 3., 5., 2.)
+                    attempt = self.resume_attempts.get(actor.id, 0)
+                    if attempt >= len(offsets):
+                        actor.set_autopilot(False, self.tm_port)
+                        raise RuntimeError(f'Cannot restore native route for traffic actor {actor.id}')
+                    route = self.refresh_route(actor, resume_anchor_distance=offsets[attempt])
+                    self.resume_checks[actor.id] = dict(
+                        started=now, route=route, start_xyz=xyz(actor.get_location()),
+                        cap_kmh=verification_cap)
+                    del self.following_holds[actor.id]
+                    del self.following_hold_started[actor.id]
+                    self.report['following_hold_events'].append(dict(
+                        actor_id=actor.id, sim_time=now, event='tm_resume_check',
+                        cap_kmh=verification_cap))
+                    return verification_cap
+            else:
+                self.following_holds[actor.id] = None
+            control = actor.get_control()
+            control.throttle = 0.0
+            control.brake = 1.0
+            # Vehicle.apply_control caches the last command on this client. TM
+            # can change the server control without updating that cache, causing
+            # a repeated identical hold command to be silently skipped after a
+            # TM handoff. The batch RPC always sends the brake command. False
+            # explicitly leaves world ticking to the bridge.
+            responses = self.node.carla.apply_batch_sync(
+                [carla.command.ApplyVehicleControl(actor.id, control)], False)
+            if len(responses) != 1 or responses[0].error:
+                raise RuntimeError(f'Could not brake held traffic actor {actor.id}')
+            return 0.0
+        applied_cap = max(.01, cap)
+        if self.caps[actor.id] != applied_cap:
+            self.tm.set_desired_speed(actor, applied_cap)
+            self.caps[actor.id] = applied_cap
+        return applied_cap
+
+    def route_distance(self, location):
+        return min(math.dist((location.x, location.y, location.z),
+                             (p['carla']['x'], p['carla']['y'], p['carla']['z']))
+                   for p in self.route_points)
+
+    @staticmethod
+    def resume_path_matches(actor, actions, route):
+        if not actions:
+            return False
+        def aligned(wp, reference):
+            return (wp.road_id == reference.road_id and wp.lane_id == reference.lane_id and
+                    math.cos(math.radians(wp.transform.rotation.yaw -
+                                          reference.transform.rotation.yaw)) > .8)
+        first = actions[0][1]
+        if aligned(first, route['origin']):
+            return True
+        # TM retains one nearest cached point before connecting the imported
+        # anchor. Accept it only at the current position, followed by the exact
+        # intended native lane/direction, not an unrelated nearby connector.
+        return (route['reseed'] and len(actions) >= 2 and
+                first.transform.location.distance(actor.get_location()) < 1.0 and
+                aligned(actions[1][1], route['anchor']) and
+                actions[1][1].transform.location.distance(route['anchor'].transform.location) < 2.0)
+
+    def refresh_route(self, actor, resume_anchor_distance=None):
+        """Use native lane successors, preferring branches close to the bus course."""
+        wp = self.node.wmap.get_waypoint(actor.get_location())
+        if wp.is_junction and resume_anchor_distance is None:
+            # An overlapping junction connector can be nearer than the lane
+            # actually being followed. Keep TM's existing connected route until
+            # the actor has left the junction; do not replace it from that
+            # ambiguous spatial projection. This never changes traffic priority
+            # or removes a stopped vehicle.
+            self.report.setdefault('route_refresh_deferred', []).append(dict(
+                actor_id=actor.id, sim_time=self.node.get_clock().now().nanoseconds/1e9,
+                reason='inside_junction', road=wp.road_id, lane=wp.lane_id,
+                xyz=xyz(actor.get_location())))
+            return None
+        origin = wp
+        anchor = wp
+        points = []
+        reseed = resume_anchor_distance is not None and wp.is_junction
+        if reseed:
+            choices = wp.next(resume_anchor_distance)
+            if not choices:
+                raise RuntimeError('No native continuation for traffic handoff')
+            anchor = min(choices, key=lambda choice: self.route_distance(choice.transform.location))
+            points.append(anchor.transform.location)
+        for _ in range(30):
+            choices = wp.next(10.)
+            if not choices:
+                break
+            wp = choices[0] if len(choices) == 1 else min(
+                choices, key=lambda choice: self.route_distance(choice.transform.location))
+            # TM maps imported locations to its coarse waypoint cache. Inside a
+            # junction, a nearby crossing/turning branch can be nearer than the
+            # intended straight branch and introduce a disconnected steering
+            # target. Specify native non-junction lanes; TM connects the chosen
+            # entrance and exit through its own junction topology.
+            if not wp.is_junction:
+                points.append(wp.transform.location)
+        if points:
+            self.tm.set_path(actor, points, True)
+            self.report['route_refreshes'].append(dict(
+                actor_id=actor.id, sim_time=self.node.get_clock().now().nanoseconds/1e9,
+                xyz=xyz(actor.get_location()), path_xyz=[xyz(p) for p in points],
+                resume_anchor=xyz(anchor.transform.location) if reseed else None))
+        return dict(origin=origin, anchor=anchor, reseed=reseed)
+
+    def spawn_dense(self, target):
+        """Add only owned vehicles near the course, without moving existing actors."""
+        n = self.node
+        if self.dense_candidates is None:
+            roads = {p['road_id'] for p in self.route_points}
+            self.dense_candidates = [wp for wp in n.wmap.generate_waypoints(18.)
+                if not wp.is_junction and wp.road_id in roads
+                and self.route_distance(wp.transform.location) < 18.
+                and all(not q.is_junction for q in wp.next(10.) + wp.previous(10.))]
+            self.dense_candidates.sort(key=lambda wp: (wp.road_id, wp.lane_id, wp.s))
+            random.Random(20261103).shuffle(self.dense_candidates)
+        occupied = [a.get_location() for a in n.world.get_actors().filter('vehicle.*')]
+        library = n.world.get_blueprint_library()
+        while self.dense_candidates and len(self.actors) < target:
+            wp = self.dense_candidates.pop()
+            t = wp.transform
+            if (t.location.distance(n.ego.get_location()) < 35. or
+                    any(t.location.distance(p) < 14. for p in occupied)):
+                continue
+            reference = min(self.route_points, key=lambda p: math.hypot(
+                t.location.x-p['carla']['x'], t.location.y-p['carla']['y']))
+            difference = math.radians(t.rotation.yaw-reference['carla']['yaw_deg'])
+            direction = 'same' if math.cos(difference) > 0 else 'opposite'
+            bp = library.find('vehicle.tesla.model3' if direction == 'same' else 'vehicle.audi.a2')
+            bp.set_attribute('role_name', 'bus_course_' + direction)
+            if bp.has_attribute('color'):
+                bp.set_attribute('color', '30,100,220' if direction == 'same' else '210,50,40')
+            t.location.z += .25
+            actor = n.world.try_spawn_actor(bp, t)
+            if actor is None:
+                self.report['skipped'].append(dict(road=wp.road_id, lane=wp.lane_id,
+                                                  native_s=wp.s, reason='occupied_dense_spawn'))
+                continue
+            self.actors.append(actor)
+            occupied.append(t.location)
+            sensor = n.world.spawn_actor(library.find('sensor.other.collision'),
+                                         carla.Transform(), attach_to=actor)
+            self.sensors.append(sensor)
+            sensor.listen(lambda e, actor_id=actor.id: self.report['collisions'].append(dict(
+                actor_id=actor_id, other_id=e.other_actor.id, other_type=e.other_actor.type_id,
+                frame=e.frame, impulse=xyz(e.normal_impulse))))
+            self.tm.ignore_lights_percentage(actor, 0)
+            self.tm.ignore_signs_percentage(actor, 0)
+            self.tm.ignore_vehicles_percentage(actor, 0)
+            self.tm.ignore_walkers_percentage(actor, 0)
+            self.tm.collision_detection(actor, n.ego, True)
+            self.tm.distance_to_leading_vehicle(actor, 4.)
+            self.tm.auto_lane_change(actor, False)
+            cap = 30. if wp.road_id == 37 else 20.
+            self.tm.set_desired_speed(actor, cap)
+            self.caps[actor.id] = cap
+            actor.set_autopilot(True, self.tm_port)
+            self.report['spawned'].append(dict(id=actor.id, type=actor.type_id,
+                initial_direction=direction, road=wp.road_id, lane=wp.lane_id, native_s=wp.s,
+                initial_xyz=xyz(t.location)))
+        self.report['requested_count'] = target
+        n.event('course_traffic_density', requested=target, live=len(self.actors),
+                remaining_candidates=len(self.dense_candidates))
 
     def spawn(self):
         n = self.node
+        green_seconds = getattr(n.args, 'traffic_green_seconds', None)
+        if green_seconds is not None:
+            others = [a for a in n.world.get_actors()
+                      if a.type_id.startswith(('vehicle.', 'walker.')) and a.id != n.ego.id]
+            if others or speed(n.ego) >= .05:
+                raise RuntimeError('Signal scenario requires a parked ego and no other participants before spawn')
+            manifest = json.loads((n.args.map_dir/'carla_traffic_signals.json').read_text())
+            selected = {str(g['opendrive_id']) for g in manifest['groups']}
+            lights = [a for a in n.world.get_actors().filter('traffic.traffic_light')
+                      if str(a.get_opendrive_id()) in selected]
+            if {str(a.get_opendrive_id()) for a in lights} != selected:
+                raise RuntimeError('Mapped traffic light actors are incomplete')
+            timing_report = self.report.setdefault('signal_timing', {})
+            self.signal_timing = SignalTimingProfile(
+                lights, green_seconds, timing_report, refresh=lambda: n.world.wait_for_tick(5))
+            self.signal_timing.apply()
+            n.event('fixed_signal_timing', **timing_report)
+        if getattr(n.args, 'traffic_count', None) is not None:
+            self.spawn_dense(n.args.traffic_count)
+            return
         library = n.world.get_blueprint_library()
         layout = n.args.traffic_layout
         placements = PLACEMENTS if layout == 'course' else PLACEMENTS[:1]
@@ -84,7 +482,7 @@ class CourseTraffic:
                 cap = 40. if road == 37 else 20.
                 self.tm.set_desired_speed(actor, cap)
                 self.caps[actor.id] = cap
-                actor.set_autopilot(True, 8000)
+                actor.set_autopilot(True, self.tm_port)
                 self.report['spawned'].append(dict(
                     id=actor.id, type=actor.type_id, initial_direction=direction,
                     road=road, lane=lane, native_s=s, initial_xyz=xyz(t.location)))
@@ -92,8 +490,25 @@ class CourseTraffic:
                 same=sum(r['initial_direction']=='same' for r in self.report['spawned']),
                 opposite=sum(r['initial_direction']=='opposite' for r in self.report['spawned']))
 
+    def prune_missing_actors(self, now):
+        for actor in list(self.actors):
+            if actor.is_alive:
+                continue
+            strict = getattr(self.node.args, 'traffic_actor_loss_fatal', True)
+            row = dict(actor_id=actor.id, sim_time=now, service_continues=not strict)
+            self.report['unexpected_actor_loss'].append(row)
+            self.node.event('course_traffic_actor_lost', **row)
+            if strict:
+                raise RuntimeError(f'Owned traffic actor {actor.id} disappeared during validation')
+            # Ambient service traffic may be removed by the simulator. Preserve
+            # the bus route and record the loss once; never hide a bus collision.
+            self.actors.remove(actor)
+            self.caps.pop(actor.id, None)
+
     def sample(self):
         n = self.node
+        if self.tm_process is not None and self.tm_process.poll() is not None:
+            raise RuntimeError('Dedicated traffic manager exited during the trial')
         now = n.get_clock().now().nanoseconds / 1e9
         if now - self.last_sample < .2:
             return
@@ -101,38 +516,66 @@ class CourseTraffic:
         ego_t = n.ego.get_transform()
         ef = ego_t.get_forward_vector()
         ego_poly = polygon(n.ego)
+        bus_velocity = n.ego.get_velocity()
+        bus_yaw_rate = math.radians(n.ego.get_angular_velocity().z)
+        # Following only needs projection extrema, so retaining every vertex
+        # preserves the convex hull of the native and planner envelopes.
+        following_ego_vertices = list(ego_poly)
+        for corner in self.planning_footprint_corners:
+            point = ego_t.transform(carla.Location(*corner))
+            following_ego_vertices.append((point.x, point.y))
         rows = []
+        self.prune_missing_actors(now)
+        route_updates = 0
         for actor in self.actors:
-            if not actor.is_alive:
-                row = dict(actor_id=actor.id, sim_time=now)
-                self.report['unexpected_actor_loss'].append(row)
-                n.event('course_traffic_actor_lost', actor_id=actor.id)
-                raise RuntimeError(f'Owned traffic actor {actor.id} disappeared during validation')
             t = actor.get_transform()
             wp = n.wmap.get_waypoint(t.location)
-            nominal_cap = 40. if wp.road_id == 37 else 20.
+            dense = self.dense_candidates is not None
+            nominal_cap = (30. if dense else 40.) if wp.road_id == 37 else 20.
+            if (dense and route_updates < 4 and actor.id not in self.following_holds and
+                    actor.id not in self.resume_checks and
+                    now >= self.next_route_refresh.get(actor.id, -1)):
+                refreshed = self.refresh_route(actor)
+                self.next_route_refresh[actor.id] = now + (30. if refreshed else 1.)
+                route_updates += 1
             f = t.get_forward_vector()
-            bus_velocity = n.ego.get_velocity()
-            cap = nominal_cap if abs(t.location.z - ego_t.location.z) >= 2 else 3.6 * following_speed_limit(
-                polygon(actor), ego_poly, (f.x, f.y), (ef.x, ef.y),
-                (bus_velocity.x, bus_velocity.y), nominal_cap / 3.6)
+            velocity = actor.get_velocity()
+            car_yaw_rate = math.radians(actor.get_angular_velocity().z)
+            forecast_velocity = (velocity.x, velocity.y)
+            if actor.id in self.following_holds or actor.id in self.resume_checks:
+                # A stopped follower must not infer "clear" solely because its
+                # own zero velocity removes the predicted encroachment. Probe a
+                # conservative departure (2 m/s average over the 2 s horizon)
+                # before handing propulsion back to TM.
+                departure_speed = min(nominal_cap / 3.6, max(2., math.hypot(*forecast_velocity)))
+                forecast_velocity = (departure_speed * f.x, departure_speed * f.y)
+            cap = nominal_cap if abs(t.location.z - ego_t.location.z) >= 2 else 3.6 * predictive_following_speed_limit(
+                polygon(actor), following_ego_vertices, (f.x, f.y), (ef.x, ef.y),
+                (t.location.x, t.location.y), (ego_t.location.x, ego_t.location.y),
+                forecast_velocity, (bus_velocity.x, bus_velocity.y),
+                car_yaw_rate, bus_yaw_rate, nominal_cap / 3.6,
+                lateral_clearance=self.following_lateral_clearance)
             if cap < nominal_cap - .1:
                 self.report['following_cap_samples'] += 1
-            # CARLA 0.9.16 normalizes PID error by target velocity. A literal
-            # zero desired speed can produce NaN braking (0/0) at standstill.
-            # 0.01 km/h is a finite near-zero target; native collision/light
-            # braking remains active. The 6 m following reserve is unchanged.
-            applied_cap = max(.01, cap)
-            if self.caps[actor.id] != applied_cap:
-                self.tm.set_desired_speed(actor, applied_cap)
-                self.caps[actor.id] = applied_cap
+            actual_speed_kmh = speed(actor) * 3.6
+            recovered_cap = self.recover_speed_ceiling(actor, cap, now, actual_speed_kmh)
+            if recovered_cap < cap - .01:
+                self.report['following_recovery_limited_samples'] += 1
+            applied_cap = self.apply_following_cap(actor, recovered_cap, now)
             distance = t.location.distance(ego_t.location)
-            row = dict(id=actor.id, xyz=xyz(t.location), speed_kmh=speed(actor)*3.6,
+            row = dict(id=actor.id, xyz=xyz(t.location), speed_kmh=actual_speed_kmh,
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,
-                       desired_speed_kmh=applied_cap, following_ceiling_kmh=cap, nominal_speed_kmh=nominal_cap)
+                       desired_speed_kmh=applied_cap, following_ceiling_kmh=cap,
+                       recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
             control = actor.get_control()
+            if (actor.id in self.following_hold_started and
+                    now - self.following_hold_started[actor.id] > .3 and
+                    (control.throttle > .01 or control.brake < .9)):
+                n.event('course_traffic_hold_not_applied', actor_id=actor.id,
+                        throttle=control.throttle, brake=control.brake)
+                raise RuntimeError(f'Brake hold not applied to traffic actor {actor.id}')
             row.update(throttle=control.throttle, brake=control.brake, steer=control.steer,
-                       yaw_deg=t.rotation.yaw)
+                       yaw_deg=t.rotation.yaw, following_brake_hold=actor.id in self.following_holds)
             if not all(math.isfinite(v) for v in (control.throttle, control.brake, control.steer)):
                 self.report['nonfinite_controls'].append(dict(sim_time=now, **row))
                 n.event('course_traffic_nonfinite_control', actor_id=actor.id)
@@ -143,6 +586,8 @@ class CourseTraffic:
                 direction = 'same' if dot > .8 else 'opposite' if dot < -.8 else 'crossing'
                 gap = polygon_distance(ego_poly, polygon(actor))
                 row.update(relative_direction=direction, bbox_clearance_m=gap)
+                row.update(forecast_velocity_xy=forecast_velocity, yaw_rate_rad=car_yaw_rate,
+                           following_polygon=polygon(actor))
                 if gap < .05:
                     row.update(ego_polygon=ego_poly, actor_polygon=polygon(actor))
                 key = f'{actor.id}:{direction}'
@@ -159,7 +604,10 @@ class CourseTraffic:
             rows.append(row)
         objects = n.last.get('objects')
         self.report['samples'].append(dict(sim_time=now, vehicles=rows,
-            perceived_objects=len(objects.objects) if objects else 0))
+            perceived_objects=perceived_object_count(objects) if objects else 0,
+            following_ego=dict(native_polygon=ego_poly, vertices=following_ego_vertices,
+                origin_xy=[ego_t.location.x, ego_t.location.y], heading=[ef.x, ef.y],
+                velocity_xy=[bus_velocity.x, bus_velocity.y], yaw_rate_rad=bus_yaw_rate)))
         if any(c['other_id'] == n.ego.id for c in self.report['collisions']):
             raise RuntimeError('NPC collision sensor reported contact with bus')
         return rows
@@ -177,10 +625,31 @@ class CourseTraffic:
         for actor in self.actors:
             try:
                 if actor.is_alive:
-                    actor.set_autopilot(False, 8000)
+                    actor.set_autopilot(False, self.tm_port)
                     if not actor.destroy():
                         raise RuntimeError(f'Could not remove owned traffic actor {actor.id}')
                 self.report['cleanup_removed_ids'].append(actor.id)
+            except RuntimeError as exc:
+                errors.append(str(exc))
+        if self.tm_process is not None:
+            try:
+                self.tm.shut_down()
+            except RuntimeError as exc:
+                errors.append(str(exc))
+            finally:
+                if self.tm_process.poll() is None:
+                    self.tm_process.terminate()
+                    try:
+                        self.tm_process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        self.tm_process.kill()
+                        self.tm_process.wait(timeout=5)
+                        errors.append('Dedicated traffic manager required forced termination')
+                self.report['traffic_manager']['cleanup_exit_code'] = self.tm_process.returncode
+                self.tm_log.close()
+        if getattr(self, 'signal_timing', None) is not None:
+            try:
+                self.signal_timing.restore()
             except RuntimeError as exc:
                 errors.append(str(exc))
         if errors:

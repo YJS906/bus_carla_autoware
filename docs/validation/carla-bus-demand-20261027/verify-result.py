@@ -24,7 +24,7 @@ crossings = report['signal_crossings']
 lap_crossings = report['lap_crossings']
 check('runtime_success', report.get('success') is True)
 check('full_two_laps', report.get('full_course') and report.get('completed_laps') == 2
-      and len(lap_crossings) == 2 and report.get('travel_distance_m', 0) > 3900)
+      and len(lap_crossings) == 2 and (report.get('travel_distance_m') or 0) > 3900)
 check('each_lap_travel', len(lap_crossings) == 2
       and lap_crossings[0]['travel_distance_m'] > 1900
       and lap_crossings[1]['travel_distance_m']-lap_crossings[0]['travel_distance_m'] > 1900)

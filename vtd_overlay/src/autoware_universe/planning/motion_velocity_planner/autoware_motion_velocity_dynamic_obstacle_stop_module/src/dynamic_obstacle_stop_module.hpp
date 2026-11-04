@@ -58,6 +58,7 @@ private:
 
   dynamic_obstacle_stop::PlannerParam params_;
   dynamic_obstacle_stop::ObjectStopDecisionMap object_map_;
+  dynamic_obstacle_stop::ObjectStopDecisionMap rear_object_map_;
 
   // Debug
   mutable dynamic_obstacle_stop::DebugData debug_data_;

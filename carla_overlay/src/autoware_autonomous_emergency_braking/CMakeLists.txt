@@ -15,6 +15,7 @@ include_directories(
 ament_auto_add_library(autoware_autonomous_emergency_braking_helpers SHARED
   include/autoware/autonomous_emergency_braking/utils.hpp
   src/utils.cpp
+  src/collision_height.cpp
 )
 
 set(AEB_NODE ${PROJECT_NAME}_node)
@@ -31,7 +32,8 @@ rclcpp_components_register_node(${AEB_NODE}
 
 if(BUILD_TESTING)
   ament_add_ros_isolated_gtest(test_aeb
-  test/test.cpp)
+  test/test.cpp
+  test/test_height.cpp)
 
 target_link_libraries(test_aeb ${AEB_NODE})
 

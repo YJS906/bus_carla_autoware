@@ -95,6 +95,7 @@ public:
     struct CollisionDetection
     {
       bool consider_wrong_direction_vehicle;
+      bool check_signalized_straight{false};
       double collision_detection_hold_time;
       double min_predicted_path_confidence;
       TargetType target_type;

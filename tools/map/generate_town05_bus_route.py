@@ -122,10 +122,10 @@ def generate(args):
         a['route_distance_m'] = round(distance, 3)
         if start.road_id == goal.road_id == 37 and start.s < goal.s:
             # This is a visual/topological reference, not the lateral trajectory.
-            # Put graph lane transitions on the same straights used by the runner.
+            # Keep the selected lane across the complete ring reference.
             trace = []
             lane = start.lane_id
-            transitions = [(80.,-3),(700.,-2),(745.,-1)]
+            transitions = []  # All ring anchors stay in the inner first lane.
             samples_s = sorted(set([start.s,goal.s] +
                 list(range(math.ceil(start.s),math.floor(goal.s)+1,2)) +
                 [s for s,_ in transitions if start.s < s < goal.s]))

@@ -139,6 +139,10 @@ IntersectionModuleManager::IntersectionModuleManager(rclcpp::Node & node)
 
   // collision_detection
   {
+    const std::string check_straight_name = ns + ".collision_detection.check_signalized_straight";
+    ip.collision_detection.check_signalized_straight = node.has_parameter(check_straight_name)
+      ? node.get_parameter(check_straight_name).as_bool()
+      : node.declare_parameter<bool>(check_straight_name, false);
     ip.collision_detection.consider_wrong_direction_vehicle = get_or_declare_parameter<bool>(
       node, ns + ".collision_detection.consider_wrong_direction_vehicle");
     ip.collision_detection.collision_detection_hold_time = get_or_declare_parameter<double>(

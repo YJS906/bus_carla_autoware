@@ -1,9 +1,9 @@
 /**:
   ros__parameters:
     traffic_light:
-      # Reserve front-bumper clearance during low-speed stop/restart transients.
-      # The bus overshot the nominal stopping pose with the inherited 1 m margin.
-      stop_margin: 5.0
+      # Front-bumper clearance to the mapped signal stop line [m].
+      # Vehicle length is accounted for separately; obstacle following keeps its own margin.
+      stop_margin: 1.0
       tl_state_timeout: 1.0
       stop_time_hysteresis: 0.1
       yellow_lamp_period: 2.75
@@ -22,7 +22,7 @@
         max_behind_distance_to_stop: 1.0 #[m]
 
       v2i:
-        use_remaining_time: false
+        use_remaining_time: true
         last_time_allowed_to_pass: 2.0 # [s] relative time against at the time of turn to red
         velocity_threshold: 0.5 # [m/s] change the decision logic whether the current velocity is faster or not
         required_time_to_departure: 3.0 # [s] prevent low speed pass

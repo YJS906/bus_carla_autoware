@@ -90,6 +90,8 @@ def install(config, root, vehicle_profile='prius'):
             copy(source.relative_to(config), launch_share + '/config/planning/' + source.relative_to(profile_dir / 'planning').as_posix())
         for source in (profile_dir / 'control').rglob('*.yaml'):
             copy(source.relative_to(config), launch_share + '/config/control/' + source.relative_to(profile_dir / 'control').as_posix())
+        for source in (profile_dir / 'perception').rglob('*.yaml'):
+            copy(source.relative_to(config), launch_share + '/config/perception/' + source.relative_to(profile_dir / 'perception').as_posix())
     active_path = root / 'opt/carla-config/active_vehicle_profile.json'
     active_path.parent.mkdir(parents=True, exist_ok=True)
     active_path.write_text(json.dumps(active, indent=2) + '\n')
@@ -138,6 +140,9 @@ def install(config, root, vehicle_profile='prius'):
                   if node.get("if") == "$(var launch_autonomous_emergency_braking)"]
     if len(aeb_nodes) != 1 or len(aeb_groups) != 1:
         raise RuntimeError("Unexpected AEB node layout")
+    if aeb_nodes[0].find("remap[@from='~/input/kinematic_state']") is None:
+        ET.SubElement(aeb_nodes[0], "remap", {"from": "~/input/kinematic_state",
+                                               "to": "/localization/kinematic_state"})
     if aeb_groups[0].find("let[@name='carla_aeb_override']") is None:
         # Sensor mode re-applies its own base file: no sensor-mode parameter is changed.
         aeb_groups[0].insert(0, ET.Element("let", name="carla_aeb_override",

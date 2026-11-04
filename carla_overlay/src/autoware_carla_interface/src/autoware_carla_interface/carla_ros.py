@@ -59,7 +59,8 @@ from .modules.carla_utils import ros_pose_to_carla_transform
 from .modules.carla_wrapper import SensorInterface
 from .modules.vehicle_adapter import (
     CommandWatchdog, VehicleGeometry, base_world_position, body_velocity_ros,
-    canonical_gear, longitudinal_speed, select_gear, steering_command, validate_vehicle_profile,
+    canonical_gear, equivalent_front_steering_angle, longitudinal_speed, select_gear,
+    steering_command, validate_vehicle_profile,
 )
 
 
@@ -776,7 +777,9 @@ class carla_ros2_interface(object):
             curve = [(v.x, v.y) for v in self.physics_control.steering_curve]
             try:
                 steer = steering_command(command.steer_cmd, speed,
-                                         self.vehicle_geometry.max_steer_rad, curve)
+                                         self.vehicle_geometry.max_steer_rad, curve,
+                                         self.vehicle_geometry.front_track,
+                                         self.vehicle_geometry.wheelbase)
             except ValueError as error:
                 self.logger.error(f"Invalid steering conversion: {error}")
                 self.current_control = carla.VehicleControl(brake=1.0)
@@ -875,7 +878,8 @@ class carla_ros2_interface(object):
             ego_transform = self.ego_actor.get_transform()
             ego_velocity_carla = self.ego_actor.get_velocity()
             ego_angular_velocity = self.ego_actor.get_angular_velocity()
-            steer_angle = self.ego_actor.get_wheel_steer_angle(carla.VehicleWheelLocation.FL_Wheel)
+            steer_left = self.ego_actor.get_wheel_steer_angle(carla.VehicleWheelLocation.FL_Wheel)
+            steer_right = self.ego_actor.get_wheel_steer_angle(carla.VehicleWheelLocation.FR_Wheel)
             control = self.ego_actor.get_control()
             light_state = int(self.ego_actor.get_light_state())
 
@@ -898,7 +902,8 @@ class carla_ros2_interface(object):
         out_vel_state.heading_rate = float(ego_angular[2])
 
         out_steering_state.stamp = out_vel_state.header.stamp
-        out_steering_state.steering_tire_angle = -math.radians(steer_angle)
+        out_steering_state.steering_tire_angle = equivalent_front_steering_angle(
+            -math.radians(steer_left), -math.radians(steer_right))
 
         out_gear_state.stamp = out_vel_state.header.stamp
         if control.hand_brake:

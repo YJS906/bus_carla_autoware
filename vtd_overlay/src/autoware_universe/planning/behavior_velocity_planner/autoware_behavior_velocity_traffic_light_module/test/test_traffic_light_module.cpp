@@ -184,14 +184,14 @@ protected:
     return path;
   }
 
-  std::shared_ptr<experimental::TrafficLightModule> makeExperimentalModule()
+  std::shared_ptr<experimental::TrafficLightModule> makeExperimentalModule(double stop_hysteresis = -1.0)
   {
     experimental::TrafficLightModule::PlannerParam params{};
     params.stop_margin = 5.0;
     params.tl_state_timeout = 1.0;
     params.yellow_lamp_period = 3.0;
     params.yellow_light_stop_velocity = 1.0;
-    params.stop_time_hysteresis = -1.0;
+    params.stop_time_hysteresis = stop_hysteresis;
     params.enable_pass_judge = true;
     lanelet::LineString3d stop_line(200, {
       lanelet::Point3d(201, 100.0, -5.0, 0.0),
@@ -320,6 +320,29 @@ TEST_F(TrafficLightModuleTest, ExperimentalDilemmaZoneCannotPassRedOrStaleYellow
   }
 }
 
+TEST_F(TrafficLightModuleTest, FreshYellowMakesStoppableDecisionBeforeHysteresis)
+{
+  using Element = autoware_perception_msgs::msg::TrafficLightElement;
+  ASSERT_EQ(rcl_enable_ros_time_override(clock_->get_clock_handle()), RCL_RET_OK);
+  ASSERT_EQ(rcl_set_ros_time_override(clock_->get_clock_handle(), 100000000000LL), RCL_RET_OK);
+  const auto input = setupBusSignalApproach(87.68, 2.602308);
+  planner_data_->max_stop_acceleration_threshold = -2.8;
+  planner_data_->max_stop_jerk_threshold = -5.0;
+  planner_data_->delay_response_time = 0.5;
+  auto acceleration = std::make_shared<geometry_msgs::msg::AccelWithCovarianceStamped>();
+  acceleration->accel.accel.linear.x = 0.367612;
+  planner_data_->current_acceleration = acceleration;
+  auto module = makeExperimentalModule(0.1);
+  auto path = experimental::Trajectory::Builder{}.build(input.points).value();
+  setCircleSignal(Element::GREEN);
+  ASSERT_TRUE(module->modifyPathVelocity(path, input.left_bound, input.right_bound, *planner_data_));
+  ASSERT_EQ(rcl_set_ros_time_override(clock_->get_clock_handle(), 100100000000LL), RCL_RET_OK);
+  setCircleSignal(Element::AMBER);
+  ASSERT_TRUE(module->modifyPathVelocity(path, input.left_bound, input.right_bound, *planner_data_));
+  EXPECT_FALSE(module->isSafe());
+  EXPECT_FLOAT_EQ(path.compute(92.0).point.longitudinal_velocity_mps, 0.0f);
+}
+
 TEST_F(TrafficLightModuleTest, YellowPassUsesRemainingTimeAndPhysicalLine)
 {
   using Element = autoware_perception_msgs::msg::TrafficLightElement;
@@ -367,6 +390,52 @@ TEST_F(TrafficLightModuleTest, ExperimentalSignalRetiresAfterFrontClearsLine)
   auto path = experimental::Trajectory::Builder{}.build(input.points).value();
   ASSERT_TRUE(module->modifyPathVelocity(path, input.left_bound, input.right_bound, *planner_data_));
   EXPECT_EQ(module->getTrafficLightModuleState(), experimental::TrafficLightModule::State::GO_OUT);
+}
+
+TEST_F(TrafficLightModuleTest, BothModulesKeepFreshGreenPassageDuringOtherStop)
+{
+  using Element = autoware_perception_msgs::msg::TrafficLightElement;
+  // The physical front has crossed by 0.2 m, short of the 2 m deadline.
+  const auto input = setupBusSignalApproach(96.5, 0.0);
+  auto legacy_path = input;
+  auto experimental_module = makeExperimentalModule();
+  auto path = experimental::Trajectory::Builder{}.build(input.points).value();
+  setCircleSignal(Element::GREEN);
+  ASSERT_TRUE(module_->modifyPathVelocity(&legacy_path));
+  ASSERT_TRUE(experimental_module->modifyPathVelocity(
+    path, input.left_bound, input.right_bound, *planner_data_));
+  EXPECT_EQ(module_->getTrafficLightModuleState(), TrafficLightModule::State::GO_OUT);
+  EXPECT_EQ(experimental_module->getTrafficLightModuleState(),
+    experimental::TrafficLightModule::State::GO_OUT);
+
+  // A subsequent red must not recreate a stop behind this committed approach.
+  legacy_path = input;
+  path = experimental::Trajectory::Builder{}.build(input.points).value();
+  setCircleSignal(Element::RED);
+  ASSERT_TRUE(module_->modifyPathVelocity(&legacy_path));
+  ASSERT_TRUE(experimental_module->modifyPathVelocity(
+    path, input.left_bound, input.right_bound, *planner_data_));
+  EXPECT_FLOAT_EQ(legacy_path.points.at(97).point.longitudinal_velocity_mps, 5.0f);
+  EXPECT_FLOAT_EQ(path.compute(97.0).point.longitudinal_velocity_mps, 5.0f);
+}
+
+TEST_F(TrafficLightModuleTest, ExperimentalCannotCommitRedOrStaleGreenPassage)
+{
+  using Element = autoware_perception_msgs::msg::TrafficLightElement;
+  const auto input = setupBusSignalApproach(96.5, 0.0);
+  for (const bool stale_green : {false, true}) {
+    auto module = makeExperimentalModule();
+    auto path = experimental::Trajectory::Builder{}.build(input.points).value();
+    setCircleSignal(stale_green ? Element::GREEN : Element::RED);
+    if (stale_green) {
+      planner_data_->traffic_light_id_map_raw_[12345].stamp =
+        clock_->now() - rclcpp::Duration::from_seconds(2.0);
+    }
+    ASSERT_TRUE(module->modifyPathVelocity(path, input.left_bound, input.right_bound, *planner_data_));
+    EXPECT_EQ(module->getTrafficLightModuleState(), experimental::TrafficLightModule::State::APPROACH);
+    EXPECT_FALSE(module->isSafe());
+    EXPECT_FLOAT_EQ(path.compute(97.0).point.longitudinal_velocity_mps, 0.0f);
+  }
 }
 
 TEST_F(TrafficLightModuleTest, TransitionToYellowFromGreen)

@@ -649,7 +649,9 @@ IntersectionLanelets IntersectionModule::generateObjectiveLanelets(
   }
 
   // exclude yield lanelets and ego lanelets from detection_lanelets
-  if (turn_direction_ == std::string("straight") && has_traffic_light) {
+  if (
+    turn_direction_ == std::string("straight") && has_traffic_light &&
+    !planner_param_.collision_detection.check_signalized_straight) {
     // if assigned lanelet is "straight" with traffic light, detection area is not necessary
   } else {
     if (consider_wrong_direction_vehicle) {

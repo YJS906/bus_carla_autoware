@@ -1,0 +1,244 @@
+{
+  "passed": false,
+  "checks": {
+    "runtime_success": false,
+    "full_two_laps": false,
+    "each_lap_travel": false,
+    "all_twenty_passes": false,
+    "only_required_stops_served": false,
+    "pass_results_match_plan": false,
+    "all_service_restarts": false,
+    "all_ten_stations_served": false,
+    "five_second_stops": true,
+    "station_position_tolerance": true,
+    "all_four_cases": true,
+    "all_passengers_boarded": true,
+    "no_collision": true,
+    "no_signal_violation": true,
+    "no_reverse": true,
+    "road_speed_caps": true,
+    "station_speed_caps": true,
+    "no_pending_bell": false,
+    "cleanup_verified": true,
+    "profile_restored": true
+  },
+  "travel_distance_m": null,
+  "completed_laps": 1,
+  "service_count": 8,
+  "slow_pass_count": 2,
+  "boarded_passengers": 5,
+  "signal_crossings": {
+    "Green": 14
+  },
+  "collision_count": 0,
+  "emergency_episodes": 8,
+  "minimum_service_hold_s": 5.000000073996489,
+  "maximum_abs_longitudinal_error_m": 0.896133177241071,
+  "maximum_abs_lateral_error_m": 0.2734318979037967,
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 74875.40111573,
+      "hold_sim_s": 5.000000075000571,
+      "longitudinal_error_m": -0.8670422651047693,
+      "lateral_error_m": -0.2734318979037967,
+      "speed_mps": 9.352421272640969e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 74957.201116949,
+      "hold_sim_s": 5.000000075000571,
+      "longitudinal_error_m": -0.7763384637598129,
+      "lateral_error_m": -0.039165802194217586,
+      "speed_mps": 4.863753449198782e-07,
+      "road": 1,
+      "lane": 2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 75074.401118695,
+      "hold_sim_s": 5.000000073996489,
+      "longitudinal_error_m": -0.7842906399035372,
+      "lateral_error_m": 0.027306155198110534,
+      "speed_mps": 6.515444972990077e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 75495.701124973,
+      "hold_sim_s": 5.000000073996489,
+      "longitudinal_error_m": -0.8520157688089621,
+      "lateral_error_m": -0.08271010791230488,
+      "speed_mps": 3.162589097053448e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 75650.851127285,
+      "hold_sim_s": 5.000000073996489,
+      "longitudinal_error_m": -0.867697304273722,
+      "lateral_error_m": 0.011097157401614979,
+      "speed_mps": 4.960519700183584e-07,
+      "road": 40,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 75750.551128771,
+      "hold_sim_s": 5.050000075993012,
+      "longitudinal_error_m": -0.896133177241071,
+      "lateral_error_m": -0.1759661828169039,
+      "speed_mps": 1.5360383628734905e-06,
+      "road": 23,
+      "lane": -2
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 75790.651129368,
+      "hold_sim_s": 5.0500000749889296,
+      "longitudinal_error_m": -0.7871402102937518,
+      "lateral_error_m": -0.005661318346556309,
+      "speed_mps": 1.7457844193925108e-06,
+      "road": 43,
+      "lane": -2
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 75878.851130682,
+      "hold_sim_s": 5.0500000750034815,
+      "longitudinal_error_m": -0.8773936562105515,
+      "lateral_error_m": -0.0001472549117560199,
+      "speed_mps": 1.774062967906524e-06,
+      "road": 44,
+      "lane": -2
+    }
+  ],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": false,
+      "progress_m": 69.4744759021403,
+      "speed_mps": 2.6777233283566697,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": true,
+      "progress_m": 125.81018033949313,
+      "speed_mps": 1.539954055468058,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": true,
+      "progress_m": 223.96945766513468,
+      "speed_mps": 2.264237151982717,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": true,
+      "progress_m": 392.1560106179608,
+      "speed_mps": 1.778881201756695,
+      "waiting": 0
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "served": true,
+      "progress_m": 1570.3323739100458,
+      "speed_mps": 1.5402390969399355,
+      "waiting": 0
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "served": false,
+      "progress_m": 1667.3334005580077,
+      "speed_mps": 2.7060007155681975,
+      "waiting": 0
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "served": true,
+      "progress_m": 1761.0912366594569,
+      "speed_mps": 1.4811754692691756,
+      "waiting": 0
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "served": true,
+      "progress_m": 1884.6266647673435,
+      "speed_mps": 2.446219108324033,
+      "waiting": 0
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "served": true,
+      "progress_m": 1949.4947939612362,
+      "speed_mps": 2.445117789903732,
+      "waiting": 0
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "served": true,
+      "progress_m": 2034.1571693981448,
+      "speed_mps": 2.42644806146782,
+      "waiting": 0
+    }
+  ]
+}

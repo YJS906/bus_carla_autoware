@@ -15,6 +15,7 @@
 #include "obstacle_stop_module.hpp"
 
 #include "decision_helpers.hpp"
+#include "collision_height.hpp"
 
 #include <autoware/motion_utils/distance/distance.hpp>
 #include <autoware/motion_utils/marker/virtual_wall_marker_creator.hpp>
@@ -613,6 +614,17 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
     return std::nullopt;
   }
 
+  // Reject only when complete physical height envelopes are disjoint across
+  // the entire planned trajectory and every supplied object prediction. This
+  // preserves ramp connections, unlike a current-height-only road-level filter.
+  if (!obstacle_stop_height::collision_height_possible(
+      traj_points, odometry, vehicle_info, predicted_object, obj_pose,
+      std::max(estimation_time, filtering_params.outside_obstacle.estimation_time_horizon))) {
+    RCLCPP_DEBUG(logger_, "[Stop] Obstacle (%s) is on a physically separate road level.",
+      obj_uuid_str.substr(0, 4).c_str());
+    return std::nullopt;
+  }
+
   // 3. filter by height and size
   const double obj_nearest_traj_height =
     traj_points.at(motion_utils::findNearestIndex(traj_points, obj_pose.position)).pose.position.z;
@@ -650,9 +662,18 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
     decimated_traj_points, vehicle_info, odometry.pose.pose, polygon_param,
     p.enable_to_consider_current_pose, p.time_to_convergence, p.decimate_trajectory_step_length);
 
+  auto height_checked_polygons = detection_polygon_with_lat_margin.polygons;
+  const double object_age = (clock_->now() - predicted_objects_stamp).seconds();
+  if (std::isfinite(object_age) && object_age >= -0.05 && object_age <= 0.5) {
+    obstacle_stop_height::filter_height_disjoint_steps(
+      height_checked_polygons, detection_polygon_with_lat_margin.traj_points,
+      odometry, vehicle_info, predicted_object, obj_pose,
+      std::max(estimation_time, filtering_params.outside_obstacle.estimation_time_horizon));
+  }
+
   // 4.2. inside obstacle check
   auto collision_point = polygon_utils::get_collision_point(
-    detection_polygon_with_lat_margin.traj_points, detection_polygon_with_lat_margin.polygons,
+    detection_polygon_with_lat_margin.traj_points, height_checked_polygons,
     obj_pose.position, clock_->now(),
     autoware_utils_geometry::to_polygon2d(obj_pose, predicted_object.shape), x_offset_to_bumper);
 
@@ -660,7 +681,7 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
   if (!collision_point && filtering_params.check_outside) {
     collision_point = check_outside_cut_in_obstacle(
       object, traj_points, detection_polygon_with_lat_margin.traj_points,
-      detection_polygon_with_lat_margin.polygons, x_offset_to_bumper, estimation_time,
+      height_checked_polygons, x_offset_to_bumper, estimation_time,
       predicted_objects_stamp);
   }
 
@@ -676,7 +697,7 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
     ignore_crossing_obstacle_ &&
     is_crossing_transient_obstacle(
       odometry, traj_points, detection_polygon_with_lat_margin.traj_points, object,
-      x_offset_to_bumper, detection_polygon_with_lat_margin.polygons, collision_point)) {
+      x_offset_to_bumper, height_checked_polygons, collision_point)) {
     RCLCPP_DEBUG(
       logger_, "[Stop] Ignore obstacle (%s) since the obstacle will go out of the trajectory soon.",
       obj_uuid_str.substr(0, 4).c_str());

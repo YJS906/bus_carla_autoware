@@ -1,3 +1,6 @@
 # Validation logs are byte-for-byte evidence; retain tool-generated whitespace.
 docs/validation/**/*.log -text -whitespace
 docs/validation/**/*-assembly.txt -text -whitespace
+# Patch context keeps its leading space; recorded geometry keeps generated CRLF.
+docker/carla/traffic_manager/*.patch -text -whitespace
+vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/test_data/reference_envelope_969.csv -text whitespace=cr-at-eol

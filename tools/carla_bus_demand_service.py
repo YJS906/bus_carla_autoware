@@ -15,8 +15,8 @@ from carla_bus_lap import BusLap
 from carla_bus_loop_policy import landmarks_between
 from carla_bus_loop_service import BusLoopService
 from carla_bus_passengers import WaitingPassengers
-from carla_bus_service_profile import StationManeuverProfile
-from carla_bus_route_policy import CentralUrbanMergePolicy
+from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfile
+from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy
 from carla_closed_loop_validation import speed
 
 
@@ -24,7 +24,10 @@ class BusDemandService(BusLoopService):
     def __init__(self, args, channel):
         self.passengers = None
         self.maneuver_profile = None
+        self.planning_speed_profile = None
         super().__init__(args, channel)
+        self.junction_approach_policy = JunctionApproachPolicy(self.reference, self.length)
+        self.result['junction_approach_policy'] = self.junction_approach_policy.configuration()
         config = json.loads(args.service_stops.read_text())
         if config['route_sha256'] != hashlib.sha256(args.route.read_bytes()).hexdigest():
             raise ValueError('Service goals do not match the selected route')
@@ -146,7 +149,12 @@ class BusDemandService(BusLoopService):
         for demand in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
             slow = approach_cap(demand.distance_m-self.progress_m,velocity)
             if slow is not None:
-                return min(cap,slow),'station_slow_approach_or_pass'
+                cap, reason = min(cap,slow), 'station_slow_approach_or_pass'
+        junction_cap = self.junction_approach_policy.cap(self.progress_m)
+        if junction_cap is not None and junction_cap < cap:
+            cap = junction_cap
+            reason = ('junction_bounded_traversal' if junction_cap == self.junction_approach_policy.traversal_cap_kmh
+                      else 'junction_cautious_approach')
         return cap,reason
 
     def select_goal(self):
@@ -179,7 +187,7 @@ class BusDemandService(BusLoopService):
                 if self.args.random_bell_seed is not None and source!='random_test':
                     self.event('manual_bell_ignored_during_random_test',source=source)
                     continue
-                if self.phase not in ('READY','DRIVING','DWELLING'):
+                if self.phase not in ('READY','WAITING_AUTO','DRIVING','DWELLING'):
                     continue
                 target,outcome=bell_target(self.demands[self.stop_index:],self.progress_m,
                                           speed(self.ego),dwelling=self.phase=='DWELLING')
@@ -206,6 +214,7 @@ class BusDemandService(BusLoopService):
         label='승차 + 하차' if len(reasons)==2 else '승차' if reasons==['waiting_passengers'] else '하차' if reasons else '요청 없음 · 서행 통과'
         if self.phase=='DWELLING':reason=label+' · 5초 대기'
         elif self.phase=='READY':reason='출발 대기'
+        elif self.phase=='WAITING_AUTO':reason='노선 경로 설정 완료 · RViz AUTO 대기'
         elif self.phase=='RESTARTING':reason='승하차 완료 · 재출발 준비'
         elif velocity<.1:
             reason='교통·경로 조건 대기'
@@ -219,7 +228,7 @@ class BusDemandService(BusLoopService):
         connected=time.monotonic()-self.received.get('odom',0)<2 and time.monotonic()-self.actuation_received<2
         self.channel.publish(phase=self.phase,message=self.message,connected=connected,
             requested=bell is not None,bell_target=bell.station if bell else None,
-            accepting=demand is not None and self.phase in ('READY','DRIVING','DWELLING'),
+            accepting=demand is not None and self.phase in ('READY','WAITING_AUTO','DRIVING','DWELLING'),
             speed_kmh=velocity*3.6,dwell_s=demand.dwell.remaining_s if demand else 0,
             current_stop=self.current_station,next_stop=demand.station if demand else '검증 종료',
             waiting_passengers=demand.waiting if demand else 0,
@@ -252,7 +261,34 @@ class BusDemandService(BusLoopService):
                 self.urban_merge_policy=CentralUrbanMergePolicy();self.ring_policy=None
             self.next_sequence+=1
 
+    def start_autonomous(self):
+        if not getattr(self.args, 'manual_engage', False):
+            return super().start_autonomous()
+        self.until(lambda: self.last['mode'].is_autonomous_mode_available, 30, 'AUTO available')
+        self.until(lambda: time.monotonic()-self.actuation_received<1, 10, 'actuation')
+        self.phase = 'WAITING_AUTO'
+        self.event('manual_auto_ready', goal=self.goal_id, cycle=self.goal_cycle)
+        while True:
+            self.spin(.1)
+            self.sample_passengers()
+            self.commands()
+            # Waiting for the operator is intentional, not a stalled drive.
+            self.last_progress_wall = time.monotonic()
+            self.observe()
+            self.message = 'RViz에서 AUTO를 누르세요 · 정차 후 재출발도 직접 AUTO'
+            self.ui()
+            mode = self.last['mode']
+            if (time.monotonic()-self.received.get('mode', 0) < 2 and
+                    mode.mode == OperationModeState.AUTONOMOUS and
+                    mode.is_autoware_control_enabled and not mode.is_in_transition):
+                break
+        self.case_running = True
+        self.phase = 'DRIVING'
+        self.event('manual_auto_observed', goal=self.goal_id, cycle=self.goal_cycle)
+
     def run(self):
+        self.planning_speed_profile = PlanningSpeedProfile(self)
+        self.planning_speed_profile.activate()
         self.initialise()
         self.maneuver_profile=StationManeuverProfile(self)
         self.maneuver_profile.activate()
@@ -264,10 +300,20 @@ class BusDemandService(BusLoopService):
         if self.args.bell:self.channel.commands.put('bell')
         if self.args.auto_start:self.channel.commands.put('start')
         while True:
+            if getattr(self.args, 'manual_engage', False):
+                # Control output requires a route on a freshly started runtime.
+                # start_autonomous checks it after submit has prepared that route.
+                self.until(lambda: time.monotonic()-self.received.get('odom', 0)<1,
+                           10, 'fresh localization')
+                break
             self.spin(.1);self.sample_passengers();start=self.commands();self.ui()
             if start:break
-        if time.monotonic()-self.received.get('odom',0)>1 or time.monotonic()-self.actuation_received>1:
-            raise RuntimeError('Cannot depart with stale inputs')
+        # A fresh runtime does not produce control/actuation until its first
+        # route exists. Localization is required to construct that route;
+        # start_autonomous still requires fresh actuation before engaging, and
+        # observe keeps the same freshness checks throughout the drive.
+        if time.monotonic()-self.received.get('odom',0)>1:
+            raise RuntimeError('Cannot prepare departure route with stale localization')
         self.phase='DRIVING'
         self.goal_id,self.goal_cycle=self.select_goal()
         self.submit(self.future_anchors(self.goal_id,self.goal_cycle))
@@ -375,5 +421,9 @@ class BusDemandService(BusLoopService):
                     self.passengers.cleanup()
                     self.result['cleanup']['waiting_passengers_removed']=True
             finally:
-                if self.maneuver_profile:
-                    self.maneuver_profile.restore()
+                try:
+                    if self.maneuver_profile:
+                        self.maneuver_profile.restore()
+                finally:
+                    if self.planning_speed_profile:
+                        self.planning_speed_profile.restore()

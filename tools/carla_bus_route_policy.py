@@ -57,3 +57,77 @@ class CentralUrbanMergePolicy:
         else:
             self.aligned_since = None
         return 10.0 if self.active else None
+
+
+class JunctionApproachPolicy:
+    """Cautious junction approach followed by a bounded clearing speed.
+
+    A crossing vehicle can start after an earlier clear prediction. Reduce the
+    approach speed while retaining every Autoware collision/stop decision.
+    Distances use the directed course reference, so parallel/elevated roads do
+    not activate this policy through Euclidean proximity.
+    """
+    cap_kmh = 4.0
+    traversal_cap_kmh = 10.0
+    approach_m = 30.0
+    clearance_m = 5.0
+
+    def __init__(self, reference, length):
+        import math
+        if not math.isfinite(length) or length <= 0:
+            raise ValueError('Expected a finite positive course length')
+        self.length = length
+        points = []
+        for point in reference:
+            distance = point['route_distance_m']
+            if not math.isfinite(distance) or not 0 <= distance <= length:
+                raise ValueError('Invalid course distance')
+            if points and distance < points[-1]['route_distance_m']:
+                raise ValueError('Course reference must be ordered')
+            if points and distance == points[-1]['route_distance_m']:
+                # Retain a junction flag at either side of a segment boundary.
+                points[-1] = dict(points[-1], junction=points[-1]['junction'] or point['junction'])
+            else:
+                points.append(point)
+        if len(points) < 2 or points[0]['route_distance_m'] != 0 or abs(points[-1]['route_distance_m']-length) > .01:
+            raise ValueError('Expected a complete closed course reference')
+        raw = []
+        self.junctions = []
+        start = None
+        for i, point in enumerate(points):
+            if point['junction'] and start is None:
+                start = points[max(0, i-1)]['route_distance_m']
+            if start is not None and (not point['junction'] or i == len(points)-1):
+                self.junctions.append([start, point['route_distance_m']+self.clearance_m])
+                raw.append((start-self.approach_m, point['route_distance_m']+self.clearance_m))
+                start = None
+        self.intervals = []
+        for begin, end in raw:
+            if self.intervals and begin <= self.intervals[-1][1]:
+                self.intervals[-1][1] = max(end, self.intervals[-1][1])
+            else:
+                self.intervals.append([begin, end])
+
+    def cap(self, progress_m):
+        import math
+        if not math.isfinite(progress_m) or progress_m < 0:
+            raise ValueError('Invalid directed course progress')
+        local = progress_m % self.length
+        # Once inside, allow the existing curve/collision planners to clear the
+        # junction under a 10km/h ceiling. A blanket4km/h cap can leave the long
+        # bus occupying the conflict area through the next signal phases.
+        # This only selects an upper bound: signals, obstacles and station stops
+        # retain authority, and no throttle or steering is commanded here.
+        if any(begin <= local+offset <= end
+               for begin, end in self.junctions for offset in (-self.length, 0., self.length)):
+            return self.traversal_cap_kmh
+        if any(begin <= local+offset <= end
+               for begin, end in self.intervals for offset in (-self.length, 0., self.length)):
+            return self.cap_kmh
+        return None
+
+    def configuration(self):
+        return dict(cap_kmh=self.cap_kmh, traversal_cap_kmh=self.traversal_cap_kmh,
+                    junction_intervals_m=self.junctions, approach_m=self.approach_m,
+                    clearance_m=self.clearance_m, course_intervals_m=self.intervals,
+                    source='directed route junction flags; speed ceiling only')

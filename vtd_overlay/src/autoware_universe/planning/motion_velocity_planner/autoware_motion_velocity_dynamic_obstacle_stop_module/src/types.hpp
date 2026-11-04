@@ -35,6 +35,14 @@ using TrajectoryPoints = std::vector<autoware_planning_msgs::msg::TrajectoryPoin
 using BoxIndexPair = std::pair<autoware_utils::Box2d, size_t>;
 using Rtree = boost::geometry::index::rtree<BoxIndexPair, boost::geometry::index::rstar<16, 4>>;
 
+struct SweptObjectFootprint
+{
+  autoware_utils::Polygon2d polygon;
+  geometry_msgs::msg::Pose start_pose;
+  geometry_msgs::msg::Pose end_pose;
+};
+using ObjectFootprintPredictions = std::vector<std::vector<SweptObjectFootprint>>;
+
 /// @brief parameters for the "out of lane" module
 struct PlannerParam
 {
@@ -46,7 +54,10 @@ struct PlannerParam
   double add_duration_buffer{};
   double remove_duration_buffer{};
   double ego_longitudinal_offset{};
+  double ego_rear_offset{};
   double ego_lateral_offset{};
+  geometry_msgs::msg::Point ego_bounding_center{};
+  double ego_bounding_radius{};
   double minimum_object_distance_from_ego_trajectory{};
   bool ignore_unavoidable_collisions{};
 };
@@ -59,6 +70,8 @@ struct EgoData
   geometry_msgs::msg::Pose pose{};
   autoware_utils::MultiPolygon2d trajectory_footprints{};
   Rtree rtree{};
+  double height_padding{};
+  std::vector<std::optional<std::pair<double, double>>> trajectory_height_ranges{};
   std::optional<geometry_msgs::msg::Pose> earliest_stop_pose{};
 };
 
@@ -71,6 +84,7 @@ struct DebugData
   size_t prev_ego_footprints_nb{};
   std::optional<geometry_msgs::msg::Pose> stop_pose{};
   size_t prev_collisions_nb{};
+  size_t prev_rear_collisions_nb{};
   double z{};
   void reset_data()
   {

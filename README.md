@@ -4,12 +4,51 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
 하차벨과 대기 승객에 따라 정류장 정차 여부를 결정하는 것을 목표로 한다.
 기존 Prius/VTD 작업과 검증 이력도 함께 보존한다.
 
-## 현재 상태 — 2026-10-26
+## Team
+
+<table>
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/YJS906">
+        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
+        <sub><b>YJS906</b></sub>
+      </a>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/taeyeon-gif">
+        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
+        <sub><b>taeyeon-gif</b></sub>
+      </a>
+    </td>
+  </tr>
+</table>
+
+## 현재 상태 — 2026-11-04
+
+**주변 차량 50대와 무작위 하차벨을 사용하는 시험은 최종 성공 기준의 연속 한 바퀴
+완주가 아직 미검증이다.** 최신 차체 영역 정합 수정까지 마무리한 뒤 사용자 요청으로
+64차 시험을 종료했다. 이전 45차·57차는 약 2km를 완주했지만 각각 0.4초·0.1초의
+제어기 긴급 상태가 있어 최종 성공으로 인정하지 않았다.
+
+- 최신 64차: 차량 50대 유지, 실제 이동 439.28m. S02·S04 정차·5초 대기·자동
+  재출발, S03·S05 무요청 통과를 확인했다. 충돌·신호 위반·긴급 상태·차량 소실 기록은
+  없으며, S06 이후와 S01 복귀는 미도달이다.
+- 현재 시험 상한은 20km/h, 정류장 접근·통과는 10km/h다. 도심 교차로 접근에는
+  4km/h, 교차로 내부에는 10km/h 제한을 적용하며 순환로는 1차선을 유지한다.
+- 최근 시험은 녹색 30초 조건이다. 원래 녹색 10초 조건, 보행자, 실제 센서 인지와
+  최신 설정의 순환로 주행은 별도 검증이 필요하다. 정지·충돌·경계 검사는 유지한다.
+- 최신 수정의 관련 시험 66개가 통과했다. 이 결과가 전체 노선의 주행 성공을 뜻하지는 않는다.
+
+[누적 작업·남은 문제·재실행 명령](docs/validation/carla-bus-auto-50-20261104/report.txt) ·
+[64차 판정](docs/validation/carla-bus-auto-50-20261104/attempt-64-assessment.json) ·
+[성능 측정](docs/validation/carla-bus-auto-50-20261104/attempt-64-performance.json)
+
+## 이전 검증 이력 — 2026-10-26
 
 **교통 차량 16대 조건의 노선 완주에 이어, 빈 도로 두 바퀴 연속 운행과 S10 무작위
 하차벨 정차·5초 대기·재출발을 검증했다.** [미션 단계](docs/carla-bus-mission.md#구현-및-검증-순서)는
 0·1 완료, 2~6 부분 완료다. 아래 초기 시험은 당시 조건의 이력이며,
-최신 교통 시험의 판정은 `following-validation.json`의 `final_traffic_lap`을 따른다.
+당시 교통 시험의 판정은 `following-validation.json`의 `final_traffic_lap`을 따른다.
 
 - 기존 작업 전체 백업, 도심 정류장 **10개**와 고정 노선, 정지 버스 확인 UI 완료.
 - S01~S10 모두 오른쪽 인도에 지붕·벤치가 있는 실제 정류장 시설을 배치했다.
@@ -17,7 +56,7 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
 - 버스 형상·물리 충돌체 측정, 전용 차량/센서/가감속 설정 완료.
 - 차량 폭으로 인한 경로 거부, 순환로 지도 태그 누락, 제동표 로딩 오류,
   목표 정지 후 기어가는 현상을 수정했다.
-- **현재 속도 상한은 도심 30km/h / 서부 순환로 50km/h.** 가감속 표를 다시 측정하고
+- **당시 속도 상한은 도심 30km/h / 서부 순환로 50km/h.** 가감속 표를 다시 측정하고
   PID 출력을 조정했다. 빈 순환로 약 478m 시험에서 실제 최고 48.48km/h,
   47.5km/h 이상 연속 7.15초와 목표 정지 5.05초를 확인했다. 충돌 0건.
   이전 10/20km/h 시험 기록도 보존한다.
@@ -65,7 +104,8 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
   두 바퀴 통합 시험은 두 번째 바퀴 S07 접근에서 실패했고, 이후 수정은 구간별로 검증했다.
   승객 판단은 직접 배치한 CARLA 액터 상태를 사용한다. 인식 기반 판단·보행/횡단 대응과
   교통 차량을 함께 둔 조건부 정차는 아직 미검증이다.
-  [수요 기반 서비스 결과·실패 이력](docs/validation/carla-bus-demand-20261026/README.md)
+  [수요 기반 서비스 결과·실패 이력](docs/validation/carla-bus-demand-20261026/README.md) ·
+  [10월 27일 재검증: 첫 바퀴 통과, 두 바퀴 시험 중단](docs/validation/carla-bus-demand-20261027/README.md)
 
 [최종 교통 시험](docs/validation/carla-bus-lap-20261024/following-validation.json) ·
 [실행 방법](docs/carla-bus-operations.md) ·

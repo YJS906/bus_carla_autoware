@@ -114,6 +114,49 @@ std::vector<TrajectoryPoint> resampleTrajectoryPoints(
   return autoware::motion_utils::convertToTrajectoryPointArray(resampled_traj);
 }
 
+std::vector<TrajectoryPoint> resampleOptimizedTrajectoryPoints(
+  const std::vector<TrajectoryPoint> & traj_points, const double interval)
+{
+  auto output = resampleTrajectoryPoints(traj_points, interval);
+  if (traj_points.size() < 2) return output;
+  for (size_t i = 1; i < traj_points.size(); ++i) {
+    if (autoware_utils::calc_distance2d(traj_points[i - 1], traj_points[i]) <= 1e-6) {
+      return output;
+    }
+  }
+
+  // The generic resampler replaces orientation with a forward position difference.
+  // MPT's heading is a kinematic state: a long vehicle can fit at the optimized
+  // poses yet leave its corridor when that state is discarded on a bend.
+  // Keep the existing position/velocity/stop samples, project them onto the same
+  // position spline, and interpolate the stored heading at that arc coordinate.
+  const autoware::interpolation::SplineInterpolationPoints2d spline(traj_points);
+  size_t segment = 0;
+  double previous_s = 0.0;
+  for (auto & point : output) {
+    const auto & position = point.pose.position;
+    const auto [projected_s, lateral] =
+      spline.projectPointOntoSpline(position.x, position.y, previous_s);
+    (void)lateral;
+    if (!std::isfinite(projected_s)) continue;
+    const double s = std::clamp(
+      projected_s, 0.0, spline.getAccumulatedLength(traj_points.size() - 1));
+    previous_s = s;
+    while (segment + 2 < traj_points.size() && spline.getAccumulatedLength(segment + 1) < s) {
+      ++segment;
+    }
+    while (segment > 0 && spline.getAccumulatedLength(segment) > s) --segment;
+    const double s0 = spline.getAccumulatedLength(segment);
+    const double s1 = spline.getAccumulatedLength(segment + 1);
+    const double ratio = std::clamp((s - s0) / (s1 - s0), 0.0, 1.0);
+    const double yaw0 = tf2::getYaw(traj_points[segment].pose.orientation);
+    const double yaw1 = tf2::getYaw(traj_points[segment + 1].pose.orientation);
+    const double delta = std::atan2(std::sin(yaw1 - yaw0), std::cos(yaw1 - yaw0));
+    point.pose.orientation = autoware_utils::create_quaternion_from_yaw(yaw0 + ratio * delta);
+  }
+  return output;
+}
+
 // NOTE: stop point will not be resampled
 std::vector<TrajectoryPoint> resampleTrajectoryPointsWithoutStopPoint(
   const std::vector<TrajectoryPoint> & traj_points, const double interval)

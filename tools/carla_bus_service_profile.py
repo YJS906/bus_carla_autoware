@@ -70,3 +70,108 @@ class StationManeuverProfile:
         self.node.result.setdefault('station_maneuver_profile', {})['restored'] = True
         self.node.event('station_maneuver_profile_restored', value=self.previous,backward=self.previous_back)
         self.previous = None
+
+
+class PlanningSpeedProfile:
+    """Share the service speed ceiling with upstream intersection prediction.
+
+    The candidate limit still reaches the selector, retaining all other lower
+    limits. The default topic also reaches behavior velocity planning, which
+    otherwise has no knowledge of a service-only candidate. Restore its prior
+    value after the stopped trial; preserve any newer external default update.
+    """
+    NODE = '/planning/scenario_planning/external_velocity_limit_selector'
+    TOPIC = '/planning/scenario_planning/max_velocity_default'
+
+    def __init__(self, node):
+        from autoware_internal_planning_msgs.msg import VelocityLimit
+        self.node = node
+        self.previous = None
+        self.latest_default = None
+        self.last_sent = None
+        self.foreign_update = False
+        self.active = False
+        self.original_publisher = node.limit_pub
+        self.publisher = node.create_publisher(VelocityLimit, self.TOPIC, node.latched)
+        self.subscription = node.create_subscription(VelocityLimit, self.TOPIC, self.receive, node.latched)
+        self.getter = node.create_client(GetParameters, self.NODE+'/get_parameters')
+
+    def receive(self, message):
+        self.latest_default = message
+        if self.active and self.last_sent is not None and message.sender != self.last_sent.sender:
+            sent = self.last_sent.stamp.sec*10**9+self.last_sent.stamp.nanosec
+            received = message.stamp.sec*10**9+message.stamp.nanosec
+            if received >= sent:
+                self.foreign_update = True
+
+    def activate(self):
+        from copy import deepcopy
+        from autoware_internal_planning_msgs.msg import VelocityLimit
+        if not self.getter.wait_for_service(timeout_sec=10):
+            raise RuntimeError('Default speed parameter service unavailable')
+        future = self.getter.call_async(GetParameters.Request(names=['max_vel']))
+        self.node.until(future.done, 10, 'default speed parameter response')
+        values = future.result().values
+        if (len(values)!=1 or values[0].type!=ParameterType.PARAMETER_DOUBLE or
+                not math.isfinite(values[0].double_value) or values[0].double_value<=0):
+            raise RuntimeError('Invalid default speed baseline')
+        self.node.spin(.3)
+        if self.latest_default is not None:
+            previous = deepcopy(self.latest_default)
+        else:
+            previous = VelocityLimit()
+            previous.max_velocity = values[0].double_value
+            previous.sender = 'carla_closed_loop_restore_default'
+        if not math.isfinite(previous.max_velocity) or previous.max_velocity < 0:
+            raise RuntimeError('Invalid prior default speed message')
+        self.previous = previous
+        self.active = True
+        self.node.limit_pub = self
+        self.node.result['planning_speed_profile'] = dict(
+            topic=self.TOPIC, previous_max_velocity_mps=previous.max_velocity,
+            previous_message_available=self.latest_default is not None, restored=False)
+        self.node.event('planning_speed_profile_applied', previous_max_velocity_mps=previous.max_velocity)
+
+    def publish(self, message):
+        from copy import deepcopy
+        if not math.isfinite(message.max_velocity) or message.max_velocity < 0:
+            raise ValueError('Invalid service speed ceiling')
+        if self.active and self.foreign_update:
+            raise RuntimeError('Default speed changed externally during owned trial')
+        self.original_publisher.publish(message)
+        if self.active:
+            forwarded = deepcopy(message)
+            forwarded.max_velocity = min(forwarded.max_velocity, self.previous.max_velocity)
+            if self.previous.use_constraints and not forwarded.use_constraints:
+                forwarded.use_constraints = True
+                forwarded.constraints = deepcopy(self.previous.constraints)
+            self.last_sent = deepcopy(forwarded)
+            self.publisher.publish(forwarded)
+            self.node.event('planning_speed_limit', max_velocity_mps=forwarded.max_velocity)
+
+    def restore(self):
+        from copy import deepcopy
+        if not self.active:
+            return
+        if self.node.result.get('cleanup', {}).get('cap_and_fixtures_retained'):
+            self.node.result['planning_speed_profile']['retained_for_stop_recovery'] = True
+            return
+        self.node.limit_pub = self.original_publisher
+        self.active = False
+        if self.foreign_update:
+            self.node.result['planning_speed_profile']['new_external_default_preserved'] = True
+            self.node.event('planning_speed_profile_external_preserved')
+            return
+        message = deepcopy(self.previous)
+        message.stamp = self.node.get_clock().now().to_msg()
+        self.publisher.publish(message)
+        self.node.spin(.3)
+        # VelocityLimit.max_velocity is float32 on the ROS wire. Compare its
+        # encoded value, not the selector's original double-precision parameter.
+        import struct
+        if (self.latest_default is None or
+                struct.pack('<f', self.latest_default.max_velocity) !=
+                struct.pack('<f', message.max_velocity)):
+            raise RuntimeError('Default speed restoration was not observed')
+        self.node.result['planning_speed_profile']['restored'] = True
+        self.node.event('planning_speed_profile_restored', max_velocity_mps=message.max_velocity)

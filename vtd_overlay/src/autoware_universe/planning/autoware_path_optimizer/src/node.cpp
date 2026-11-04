@@ -226,6 +226,9 @@ rcl_interfaces::msg::SetParametersResult PathOptimizer::onParam(
 void PathOptimizer::initializePlanning()
 {
   drivable_area_recovery_.reset();
+  boundary_settled_stop_.reset();
+  boundary_clearance_confirmation_.reset();
+  boundary_confirmation_hold_pose_.reset();
   boundary_reset_request_.reset();
   RCLCPP_DEBUG(get_logger(), "Initialize planning");
 
@@ -276,11 +279,102 @@ void PathOptimizer::onPath(const Path::ConstSharedPtr path_ptr)
   // 1. create planner data
   const auto planner_data = createPlannerData(*path_ptr, ego_odom_ptr);
 
-  // 2. generate optimized trajectory
-  const auto optimized_traj_points = generateOptimizedTrajectory(planner_data);
+  // Include both the optimizer's state poses and the final published geometry
+  // in one boundary-stop episode. A violation introduced by resampling must
+  // receive the same single cold retry as a raw-state violation.
+  const auto generate_full_trajectory = [&](const bool reset_previous) {
+    const auto optimized_traj_points = generateOptimizedTrajectory(planner_data, reset_previous);
+    auto full_traj_points = extendTrajectory(planner_data.traj_points, optimized_traj_points);
 
-  // 3. extend trajectory to connect the optimized trajectory and the following path smoothly
-  auto full_traj_points = extendTrajectory(planner_data.traj_points, optimized_traj_points);
+    // Resampling derives headings from the interpolated geometry. Those headings
+    // can differ from the optimizer's state headings, changing a long vehicle's
+    // swept footprint. Validate the actual published poses as well.
+    const auto published_outside = findFirstOutsideDrivableArea(planner_data, full_traj_points);
+    if (published_outside) {
+      // The raw-state check may already have inserted an earlier stop. Keep its
+      // feedback instead of overwriting it with a farther resampled violation;
+      // otherwise diagnostics can claim the obstacle is far ahead while the
+      // published trajectory correctly remains stopped near the vehicle.
+      const auto raw_outside_pose = debug_data_ptr_->stop_pose_by_drivable_area;
+      const bool published_is_earlier = !raw_outside_pose ||
+        autoware::motion_utils::calcSignedArcLength(
+          full_traj_points, full_traj_points.at(*published_outside).pose.position,
+          raw_outside_pose->position) >= 0.0;
+      if (published_is_earlier) {
+        insertZeroVelocityOutsideDrivableArea(planner_data, full_traj_points, published_outside);
+      }
+    }
+    return full_traj_points;
+  };
+  auto full_traj_points = generate_full_trajectory(false);
+  const auto outside_pose = debug_data_ptr_->stop_pose_by_drivable_area;
+  const bool near_stop = outside_pose && autoware::motion_utils::calcSignedArcLength(
+    full_traj_points, planner_data.ego_pose.position, outside_pose->position) <= 2.0;
+  const auto & twist = ego_odom_ptr->twist.twist;
+  const bool settled = boundary_settled_stop_.update(
+    now().seconds(), std::hypot(twist.linear.x, twist.linear.y), twist.angular.z);
+  const bool eligible = enable_drivable_area_recovery_ && enable_outside_drivable_area_stop_ &&
+    !enable_skip_optimization_ && std::isfinite(planner_data.ego_vel) &&
+    settled && near_stop;
+  // A boundary violation far ahead is not the same stopped episode. Keeping
+  // that far violation latched would consume the retry for a later corner.
+  if (drivable_area_recovery_.update(now().seconds(), near_stop, eligible)) {
+    full_traj_points = generate_full_trajectory(true);
+    RCLCPP_WARN(
+      get_logger(), "Boundary-stop recovery: cold optimization %s; all boundary checks retained",
+      debug_data_ptr_->stop_pose_by_drivable_area ? "still outside drivable area" : "passed");
+  }
+
+  // A one-frame clear corridor is insufficient to restart a bus that has
+  // already stopped at a near boundary stop. Confirm clearance while holding
+  // the stopped pose. Never move or replace an active boundary-stop target.
+  const auto final_outside_pose = debug_data_ptr_->stop_pose_by_drivable_area;
+  const bool final_near_stop = final_outside_pose && autoware::motion_utils::calcSignedArcLength(
+    full_traj_points, planner_data.ego_pose.position, final_outside_pose->position) <= 2.0;
+  const bool boundary_guard_enabled = enable_outside_drivable_area_stop_ && !enable_skip_optimization_;
+  const bool stopped_for_confirmation = isStoppedForBoundaryConfirmation(
+    std::hypot(twist.linear.x, twist.linear.y), twist.angular.z);
+  const bool confirmation_hold = boundary_guard_enabled && boundary_clearance_confirmation_.update(
+    now().seconds(), final_near_stop,
+    stopped_for_confirmation && (near_stop || final_near_stop));
+  if (confirmation_hold) {
+    if (!boundary_confirmation_hold_pose_) {
+      boundary_confirmation_hold_pose_ = planner_data.ego_pose;
+    }
+    const auto & hold_pose = *boundary_confirmation_hold_pose_;
+    const size_t hold_seg = trajectory_utils::findEgoSegmentIndex(
+      full_traj_points, hold_pose, ego_nearest_param_);
+    const double hold_offset = autoware::motion_utils::calcLongitudinalOffsetToSegment(
+      full_traj_points, hold_seg, hold_pose.position);
+    const auto inserted = autoware::motion_utils::insertTargetPoint(
+      hold_seg, hold_offset, full_traj_points);
+    const size_t hold_idx = inserted.value_or(hold_seg);
+    for (size_t i = hold_idx; i < full_traj_points.size(); ++i) {
+      full_traj_points.at(i).longitudinal_velocity_mps = 0.0;
+    }
+    using Factor = autoware_internal_planning_msgs::msg::PlanningFactor;
+    // Preserve any farther boundary violation alongside the earlier hold.
+    // Publishing a separate hold-only array can replace the original reason
+    // in subscribers using keep-last(1), hiding the still-active boundary check.
+    auto feedback = last_boundary_feedback_;
+    feedback.header = planner_data.header;
+    feedback.header.stamp = now();
+    Factor factor;
+    factor.module = "path_optimizer";
+    factor.behavior = Factor::STOP;
+    factor.detail = "boundary_clearance_confirmation";
+    factor.is_driving_forward = true;
+    autoware_internal_planning_msgs::msg::ControlPoint point;
+    point.pose = full_traj_points.at(hold_idx).pose;
+    point.velocity = 0.0;
+    point.distance = autoware::motion_utils::calcSignedArcLength(
+      full_traj_points, planner_data.ego_pose.position, point.pose.position);
+    factor.control_points.push_back(point);
+    feedback.factors.push_back(factor);
+    boundary_stop_pub_->publish(feedback);
+  } else {
+    boundary_confirmation_hold_pose_.reset();
+  }
 
   // 4. set zero velocity after stop point
   setZeroVelocityAfterStopPoint(full_traj_points);
@@ -346,7 +440,7 @@ PlannerData PathOptimizer::createPlannerData(
 }
 
 std::vector<TrajectoryPoint> PathOptimizer::generateOptimizedTrajectory(
-  const PlannerData & planner_data)
+  const PlannerData & planner_data, const bool reset_previous)
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
 
@@ -370,24 +464,9 @@ std::vector<TrajectoryPoint> PathOptimizer::generateOptimizedTrajectory(
       RCLCPP_INFO(get_logger(), "Boundary-stop recovery: optimize replacement from current pose");
     }
   }
-  auto optimized_traj_points = optimizeTrajectory(planner_data, reset_for_replacement);
-
-  // A stopped vehicle can otherwise keep receiving the same invalid, fixed previous solution.
-  // Retry once without it, before publishing anything. Never remove the boundary stop.
-  auto outside = findFirstOutsideDrivableArea(planner_data, optimized_traj_points);
-  const bool near_stop = outside && autoware::motion_utils::calcSignedArcLength(
-                                      optimized_traj_points, planner_data.ego_pose.position,
-                                      optimized_traj_points.at(*outside).pose.position) <= 2.0;
-  const bool eligible = enable_drivable_area_recovery_ && enable_outside_drivable_area_stop_ &&
-                        !enable_skip_optimization_ && std::isfinite(planner_data.ego_vel) &&
-                        std::abs(planner_data.ego_vel) <= 0.1 && near_stop;
-  if (drivable_area_recovery_.update(now().seconds(), outside.has_value(), eligible)) {
-    optimized_traj_points = optimizeTrajectory(planner_data, true);
-    outside = findFirstOutsideDrivableArea(planner_data, optimized_traj_points);
-    RCLCPP_WARN(
-      get_logger(), "Boundary-stop recovery: cold optimization %s; boundary check retained",
-      outside ? "still outside drivable area" : "passed");
-  }
+  auto optimized_traj_points =
+    optimizeTrajectory(planner_data, reset_for_replacement || reset_previous);
+  const auto outside = findFirstOutsideDrivableArea(planner_data, optimized_traj_points);
 
   // 2. insert zero velocity when trajectory is over drivable area
   insertZeroVelocityOutsideDrivableArea(planner_data, optimized_traj_points, outside);
@@ -660,6 +739,7 @@ void PathOptimizer::insertZeroVelocityOutsideDrivableArea(
     debug_data_ptr_->stop_pose_by_drivable_area = std::nullopt;
   }
   // Empty feedback explicitly clears a resolved stop. The consumer also expires stale data.
+  last_boundary_feedback_ = feedback;
   boundary_stop_pub_->publish(feedback);
 }
 
@@ -716,7 +796,7 @@ std::vector<TrajectoryPoint> PathOptimizer::extendTrajectory(
     traj_points, joint_start_pose.position, joint_start_traj_seg_idx,
     joint_traj_max_length_for_smoothing, joint_traj_min_length_for_smoothing);
   if (!joint_end_traj_point_idx) {
-    return trajectory_utils::resampleTrajectoryPoints(
+    return trajectory_utils::resampleOptimizedTrajectoryPoints(
       optimized_traj_points, traj_param_.output_delta_arc_length);
   }
 
@@ -737,7 +817,7 @@ std::vector<TrajectoryPoint> PathOptimizer::extendTrajectory(
   }();
 
   // resample trajectory points
-  auto resampled_traj_points = trajectory_utils::resampleTrajectoryPoints(
+  auto resampled_traj_points = trajectory_utils::resampleOptimizedTrajectoryPoints(
     full_traj_points, traj_param_.output_delta_arc_length);
 
   // update stop velocity on joint

@@ -5,7 +5,7 @@
       enable_reset_prev_optimization: false                        # If true, optimization has no fix constraint to the previous result.
       enable_outside_drivable_area_stop: true                      # stop if the ego's trajectory footprint is outside the drivable area
       enable_drivable_area_recovery: true # cold retry once, then report a persistent boundary stop
-      use_footprint_polygon_for_outside_drivable_area_check: false # If false, only the footprint's corner points are considered.
+      use_footprint_polygon_for_outside_drivable_area_check: true # check body edges as well as corner containment
 
       debug:
         # flag to publish
@@ -21,7 +21,7 @@
       output_delta_arc_length: 0.5     #  delta arc length for output trajectory [m]
       output_backward_traj_length: 20.0  # keep reference/history seam behind bus and curvature-filter window [m]
 
-      vehicle_stop_margin_outside_drivable_area: 0.0 # vehicle stop margin to let the vehicle stop before the calculated stop point if it is calculated outside the drivable area [m] .
+      vehicle_stop_margin_outside_drivable_area: 1.0 # stop before the first outside footprint, including sampling/tracking margin [m]
                                                      # This margin will be realized with delta_arc_length_for_mpt_points m precision.
 
     # replanning & trimming trajectory param outside algorithm
@@ -42,16 +42,16 @@
 
       solver:
         max_iterations: 6000
-        adaptive_rho_interval: 25
+        adaptive_rho_interval: 50 # avoid solver penalty oscillation in full-body station departure QP
 
       option:
         refinement_iterations: 3
-        # TODO(murooka) enable the following. Currently enabling the flag makes QP so heavy
-        steer_limit_constraint: false
+        fix_ego_kinematic_state: true # preserve the preceding path at the current arc position; measured pose on cold start
+        steer_limit_constraint: true # retain the calibrated physical steering limit in each refinement
         visualize_sampling_num: 1
         enable_manual_warm_start: false
         enable_warm_start: false
-        enable_optimization_validation: false
+        enable_optimization_validation: true # reject invalid large-deviation linearized candidates before caching
 
       common:
         num_points: 90        # number of points for optimization [-]
@@ -67,7 +67,7 @@
         # if collision_free_constraints.option.hard_constraint is true
         hard_clearance_from_road: 0.0 # clearance from road boundary[m]
         # if collision_free_constraints.option.soft_constraint is true
-        soft_clearance_from_road: 0.3 # clearance from road boundary[m]
+        soft_clearance_from_road: 0.63 # clearance from road boundary[m]
         straight_soft_clearance_from_road: 0.1 # extra margin only; full physical footprint retained
 
       # weight parameter for optimization
@@ -77,11 +77,12 @@
 
         # tracking error
         lat_error_weight: 1.0       # weight for lateral error
-        straight_reference_weight: 10.0 # retain original central reference across refinements; zero in bends
+        straight_reference_weight: 10.0 # retain the original lane reference across refinements
+        curve_reference_weight: 30.0 # resist drifting into adjacent lanes in bends
         yaw_error_weight: 0.0       # weight for yaw error
         yaw_error_rate_weight: 0.0  # weight for yaw error rate
         steer_input_weight: 0.70 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
-        steer_rate_weight: 0.70 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
+        steer_rate_weight: 70.0 # suppress short straight-road kinks; physical limits and boundary checks unchanged
 
         terminal_lat_error_weight: 100.0  # weight for lateral error at terminal point
         terminal_yaw_error_weight: 100.0  # weight for yaw error at terminal point

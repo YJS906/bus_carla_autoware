@@ -155,6 +155,7 @@ protected:
 
   void filterOncomingObjects(PredictedObjects & objects) const;
 
+  PathWithLaneId get_preparation_reference() const;
   std::vector<LaneChangePhaseMetrics> get_prepare_metrics() const;
   std::optional<LaneChangePhaseMetrics> make_braking_prepare_metric(
     double target, double deceleration_scale = 1.0) const;

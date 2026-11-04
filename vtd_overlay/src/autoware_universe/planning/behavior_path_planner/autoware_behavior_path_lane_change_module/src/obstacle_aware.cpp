@@ -7,9 +7,11 @@
 
 #include "autoware/behavior_path_lane_change_module/scene.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/path.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/goal_stopping_corridor.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/utils.hpp"
 
 #include <autoware/motion_utils/distance/distance.hpp>
+#include <autoware/lanelet2_utils/geometry.hpp>
 #include <autoware/motion_utils/trajectory/trajectory.hpp>
 #include <autoware_utils/geometry/boost_polygon_utils.hpp>
 
@@ -46,13 +48,31 @@ utils::path_safety_checker::TrajectoryCollisionResult NormalLaneChange::check_st
   const auto buffer = parameters.stop_margin + *stop_distance;
   const auto checked_end = std::max(start, end) + buffer;
   // A truncated path is not evidence that the remainder of the stopping corridor is clear.
-  if (checked_end > motion_utils::calcArcLength(path.points) + 1e-3) return {};
-  return utils::path_safety_checker::checkStaticTrajectory(
-    path, *planner_data_->dynamic_object, planner_data_->parameters.vehicle_info, getEgoPose(),
+  const auto path_length = motion_utils::calcArcLength(path.points);
+  auto collision_path = path;
+  if (checked_end > path_length + 1e-3) {
+    if (!common_data_ptr_->lanes_ptr->target_lane_in_goal_section || get_target_lanes().empty())
+      return {};
+    const auto goal_arc = autoware::experimental::lanelet2_utils::get_arc_coordinates(
+      get_target_lanes(), path.points.back().point.pose).length;
+    const auto continuation = planner_data_->route_handler->getCenterLinePath(
+      get_target_lanes(), goal_arc, goal_arc + checked_end - path_length + 1.0);
+    const auto extended = utils::lane_change::goal_stopping_corridor(
+      path, continuation, std::max(start, end), *stop_distance, checked_end);
+    if (!extended) {
+      RCLCPP_DEBUG(logger_, "LC goal corridor unavailable: shift_end=%.3f checked_end=%.3f path_length=%.3f", end, checked_end, path_length);
+      return {};
+    }
+    collision_path = *extended;
+  }
+  const auto result = utils::path_safety_checker::checkStaticTrajectory(
+    collision_path, *planner_data_->dynamic_object, planner_data_->parameters.vehicle_info, getEgoPose(),
     start, checked_end, parameters,
     selfcar::trajectory_safety::measuredEgoMotion(
       std::abs(getEgoVelocity()), planner_data_->parameters.max_acc,
       planner_data_->self_acceleration->accel.accel.linear.x));
+  RCLCPP_DEBUG(logger_, "LC corridor: valid=%d collision=%d collision_arc=%.3f start=%.3f checked_end=%.3f", result.valid, result.object_id.has_value(), result.collision_arc, start, checked_end);
+  return result;
 }
 
 bool NormalLaneChange::isStaticObstaclePathSafe(const LaneChangePath & path) const

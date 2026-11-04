@@ -58,7 +58,7 @@
       "name": "서부 순환로 진입",
       "kind": "via",
       "road_id": 37,
-      "lane_id": -2,
+      "lane_id": -1,
       "s": 40.0
     },
     {
@@ -66,7 +66,7 @@
       "name": "순환로 북서부",
       "kind": "via",
       "road_id": 37,
-      "lane_id": -3,
+      "lane_id": -1,
       "s": 200.0
     },
     {
@@ -74,7 +74,7 @@
       "name": "순환로 서부",
       "kind": "via",
       "road_id": 37,
-      "lane_id": -3,
+      "lane_id": -1,
       "s": 500.0
     },
     {
@@ -136,20 +136,10 @@
   ],
   "ring_lane_policy": {
     "road_id": 37,
-    "entry_middle_lane": -2,
-    "cruise_outer_lane": -3,
-    "exit_inner_lane": -1,
-    "outer_request_straight_s_m": [
-      25,
-      100
-    ],
-    "outer_complete_before_s_m": 130,
-    "exit_request_straight_s_m": [
-      670,
-      765
-    ],
-    "exit_complete_before_s_m": 785,
-    "lane_change_cap_kmh": 20,
-    "note": "Sequential lane requests on straights; stop diagnostic if a merge misses its window."
+    "entry_lane": -1,
+    "cruise_lane": -1,
+    "exit_lane": -1,
+    "lane_changes": false,
+    "note": "Keep the inner first lane throughout the ring; no outward merge or return merge."
   }
 }

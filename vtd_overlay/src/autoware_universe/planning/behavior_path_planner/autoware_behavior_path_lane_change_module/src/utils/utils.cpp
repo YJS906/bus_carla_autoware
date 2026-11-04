@@ -1594,9 +1594,10 @@ std::vector<PoseWithVelocityStamped> convert_to_predicted_path(
   return predicted_path;
 }
 
-std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths(
+static std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths_impl(
   const CommonDataPtr & common_data_ptr, const LaneChangePath & lane_change_path,
-  const size_t deceleration_sampling_num, const bool is_approved)
+  const size_t deceleration_sampling_num, const bool is_approved,
+  const bool current_lane_preparation)
 {
   if (lane_change_path.info.braking_profile) {
     const auto & points = lane_change_path.path.points;
@@ -1627,9 +1628,12 @@ std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths(
     double arc = arc_of(c.get_ego_pose().position);
     double velocity = c.get_ego_speed();
     double acceleration = c.get_current_accel();
+    const double initial_min_acc = current_lane_preparation ? c.bpp_param_ptr->min_acc : min_acc;
+    const double initial_max_acc = current_lane_preparation ? c.bpp_param_ptr->max_acc : max_acc;
     if (
       !std::isfinite(velocity) || !std::isfinite(acceleration) || velocity < 0.0 ||
-      acceleration < min_acc - 1e-3 || acceleration > max_acc + 1e-3)
+      !std::isfinite(initial_min_acc) || !std::isfinite(initial_max_acc) ||
+      acceleration < initial_min_acc - 1e-3 || acceleration > initial_max_acc + 1e-3)
       return {};
     std::vector<PoseWithVelocityStamped> prediction;
     double next_sample = 0.0;
@@ -1736,6 +1740,23 @@ std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths(
 
   return ranges::views::iota(0UL, sampling_num) | ranges::views::transform(ego_predicted_path) |
          ranges::to<std::vector>();
+}
+
+std::vector<std::vector<PoseWithVelocityStamped>> convert_to_predicted_paths(
+  const CommonDataPtr & common_data_ptr, const LaneChangePath & lane_change_path,
+  const size_t deceleration_sampling_num, const bool is_approved)
+{
+  return convert_to_predicted_paths_impl(
+    common_data_ptr, lane_change_path, deceleration_sampling_num, is_approved, false);
+}
+
+std::vector<std::vector<PoseWithVelocityStamped>> convert_braking_preparation_to_predicted_paths(
+  const CommonDataPtr & common_data_ptr, const LaneChangePath & preparation)
+{
+  if (!preparation.info.braking_profile || preparation.info.duration.lane_changing != 0.0) {
+    return {};
+  }
+  return convert_to_predicted_paths_impl(common_data_ptr, preparation, 1, false, true);
 }
 
 std::vector<PoseWithVelocityStamped> convert_to_predicted_path(

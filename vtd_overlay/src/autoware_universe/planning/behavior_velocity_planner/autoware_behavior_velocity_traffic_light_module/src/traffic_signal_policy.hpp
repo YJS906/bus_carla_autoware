@@ -41,6 +41,24 @@ inline Signal classify(const autoware_perception_msgs::msg::TrafficLightGroup & 
   return Signal::NORMAL;
 }
 
+// Retire this approach only after the physical front has crossed on a fresh
+// solid green. Crossing the earlier margin stop pose is not sufficient.
+inline bool crossedOnFreshGreen(
+  const autoware_perception_msgs::msg::TrafficLightGroup & signal,
+  const std::optional<double> stamp, const double now, const double timeout,
+  const double front_distance)
+{
+  using Element = autoware_perception_msgs::msg::TrafficLightElement;
+  if (!stamp || now < *stamp || now - *stamp > timeout ||
+      !std::isfinite(front_distance) || front_distance > 0.0 || signal.elements.empty()) {
+    return false;
+  }
+  return std::all_of(signal.elements.begin(), signal.elements.end(), [](const auto & e) {
+    return e.color == Element::GREEN && e.shape == Element::CIRCLE &&
+           e.status == Element::SOLID_ON;
+  });
+}
+
 // Use the last confirmed green observation as a conservative lower bound on
 // yellow onset. Seeing another yellow sample must not grant a new full period.
 class YellowPassWindow

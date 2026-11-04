@@ -1,0 +1,40 @@
+{
+  "scope": "first lap only; complete two-lap test interrupted",
+  "first_lap_passed": true,
+  "checks": {
+    "first_lap_completed": true,
+    "all_ten_first_lap_stations": true,
+    "demand_matches": true,
+    "all_required_restarts": true,
+    "all_four_cases": true,
+    "five_passengers_boarded": true,
+    "stop_time": true,
+    "no_collision": true,
+    "no_signal_violation": true,
+    "no_reverse": true,
+    "profile_restored": true
+  },
+  "first_lap_distance_m": 2009.1215096609906,
+  "first_lap_service_count": 8,
+  "first_lap_slow_pass_count": 2,
+  "four_cases": {
+    "(False, False)": [
+      "S02",
+      "S07"
+    ],
+    "(True, True)": [
+      "S03",
+      "S06"
+    ],
+    "(False, True)": [
+      "S04",
+      "S05",
+      "S08",
+      "S10"
+    ],
+    "(True, False)": [
+      "S09",
+      "S01"
+    ]
+  }
+}

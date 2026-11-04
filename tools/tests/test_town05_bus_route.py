@@ -64,15 +64,21 @@ class BusRouteTest(unittest.TestCase):
         for key,path in paths.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),self.route['source_sha256'][key])
 
-    def test_ring_reference_changes_only_on_straights_and_cruises_outer(self):
+    def test_ring_reference_stays_in_first_lane(self):
         for segment in self.route['segments']:
-            for a,b in zip(segment['points'],segment['points'][1:]):
-                if a['road_id'] == b['road_id'] == 37 and a['lane_id'] != b['lane_id']:
-                    self.assertTrue(25 <= b['s_m'] < 130 or 670 <= b['s_m'] < 785)
-                    self.assertEqual(abs(a['lane_id']-b['lane_id']),1)
-            for p in segment['points']:
-                if p['road_id']==37 and 140 < p['s_m'] < 660:
-                    self.assertEqual(p['lane_id'],-3)
+            for point in segment['points']:
+                if point['road_id'] == 37:
+                    self.assertEqual(point['lane_id'], -1)
+                    self.assertNotIn('CHANGELANE', point['road_option'])
+
+    def test_service_goal_progress_matches_regenerated_route(self):
+        goals = json.loads((ROOT/'scenarios/bus/town05_bus_service_stops.json').read_text())
+        self.assertEqual(goals['route_sha256'], hashlib.sha256(
+            (ROOT/'scenarios/bus/town05_bus_route.json').read_bytes()).hexdigest())
+        stops = {s['id']: s for s in self.route['stops']}
+        for goal in goals['stops']:
+            self.assertAlmostEqual(goal['route_distance_m'],
+                stops[goal['id']]['route_distance_m'] + goal['facility_offset_m'])
 
 
 if __name__ == '__main__':

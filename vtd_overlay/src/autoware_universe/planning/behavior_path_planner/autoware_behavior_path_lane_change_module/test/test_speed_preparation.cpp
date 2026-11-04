@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 #include "autoware/behavior_path_lane_change_module/scene.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/calculation.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/utils.hpp"
 
 #include <autoware_utils/geometry/geometry.hpp>
 
@@ -117,6 +118,18 @@ public:
   auto common() { return common_data_ptr_; }
   auto targets() { return get_target_objects(filtered_objects_, get_current_lanes()); }
   auto profile_start() { return speed_preparation_start_; }
+  void recorded_prepare_state(const double acceleration = 0.8017068281093565)
+  {
+    odometry->twist.twist.linear.x = 2.2847824096679688;
+    data->parameters.max_acc = 1.0;
+    // setData caches planner parameters on the first call in the constructor.
+    common_data_ptr_->bpp_param_ptr->max_acc = data->parameters.max_acc;
+    lane_change_parameters_->trajectory.max_longitudinal_acc = 0.77;
+    auto accel = std::make_shared<geometry_msgs::msg::AccelWithCovarianceStamped>();
+    accel->accel.accel.linear.x = acceleration;
+    data->self_acceleration = accel;
+    setData(data);
+  }
   void spatial_bus_profile(bool old_speed_scaled_limits = false)
   {
     auto & p = lane_change_parameters_->trajectory;
@@ -194,6 +207,63 @@ TEST_F(SpeedPreparation, BrakingLatencyDoesNotRecedeWithEgo)
   const auto output = module.braking_wait_output();
   EXPECT_DOUBLE_EQ(module.profile_start().position.x, 0.0);
   EXPECT_FLOAT_EQ(output.path.points.back().point.longitudinal_velocity_mps, 2.0);
+}
+
+TEST_F(SpeedPreparation, MeasuredCurrentLaneAccelerationRecoversWithoutApprovingLaneChange)
+{
+  SpeedPreparationModule module;
+  module.recorded_prepare_state();
+  module.request(1.96);
+  module.upstream_stop(80.0);
+  const auto output = module.braking_wait_output();
+  EXPECT_FALSE(module.isSafe());
+  EXPECT_GT(output.path.points[20].point.longitudinal_velocity_mps, 2.28);
+  for (const auto & point : output.path.points) {
+    EXPECT_DOUBLE_EQ(point.point.pose.position.y, 0.0);
+    if (point.point.pose.position.x >= 80.0) {
+      EXPECT_FLOAT_EQ(point.point.longitudinal_velocity_mps, 0.0);
+    } else if (point.point.pose.position.x > 20.0) {
+      EXPECT_FLOAT_EQ(point.point.longitudinal_velocity_mps, 1.96);
+    }
+  }
+  LaneChangePath preparation;
+  preparation.path = reference();
+  preparation.info.braking_profile = lane_change::make_braking_profile(
+    module.common()->get_ego_speed(), module.common()->get_current_accel(),
+    1.96, 5.0, 2.0, -5.0, 0.2);
+  ASSERT_TRUE(preparation.info.braking_profile);
+  preparation.info.braking_start_pose = module.odometry->pose.pose;
+  preparation.info.lane_changing_end.position.x = preparation.info.braking_profile->distance();
+  preparation.info.duration = {preparation.info.braking_profile->duration(), 0.0};
+  const auto prediction = utils::lane_change::convert_braking_preparation_to_predicted_paths(
+    module.common(), preparation);
+  ASSERT_EQ(prediction.size(), 1U);
+  ASSERT_GT(prediction.front().size(), 1U);
+  EXPECT_DOUBLE_EQ(prediction.front().front().velocity, module.common()->get_ego_speed());
+  EXPECT_DOUBLE_EQ(prediction.front().front().time, 0.0);
+  // The same observed state still cannot certify a lateral maneuver.
+  EXPECT_TRUE(utils::lane_change::convert_to_predicted_paths(
+    module.common(), preparation, 1).empty());
+  preparation.info.duration.lane_changing = 1.0;
+  EXPECT_TRUE(utils::lane_change::convert_braking_preparation_to_predicted_paths(
+    module.common(), preparation).empty());
+}
+
+TEST_F(SpeedPreparation, PreparationRetainsCommonAccelerationAndExistingStopBounds)
+{
+  SpeedPreparationModule module;
+  module.recorded_prepare_state(1.2);  // Outside the unchanged common 1.0 limit.
+  module.request(1.96);
+  const auto invalid_motion = module.braking_wait_output();
+  for (const auto & point : invalid_motion.path.points) {
+    EXPECT_FLOAT_EQ(point.point.longitudinal_velocity_mps, 0.0);
+  }
+  module.recorded_prepare_state();
+  module.upstream_stop(0.5);
+  const auto insufficient_room = module.braking_wait_output();
+  for (const auto & point : insufficient_room.path.points) {
+    EXPECT_FLOAT_EQ(point.point.longitudinal_velocity_mps, 0.0);
+  }
 }
 
 TEST_F(SpeedPreparation, InsufficientRoomRequestsStopInsteadOfOriginalSpeed)

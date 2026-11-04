@@ -342,6 +342,10 @@ public:
     this, "~/input/objects"};
   autoware_utils::InterProcessPollingSubscriber<AutowareState> sub_autoware_state_{
     this, "/autoware/state"};
+  // Optional covariance input for conservative separation of stacked roads.
+  // Missing/stale input retains all original collision checks.
+  autoware_utils::InterProcessPollingSubscriber<Odometry> sub_kinematic_state_{
+    this, "~/input/kinematic_state"};
   // publisher
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_obstacle_pointcloud_;
   rclcpp::Publisher<MarkerArray>::SharedPtr debug_marker_publisher_;
@@ -539,6 +543,7 @@ public:
   Vector3::SharedPtr angular_velocity_ptr_{nullptr};
   Trajectory::ConstSharedPtr predicted_traj_ptr_{nullptr};
   PredictedObjects::ConstSharedPtr predicted_objects_ptr_{nullptr};
+  Odometry::ConstSharedPtr kinematic_state_ptr_{nullptr};
   AutowareState::ConstSharedPtr autoware_state_{nullptr};
 
   tf2_ros::Buffer tf_buffer_{get_clock()};

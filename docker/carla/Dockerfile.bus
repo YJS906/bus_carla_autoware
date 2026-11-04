@@ -1,7 +1,14 @@
 # syntax=docker/dockerfile:1.7
 # Keep the validated Prius image intact. This image owns the bus calibration.
 ARG CARLA_BASE_IMAGE=selfcar-2026-carla:lane-start-fix-20260923
+FROM ${CARLA_BASE_IMAGE} AS traffic-manager-build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY docker/carla/traffic_manager /opt/tm-build-source
+RUN bash /opt/tm-build-source/build.sh
+
 FROM ${CARLA_BASE_IMAGE}
+COPY --from=traffic-manager-build /opt/carla-bus/bin /opt/carla-bus/bin
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY carla_overlay/src/autoware_carla_interface /opt/carla-bus-build/src/autoware_carla_interface
@@ -21,10 +28,11 @@ RUN source /opt/ros/jazzy/setup.bash && \
     find /opt/carla-bus-build/src -type f -not -path '*/__pycache__/*' -print0 | \
       sort -z | xargs -0 sha256sum > /opt/carla-bus-build/source-manifest.sha256
 COPY vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer /opt/carla-bus-build/src/autoware_path_optimizer
+COPY vtd_overlay/src/autoware_universe/planning/autoware_path_smoother /opt/carla-bus-build/src/autoware_path_smoother
 RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
     CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/log build \
-      --base-paths /opt/carla-bus-build/src --packages-select autoware_path_optimizer \
+      --base-paths /opt/carla-bus-build/src --packages-select autoware_path_optimizer autoware_path_smoother \
       --executor sequential --merge-install --install-base /opt/carla_overlay \
       --build-base /opt/carla-bus-build/build \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
@@ -47,17 +55,72 @@ RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
     find /opt/selfcar-build/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_lane_change_module -type f -print0 | \
       sort -z | xargs -0 sha256sum > /opt/carla-bus-build/lane-change-source-manifest.sha256
 COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_traffic_light_module /opt/carla-bus-build/src/autoware_behavior_velocity_traffic_light_module
+COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module /opt/carla-bus-build/src/autoware_behavior_velocity_intersection_module
 RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
     CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/traffic-light-log build \
-      --base-paths /opt/carla-bus-build/src/autoware_behavior_velocity_traffic_light_module \
-      --packages-select autoware_behavior_velocity_traffic_light_module \
+      --base-paths /opt/carla-bus-build/src/autoware_behavior_velocity_traffic_light_module /opt/carla-bus-build/src/autoware_behavior_velocity_intersection_module \
+      --packages-select autoware_behavior_velocity_traffic_light_module autoware_behavior_velocity_intersection_module \
       --executor sequential --merge-install --install-base /opt/carla_overlay \
       --build-base /opt/carla-bus-build/build \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
     LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} /opt/carla-bus-build/build/autoware_behavior_velocity_traffic_light_module/test_autoware_behavior_velocity_traffic_light_module && \
+    LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=212 ctest --test-dir /opt/carla-bus-build/build/autoware_behavior_velocity_intersection_module --output-on-failure -R '^test_' && \
     find /opt/carla-bus-build/src -type f -not -path '*/__pycache__/*' -print0 | \
       sort -z | xargs -0 sha256sum > /opt/carla-bus-build/source-manifest.sha256
+COPY carla_overlay/src/autoware_velocity_smoother /opt/carla-bus-build/src/autoware_velocity_smoother
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=1 MAKEFLAGS=-j1 colcon --log-base /opt/carla-bus-build/velocity-log build \
+      --base-paths /opt/carla-bus-build/src/autoware_velocity_smoother \
+      --packages-select autoware_velocity_smoother --executor sequential --merge-install \
+      --install-base /opt/carla_overlay --build-base /opt/carla-bus-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/opt/carla_overlay && \
+    source /opt/carla_overlay/setup.bash && \
+    LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=212 \
+      ctest --test-dir /opt/carla-bus-build/build/autoware_velocity_smoother -R '^test_' --output-on-failure
+COPY carla_overlay/src/autoware_motion_velocity_out_of_lane_module /opt/carla-bus-build/src/autoware_motion_velocity_out_of_lane_module
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/out-of-lane-log build \
+      --base-paths /opt/carla-bus-build/src/autoware_motion_velocity_out_of_lane_module \
+      --packages-select autoware_motion_velocity_out_of_lane_module --executor sequential --merge-install \
+      --install-base /opt/carla_overlay --build-base /opt/carla-bus-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/opt/carla_overlay && \
+    source /opt/carla_overlay/setup.bash && ROS_DOMAIN_ID=212 \
+      ctest --test-dir /opt/carla-bus-build/build/autoware_motion_velocity_out_of_lane_module -R '^test_' --output-on-failure
+COPY vtd_overlay/src/autoware_universe/planning/motion_velocity_planner/autoware_motion_velocity_dynamic_obstacle_stop_module /opt/carla-bus-build/src/autoware_motion_velocity_dynamic_obstacle_stop_module
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/dynamic-stop-log build \
+      --base-paths /opt/carla-bus-build/src/autoware_motion_velocity_dynamic_obstacle_stop_module \
+      --packages-select autoware_motion_velocity_dynamic_obstacle_stop_module --executor sequential --merge-install \
+      --install-base /opt/carla_overlay --build-base /opt/carla-bus-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/opt/carla_overlay && \
+    source /opt/carla_overlay/setup.bash && ROS_DOMAIN_ID=212 \
+      ctest --test-dir /opt/carla-bus-build/build/autoware_motion_velocity_dynamic_obstacle_stop_module -R '^test_autoware_motion_velocity_dynamic_obstacle_stop_module$' --output-on-failure
+COPY carla_overlay/src/autoware_mpc_lateral_controller /opt/carla-bus-build/src/autoware_mpc_lateral_controller
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/mpc-forward-log build \
+      --base-paths /opt/carla-bus-build/src/autoware_mpc_lateral_controller \
+      --packages-select autoware_mpc_lateral_controller --executor sequential --merge-install \
+      --install-base /opt/carla_overlay --build-base /opt/carla-bus-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/opt/carla_overlay && \
+    source /opt/carla_overlay/setup.bash && ROS_DOMAIN_ID=212 \
+      ctest --test-dir /opt/carla-bus-build/build/autoware_mpc_lateral_controller -R '^test_' --output-on-failure
+COPY carla_overlay/src/autoware_behavior_velocity_planner_common /opt/carla-bus-build/src/autoware_behavior_velocity_planner_common
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/stopping-log build \
+      --base-paths /opt/carla-bus-build/src/autoware_behavior_velocity_planner_common \
+      --packages-select autoware_behavior_velocity_planner_common --executor sequential --merge-install \
+      --install-base /opt/carla_overlay --build-base /opt/carla-bus-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/opt/carla_overlay && \
+    source /opt/carla_overlay/setup.bash && \
+    LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=212 \
+      /opt/carla-bus-build/build/autoware_behavior_velocity_planner_common/test_autoware_behavior_velocity_planner_common
+COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_autoware.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/carla_autoware.py
 COPY config/carla /opt/carla-config
 COPY docker/files/install_carla_runtime.py /opt/carla-bus-build/install_carla_runtime.py
 COPY tools/check_bus_converter_startup.py /opt/carla-bus-build/check_bus_converter_startup.py

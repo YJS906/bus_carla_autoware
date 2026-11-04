@@ -155,6 +155,27 @@ class BridgeContractTest(unittest.TestCase):
         self.assertEqual(message.pose.pose.position.z, 0.0)
         self.assertEqual(self.bridge.current_control.brake, 1)
 
+    def test_fuso_command_and_feedback_use_axle_centre_angle(self):
+        self.bridge.vehicle_geometry = VehicleGeometry(
+            (-2.6150478, 0, 0), 5.6301014, math.radians(69.99999237), 2.61668)
+        self.bridge.applied_gear = self.bridge.requested_gear = 2
+        centre = math.radians(42.23044178)
+        self.command(steer=centre)
+        self.assertAlmostEqual(self.bridge.safe_vehicle_control().steer, -.7, places=5)
+        for name in ("vel_state", "steering_state", "ctrl_mode", "gear_state", "actuation_status",
+                     "turn_indicators_state", "hazard_lights_state"):
+            setattr(self.bridge, "pub_" + name, Publisher())
+        for sign in (-1, 1):
+            self.bridge.timestamp += .1
+            angles = (-48.999996, -36.855076) if sign == 1 else (36.855076, 48.999996)
+            self.bridge.ego_actor.get_wheel_steer_angle = lambda wheel: angles[
+                0 if wheel == carla.VehicleWheelLocation.FL_Wheel else 1]
+            self.bridge.ego_status()
+            self.assertAlmostEqual(self.bridge.pub_steering_state.last.steering_tire_angle,
+                                   sign * centre, places=5)
+            self.assertAlmostEqual(self.bridge.pub_actuation_status.last.status.steer_status,
+                                   sign * centre, places=5)
+
     def test_loader_matches_scan_joint_and_reflects_side_camera(self):
         import yaml
         from autoware_carla_interface.modules.sensor_kit_loader import SensorKitLoader

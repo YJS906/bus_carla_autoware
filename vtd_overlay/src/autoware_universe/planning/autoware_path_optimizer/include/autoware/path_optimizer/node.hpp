@@ -86,6 +86,10 @@ protected:  // for the static_centerline_generator package
   bool use_footprint_polygon_for_outside_drivable_area_check_;
   bool enable_drivable_area_recovery_{false};
   DrivableAreaRecoveryState drivable_area_recovery_;
+  SettledStopState boundary_settled_stop_;
+  BoundaryClearanceConfirmation boundary_clearance_confirmation_;
+  std::optional<geometry_msgs::msg::Pose> boundary_confirmation_hold_pose_;
+  mutable autoware_internal_planning_msgs::msg::PlanningFactorArray last_boundary_feedback_;
 
   // core algorithms
   std::shared_ptr<ReplanChecker> replan_checker_ptr_{nullptr};
@@ -131,7 +135,8 @@ protected:  // for the static_centerline_generator package
   bool checkInputPath(const Path & path, rclcpp::Clock clock) const;
   PlannerData createPlannerData(
     const Path & path, const Odometry::ConstSharedPtr ego_odom_ptr) const;
-  std::vector<TrajectoryPoint> generateOptimizedTrajectory(const PlannerData & planner_data);
+  std::vector<TrajectoryPoint> generateOptimizedTrajectory(
+    const PlannerData & planner_data, bool reset_previous = false);
   std::vector<TrajectoryPoint> extendTrajectory(
     const std::vector<TrajectoryPoint> & traj_points,
     const std::vector<TrajectoryPoint> & optimized_points) const;

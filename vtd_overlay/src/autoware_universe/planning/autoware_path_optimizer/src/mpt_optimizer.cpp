@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "autoware/path_optimizer/mpt_optimizer.hpp"
+#include "autoware/path_optimizer/utils/osqp_sparsity.hpp"
 
 #include "autoware/interpolation/spline_interpolation.hpp"
 #include "autoware/interpolation/spline_interpolation_points_2d.hpp"
@@ -194,6 +195,8 @@ MPTOptimizer::MPTParam::MPTParam(
 
   use_acados = node->declare_parameter<bool>("mpt.use_acados");
   refinement_iterations = node->declare_parameter<int>("mpt.option.refinement_iterations", 1);
+  fix_ego_kinematic_state =
+    node->declare_parameter<bool>("mpt.option.fix_ego_kinematic_state", false);
   solver_max_iterations = node->declare_parameter<int>("mpt.solver.max_iterations", 4000);
   solver_rho_interval = node->declare_parameter<int>("mpt.solver.adaptive_rho_interval", 0);
   // Enable/disable the new MPT-style circle road-bound constraints in acados.
@@ -226,6 +229,7 @@ MPTOptimizer::MPTParam::MPTParam(
 
     lat_error_weight = node->declare_parameter<double>("mpt.weight.lat_error_weight");
     straight_reference_weight = node->declare_parameter<double>("mpt.weight.straight_reference_weight", 0.0);
+    curve_reference_weight = node->declare_parameter<double>("mpt.weight.curve_reference_weight", 0.0);
     yaw_error_weight = node->declare_parameter<double>("mpt.weight.yaw_error_weight");
     yaw_error_rate_weight = node->declare_parameter<double>("mpt.weight.yaw_error_rate_weight");
     steer_input_weight = node->declare_parameter<double>("mpt.weight.steer_input_weight");
@@ -321,6 +325,7 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
 
   update_param<bool>(parameters, "mpt.use_acados", use_acados);
   update_param<int>(parameters, "mpt.option.refinement_iterations", refinement_iterations);
+  update_param<bool>(parameters, "mpt.option.fix_ego_kinematic_state", fix_ego_kinematic_state);
   update_param<int>(parameters, "mpt.solver.max_iterations", solver_max_iterations);
   update_param<int>(parameters, "mpt.solver.adaptive_rho_interval", solver_rho_interval);
   update_param<bool>(
@@ -382,6 +387,7 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
 
     update_param<double>(parameters, "mpt.weight.lat_error_weight", lat_error_weight);
     update_param<double>(parameters, "mpt.weight.straight_reference_weight", straight_reference_weight);
+    update_param<double>(parameters, "mpt.weight.curve_reference_weight", curve_reference_weight);
     update_param<double>(parameters, "mpt.weight.yaw_error_weight", yaw_error_weight);
     update_param<double>(parameters, "mpt.weight.yaw_error_rate_weight", yaw_error_rate_weight);
     update_param<double>(parameters, "mpt.weight.steer_input_weight", steer_input_weight);
@@ -501,6 +507,10 @@ void MPTOptimizer::initialize(const bool enable_debug_info, const TrajectoryPara
 
 void MPTOptimizer::resetPreviousData()
 {
+  // A boundary recovery reset must also discard the numerical warm start.
+  prev_solution_status_ = 0;
+  prev_p_csc_ = {};
+  prev_a_csc_ = {};
   prev_ref_points_ptr_ = nullptr;
   prev_optimized_traj_points_ptr_ = nullptr;
 }
@@ -516,6 +526,41 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
 {
   auto iteration_data = planner_data;
   centering_ref_points_.clear();
+  continuity_pose_ = planner_data.ego_pose;
+  if (mpt_param_.fix_ego_kinematic_state && prev_optimized_traj_points_ptr_ &&
+      prev_optimized_traj_points_ptr_->size() >= 2) {
+    // Keep the controller's existing reference at the current arc position.
+    // Replacing it with measured pose on every cycle erases tracking error and
+    // lets a steering overshoot drag the planned path toward the road boundary.
+    const auto & previous = *prev_optimized_traj_points_ptr_;
+    const autoware::interpolation::SplineInterpolationPoints2d previous_spline(previous);
+    const auto nearest =
+      trajectory_utils::findEgoIndex(previous, planner_data.ego_pose, ego_nearest_param_);
+    const auto [s, lateral] = previous_spline.projectPointOntoSpline(
+      planner_data.ego_pose.position.x, planner_data.ego_pose.position.y,
+      previous_spline.getAccumulatedLength(nearest));
+    (void)lateral;
+    if (std::isfinite(s)) {
+      continuity_pose_ = previous_spline.getSplineInterpolatedPose(0, s);
+      // The optimized state heading is not identical to a new spline's
+      // derivative through its sampled positions. Feeding that derivative
+      // back into the equality constraint accumulates heading error even
+      // while the vehicle is stationary. Interpolate the stored state instead.
+      size_t segment = 0;
+      while (segment + 2 < previous.size() &&
+             previous_spline.getAccumulatedLength(segment + 1) < s) {
+        ++segment;
+      }
+      const double s0 = previous_spline.getAccumulatedLength(segment);
+      const double s1 = previous_spline.getAccumulatedLength(segment + 1);
+      const double ratio = std::clamp((s - s0) / std::max(1e-6, s1 - s0), 0.0, 1.0);
+      const double yaw0 = tf2::getYaw(previous.at(segment).pose.orientation);
+      const double yaw1 = tf2::getYaw(previous.at(segment + 1).pose.orientation);
+      const double delta = std::atan2(std::sin(yaw1 - yaw0), std::cos(yaw1 - yaw0));
+      continuity_pose_.orientation =
+        autoware_utils::create_quaternion_from_yaw(yaw0 + ratio * delta);
+    }
+  }
   std::optional<std::vector<TrajectoryPoint>> result;
   const int count = mpt_param_.use_acados ? 1 : std::clamp(mpt_param_.refinement_iterations, 1, 4);
   for (int iteration = 0; iteration < count; ++iteration) {
@@ -1123,6 +1168,49 @@ MPTOptimizer::calcReferencePoints(
   ref_points = trajectory_utils::sanitizePoints(ref_points);
   ref_points_spline = autoware::interpolation::SplineInterpolationPoints2d(ref_points);
 
+  if (mpt_param_.fix_ego_kinematic_state && !mpt_param_.use_acados) {
+    // Retain the previous path at the current rear-axle arc position; history
+    // alone begins too far behind to prevent a boundary change moving the
+    // reference underneath the bus. Cold starts use measured pose.
+    const auto & anchor_pose = continuity_pose_;
+    auto ego_index =
+      trajectory_utils::findEgoIndex(ref_points, anchor_pose, ego_nearest_param_);
+    // A nearest 1 m sample can be half a metre ahead of the rear axle. Fixing
+    // the measured heading there leaves the actual axle between two different
+    // headings, which is especially significant for a long bus in a bend.
+    const auto [ego_s, projected_lat] = ref_points_spline.projectPointOntoSpline(
+      anchor_pose.position.x, anchor_pose.position.y,
+      ref_points_spline.getAccumulatedLength(ego_index));
+    (void)projected_lat;
+    if (std::isfinite(ego_s) && ego_s > 0.0 &&
+        ego_s < ref_points_spline.getAccumulatedLength(ref_points.size() - 1)) {
+      ReferencePoint projected;
+      projected.pose = ref_points_spline.getSplineInterpolatedPose(0, ego_s);
+      projected.curvature = ref_points_spline.getSplineInterpolatedCurvature(0, ego_s);
+      projected.longitudinal_velocity_mps = ref_points.at(ego_index).longitudinal_velocity_mps;
+      if (std::abs(ego_s - ref_points_spline.getAccumulatedLength(ego_index)) < 0.05 &&
+          !ref_points.at(ego_index).fixed_kinematic_state) {
+        ref_points.at(ego_index) = projected;
+      } else {
+        ego_index = 0;
+        while (ego_index < ref_points.size() &&
+               ref_points_spline.getAccumulatedLength(ego_index) < ego_s) {
+          ++ego_index;
+        }
+        ref_points.insert(ref_points.begin() + ego_index, projected);
+      }
+      ref_points_spline = autoware::interpolation::SplineInterpolationPoints2d(ref_points);
+    }
+    auto & ego_ref = ref_points.at(ego_index);
+    const double yaw = tf2::getYaw(ego_ref.pose.orientation);
+    const double dx = anchor_pose.position.x - ego_ref.pose.position.x;
+    const double dy = anchor_pose.position.y - ego_ref.pose.position.y;
+    const double yaw_error = tf2::getYaw(anchor_pose.orientation) - yaw;
+    ego_ref.fixed_kinematic_state = KinematicState{
+      -std::sin(yaw) * dx + std::cos(yaw) * dy,
+      std::atan2(std::sin(yaw_error), std::cos(yaw_error))};
+  }
+
   // 6. update bounds
   // NOTE: After this, resample must not be called since bounds are not interpolated.
   updateBounds(ref_points, p.left_bound, p.right_bound, p.ego_pose, p.ego_vel);
@@ -1185,6 +1273,17 @@ void MPTOptimizer::updateCurvature(
 void MPTOptimizer::updateFixedPoint(std::vector<ReferencePoint> & ref_points) const
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
+
+  // Current-arc anchoring already fixes the controller reference's position
+  // and heading. Historical world poses can belong to a different cropped
+  // reference after a junction leaves the backward window. Constraining both
+  // that old frame and the current state overdetermines the spatial model or
+  // forces a large-angle detour behind ego. Preserve the current-arc anchor
+  // below in calcReferencePoints; use historical anchoring only for the legacy
+  // mode without that explicit current-state constraint.
+  if (mpt_param_.fix_ego_kinematic_state) {
+    return;
+  }
 
   if (!prev_ref_points_ptr_) {
     // no fixed point
@@ -1837,7 +1936,8 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
   Eigen::VectorXd g = Eigen::VectorXd::Zero(N_v);
   g.segment(0, N_x) = T_vec.transpose() * val_mat.Q * sparse_T_mat;
   g.segment(N_x + N_u, N_s) = mpt_param_.soft_collision_free_weight * Eigen::VectorXd::Ones(N_s);
-  if (mpt_param_.straight_reference_weight > 0.0 && centering_ref_points_.size() >= 2) {
+  if ((mpt_param_.straight_reference_weight > 0.0 || mpt_param_.curve_reference_weight > 0.0) &&
+      centering_ref_points_.size() >= 2) {
     const size_t window = static_cast<size_t>(std::ceil(
       vehicle_info_.vehicle_length_m / mpt_param_.delta_arc_length));
     for (size_t i = 0; i + 1 < N_ref; ++i) {
@@ -1865,9 +1965,10 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
            j < std::min(centering_ref_points_.size(), nearest + window + 2); ++j) {
         curvature = std::max(curvature, std::abs(centering_ref_points_[j].curvature));
       }
-      // Exactly zero in bends; a gradual transition avoids an abrupt return
-      // to centre as the long vehicle exits a curve. Bounds retain priority.
-      const double weight = roadClearance(curvature, mpt_param_.straight_reference_weight, 0.0);
+      // Keep the original lane reference through bends and all refinements.
+      // This is a soft objective; road and obstacle constraints retain priority.
+      const double weight = roadClearance(
+        curvature, mpt_param_.straight_reference_weight, mpt_param_.curve_reference_weight);
       H(i * D_x, i * D_x) += weight * alignment * alignment;
       g(i * D_x) += weight * alignment * displacement;
     }
@@ -2012,7 +2113,7 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
       const size_t A_blk_rows = N_ref;
 
       Eigen::MatrixXd A_blk = Eigen::MatrixXd::Zero(A_blk_rows, N_v);
-      A_blk.block(0, 0, N_ref, N_ref) = C_sparse_mat;
+      A_blk.block(0, 0, N_ref, N_x) = C_sparse_mat;
 
       A.block(A_rows_end, 0, A_blk_rows, N_v) = A_blk;
       lb.segment(A_rows_end, A_blk_rows) = part_lb - C_vec;
@@ -2050,17 +2151,10 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
   if (mpt_param_.steer_limit_constraint) {
     A.block(A_rows_end, N_x, N_u, N_u) = Eigen::MatrixXd::Identity(N_u, N_u);
 
-    // TODO(murooka) use curvature by stabling optimization
-    // Currently, when using curvature, the optimization result is weird with sample_map.
-    // lb.segment(A_rows_end, N_u) = Eigen::MatrixXd::Constant(N_u, 1, -mpt_param_.max_steer_rad);
-    // ub.segment(A_rows_end, N_u) = Eigen::MatrixXd::Constant(N_u, 1, mpt_param_.max_steer_rad);
-
-    for (size_t i = 0; i < N_u; ++i) {
-      const double ref_steer_angle =
-        std::atan2(vehicle_info_.wheel_base_m * ref_points.at(i).curvature, 1.0);
-      lb(A_rows_end + i) = ref_steer_angle - mpt_param_.max_steer_rad;
-      ub(A_rows_end + i) = ref_steer_angle + mpt_param_.max_steer_rad;
-    }
+    // The frame-aware state equation uses the physical steering input, not a
+    // deviation from the reference steering angle.
+    lb.segment(A_rows_end, N_u).setConstant(-mpt_param_.max_steer_rad);
+    ub.segment(A_rows_end, N_u).setConstant(mpt_param_.max_steer_rad);
 
     // cppcheck-suppress unreadVariable
     A_rows_end += N_u;
@@ -2132,12 +2226,20 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   // initialize or update solver according to warm start
   time_keeper_->start_track("initOsqp");
 
-  const autoware::osqp_interface::CSC_Matrix P_csc =
+  auto P_csc =
     autoware::osqp_interface::calCSCMatrixTrapezoidal(H);
-  const autoware::osqp_interface::CSC_Matrix A_csc = autoware::osqp_interface::calCSCMatrix(A);
+  auto A_csc = autoware::osqp_interface::calCSCMatrix(A);
+  if (mpt_param_.enable_warm_start && prev_mat_n_ == H.rows() && prev_mat_m_ == A.rows()) {
+    P_csc = retainSparseStructure(P_csc, prev_p_csc_);
+    A_csc = retainSparseStructure(A_csc, prev_a_csc_);
+  }
   if (
     prev_solution_status_ == 1 && mpt_param_.enable_warm_start && prev_mat_n_ == H.rows() &&
-    prev_mat_m_ == A.rows()) {
+    prev_mat_m_ == A.rows() &&
+    prev_p_csc_.m_row_idxs == P_csc.m_row_idxs &&
+    prev_p_csc_.m_col_idxs == P_csc.m_col_idxs &&
+    prev_a_csc_.m_row_idxs == A_csc.m_row_idxs &&
+    prev_a_csc_.m_col_idxs == A_csc.m_col_idxs) {
     RCLCPP_INFO_EXPRESSION(logger_, enable_debug_info_, "warm start");
     osqp_solver_ptr_->updateCscP(P_csc);
     osqp_solver_ptr_->updateQ(f);
@@ -2155,6 +2257,9 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   osqp_solver_ptr_->updateMaxIter(std::max(1, mpt_param_.solver_max_iterations));
   prev_mat_n_ = H.rows();
   prev_mat_m_ = A.rows();
+  // OSQP matrix updates require an identical sparsity pattern, not only size.
+  prev_p_csc_ = P_csc;
+  prev_a_csc_ = A_csc;
   time_keeper_->end_track("initOsqp");
 
   // solve qp

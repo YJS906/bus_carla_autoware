@@ -48,6 +48,7 @@ class VehicleAdapterTest(unittest.TestCase):
             np.testing.assert_allclose(geometry.base_offset, [-1.399, 0, -0.038248], atol=1e-8)
             self.assertAlmostEqual(geometry.wheelbase, 2.819)
             self.assertAlmostEqual(geometry.max_steer_rad, math.radians(70))
+            self.assertAlmostEqual(geometry.front_track, 1.628)
 
     def test_sensor_world_and_ros_tf_positions_agree_at_all_headings(self):
         base = (-1.39923624, -0.00039074, -0.03824741)
@@ -116,6 +117,28 @@ class VehicleAdapterTest(unittest.TestCase):
         self.assertTrue(watchdog.expired(10.6, 100.1))  # stale sim-time command
         self.assertTrue(watchdog.expired(0, 100.1))    # simulation reset
 
+    def test_measured_fuso_ackermann_pairs_round_trip_as_bicycle_angle(self):
+        # Static CARLA 0.9.16 Fuso measurements at normalized steer .15/.4/.7.
+        # The simulator commands the inner wheel; FL alone is asymmetric.
+        for normalized, inner_deg, outer_deg, centre_deg in [
+            (.15, 10.5, 9.6836938858, 10.0755101738),
+            (.4, 27.9999980927, 23.0909652710, 25.3252113814),
+            (.7, 48.9999961853, 36.8550758362, 42.2304417806),
+        ]:
+            for sign in (-1, 1):
+                left, right = (inner_deg, outer_deg) if sign > 0 else (outer_deg, inner_deg)
+                centre = adapter.equivalent_front_steering_angle(
+                    sign*math.radians(left), sign*math.radians(right))
+                self.assertAlmostEqual(math.degrees(centre), sign*centre_deg, places=7)
+                command = adapter.steering_command(
+                    centre, 0., math.radians(69.99999237), [(0., 1.)],
+                    front_track=2.61668, wheelbase=5.6301014)
+                self.assertAlmostEqual(command, -sign*normalized, places=5)
+        self.assertEqual(adapter.equivalent_front_steering_angle(0., 0.), 0.)
+        for sign in (-1, 1):
+            self.assertAlmostEqual(adapter.steering_command(
+                sign*10., 0., math.radians(70), [(0., 1.)], 2.61668, 5.6301014), -sign)
+
     def test_gears_and_direction_change_interlock(self):
         self.assertEqual([adapter.canonical_gear(x) for x in (1, 2, 20, 22)], [1, 2, 20, 22])
         self.assertIsNone(adapter.canonical_gear(0))
@@ -129,7 +152,7 @@ class VehicleAdapterTest(unittest.TestCase):
         self.assertAlmostEqual(profile["wheel_base"], 2.81918946)
         self.assertAlmostEqual(profile["wheel_base"] + profile["front_overhang"] + profile["rear_overhang"], 4.51352262497)
         self.assertAlmostEqual(profile["wheel_tread"] + profile["left_overhang"] + profile["right_overhang"], 2.00681447983)
-        self.assertAlmostEqual(profile["max_steer_angle"], math.radians(70))
+        self.assertAlmostEqual(profile["max_steer_angle"], 0.9924578217532056)
         converter = yaml.safe_load((PACKAGE / "config/raw_vehicle_cmd_converter.param.yaml").read_text())["/**"]["ros__parameters"]
         self.assertFalse(converter["convert_steer_cmd"])
         self.assertEqual(converter["max_steer"], profile["max_steer_angle"])

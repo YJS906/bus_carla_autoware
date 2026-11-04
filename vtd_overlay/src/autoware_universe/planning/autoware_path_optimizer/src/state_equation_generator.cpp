@@ -16,6 +16,7 @@
 
 #include "autoware/path_optimizer/mpt_optimizer.hpp"
 
+#include <cmath>
 #include <vector>
 
 namespace autoware::path_optimizer
@@ -51,11 +52,24 @@ StateEquationGenerator::Matrix StateEquationGenerator::calcMatrix(
     // get discrete kinematics matrix A, B, W
     const auto & p = ref_points.at(i - 1);
 
-    // TODO(murooka) use curvature by stabling optimization
-    // Currently, when using curvature, the optimization result is weird with sample_map.
-    // vehicle_model_ptr_->calculateStateEquationMatrix(Ad, Bd, Wd, p.curvature,
-    // p.delta_arc_length);
+    // Propagate the linearized vehicle motion in world coordinates, then express
+    // it in the next reference frame. Adjacent frames can rotate or translate
+    // after refinement/anchor insertion; treating them as one straight frame
+    // makes the optimized heading disagree with the actual point geometry.
     vehicle_model_ptr_->calculateStateEquationMatrix(Ad, Bd, Wd, 0.0, p.delta_arc_length);
+    const auto & next = ref_points.at(i);
+    const double yaw = p.getYaw();
+    const double next_yaw = next.getYaw();
+    const double yaw_delta = std::atan2(std::sin(yaw - next_yaw), std::cos(yaw - next_yaw));
+    const double normal_alignment = std::cos(yaw_delta);
+    Ad(0, 0) = normal_alignment;
+    Ad(0, 1) = p.delta_arc_length * normal_alignment;
+    const double dx = p.pose.position.x + p.delta_arc_length * std::cos(yaw) -
+      next.pose.position.x;
+    const double dy = p.pose.position.y + p.delta_arc_length * std::sin(yaw) -
+      next.pose.position.y;
+    Wd(0, 0) = -std::sin(next_yaw) * dx + std::cos(next_yaw) * dy;
+    Wd(1, 0) = yaw_delta;
 
     A.block(i * D_x, (i - 1) * D_x, D_x, D_x) = Ad;
     B.block(i * D_x, (i - 1) * D_u, D_x, D_u) = Bd;

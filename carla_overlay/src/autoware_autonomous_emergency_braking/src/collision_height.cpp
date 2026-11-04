@@ -1,0 +1,128 @@
+// Copyright 2026
+// Licensed under the Apache License, Version 2.0.
+#include "autoware/autonomous_emergency_braking/collision_height.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+namespace autoware::motion::control::autonomous_emergency_braking::height
+{
+namespace
+{
+std::optional<std::array<double, 3>> rotation_z(const geometry_msgs::msg::Quaternion & q)
+{
+  const auto n = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+  if (!std::isfinite(n) || n < 1e-12) return std::nullopt;
+  return std::array<double, 3>{
+    2.0 * (q.x * q.z - q.w * q.y) / n,
+    2.0 * (q.y * q.z + q.w * q.x) / n,
+    1.0 - 2.0 * (q.x * q.x + q.y * q.y) / n};
+}
+}  // namespace
+
+std::optional<double> height_uncertainty(
+  const std::array<double, 36> & covariance, const double rotational_lever_arm)
+{
+  for (const auto index : {14, 21, 28, 35}) {
+    if (!std::isfinite(covariance[index]) || covariance[index] < 0.0) return std::nullopt;
+  }
+  return 3.0 * std::sqrt(covariance[14]) + 3.0 * std::abs(rotational_lever_arm) *
+    std::sqrt(covariance[21] + covariance[28] + covariance[35]);
+}
+
+std::optional<HeightRange> sphere_height_range(
+  const geometry_msgs::msg::Pose & pose, const geometry_msgs::msg::Point & center,
+  const double radius, const double padding)
+{
+  const auto row = rotation_z(pose.orientation);
+  if (!row || !std::isfinite(radius) || radius <= 0.0 ||
+      !std::isfinite(padding) || padding < 0.0) return std::nullopt;
+  const auto z = pose.position.z +
+    (*row)[0] * center.x + (*row)[1] * center.y + (*row)[2] * center.z;
+  if (!std::isfinite(z)) return std::nullopt;
+  return HeightRange{z - radius - padding, z + radius + padding};
+}
+
+std::optional<HeightRange> object_height_range(
+  const autoware_perception_msgs::msg::PredictedObject & object, const double horizon)
+{
+  if (object.shape.type != autoware_perception_msgs::msg::Shape::BOUNDING_BOX) return std::nullopt;
+  const auto & size = object.shape.dimensions;
+  if (!(size.x > 0.0 && size.y > 0.0 && size.z > 0.0) ||
+      !std::isfinite(horizon) || horizon < 0.0) return std::nullopt;
+  const auto radius = 0.5 * std::hypot(size.x, size.y, size.z);
+  const auto & k = object.kinematics;
+  const auto & velocity = k.initial_twist_with_covariance.twist.linear;
+  const auto speed = std::hypot(velocity.x, velocity.y, velocity.z);
+  const auto margin = height_uncertainty(k.initial_pose_with_covariance.covariance, speed * horizon);
+  const auto variance = k.initial_twist_with_covariance.covariance[14];
+  if (!margin || !std::isfinite(variance) || variance < 0.0) return std::nullopt;
+  const auto padding = *margin + 3.0 * horizon * std::sqrt(variance);
+  const auto & initial = k.initial_pose_with_covariance.pose;
+  const auto row = rotation_z(initial.orientation);
+  auto result = sphere_height_range(initial, geometry_msgs::msg::Point{}, radius, padding);
+  if (!result || !row) return std::nullopt;
+  const auto include = [&](const double z) {
+    if (!std::isfinite(z)) return false;
+    result->first = std::min(result->first, z - radius - padding);
+    result->second = std::max(result->second, z + radius + padding);
+    return true;
+  };
+  // Include vertical constant-velocity travel and every supplied prediction.
+  // No confidence pruning: a possible ramp connection keeps the collision.
+  if (!include(initial.position.z + horizon *
+      ((*row)[0] * velocity.x + (*row)[1] * velocity.y + (*row)[2] * velocity.z))) {
+    return std::nullopt;
+  }
+  for (const auto & path : k.predicted_paths) {
+    for (const auto & pose : path.path) {
+      if (!include(pose.position.z)) return std::nullopt;
+    }
+  }
+  return result;
+}
+
+bool height_ranges_overlap(
+  const std::optional<HeightRange> & first, const std::optional<HeightRange> & second)
+{
+  // Unknown geometry retains the original collision check. Touching counts.
+  return !first || !second ||
+    (first->first <= second->second && second->first <= first->second);
+}
+
+std::optional<HeightRange> trajectory_height_range(
+  const Path & trajectory, const Odometry & odometry,
+  const VehicleInfo & info)
+{
+  const auto dx = info.max_longitudinal_offset_m - info.min_longitudinal_offset_m;
+  const auto dy = info.max_lateral_offset_m - info.min_lateral_offset_m;
+  const auto dz = info.max_height_offset_m - info.min_height_offset_m;
+  if (trajectory.empty() || !(dx > 0.0 && dy > 0.0 && dz > 0.0)) return std::nullopt;
+  geometry_msgs::msg::Point center;
+  center.x = (info.min_longitudinal_offset_m + info.max_longitudinal_offset_m) / 2.0;
+  center.y = (info.min_lateral_offset_m + info.max_lateral_offset_m) / 2.0;
+  center.z = (info.min_height_offset_m + info.max_height_offset_m) / 2.0;
+  const auto radius = 0.5 * std::hypot(dx, dy, dz);
+  // Use the supplied body attitude, just as the XY body checks do. The full
+  // enclosing sphere and vertical localization uncertainty keep a broad bound.
+  const auto padding = height_uncertainty(odometry.pose.covariance, 0.0);
+  if (!padding) return std::nullopt;
+  auto result = sphere_height_range(odometry.pose.pose, center, radius, *padding);
+  if (!result) return std::nullopt;
+  for (const auto & point : trajectory) {
+    const auto next = sphere_height_range(point, center, radius, *padding);
+    if (!next) return std::nullopt;
+    result->first = std::min(result->first, next->first);
+    result->second = std::max(result->second, next->second);
+  }
+  return result;
+}
+
+bool collision_height_possible(
+  const Path & trajectory, const Odometry & odometry,
+  const VehicleInfo & vehicle_info, const PredictedObject & object, const double horizon)
+{
+  return height_ranges_overlap(
+    trajectory_height_range(trajectory, odometry, vehicle_info), object_height_range(object, horizon));
+}
+}  // namespace autoware::motion::control::autonomous_emergency_braking::height

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "reference": "rear axle/base_link; each facility_offset_m is signed along travel; 0.45 m inward",
-  "route_sha256": "aaa26bd51dc1331709506f78d476cf86155f649825081c3e32dbc3e248376302",
+  "route_sha256": "962df694e9fa33ccdf8ae9e16040e373539711d7c993e1e00fb032fc999f4d9a",
   "preflight": "Initial -6 m goals accepted; revised S04/S05/S07/S08 facility-reference goals reached in closed-loop tests on 2026-10-26",
   "stops": [
     {
@@ -150,7 +150,7 @@
         "yaw_rad": 1.5703967194733301
       },
       "lanelet_id": 7012,
-      "route_distance_m": 1562.319,
+      "route_distance_m": 1528.889,
       "inward_offset_m": 0.45,
       "facility_offset_m": -6.0
     },
@@ -175,7 +175,7 @@
         "yaw_rad": -3.1391585243534608
       },
       "lanelet_id": 111,
-      "route_distance_m": 1659.255,
+      "route_distance_m": 1625.825,
       "inward_offset_m": 0.45,
       "facility_offset_m": 0.0
     },
@@ -200,7 +200,7 @@
         "yaw_rad": -1.577416279474561
       },
       "lanelet_id": 20200,
-      "route_distance_m": 1753.005,
+      "route_distance_m": 1719.575,
       "inward_offset_m": 0.45,
       "facility_offset_m": 0.0
     },
@@ -225,7 +225,7 @@
         "yaw_rad": 3.1404482932693862
       },
       "lanelet_id": 5690,
-      "route_distance_m": 1876.585,
+      "route_distance_m": 1843.155,
       "inward_offset_m": 0.45,
       "facility_offset_m": -6.0
     },
@@ -250,7 +250,7 @@
         "yaw_rad": 1.5710719639677198
       },
       "lanelet_id": 21311,
-      "route_distance_m": 1941.284,
+      "route_distance_m": 1907.854,
       "inward_offset_m": 0.45,
       "facility_offset_m": -6.0
     }

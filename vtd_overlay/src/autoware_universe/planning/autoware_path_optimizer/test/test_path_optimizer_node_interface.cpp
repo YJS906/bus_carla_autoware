@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "autoware/path_optimizer/node.hpp"
+#include "autoware/path_optimizer/utils/geometry_utils.hpp"
 
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <autoware/planning_test_manager/autoware_planning_test_manager.hpp>
@@ -23,6 +24,35 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+TEST(DrivableFootprintTest, ConcaveBoundaryAndOutsideContainment)
+{
+  const auto vehicle = autoware::vehicle_info_utils::createVehicleInfo(
+    0.5, 0.3, 7.0, 3.0, 2.0, 1.0, 0.5, 0.5, 4.0, 1.0);
+  const auto point = [](double x, double y) {
+    geometry_msgs::msg::Point p;
+    p.x = x;
+    p.y = y;
+    return p;
+  };
+  const std::vector<geometry_msgs::msg::Point> left{
+    point(-20.0, 3.0), point(0.0, 3.0), point(5.0, 1.0),
+    point(9.0, 3.0), point(30.0, 3.0)};
+  const std::vector<geometry_msgs::msg::Point> right{
+    point(-20.0, -3.0), point(30.0, -3.0)};
+  geometry_msgs::msg::Pose pose;
+  pose.orientation.w = 1.0;
+  using autoware::path_optimizer::geometry_utils::isOutsideDrivableAreaFromRectangleFootprint;
+  // Four corners fit, but a concave boundary intersects the bus's side.
+  EXPECT_FALSE(isOutsideDrivableAreaFromRectangleFootprint(pose, left, right, vehicle, false));
+  EXPECT_TRUE(isOutsideDrivableAreaFromRectangleFootprint(pose, left, right, vehicle, true));
+  // A wholly outside body does not cross either boundary. Containment is still required.
+  pose.position.y = 10.0;
+  EXPECT_TRUE(isOutsideDrivableAreaFromRectangleFootprint(pose, left, right, vehicle, true));
+  pose.position.x = 15.0;
+  pose.position.y = 0.0;
+  EXPECT_FALSE(isOutsideDrivableAreaFromRectangleFootprint(pose, left, right, vehicle, true));
+}
 
 TEST(PlanningModuleInterfaceTest, NodeTestWithExceptionTrajectory)
 {

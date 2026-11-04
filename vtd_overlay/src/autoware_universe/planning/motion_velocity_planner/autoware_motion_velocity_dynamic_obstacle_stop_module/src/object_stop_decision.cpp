@@ -23,23 +23,35 @@ namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 {
 void update_object_map(
   ObjectStopDecisionMap & object_map, const std::vector<Collision> & collisions,
-  const rclcpp::Time & now, const TrajectoryPoints & trajectory, const PlannerParam & params)
+  const rclcpp::Time & now, const TrajectoryPoints & trajectory, const PlannerParam & params,
+  const std::unordered_set<std::string> & immediate_objects)
 {
   for (auto & [object, decision] : object_map) decision.collision_detected = false;
   for (const auto & collision : collisions) {
     if (auto search = object_map.find(collision.object_uuid); search != object_map.end()) {
       search->second.collision_detected = true;
-      const auto is_closer_collision_point =
-        autoware::motion_utils::calcSignedArcLength(
-          trajectory, search->second.collision_point, collision.point) < 0.0;
-      if (is_closer_collision_point) search->second.collision_point = collision.point;
+      const auto movement = autoware::motion_utils::calcSignedArcLength(
+        trajectory, search->second.collision_point, collision.point);
+      if (movement < 0.0) {
+        if (search->second.collision_point_time) {
+          const auto elapsed = (now - *search->second.collision_point_time).seconds();
+          if (elapsed > 1e-3) {
+            search->second.collision_approach_speed = std::max(
+              search->second.collision_approach_speed, -movement / elapsed);
+          }
+        }
+        search->second.collision_point = collision.point;
+        search->second.collision_point_time = now;
+      }
     } else {
       object_map[collision.object_uuid].collision_point = collision.point;
+      object_map[collision.object_uuid].collision_point_time = now;
     }
   }
   for (auto it = object_map.begin(); it != object_map.end();) {
     auto & decision = it->second;
-    decision.update_timers(now, params.add_duration_buffer, params.remove_duration_buffer);
+    const auto add_buffer = immediate_objects.count(it->first) ? 0.0 : params.add_duration_buffer;
+    decision.update_timers(now, add_buffer, params.remove_duration_buffer);
     if (decision.is_inactive())
       it = object_map.erase(it);
     else

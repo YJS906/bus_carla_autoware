@@ -16,6 +16,7 @@
 
 #include "../utils.hpp"
 
+#include <cstdlib>
 #include <autoware/traffic_light_utils/traffic_light_utils.hpp>
 #include <autoware/trajectory/utils/find_nearest.hpp>
 #include <autoware_utils_geometry/geometry.hpp>
@@ -112,6 +113,22 @@ bool TrafficLightModule::modifyPathVelocity(
 
     // Check if stop is coming.
     bool is_stop_signal = isStopSignal(planner_data);
+    // Preserve a green crossing even if another module stops the bus before
+    // its front reaches the unconditional two-metre passage deadline.
+    if (!is_stop_signal && traffic_signal_policy::crossedOnFreshGreen(
+          looking_tl_state_, traffic_signal_stamp_ ?
+            std::optional<double>{traffic_signal_stamp_->seconds()} : std::nullopt,
+          clock_->now().seconds(), planner_param_.tl_state_timeout,
+          signed_front_distance_to_line)) {
+      RCLCPP_INFO(
+        logger_, "experimental signal %ld passed on fresh green: front_dist=%.3f",
+        traffic_light_reg_elem_.id(), signed_front_distance_to_line);
+      state_ = State::GO_OUT;
+      stop_signal_received_time_ptr_.reset();
+      is_prev_state_stop_ = false;
+      setSafe(true);
+      return true;
+    }
     const bool is_flashing = signal_policy_ == traffic_signal_policy::Signal::FLASHING_AMBER;
     const auto & velocity = planner_data.current_velocity->twist.linear;
     const bool flashing_stop_required = flashing_stop_.update(
@@ -132,8 +149,24 @@ bool TrafficLightModule::modifyPathVelocity(
       stop_signal_received_time_ptr_
         ? std::max((clock_->now() - *stop_signal_received_time_ptr_).seconds(), 0.0)
         : 0.0;
-    bool to_be_stopped = is_stop_signal && (is_flashing || is_prev_state_stop_ ||
+    // A fresh yellow has a stopping deadline. Debouncing it can carry a
+    // stoppable vehicle into the dilemma zone before the first decision.
+    const bool fresh_yellow = isTrafficSignalYellow() && !isTrafficSignalTimedOut();
+    bool to_be_stopped = is_stop_signal && (is_flashing || fresh_yellow || is_prev_state_stop_ ||
                                             time_diff > planner_param_.stop_time_hysteresis);
+
+    if (std::getenv("BUS_YELLOW_DECISION_DEBUG") && isTrafficSignalYellow()) {
+      const double braking = planning_utils::calcJudgeLineDistWithJerkLimit(
+        planner_data.current_velocity->twist.linear.x,
+        planner_data.current_acceleration->accel.accel.linear.x,
+        planner_data.max_stop_acceleration_threshold, planner_data.max_stop_jerk_threshold,
+        planner_data.delay_response_time);
+      RCLCPP_INFO(logger_, "yellow decision sim=%.3f id=%ld v=%.6f a=%.6f dist=%.6f braking=%.6f elapsed=%.6f to_stop=%d",
+        clock_->now().seconds(), traffic_light_reg_elem_.id(),
+        planner_data.current_velocity->twist.linear.x,
+        planner_data.current_acceleration->accel.accel.linear.x,
+        signed_arc_length_to_stop_point, braking, time_diff, to_be_stopped);
+    }
 
     debug_data_.is_remaining_time_used = false;
     if (

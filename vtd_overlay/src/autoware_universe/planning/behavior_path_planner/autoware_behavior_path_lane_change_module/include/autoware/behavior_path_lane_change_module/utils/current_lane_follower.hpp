@@ -8,6 +8,9 @@
 #include <boost/geometry/algorithms/disjoint.hpp>
 #include <boost/geometry/algorithms/is_empty.hpp>
 #include <cmath>
+#include <set>
+#include <utility>
+#include <vector>
 
 namespace autoware::behavior_path_planner::utils::lane_change
 {
@@ -38,8 +41,32 @@ bool is_separated_current_lane_follower(
     if (longitudinal >= -rear_overhang - 1.0) return false;
   }
   // A source-lane vehicle cutting into the target lane is not a simple follower.
+  // Branches share prefixes and stopped vehicles repeat the same footprint at
+  // every prediction time. The predicate below depends only on polygon geometry
+  // and this fixed target lane, so evaluate each EXACT polygon once. Preserve
+  // every distinct footprint, including later cut-ins and interior rings; the
+  // original timed prediction messages and maneuver safety checks are untouched.
+  using RingKey = std::vector<std::pair<double, double>>;
+  using PolygonKey = std::vector<RingKey>;
+  std::set<PolygonKey> inspected;
   for (const auto & prediction : object.predicted_paths) {
     for (const auto & point : prediction.path) {
+      PolygonKey key;
+      bool finite = true;
+      const auto append_ring = [&](const auto & ring) {
+        RingKey vertices;
+        vertices.reserve(ring.size());
+        for (const auto & vertex : ring) {
+          finite = finite && std::isfinite(vertex.x()) && std::isfinite(vertex.y());
+          vertices.emplace_back(vertex.x(), vertex.y());
+        }
+        key.push_back(std::move(vertices));
+      };
+      append_ring(point.poly.outer());
+      for (const auto & ring : point.poly.inners()) append_ring(ring);
+      // Non-finite geometry must follow the original predicate, never become a
+      // cached clear result or an invalid ordered-container key.
+      if (finite && !inspected.insert(std::move(key)).second) continue;
       if (!boost::geometry::disjoint(point.poly, target)) return false;
     }
   }

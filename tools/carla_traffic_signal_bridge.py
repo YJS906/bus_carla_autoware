@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import time
 
@@ -17,7 +18,9 @@ import carla
 import rclpy
 from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
-from autoware_perception_msgs.msg import TrafficLightElement, TrafficLightGroup, TrafficLightGroupArray
+from autoware_perception_msgs.msg import (
+    TrafficLightElement, TrafficLightGroup, TrafficLightGroupArray, PredictedTrafficLightState)
+from builtin_interfaces.msg import Time
 
 
 def sha256(data):
@@ -49,6 +52,45 @@ def signal_element(state):
         carla.TrafficLightState.Green: TrafficLightElement.GREEN,
     }.get(state, TrafficLightElement.RED)
     return element
+
+
+def signal_predictions(actor, state, stamp):
+    """Publish only the next native phase deadlines; never change CARLA lights.
+
+    Red-group ordering is not inferred. Frozen, missing, inconsistent or invalid
+    timing leaves the current-state signal behavior unchanged.
+    """
+    if actor is None or state not in (carla.TrafficLightState.Green, carla.TrafficLightState.Yellow):
+        return []
+    try:
+        if actor.is_frozen():
+            return []
+        elapsed = actor.get_elapsed_time()
+        yellow = actor.get_yellow_time()
+        duration = actor.get_green_time() if state == carla.TrafficLightState.Green else yellow
+        if (not all(math.isfinite(v) for v in (elapsed, yellow, duration)) or
+                elapsed < 0 or yellow <= 0 or duration <= 0 or elapsed > duration + .1 or
+                actor.get_state() != state):
+            return []
+        remaining = max(0., duration-elapsed)
+        phases = ([(remaining, carla.TrafficLightState.Yellow),
+                   (remaining+yellow, carla.TrafficLightState.Red)]
+                  if state == carla.TrafficLightState.Green
+                  else [(remaining, carla.TrafficLightState.Red)])
+        base = stamp.sec*1_000_000_000 + stamp.nanosec
+        result = []
+        for seconds, next_state in phases:
+            nanos = base+round(seconds*1_000_000_000)
+            sec, nanosec = divmod(nanos, 1_000_000_000)
+            prediction = PredictedTrafficLightState()
+            prediction.predicted_stamp = Time(sec=sec, nanosec=nanosec)
+            prediction.simultaneous_elements = [signal_element(next_state)]
+            prediction.reliability = 1.0
+            prediction.information_source = "CARLA native phase timing"
+            result.append(prediction)
+        return result
+    except (AttributeError, RuntimeError, ValueError, OverflowError):
+        return []
 
 
 class CarlaTrafficSignalBridge(Node):
@@ -145,6 +187,7 @@ class CarlaTrafficSignalBridge(Node):
             group = TrafficLightGroup()
             group.traffic_light_group_id = item["group_id"]
             group.elements = [signal_element(state)]
+            group.predictions = signal_predictions(actor, state, message.stamp)
             message.traffic_light_groups.append(group)
         self.publisher.publish(message)
 

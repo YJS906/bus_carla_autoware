@@ -13,8 +13,8 @@
     max_brake: 0.8
     # convert_steer_cmd=false: these are tire radians, not normalized CARLA input.
     # Match the measured Prius wheel limit and CARLA vehicle_info profile.
-    max_steer: 1.2217304763960306
-    min_steer: -1.2217304763960306
+    max_steer: 0.9924578217532056
+    min_steer: -0.9924578217532056
     steer_pid:
       kp: 150.0
       ki: 15.0

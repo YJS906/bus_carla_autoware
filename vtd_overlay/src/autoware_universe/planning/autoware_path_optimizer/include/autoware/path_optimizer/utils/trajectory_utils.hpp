@@ -139,6 +139,10 @@ size_t findEgoSegmentIndex(
 std::vector<TrajectoryPoint> resampleTrajectoryPoints(
   const std::vector<TrajectoryPoint> & traj_points, const double interval);
 
+// Preserve the optimized vehicle's heading state when publishing a denser trajectory.
+std::vector<TrajectoryPoint> resampleOptimizedTrajectoryPoints(
+  const std::vector<TrajectoryPoint> & traj_points, const double interval);
+
 std::vector<TrajectoryPoint> resampleTrajectoryPointsWithoutStopPoint(
   const std::vector<TrajectoryPoint> & traj_points, const double interval);
 

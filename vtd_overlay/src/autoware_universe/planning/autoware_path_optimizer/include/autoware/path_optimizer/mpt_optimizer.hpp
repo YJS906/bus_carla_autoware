@@ -279,6 +279,7 @@ private:
     // weight
     double lat_error_weight;
     double straight_reference_weight;
+    double curve_reference_weight;
     double yaw_error_weight;
     double yaw_error_rate_weight;
 
@@ -300,6 +301,7 @@ private:
     double min_drivable_width;
     bool preserve_input_bounds;
     int refinement_iterations;
+    bool fix_ego_kinematic_state;
     int solver_max_iterations;
     int solver_rho_interval;
     double avoidance_lat_error_weight;
@@ -362,10 +364,13 @@ private:
   // previous data
   int prev_mat_n_ = 0;
   int prev_mat_m_ = 0;
+  autoware::osqp_interface::CSC_Matrix prev_p_csc_;
+  autoware::osqp_interface::CSC_Matrix prev_a_csc_;
   int prev_solution_status_ = 0;
   std::shared_ptr<std::vector<ReferencePoint>> prev_ref_points_ptr_{nullptr};
   std::vector<ReferencePoint> centering_ref_points_;
   std::shared_ptr<std::vector<TrajectoryPoint>> prev_optimized_traj_points_ptr_{nullptr};
+  geometry_msgs::msg::Pose continuity_pose_;
 
   void updateVehicleCircles();
 
