@@ -57,6 +57,15 @@ def test_late_or_closed_request_does_not_latch():
     assert acceptance_distance(8) > acceptance_distance(2)
 
 
+@pytest.mark.parametrize('remaining', [0., 25., 29.70079734508778, 30.])
+def test_thirty_metres_and_below_ignore_new_bells(remaining):
+    p = ServicePolicy()
+    assert p.ring(remaining, 2.5) == 'too_late'
+    assert not p.requested
+    assert p.ring(30.01, 2.5) == 'accepted'
+    assert p.ring(remaining, 2.5) == 'already_requested'
+
+
 def test_no_bell_never_serves_even_if_stopped_at_station():
     p = ServicePolicy(committed=True)
     assert not p.observe(0, 0, 0, 0, True)

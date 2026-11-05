@@ -30,25 +30,42 @@ def test_passenger_commit_survives_transient_count_loss_and_red_light_stop():
     assert stop.complete()==['waiting_passengers']
 
 
-def test_late_bell_is_latched_to_following_stop_and_duplicates_keep_target():
+@pytest.mark.parametrize('remaining', [-1., 0., 15., 29.70079734508778, 30.])
+def test_late_bell_is_ignored_without_carrying_to_following_stop(remaining):
     stops=[StopDemand('0:S02','S02',60),StopDemand('0:S03','S03',115)]
-    target,result=bell_target(stops,45,2.5)
-    assert (target.station,result)==('S03','carried_forward')
-    target.bell=True
-    assert bell_target(stops,46,2.5)==(target,'already_requested')
+    assert bell_target(stops,60-remaining,2.5)==(None,'too_late')
+    assert not any(stop.required for stop in stops)
+
+
+def test_outside_cutoff_accepts_current_stop_and_repeated_input_preserves_it():
+    stops=[StopDemand('0:S02','S02',60),StopDemand('0:S03','S03',115)]
+    assert bell_target(stops,29.99,2.5)==(stops[0],'accepted')
+    stops[0].bell=True
+    assert bell_target(stops,45,2.5)==(stops[0],'already_requested')
+    assert not stops[1].bell
+
+
+def test_speed_dependent_request_margin_is_not_reduced_to_thirty_metres():
+    stops=[StopDemand('0:S02','S02',60),StopDemand('0:S03','S03',115)]
+    assert bell_target(stops,20,8)==(None,'too_late')
+    assert not any(stop.required for stop in stops)
 
 
 def test_served_stop_is_not_selected_again():
     stops=[StopDemand('0:S02','S02',60),StopDemand('0:S03','S03',115)]
     stops[0].dwell.completed=True
     assert bell_target(stops,59,0)[0].station=='S03'
+    assert bell_target(stops,110,0)==(None,'too_late')
+    stops[1].dwell.completed=True
     assert bell_target(stops,110,0)==(None,'closed')
 
 
-def test_bell_during_passenger_dwell_is_served_at_current_stop():
+def test_new_bell_during_passenger_dwell_is_ignored_without_cancelling_service():
     stops=[StopDemand('0:S02','S02',60,waiting=1),StopDemand('0:S03','S03',115)]
     stops[0].commit()
-    assert bell_target(stops,60,0,dwelling=True)==(stops[0],'accepted')
+    assert bell_target(stops,60,0,dwelling=True)==(None,'too_late')
+    assert stops[0].required and stops[0].dwell.committed
+    assert not any(stop.bell for stop in stops)
 
 
 def test_duplicate_during_dwell_does_not_create_second_request():

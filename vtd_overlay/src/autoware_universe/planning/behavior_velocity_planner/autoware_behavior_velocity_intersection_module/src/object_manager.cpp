@@ -28,6 +28,8 @@
 #include <lanelet2_core/geometry/LineString.h>
 
 #include <memory>
+#include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -43,13 +45,114 @@ ObjectInfo::ObjectInfo(const unique_identifier_msgs::msg::UUID & uuid)
 void ObjectInfo::initialize(
   const autoware_perception_msgs::msg::PredictedObject & object,
   std::optional<lanelet::ConstLanelet> attention_lanelet_opt,
-  std::optional<lanelet::ConstLineString3d> stopline_opt)
+  std::optional<lanelet::ConstLineString3d> stopline_opt,
+  std::vector<lanelet::Id> signal_ids)
 {
   predicted_object_ = object;
   attention_lanelet_opt_ = attention_lanelet_opt;
   stopline_opt_ = stopline_opt;
+  signal_ids_ = std::move(signal_ids);
+  dist_to_stopline_opt_ = std::nullopt;
   unsafe_interval_ = std::nullopt;
+  safe_interval_ = std::nullopt;
+  safe_under_traffic_control_ = false;
   calc_dist_to_stopline();
+}
+
+bool ObjectInfo::can_stop_at_red_signal(
+  const double brake_deceleration, const double reaction_time, const double object_age,
+  const double conflict_margin, lanelet::ConstLanelet ego_lane) const
+{
+  if (!stopline_opt_ || !attention_lanelet_opt_ || !dist_to_stopline_opt_) return false;
+  const auto & object = predicted_object_;
+  const auto & velocity = object.kinematics.initial_twist_with_covariance.twist.linear;
+  const double speed = std::hypot(velocity.x, velocity.y);
+  if (!std::isfinite(speed) || velocity.x < -0.05 || std::abs(velocity.y) > 0.5 ||
+      !std::isfinite(object_age) || object_age < 0.0 || object_age > 0.5 ||
+      !std::isfinite(brake_deceleration) || brake_deceleration <= 0.0 ||
+      !std::isfinite(reaction_time) || reaction_time < 0.0 ||
+      !std::isfinite(conflict_margin) || conflict_margin < 0.0 ||
+      object.shape.type != autoware_perception_msgs::msg::Shape::BOUNDING_BOX ||
+      !std::isfinite(object.shape.dimensions.x) || object.shape.dimensions.x <= 0.0 ||
+      !std::isfinite(object.shape.dimensions.y) || object.shape.dimensions.y <= 0.0) return false;
+  const auto lane = attention_lanelet_opt_.value();
+  const auto body = autoware_utils::to_polygon2d(object.kinematics.initial_pose_with_covariance.pose, object.shape);
+  const auto ego_polygon = ego_lane.polygon2d().basicPolygon();
+  if (bg::intersects(body, ego_polygon)) return false;
+  const auto pose = object.kinematics.initial_pose_with_covariance.pose;
+  const double center_arc = autoware::experimental::lanelet2_utils::get_arc_coordinates(
+    {lane}, pose).length;
+  const auto before = lanelet::geometry::fromArcCoordinates(
+    lane.centerline2d(), lanelet::ArcCoordinates{center_arc - 0.5, 0.0});
+  const auto after = lanelet::geometry::fromArcCoordinates(
+    lane.centerline2d(), lanelet::ArcCoordinates{center_arc + 0.5, 0.0});
+  const auto & q = pose.orientation;
+  const double heading = std::atan2(2.0 * (q.w * q.z + q.x * q.y),
+    1.0 - 2.0 * (q.y * q.y + q.z * q.z));
+  const double lane_heading = std::atan2(after.y() - before.y(), after.x() - before.x());
+  if (!std::isfinite(heading) || std::cos(heading - lane_heading) < 0.9) return false;
+  const double stop_arc = center_arc + dist_to_stopline_opt_.value();
+  double front_arc = -std::numeric_limits<double>::infinity();
+  for (const auto & corner : body.outer()) {
+    auto corner_pose = pose;
+    corner_pose.position.x = corner.x();
+    corner_pose.position.y = corner.y();
+    front_arc = std::max(front_arc,
+      autoware::experimental::lanelet2_utils::get_arc_coordinates({lane}, corner_pose).length);
+  }
+  const double stopping_distance = speed * (reaction_time + object_age) +
+    speed * speed / (2.0 * brake_deceleration);
+  // Keep the whole front at least half a metre before the physical stopline.
+  if (stop_arc - front_arc <= stopping_distance + 0.5) return false;
+  // Also test the physical line: on a loop, a front corner can project onto
+  // the earlier copy of a coordinate and appear behind the rear corner.
+  const auto & stop_begin = stopline_opt_->front();
+  const auto & stop_end = stopline_opt_->back();
+  const double sx = stop_end.x() - stop_begin.x(), sy = stop_end.y() - stop_begin.y();
+  const double crossing = sx * std::sin(lane_heading) - sy * std::cos(lane_heading);
+  if (std::abs(crossing) < 0.1 * std::hypot(sx, sy) || std::abs(crossing) < 1e-6) {
+    return false;
+  }
+  for (const auto & corner : body.outer()) {
+    const double to_line =
+      (sx * (stop_begin.y() - corner.y()) - sy * (stop_begin.x() - corner.x())) / crossing;
+    if (!std::isfinite(to_line) || to_line <= stopping_distance + 0.5) return false;
+  }
+  // Merged attention lanes may loop back through this junction. Projecting a
+  // conflict point onto the whole line picks an earlier, identical coordinate
+  // behind the object. Preserve segment order and inspect its next conflict.
+  const auto centerline = lane.centerline2d().basicLineString();
+  double first_conflict_arc = std::numeric_limits<double>::infinity();
+  double accumulated = 0.0;
+  for (size_t i = 1; i < centerline.size(); ++i) {
+    const auto & a = centerline[i - 1];
+    const auto & b = centerline[i];
+    const double dx = b.x() - a.x(), dy = b.y() - a.y();
+    const double length = std::hypot(dx, dy);
+    if (length < 1e-6) continue;
+    const double begin = accumulated;
+    accumulated += length;
+    if (accumulated < front_arc) continue;
+    std::vector<autoware_utils::LineString2d> conflicts;
+    bg::intersection(autoware_utils::LineString2d{
+      autoware_utils::Point2d{a.x(), a.y()}, autoware_utils::Point2d{b.x(), b.y()}},
+      ego_polygon, conflicts);
+    for (const auto & segment : conflicts) {
+      double entry = std::numeric_limits<double>::infinity();
+      double exit = -std::numeric_limits<double>::infinity();
+      for (const auto & point : segment) {
+        const double arc = begin + std::clamp(
+          ((point.x() - a.x()) * dx + (point.y() - a.y()) * dy) / length, 0.0, length);
+        entry = std::min(entry, arc);
+        exit = std::max(exit, arc);
+      }
+      if (exit >= front_arc) first_conflict_arc = std::min(first_conflict_arc, entry);
+    }
+    if (std::isfinite(first_conflict_arc)) break;
+  }
+  // A stopline beyond the conflict, or a vehicle already inside it, is never exempt.
+  return std::isfinite(front_arc) && std::isfinite(first_conflict_arc) &&
+    first_conflict_arc > stop_arc + conflict_margin;
 }
 
 void ObjectInfo::update_safety(

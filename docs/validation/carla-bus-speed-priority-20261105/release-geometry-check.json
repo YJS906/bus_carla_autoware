@@ -1,0 +1,12 @@
+{
+  "optimized_forward_extent_m": 68.58641148109044,
+  "optimized_footprint_max_outside_area_m2": 0.0,
+  "fresh_solve_stamp": {
+    "sec": 200,
+    "nanosec": 100002981
+  },
+  "executable_footprint_max_outside_area_m2": 0.6765143251836174,
+  "samples_checked": 152,
+  "near_yaw_error_deg": 1.3563367492575482,
+  "max_change_first_metre_m": 0.0346149426241887
+}

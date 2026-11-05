@@ -731,6 +731,7 @@ IntersectionLanelets IntersectionModule::generateObjectiveLanelets(
     // NOTE: in mergeLaneletsByTopologicalSort(), sub_ids are empty checked, so it is ensured that
     // back() exists.
     std::optional<lanelet::ConstLineString3d> stopline{std::nullopt};
+    std::vector<lanelet::Id> signal_ids;
     for (auto it = original_attention_lanelet_seq.rbegin();
          it != original_attention_lanelet_seq.rend(); ++it) {
       const auto traffic_lights = it->regulatoryElementsAs<lanelet::TrafficLight>();
@@ -738,23 +739,28 @@ IntersectionLanelets IntersectionModule::generateObjectiveLanelets(
         const auto stopline_opt = traffic_light->stopLine();
         if (!stopline_opt) continue;
         stopline = stopline_opt.get();
+        signal_ids.push_back(traffic_light->id());
         break;
       }
       if (stopline) break;
     }
     result.attention_stoplines_.push_back(stopline);
+    result.attention_signal_ids_.push_back(signal_ids);
   }
   result.attention_non_preceding_ = std::move(detection_lanelets);
   for (unsigned i = 0; i < result.attention_non_preceding_.size(); ++i) {
     std::optional<lanelet::ConstLineString3d> stopline = std::nullopt;
+    std::vector<lanelet::Id> signal_ids;
     const auto & ll = result.attention_non_preceding_.at(i);
     const auto traffic_lights = ll.regulatoryElementsAs<lanelet::TrafficLight>();
     for (const auto & traffic_light : traffic_lights) {
       const auto stopline_opt = traffic_light->stopLine();
       if (!stopline_opt) continue;
       stopline = stopline_opt.get();
+      signal_ids = {traffic_light->id()};
     }
     result.attention_non_preceding_stoplines_.push_back(stopline);
+    result.attention_non_preceding_signal_ids_.push_back(signal_ids);
   }
   result.conflicting_ = std::move(conflicting_ex_ego_lanelets);
   result.adjacent_ = planning_utils::getConstLaneletsFromIds(lanelet_map_ptr, associative_ids_);

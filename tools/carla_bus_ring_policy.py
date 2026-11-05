@@ -2,7 +2,11 @@
 
 
 class RingPolicy:
-    def __init__(self):
+    def __init__(self, speed_cap_kmh=20.):
+        import math
+        if not math.isfinite(speed_cap_kmh) or not 0 < speed_cap_kmh <= 50:
+            raise ValueError('Ring speed ceiling must be finite and in (0,50] km/h')
+        self.speed_cap_kmh = speed_cap_kmh
         self.stage = 'inner_cruise'
 
     def observe(self, s, lane, offset, heading_error, sim_time):
@@ -21,4 +25,4 @@ class RingPolicy:
     def cap_kmh(self, s):
         # Keep the limit through the curve; the former s=130 release accelerated
         # the bus just as it entered the first bend.
-        return 20.
+        return self.speed_cap_kmh

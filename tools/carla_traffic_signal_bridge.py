@@ -45,7 +45,10 @@ def signal_element(state):
     element = TrafficLightElement()
     element.shape = TrafficLightElement.CIRCLE
     element.status = TrafficLightElement.SOLID_ON
-    element.confidence = 1.0
+    # A fail-closed RED still stops ego, but is not evidence that another
+    # approach really has red. Signal-aware prediction must distinguish it.
+    element.confidence = (1.0 if state in (carla.TrafficLightState.Red,
+        carla.TrafficLightState.Yellow, carla.TrafficLightState.Green) else 0.0)
     element.color = {
         carla.TrafficLightState.Red: TrafficLightElement.RED,
         carla.TrafficLightState.Yellow: TrafficLightElement.AMBER,

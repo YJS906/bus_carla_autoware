@@ -295,7 +295,9 @@ class BusLap(BusValidation):
             wp.road_id, wp.lane_id, offset, yaw,
             self.get_clock().now().nanoseconds / 1e9,
             station_passed=self.has_passed_station('S04'))
-        cap = self.args.speed_kmh
+        zone_cap = (getattr(self.args, 'ring_speed_kmh', 20.) if wp.road_id in (36, 37)
+                    else getattr(self.args, 'urban_speed_kmh', 30.))
+        cap = min(self.args.speed_kmh, zone_cap)
         reason = 'route_speed_limits'
         if self.ring_policy and wp.road_id in (36, 37):
             cap = min(cap, self.ring_policy.cap_kmh(wp.s if wp.road_id == 37 else 0))
@@ -422,7 +424,7 @@ class BusLap(BusValidation):
         self.prefer_station_lanes(anchors)
         self.ring_policy = None
         if any(a['id']=='R02' for a in anchors) or self.args.start_anchor in ('R02','R03','R04'):
-            self.ring_policy = RingPolicy()
+            self.ring_policy = RingPolicy(getattr(self.args, 'ring_speed_kmh', 20.))
             self.request_ring_lane(-1, initial=True)
         self.result['legs'].append(message_to_ordereddict(self.last['route']))
         self.until(lambda: self.received.get('trajectory', 0)>requested and
@@ -641,13 +643,19 @@ def main():
     parser.add_argument('--duration', type=float, default=1800)
     parser.add_argument('--preflight', action='store_true')
     parser.add_argument('--with-traffic', action='store_true',
-                        help='Spawn 8 same-direction and 8 opposing cars; remove owned traffic on exit')
+                        help='Spawn owned route traffic; remove it on exit')
+    parser.add_argument('--traffic-count', type=int,
+                        help='Number of route vehicles (1..160); default uses the 16-car layout')
     parser.add_argument('--traffic-layout', choices=['course','following','opposing'], default='course',
                         help='Traffic isolation fixture; requires --with-traffic')
     parser.add_argument('--stop-at-all-stops', action='store_true',
                         help='Validate each outer-lane station as a separate stopping goal; no bell logic')
     parser.add_argument('--speed-kmh', type=float, default=50.,
                         help='Global ceiling; map speed limits and curves can lower this')
+    parser.add_argument('--urban-speed-kmh', type=float, default=30.,
+                        help='Urban ceiling, also bounded by --speed-kmh (default: 30)')
+    parser.add_argument('--ring-speed-kmh', type=float, default=30.,
+                        help='Ring ceiling, also bounded by --speed-kmh (default: 30)')
     parser.add_argument('--resume-current-pose', action='store_true',
                         help='Diagnostic section only: retain actual stopped pose at start anchor')
     parser.add_argument('--start-anchor', default='S01',
@@ -656,6 +664,12 @@ def main():
     args = parser.parse_args()
     if not 0 < args.speed_kmh <= 50:
         parser.error('speed-kmh must be in (0,50]')
+    for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.)]:
+        if not 0 < getattr(args, name) <= maximum:
+            parser.error(f'--{name.replace("_", "-")} must be in (0,{maximum:g}]')
+    if args.traffic_count is not None and (not args.with_traffic or
+            args.traffic_layout != 'course' or not 1 <= args.traffic_count <= 160):
+        parser.error('--traffic-count requires --with-traffic --traffic-layout course and 1..160')
     args.case='bus_lap'; args.minimum_peak_kmh=0.; args.cruise_hold_s=0.
     args.host='127.0.0.1'; args.port=2000; args.input_mode='ground_truth'
     rclpy.init(args=[], signal_handler_options=SignalHandlerOptions.NO)

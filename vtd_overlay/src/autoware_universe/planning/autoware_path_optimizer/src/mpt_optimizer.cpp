@@ -565,6 +565,33 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
     resetPreviousData();
   }
   previous_reference_frame_ = planner_data.header.frame_id;
+  // A stopped prefix can retain a fixed start from the moving approach. Once
+  // that input stop is released, those historical equalities can make the
+  // longer problem infeasible although the measured stopped pose is feasible.
+  // Re-anchor only this stopped release; ordinary moving plans keep continuity.
+  const auto saved_ref = prev_ref_points_ptr_;
+  const auto saved_trajectory = prev_optimized_traj_points_ptr_;
+  const auto saved_ramp_pose = tracking_ramp_previous_pose_;
+  const double saved_ramp_progress = tracking_ramp_progress_m_;
+  bool stopped_input_release = false;
+  if (solved_input_stop_pose_ && saved_trajectory &&
+      std::isfinite(planner_data.ego_vel) && std::abs(planner_data.ego_vel) <= 0.05) {
+    const auto index = trajectory_utils::findEgoIndex(
+      planner_data.traj_points, *solved_input_stop_pose_, ego_nearest_param_);
+    const double stop_ahead = autoware::motion_utils::calcSignedArcLength(
+      planner_data.traj_points, planner_data.ego_pose.position,
+      solved_input_stop_pose_->position);
+    stopped_input_release = stop_ahead >= -0.5 && stop_ahead <= 2.0 &&
+      planner_data.traj_points[index].longitudinal_velocity_mps > 1e-6;
+  }
+  if (stopped_input_release) {
+    prev_ref_points_ptr_.reset();
+    prev_optimized_traj_points_ptr_.reset();
+    for (auto & workspace : solver_workspaces_) workspace = SolverWorkspace{};
+    tracking_ramp_previous_pose_.reset();
+    tracking_ramp_progress_m_ = 0.0;
+    RCLCPP_INFO(logger_, "Released input stop: solve from the measured stopped pose");
+  }
   if (tracking_ramp_previous_pose_ && planner_data.ego_vel > 0.1) {
     const double travelled = autoware::motion_utils::calcSignedArcLength(
       planner_data.traj_points, tracking_ramp_previous_pose_->position,
@@ -654,7 +681,16 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
   const auto finish = [&]() {
     // A failed replacement cannot release the stop at the end of the last
     // solved geometry. Clear it only after a new longer problem is solved.
-    if (result) solved_input_stop_pose_ = input_stop_pose;
+    if (result) {
+      solved_input_stop_pose_ = input_stop_pose;
+    } else if (stopped_input_release) {
+      // A failed fresh solve must retain the previous stopping geometry. Do
+      // not fall back to an unoptimized input or refresh its validity timer.
+      prev_ref_points_ptr_ = saved_ref;
+      prev_optimized_traj_points_ptr_ = saved_trajectory;
+      tracking_ramp_previous_pose_ = saved_ramp_pose;
+      tracking_ramp_progress_m_ = saved_ramp_progress;
+    }
     return result;
   };
   const int count = mpt_param_.use_acados ? 1 : std::clamp(mpt_param_.refinement_iterations, 1, 4);

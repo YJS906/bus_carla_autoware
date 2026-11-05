@@ -1,0 +1,98 @@
+[
+  {
+    "sim_start": 4046.100060291,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 4046.200060293,
+    "duration_s": 0.10000000200034265
+  },
+  {
+    "sim_start": 4263.000063523,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 4263.200063526,
+    "duration_s": 0.20000000300024112
+  },
+  {
+    "sim_start": 4794.700071446,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 4794.800071448,
+    "duration_s": 0.10000000200034265
+  },
+  {
+    "sim_start": 4832.500072009,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning/trajectory_validation",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning/trajectory_validation/trajectory_shift",
+        "message": ""
+      },
+      {
+        "name": "planning_validator: trajectory_validation_trajectory_shift",
+        "message": "detected sudden shift in trajectory"
+      }
+    ],
+    "sim_end": 4832.600072011,
+    "duration_s": 0.10000000199943315
+  }
+]

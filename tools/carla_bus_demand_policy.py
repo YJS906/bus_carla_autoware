@@ -72,17 +72,16 @@ class StopDemand:
 
 
 def bell_target(stops, progress_m, velocity, dwelling=False):
-    """Latch to the next safely reachable unserved stop; late requests carry on."""
+    """Ignore late new inputs; retain existing requests without queuing another stop."""
     for stop in stops:
         if stop.bell:
             return stop, 'already_requested'
-    if dwelling and stops and stops[0].required:
-        return stops[0], 'accepted'
-    for index, stop in enumerate(stops):
+    for stop in stops:
         if stop.dwell.completed:
             continue
-        if stop.distance_m-progress_m > acceptance_distance(velocity):
-            return stop, 'accepted' if index == 0 else 'carried_forward'
+        if dwelling or stop.distance_m-progress_m <= acceptance_distance(velocity):
+            return None, 'too_late'
+        return stop, 'accepted'
     return None, 'closed'
 
 

@@ -1,0 +1,399 @@
+{
+  "completed_continuous_laps": 1,
+  "lap_completed": true,
+  "strict_stability_pass": false,
+  "image": "selfcar-2026-carla:bus-speed-priority-20261105-v5",
+  "image_id": "sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995",
+  "traffic_seed": 20261103,
+  "traffic_spawned": 50,
+  "traffic_count_min": 50,
+  "traffic_count_max": 50,
+  "traffic_unexpected_losses": [],
+  "distance_m": 2005.1136424337365,
+  "elapsed_sim_seconds": 1391.900020741,
+  "peak_speed_kmh": 29.911322254344064,
+  "mean_including_stops_kmh": 5.186011211436449,
+  "moving_threshold_mps": 0.1,
+  "moving_time_s": 854.0500127259997,
+  "moving_mean_kmh": 8.446088295578411,
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": false,
+      "progress_m": 69.6036802387333,
+      "speed_mps": 2.6758763435971784,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": false,
+      "progress_m": 125.79469329380805,
+      "speed_mps": 1.121316957027034,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": false,
+      "progress_m": 223.95775954063697,
+      "speed_mps": 2.595732145989806,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": false,
+      "progress_m": 392.1584043724459,
+      "speed_mps": 2.516338824551692,
+      "waiting": 0
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "served": false,
+      "progress_m": 1536.9706837909678,
+      "speed_mps": 1.21198448643396,
+      "waiting": 0
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "served": false,
+      "progress_m": 1634.04456254323,
+      "speed_mps": 2.60222615582361,
+      "waiting": 0
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "served": false,
+      "progress_m": 1727.7476968070252,
+      "speed_mps": 2.571517908955783,
+      "waiting": 0
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "served": false,
+      "progress_m": 1851.3719956071068,
+      "speed_mps": 2.6101421349488145,
+      "waiting": 0
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "served": false,
+      "progress_m": 1916.026057436838,
+      "speed_mps": 2.5819494375563985,
+      "waiting": 0
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "served": false,
+      "progress_m": 2000.729090890608,
+      "speed_mps": 2.729015574852048,
+      "waiting": 0
+    }
+  ],
+  "bell_events": [],
+  "service_events": [],
+  "signal_crossings": 14,
+  "signal_violations": 0,
+  "bus_collisions": 0,
+  "npc_collisions": 0,
+  "emergency_episode_count": 7,
+  "emergency_episodes": [
+    {
+      "sim_start": 751.500011198,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/planning",
+          "message": ""
+        },
+        {
+          "name": "/autoware/planning/topic_rate_check/trajectory",
+          "message": ""
+        },
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn"
+        }
+      ],
+      "sim_end": 753.500011228,
+      "duration_s": 2.00000002999991
+    },
+    {
+      "sim_start": 829.600012362,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": ""
+        },
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ],
+      "sim_end": 829.700012363,
+      "duration_s": 0.10000000100001216
+    },
+    {
+      "sim_start": 873.500013016,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": ""
+        },
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ],
+      "sim_end": 873.900013022,
+      "duration_s": 0.4000000060000275
+    },
+    {
+      "sim_start": 1153.400017186,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": ""
+        },
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ],
+      "sim_end": 1153.900017194,
+      "duration_s": 0.5000000079999154
+    },
+    {
+      "sim_start": 1399.300020851,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": ""
+        },
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ],
+      "sim_end": 1399.700020857,
+      "duration_s": 0.4000000060000275
+    },
+    {
+      "sim_start": 1487.200022161,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/planning",
+          "message": ""
+        },
+        {
+          "name": "/autoware/planning/topic_rate_check/trajectory",
+          "message": ""
+        },
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn"
+        }
+      ],
+      "sim_end": 1488.100022174,
+      "duration_s": 0.9000000129999535
+    },
+    {
+      "sim_start": 1753.800026133,
+      "causes": [
+        {
+          "name": "/autoware/modes/autonomous",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control",
+          "message": ""
+        },
+        {
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": ""
+        },
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ],
+      "sim_end": 1754.400026142,
+      "duration_s": 0.6000000089998139
+    }
+  ],
+  "actual_lane_offsets_excluding_junctions": {
+    "samples": 11739,
+    "signed_mean_m": 0.06133200884754369,
+    "mean_abs_m": 0.3057305844964088,
+    "maximum_abs_m": 1.7489273098569669
+  },
+  "planned_lane_offsets_excluding_junctions": {
+    "samples": 11739,
+    "signed_mean_m": 0.057911016737192865,
+    "mean_abs_m": 0.2994456715987883,
+    "maximum_abs_m": 1.7286512181454983
+  },
+  "ring_actual_lane_offsets": {
+    "samples": 3672,
+    "signed_mean_m": 0.07739175210576242,
+    "mean_abs_m": 0.0836990154247278,
+    "maximum_abs_m": 0.589371349289777
+  },
+  "ring_planned_lane_offsets": {
+    "samples": 3672,
+    "signed_mean_m": 0.07495450306738453,
+    "mean_abs_m": 0.08112143705179116,
+    "maximum_abs_m": 0.57313614539324
+  },
+  "ring_native_lanes": [
+    -1
+  ],
+  "moving_footprint_audit": {
+    "tested_moving_frames": 16916,
+    "outside_count": 138,
+    "outside_max": {
+      "frame": 2761916,
+      "ros": 1622.450024176,
+      "area": 7.3291905121024215,
+      "road": 1464,
+      "lane": -1,
+      "speed": 0.7976505160331726,
+      "rear": [
+        -44.898380279541016,
+        1.21688711643219,
+        0.028132760897278786
+      ]
+    },
+    "outside_first": [
+      {
+        "frame": 2739749,
+        "ros": 514.10000766,
+        "area": 0.6458174882503189,
+        "road": 499,
+        "lane": -1,
+        "speed": 1.1838067770004272,
+        "rear": [
+          -183.95697021484375,
+          -81.0254898071289,
+          -0.0009792640339583158
+        ]
+      },
+      {
+        "frame": 2739750,
+        "ros": 514.150007661,
+        "area": 0.4660760895082399,
+        "road": 499,
+        "lane": -1,
+        "speed": 1.1822340488433838,
+        "rear": [
+          -183.92991638183594,
+          -81.07410430908203,
+          -0.001106824493035674
+        ]
+      }
+    ],
+    "offset_actual_mean": 0.06133200884754369,
+    "offset_plan_mean": 0.057911016737192865,
+    "latest": {
+      "event": "frame",
+      "frame": 2767260,
+      "sim": 81559.38828449824,
+      "bound_id": 10183,
+      "bounds_source_stamp": 1889.600028157,
+      "ego_id": 3277,
+      "speed": 1.8489036079927246e-08,
+      "rear": [
+        -185.1219940185547,
+        -53.45548629760742,
+        0.050845902413129807
+      ],
+      "yaw": -90.31487274169922,
+      "road": 44,
+      "lane": -2,
+      "is_junction": false,
+      "lane_width": 3.5,
+      "centre_offset_m": -0.5361480803423098,
+      "ros_time": 1889.650028157,
+      "trajectory_source_stamp": 1889.600028157,
+      "planned_lane_offset_m": -0.5478668306953605,
+      "planned_road": 44,
+      "planned_lane": -2,
+      "planned_is_junction": false,
+      "planned_rear": [
+        -185.1337432861328,
+        -53.58576965332031,
+        0.055450439453125
+      ],
+      "planned_yaw_deg": -89.89061602786686,
+      "tracking_lateral_error_m": 0.011997971333247667,
+      "tracking_yaw_error_deg": -0.42425671383235325
+    }
+  },
+  "outside_planned_boundary_frames_with_corner_outside_nearest_native_driving_lane": 0,
+  "physical_road_departure_fully_verified": false,
+  "wheel_centre_audit_checked": 0,
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "npc_removed_after_trial": 50,
+  "longest_stop_observation": {
+    "event": "stop_observation_ended",
+    "sim_time": 1151.200017154,
+    "duration_wall_s": 127.96637426695088,
+    "phase": "DRIVING",
+    "speed_mps": 0.14939100707728853
+  },
+  "driving_source_unchanged_from_preflight": true,
+  "manual_driving_or_midrun_reset": false
+}

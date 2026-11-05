@@ -16,6 +16,7 @@ from carla_bus_loop_policy import landmarks_between
 from carla_bus_loop_service import BusLoopService
 from carla_bus_passengers import WaitingPassengers
 from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfile
+from carla_bus_service_policy import MIN_BELL_DISTANCE_M, acceptance_distance
 from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy
 from carla_closed_loop_validation import speed
 
@@ -26,8 +27,14 @@ class BusDemandService(BusLoopService):
         self.maneuver_profile = None
         self.planning_speed_profile = None
         super().__init__(args, channel)
-        self.junction_approach_policy = JunctionApproachPolicy(self.reference, self.length)
+        self.junction_approach_policy = JunctionApproachPolicy(
+            self.reference, self.length,
+            approach_kmh=getattr(args, 'junction_approach_kmh', 10.),
+            traversal_kmh=getattr(args, 'junction_traversal_kmh', 10.))
         self.result['junction_approach_policy'] = self.junction_approach_policy.configuration()
+        self.result['zone_speed_caps_kmh'] = dict(
+            urban=min(args.speed_kmh, getattr(args, 'urban_speed_kmh', 30.)),
+            ring=min(args.speed_kmh, getattr(args, 'ring_speed_kmh', 20.)))
         config = json.loads(args.service_stops.read_text())
         if config['route_sha256'] != hashlib.sha256(args.route.read_bytes()).hexdigest():
             raise ValueError('Service goals do not match the selected route')
@@ -76,7 +83,8 @@ class BusDemandService(BusLoopService):
                            stop_policy='waiting_passengers OR bell',slow_pass_cap_kmh=10.,
                            waiting_passenger_configuration=counts,comparison_plan=comparison,
                            service_goal_configuration=config,station_passes=[],
-                           random_bell_schedule=[],late_request_policy='carry to next safely reachable station',
+                           random_bell_schedule=[],late_request_policy='ignore late new inputs; no carry-over',
+                           minimum_bell_distance_m=MIN_BELL_DISTANCE_M,
                            passenger_input='owned stationary CARLA walkers in designated sidewalk areas (GT)')
 
     @property
@@ -153,7 +161,7 @@ class BusDemandService(BusLoopService):
         junction_cap = self.junction_approach_policy.cap(self.progress_m)
         if junction_cap is not None and junction_cap < cap:
             cap = junction_cap
-            reason = ('junction_bounded_traversal' if junction_cap == self.junction_approach_policy.traversal_cap_kmh
+            reason = ('junction_bounded_traversal' if self.junction_approach_policy.phase(self.progress_m) == 'traversal'
                       else 'junction_cautious_approach')
         return cap,reason
 
@@ -189,17 +197,27 @@ class BusDemandService(BusLoopService):
                     continue
                 if self.phase not in ('READY','WAITING_AUTO','DRIVING','DWELLING'):
                     continue
-                target,outcome=bell_target(self.demands[self.stop_index:],self.progress_m,
-                                          speed(self.ego),dwelling=self.phase=='DWELLING')
+                velocity = speed(self.ego)
+                pending = self.demands[self.stop_index:]
+                target,outcome=bell_target(pending,self.progress_m,
+                                          velocity,dwelling=self.phase=='DWELLING')
+                candidate = target or next((d for d in pending if not d.dwell.completed), None)
+                remaining = candidate.distance_m-self.progress_m if candidate else None
                 if expected and (target is None or target.key!=expected):
                     raise RuntimeError('Random bell could not reach its planned station')
                 if target:
                     target.bell=True
-                    self.message=f'{target.station} 하차 요청 '+('이월 접수' if outcome=='carried_forward' else '접수')
+                    self.message=f'{target.station} 하차 요청 '+('접수 유지' if outcome=='already_requested' else '접수')
+                elif outcome=='too_late':
+                    self.message = (f'{candidate.station} 30m 이내 · 하차벨 무시'
+                                    if remaining <= MIN_BELL_DISTANCE_M else
+                                    f'{candidate.station} 하차벨 무시 · 접수 거리 부족')
                 else:self.message='검증 종료 구간 · 새 하차 요청 접수 종료'
                 row=dict(outcome=outcome,source=source,station=target.station if target else None,
                          key=target.key if target else None,progress_m=self.progress_m,
-                         remaining_m=target.distance_m-self.progress_m if target else None,
+                         remaining_m=remaining,
+                         ignored_station=candidate.station if outcome=='too_late' else None,
+                         speed_mps=velocity,acceptance_distance_m=acceptance_distance(velocity),
                          sim_time=self.get_clock().now().nanoseconds/1e9)
                 self.result['bell_events'].append(row)
                 self.event('bell_request',**row)

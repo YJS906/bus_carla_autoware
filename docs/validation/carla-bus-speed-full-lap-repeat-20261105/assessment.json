@@ -1,0 +1,78 @@
+{
+  "success": false,
+  "completed_laps": 0,
+  "last_distance_m": 190.9213852645148,
+  "error": "RuntimeError('Could not safely change route before station deadline')",
+  "bell_events": [
+    {
+      "outcome": "accepted",
+      "source": "button",
+      "station": "S04",
+      "key": "0:S04",
+      "progress_m": 186.04320265491222,
+      "remaining_m": 29.70079734508778,
+      "sim_time": 2836.650042269
+    }
+  ],
+  "service_events": [],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": false,
+      "progress_m": 69.54171496895668,
+      "speed_mps": 2.5419890607718636,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": false,
+      "progress_m": 125.71310417508083,
+      "speed_mps": 1.1098669232657086,
+      "waiting": 0
+    }
+  ],
+  "route_handoffs": [
+    {
+      "goal": "S04",
+      "cycle": 1,
+      "progress_m": 186.04320265491222,
+      "status": {
+        "success": false,
+        "code": 4,
+        "message": "New route is not safe. Reroute failed."
+      }
+    },
+    {
+      "goal": "S04",
+      "cycle": 1,
+      "progress_m": 189.9332886453542,
+      "status": {
+        "success": false,
+        "code": 4,
+        "message": "New route is not safe. Reroute failed."
+      }
+    }
+  ],
+  "bus_collisions": 0,
+  "npc_collisions": 0,
+  "traffic_count": 50,
+  "unexpected_actor_loss": [],
+  "signal_crossings": 2,
+  "signal_violations": 0,
+  "hazard_emergency_rows": 0,
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "code_unchanged": true,
+  "confirmed_reroute_common_lengths_m": [
+    29.075255,
+    25.293537
+  ],
+  "required_reroute_safety_length_m": 30.0
+}

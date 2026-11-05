@@ -1,0 +1,30 @@
+{
+  "branch": "work/bus-speed-priority-20261105",
+  "base_commit": "162419854a3c1c5c8b2b3ce4dd00e696ba86fe63",
+  "good_tag_preserved": "162419854a3c1c5c8b2b3ce4dd00e696ba86fe63",
+  "modified_sources_sha256": {
+    "config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml": "526d3d95e10fd5145396b38579601147164d12c299f8b36cb0f02aa10bd43482",
+    "docker/carla/Dockerfile.bus": "dd9431ccb3f3a9bceb929c611ed5033105587cae77cd9227db0d8eb522a3b9d4",
+    "docker/carla/Dockerfile.bus-speed-priority": "f0830dfe4f739c67de6afbd792e96b1fc6ca176086ca9cef942bbc4b70c364b9",
+    "scripts/carla/run_bus_lap": "47e5eda9ea75708633d15b8c5d829ac0ffd8a9b63c717bcd09fa7cc4faf5fcba",
+    "tools/carla_bus_demand_service.py": "5ea99ff92db69e6892092feb069155d0c23c65bc7161548f11dfb6e81d442216",
+    "tools/carla_bus_lap.py": "fd064a7396ec639a59d37fc93c069ffcc037126ba93d58965ed7a491c847f72e",
+    "tools/carla_bus_ring_policy.py": "6edecc05ebacfca58672a050305da8a549643d68beb02c7cbdb3126a55ec9ade",
+    "tools/carla_bus_route_policy.py": "34b826924c8c45a5a48fd910fdf5a48b75b11b40fcb5b1d655477b8f6677c186",
+    "tools/carla_bus_service.py": "0086c6d55cb329192e604db2327fba3ae5411995b0d1c365c01c3f727c175d7e",
+    "tools/carla_traffic_signal_bridge.py": "c8590c82a5eaef2625aea2d7e5fe80c2a1c747459733d13290cfd3056fb3bca3",
+    "tools/tests/test_carla_bus_junction_approach.py": "b217ab9afc58712255bbfcabb4e93e7d06baea2cca9e8a26cd43bbe6474c0328",
+    "tools/tests/test_carla_bus_ring_policy.py": "e0fa395a9222cd01c2c88e24b96974434d31df7703872c440d535c243efb463e",
+    "tools/tests/test_carla_traffic_signal_bridge.py": "9dddaeeabbaac5be13408b188caf77361707ed4250cbd6dca8af1d2b7894d375",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/mpt_optimizer.cpp": "83d08f83138c19a6a73fda3fbf6225cb448e96b7e4d7de542f47904eb828308a",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/include/autoware/behavior_velocity_intersection_module/intersection_lanelets.hpp": "74bd79ee6b9531ee08404479b743273b365d53caefe00cb78bdec89ca2e61606",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/include/autoware/behavior_velocity_intersection_module/object_manager.hpp": "b13820540c586e8cc43268ddcd73c7845ccc31249373c27ebb78101c53facf54",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/include/autoware/behavior_velocity_intersection_module/signal_stop_prediction.hpp": "f809aaee60c3996ebcdb9559d3b5649cd9b1023dac0cb4624386e7ba9d30a07f",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/src/experimental/manager.cpp": "20141285e29345375137f0934c1e5bbc892adfad5936e346969f3ea0de551ee0",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/src/experimental/scene_intersection.hpp": "56c3ecae8d1bb0a405a9aeb5fb8f52e97495ed77c93f83aaae2c3ac3d2119ec0",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/src/experimental/scene_intersection_collision.cpp": "b66955497bae31c334e2d1e35d526a57a9199a2a58affd3e2eff81589ac832f4",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/src/experimental/scene_intersection_prepare_data.cpp": "b5ebb247ac8ec6f25ce1bf9d4451ad8d37a2832b722d62a0b2574570a755b337",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/src/object_manager.cpp": "132583cc5ba766b438f48c745fbd9b12fb0fcb533050bb0ce6ccb6b07b39011b",
+    "vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module/test/test_signal_stop_prediction.cpp": "d60e071d264d1b4e41159d74a9a1a58d7983e074a62d4367e05b72a9634d694f"
+  }
+}

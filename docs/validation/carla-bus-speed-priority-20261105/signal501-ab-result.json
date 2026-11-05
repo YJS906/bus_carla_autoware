@@ -1,0 +1,16 @@
+{
+  "signal501-disabled": {
+    "hazard_uuids": [
+      "93b26393-325e-57ee-988c-c348a33b304d",
+      "97761389-03b3-5c49-ab63-0211d0991102"
+    ],
+    "frames": 90
+  },
+  "signal501-final": {
+    "hazard_uuids": [
+      "97761389-03b3-5c49-ab63-0211d0991102"
+    ],
+    "frames": 90
+  },
+  "assessment": "Controlled repeat of one recorded scene. Own-red stoppable actor 2844 excluded; actor 2768 already past stopline remains hazardous. Not live validation or a full lap."
+}

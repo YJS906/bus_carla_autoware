@@ -1,0 +1,56 @@
+현재 good 복원 버전: good-20261105-bell30
+
+저장소: https://github.com/YJS906/bus_carla_autoware
+브랜치: good, main
+불변 복원 태그: good-20261105-bell30
+이전 복원 태그 good-20261105 및 별칭 태그 good은 기존 커밋을 유지한다.
+브랜치 good과 이전 태그 good이 함께 있으므로 정확한 복원에는 아래 날짜 태그를 사용한다.
+사용자가 이후 “현재 good 버전”을 요청하면 이 문서의 조합을 사용한다.
+
+코드 복원 (기존 작업을 덮어쓰지 않고 별도 worktree 사용)
+  cd /home/a/carla_pp
+  git fetch bus --tags
+  git worktree add ../carla_pp-good-20261105-bell30 refs/tags/good-20261105-bell30
+  cd ../carla_pp-good-20261105-bell30
+
+정확한 실행 이미지
+  selfcar-2026-carla:good-20261105-bell30
+  sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995
+  원본 이름 selfcar-2026-carla:bus-speed-priority-20261105-v5와 동일 이미지다.
+  서비스 Python은 위 태그의 tools 소스를 launcher가 매 실행 시 컨테이너에 복사한다.
+  이미지 이름만 바꾸고 다른 버전의 launcher/tools를 사용하면 동일 복원이 아니다.
+
+이미지 삭제 시 로컬 백업 복원
+  docker load -i /home/a/carla_pp_backups/good-20261105-bell30/docker-image.tar.gz
+
+지도
+  /home/a/autoware_data/maps/Town05Bus/lanelet2_map.osm
+  SHA256 a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
+  로컬 백업 /home/a/carla_pp_backups/good-20261105-bell30/Town05Bus-map.tar.gz
+  지도 복구가 필요하면 현재 지도를 별도 보존하고 Autoware를 정지한 상태에서 복구한다.
+
+설정 고정점
+  config/carla/releases/good-20261105-bell30/manifest.json
+  같은 디렉터리의 path_optimizer.param.yaml 및 intersection.param.yaml
+  일반 fusorosa profile700/700은 보존했으며 실제 실행 optimizer는 직선700/곡선350이다.
+  scoped rebuild recipe: docker/carla/Dockerfile.bus-speed-priority
+  이 recipe 전체를 새로 빌드한 결과가 원본 이미지와 동일하다고 검증하지 않았다.
+  정확한 실행 복원은 위 저장 이미지와 Git 태그 조합을 사용한다.
+
+기동 (다른 운행/작업이 없는 것을 확인한 뒤)
+  ./scripts/carla/carla_autoware stop
+  CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:good-20261105-bell30 ./scripts/carla/carla_autoware start-bus
+  ./scripts/carla/run_bus_service log/bus-good-bell30-recheck --demand-service --laps 1 --with-traffic --traffic-count 50 --passenger-stops '' --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 --junction-approach-kmh 10 --junction-traversal-kmh 10 --auto-start
+  출력 폴더는 실행마다 새 이름을 사용한다. AUTO는 시험 도구가 조작한다.
+  Traffic Manager seed20261103. 보행자/대기 승객 없음. GUI에서 하차벨 입력 가능.
+  고정 시드여도 비동기 시작 시각과 교통 움직임까지 같아지는 것은 아니다.
+
+보관 범위와 한계
+  GitHub: 소스/테스트/고정 설정/compact 검증 결과/복원 안내.
+  로컬 별도 백업: Docker 이미지, Town05Bus 지도, Git source.bundle, SHA256SUMS.
+  원시 대용량 로그와 CARLA 설치는 GitHub에 넣지 않았다.
+  다른 PC에서 동일 복원 시 로컬 백업도 함께 옮기고 CARLA0.9.16을 준비한다.
+  2,005.06m 완주, 충돌0/신호 위반0은 확인했다.
+  긴급정지4회, 경계 정지 및 이탈 표본은 미해결. 안정성 기준은 미통과.
+  30m 이하 벨 무시 정책은 회귀 테스트 통과. 이번 완주 중 벨 입력은 없었다.
+  상세: docs/validation/carla-bus-bell30-full-lap-20261105/report.txt

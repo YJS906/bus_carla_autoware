@@ -14,6 +14,7 @@
 
 #include "autoware/behavior_velocity_intersection_module/util.hpp"
 #include "scene_intersection.hpp"
+#include "autoware/behavior_velocity_intersection_module/signal_stop_prediction.hpp"
 
 #include <autoware/behavior_velocity_planner_common/utilization/boost_geometry_helper.hpp>  // for toGeomPoly
 #include <autoware/behavior_velocity_planner_common/utilization/trajectory_utils.hpp>  // for smoothPath
@@ -126,12 +127,16 @@ void IntersectionModule::updateObjectInfoManagerArea(const PlannerData & planner
     }();
     std::optional<lanelet::ConstLanelet> attention_lanelet{std::nullopt};
     std::optional<lanelet::ConstLineString3d> stopline{std::nullopt};
+    std::vector<lanelet::Id> signal_ids;
     if (!belong_attention_lanelet_id && !in_intersection_area) {
       continue;
     } else if (belong_attention_lanelet_id) {
       const auto idx = belong_attention_lanelet_id.value();
       attention_lanelet = attention_lanelets.at(idx);
       stopline = attention_lanelet_stoplines.at(idx);
+      if (idx < intersection_lanelets.attention_signal_ids().size()) {
+        signal_ids = intersection_lanelets.attention_signal_ids().at(idx);
+      }
     }
 
     const auto object_it = old_map.find(predicted_object.object_id);
@@ -140,12 +145,12 @@ void IntersectionModule::updateObjectInfoManagerArea(const PlannerData & planner
       object_info_manager_.registerExistingObject(
         predicted_object.object_id, belong_attention_lanelet_id.has_value(), in_intersection_area,
         is_parked_vehicle, object_info);
-      object_info->initialize(predicted_object, attention_lanelet, stopline);
+      object_info->initialize(predicted_object, attention_lanelet, stopline, signal_ids);
     } else {
       auto object_info = object_info_manager_.registerObject(
         predicted_object.object_id, belong_attention_lanelet_id.has_value(), in_intersection_area,
         is_parked_vehicle);
-      object_info->initialize(predicted_object, attention_lanelet, stopline);
+      object_info->initialize(predicted_object, attention_lanelet, stopline, signal_ids);
     }
   }
 }
@@ -250,6 +255,32 @@ void IntersectionModule::updateObjectInfoManagerCollision(
         planner_param_.collision_detection.ignore_on_red_traffic_light.object_margin_to_path,
         ego_lane)) {
       safe_under_traffic_control = true;
+    }
+
+    // A green ego circle alone does not imply protected movement. Consult the
+    // object's own mapped signal and full-body stopping geometry instead.
+    if (planner_param_.collision_detection.use_object_signal_stop_prediction && tl_id_and_point_) {
+      using Element = autoware_perception_msgs::msg::TrafficLightElement;
+      const auto now = clock_->now();
+      const auto ego_signal = planner_data.getTrafficSignal(tl_id_and_point_->first, false);
+      bool controlled_red = !object_info->signal_ids().empty();
+      for (const auto id : object_info->signal_ids()) {
+        const auto signal = planner_data.getTrafficSignal(id, false);
+        controlled_red = controlled_red && signal &&
+          signal_stop_prediction::fresh_circle_color(*signal, now, Element::RED);
+      }
+      const double object_age = (now - rclcpp::Time(
+        planner_data.predicted_objects->header.stamp, now.get_clock_type())).seconds();
+      if (ego_signal && signal_stop_prediction::fresh_circle_color(*ego_signal, now, Element::GREEN) &&
+          controlled_red && object_info->can_stop_at_red_signal(
+            expected_deceleration, 0.5, object_age,
+            planner_param_.collision_detection.ignore_on_red_traffic_light.object_margin_to_path,
+            ego_lane)) {
+        safe_under_traffic_control = true;
+        RCLCPP_INFO_THROTTLE(logger_, *clock_, 5000,
+          "Object %s can stop at its own fresh red signal before the conflict area",
+          object_info->uuid_str.c_str());
+      }
     }
 
     // ==========================================================================================

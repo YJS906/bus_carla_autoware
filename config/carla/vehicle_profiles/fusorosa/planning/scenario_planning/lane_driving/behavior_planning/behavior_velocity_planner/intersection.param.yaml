@@ -51,6 +51,7 @@
         distance_threshold: 5.0
 
       collision_detection:
+        use_object_signal_stop_prediction: true # Fresh own-lane red and full-body stopping geometry only.
         check_signalized_straight: true # Retain crossing-vehicle checks on signalized straight junctions.
         consider_wrong_direction_vehicle: false
         collision_detection_hold_time: 0.5

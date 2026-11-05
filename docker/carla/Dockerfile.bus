@@ -56,6 +56,7 @@ RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
       sort -z | xargs -0 sha256sum > /opt/carla-bus-build/lane-change-source-manifest.sha256
 COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_traffic_light_module /opt/carla-bus-build/src/autoware_behavior_velocity_traffic_light_module
 COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module /opt/carla-bus-build/src/autoware_behavior_velocity_intersection_module
+# The inherited plugin index may resolve the intersection library by its absolute selfcar path.
 RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
     CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/carla-bus-build/traffic-light-log build \
@@ -66,6 +67,7 @@ RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
     LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} /opt/carla-bus-build/build/autoware_behavior_velocity_traffic_light_module/test_autoware_behavior_velocity_traffic_light_module && \
     LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=212 ctest --test-dir /opt/carla-bus-build/build/autoware_behavior_velocity_intersection_module --output-on-failure -R '^test_' && \
+    cp /opt/carla_overlay/lib/libautoware_behavior_velocity_intersection_module.so /opt/selfcar_overlay/lib/ && \
     find /opt/carla-bus-build/src -type f -not -path '*/__pycache__/*' -print0 | \
       sort -z | xargs -0 sha256sum > /opt/carla-bus-build/source-manifest.sha256
 COPY carla_overlay/src/autoware_velocity_smoother /opt/carla-bus-build/src/autoware_velocity_smoother
@@ -121,6 +123,7 @@ RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
     LD_LIBRARY_PATH=/opt/carla_overlay/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=212 \
       /opt/carla-bus-build/build/autoware_behavior_velocity_planner_common/test_autoware_behavior_velocity_planner_common
 COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_autoware.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/carla_autoware.py
+COPY tools/carla_traffic_signal_bridge.py /opt/selfcar-tools/carla_traffic_signal_bridge.py
 COPY config/carla /opt/carla-config
 COPY docker/files/install_carla_runtime.py /opt/carla-bus-build/install_carla_runtime.py
 COPY tools/check_bus_converter_startup.py /opt/carla-bus-build/check_bus_converter_startup.py

@@ -1,0 +1,53 @@
+{
+  "result": "section_completed",
+  "section_completed": true,
+  "full_lap_verified": false,
+  "anchors": [
+    "R02",
+    "R04"
+  ],
+  "image": "selfcar-2026-carla:bus-speed-priority-20261105-v3",
+  "distance_m": 463.03104910379443,
+  "duration_sim_s": 108.250001613,
+  "peak_speed_kmh": 29.947365460836185,
+  "lanes": [
+    -1
+  ],
+  "maximum_abs_lane_center_offset_m": 0.39987218636369004,
+  "requested_traffic": 50,
+  "spawned_traffic": 50,
+  "traffic_manager": {
+    "port": 8050,
+    "pid": 3616,
+    "executable": "/opt/carla-bus/bin/carla_bus_traffic_manager",
+    "sha256": "7caa4499b4226483de3e1a1bf3df03c20cc93a0e4005a0bc94c74b76befe6036",
+    "zero_target_brake_fix": true,
+    "preserve_blocked_actors": true,
+    "log": "/tmp/bus-lap-1703315.traffic-manager.log",
+    "seed": 20261103,
+    "initial_light_reset": true,
+    "cleanup_exit_code": 0
+  },
+  "unexpected_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": []
+  },
+  "emergency_episodes": [
+    {
+      "sim_start": 783.8,
+      "sim_end": 784.3,
+      "reason": "trajectory rate diagnostic"
+    },
+    {
+      "sim_start": 795.6,
+      "sim_end": 796.5,
+      "reason": "controller emergency"
+    }
+  ],
+  "strict_stability_pass": false
+}

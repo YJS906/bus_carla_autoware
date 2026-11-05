@@ -121,7 +121,16 @@ public:
   void initialize(
     const autoware_perception_msgs::msg::PredictedObject & object,
     std::optional<lanelet::ConstLanelet> attention_lanelet_opt,
-    std::optional<lanelet::ConstLineString3d> stopline_opt);
+    std::optional<lanelet::ConstLineString3d> stopline_opt,
+    std::vector<lanelet::Id> signal_ids = {});
+
+  const std::vector<lanelet::Id> & signal_ids() const { return signal_ids_; }
+
+  // Full object front must stop before its own stopline and the ego conflict
+  // area. The caller separately verifies current, trustworthy signal colors.
+  bool can_stop_at_red_signal(
+    double brake_deceleration, double reaction_time, double object_age,
+    double conflict_margin, lanelet::ConstLanelet ego_lane) const;
 
   /**
    * @brief update unsafe_knowledge
@@ -182,6 +191,7 @@ private:
 
   //! null if the object in intersection_area but not in attention_area
   std::optional<lanelet::ConstLineString3d> stopline_opt_{std::nullopt};
+  std::vector<lanelet::Id> signal_ids_;
 
   //! null if the object in intersection_area but not in attention_area
   std::optional<double> dist_to_stopline_opt_{std::nullopt};

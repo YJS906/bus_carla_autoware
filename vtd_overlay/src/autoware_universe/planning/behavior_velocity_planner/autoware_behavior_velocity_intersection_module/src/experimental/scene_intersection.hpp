@@ -96,6 +96,7 @@ public:
     {
       bool consider_wrong_direction_vehicle;
       bool check_signalized_straight{false};
+      bool use_object_signal_stop_prediction{false};
       double collision_detection_hold_time;
       double min_predicted_path_confidence;
       TargetType target_type;

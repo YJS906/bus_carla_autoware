@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-05T16:18:48.252640+09:00",
+  "minimum_new_bell_distance_m": 30.0,
+  "inclusive_ignore": true,
+  "carry_forward": false,
+  "existing_requests_retained": true,
+  "runtime_source_sha256": {
+    "tools/carla_bus_service_policy.py": "758fa563700e6f584cc676a3c68b2a29c30e711ed3fae755767a97bb19900ffd",
+    "tools/carla_bus_demand_policy.py": "52b073ee8f2aae5044af5227587d247e4e04556ef33f58c767d29596c4e02e8c",
+    "tools/carla_bus_demand_service.py": "f4b4408f1d21402f8b5ccfe74ab914ce0465447b46920a10343ce86defd86fae",
+    "tools/carla_bus_service.py": "27c21554cefe67bee2998b0c6fd204fbc13b28ec31922766fbae4c999b8ffda1"
+  },
+  "tests_passed": 66,
+  "live_lap_retested": true,
+  "runtime_image": "selfcar-2026-carla:bus-speed-priority-20261105-v5",
+  "deployment": "Python service tools copied to /tmp/bus-tools; launcher also copies current sources on each start. No C++ library or safety threshold changes.",
+  "live_lap_result": "log/bus-bell30-full-lap-20261105-162612/assessment.json",
+  "late_bell_live_exercised": false
+}

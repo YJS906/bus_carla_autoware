@@ -1,0 +1,22 @@
+{
+  "frames": 20,
+  "time_range": [
+    4519.80006735,
+    4819.350071813
+  ],
+  "maximum": {
+    "ros": 4520.650067362,
+    "frame": 2819880,
+    "exceedance_m": 1.020929417152459,
+    "x": 33.9682731628418,
+    "y": -196.3678741455078,
+    "outside_distance_m": 0.6726519728667197,
+    "road": 2034,
+    "lane": 2,
+    "lane_type": "Driving",
+    "native_lateral_m": -2.770929417152459,
+    "lane_width_m": 3.5,
+    "projection_z": 0.003209407441318035,
+    "inside_native_lane": false
+  }
+}

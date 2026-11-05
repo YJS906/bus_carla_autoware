@@ -1,0 +1,42 @@
+{
+  "recorded_at": "2026-11-05T15:27:03.041278+09:00",
+  "candidate_image": "selfcar-2026-carla:bus-speed-priority-20261105-v5",
+  "image_id": "sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995",
+  "vehicles": [
+    {
+      "id": 3277,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle",
+      "speed_kmh": 0.0,
+      "brake": 1.0,
+      "hand_brake": true
+    }
+  ],
+  "background_vehicles": 0,
+  "walkers": 0,
+  "good_tag": "162419854a3c1c5c8b2b3ce4dd00e696ba86fe63",
+  "good_image_id": "sha256:7275985cbd3598a177d36b3d16cabac4c8120e21f07e6ff6167e6377fcc726f6",
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "loaded_libraries": [
+    {
+      "pid": 203,
+      "path": "/opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so",
+      "sha256": "4aa230aab2d79c1b8b1a189b16ffec6620de42f94662479de69e648ff08a691b"
+    },
+    {
+      "pid": 204,
+      "path": "/opt/carla_overlay/lib/libautoware_path_optimizer.so",
+      "sha256": "23b0f4b23b59f093bf7d9ce656a670de478d63bb31fbd5f24c2b4a386b4f3367"
+    }
+  ],
+  "installed_files_sha256": {
+    "/opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so": "4aa230aab2d79c1b8b1a189b16ffec6620de42f94662479de69e648ff08a691b",
+    "/opt/carla_overlay/lib/libautoware_behavior_velocity_intersection_module.so": "4aa230aab2d79c1b8b1a189b16ffec6620de42f94662479de69e648ff08a691b",
+    "/opt/carla_overlay/lib/libautoware_path_optimizer.so": "23b0f4b23b59f093bf7d9ce656a670de478d63bb31fbd5f24c2b4a386b4f3367",
+    "/opt/selfcar-tools/carla_traffic_signal_bridge.py": "c8590c82a5eaef2625aea2d7e5fe80c2a1c747459733d13290cfd3056fb3bca3",
+    "/opt/carla-config/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml": "149ce1fbb83468bf1ca1b11e3948e4cca4129001d7c932dc5eac6f8badb2103f",
+    "/opt/carla-config/vehicle_profiles/fusorosa/vehicle_info.param.yaml": "20c31858bc023f15544035eca424ffcfd911ad8253ba84d1c705090dd1bada84",
+    "/opt/carla-config/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml": "526d3d95e10fd5145396b38579601147164d12c299f8b36cb0f02aa10bd43482"
+  },
+  "service_workers": []
+}

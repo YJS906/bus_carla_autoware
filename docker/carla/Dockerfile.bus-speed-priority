@@ -1,0 +1,35 @@
+# Scoped rebuild preserving the good snapshot's tuning and vehicle geometry.
+# docker build --network=none -f docker/carla/Dockerfile.bus-speed-priority \
+#   -t selfcar-2026-carla:bus-speed-priority-local .
+ARG BASE_IMAGE=selfcar-2026-carla:good-20261105
+FROM ${BASE_IMAGE} AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module /opt/bus-speed-build/src/autoware_behavior_velocity_intersection_module
+COPY vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer /opt/bus-speed-build/src/autoware_path_optimizer
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/bus-speed-build/log build \
+      --base-paths /opt/bus-speed-build/src \
+      --packages-select autoware_behavior_velocity_intersection_module autoware_path_optimizer \
+      --executor sequential --merge-install --install-base /tmp/bus-speed-install \
+      --build-base /opt/bus-speed-build/build \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
+    LD_LIBRARY_PATH=/tmp/bus-speed-install/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=214 \
+      /opt/bus-speed-build/build/autoware_behavior_velocity_intersection_module/test_autoware_behavior_velocity_intersection_module && \
+    LD_LIBRARY_PATH=/tmp/bus-speed-install/lib:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=214 \
+      /opt/bus-speed-build/build/autoware_path_optimizer/test_boundary_cold_retry && \
+    find /opt/bus-speed-build/src -type f -print0 | sort -z | xargs -0 sha256sum \
+      > /opt/bus-speed-build/source-manifest.sha256
+
+FROM ${BASE_IMAGE}
+USER root
+# Pluginlib may choose the inherited selfcar prefix even with carla's LD_LIBRARY_PATH first.
+COPY --from=build /tmp/bus-speed-install/lib/libautoware_behavior_velocity_intersection_module.so /opt/selfcar_overlay/lib/
+COPY --from=build /tmp/bus-speed-install/lib/libautoware_behavior_velocity_intersection_module.so /opt/carla_overlay/lib/
+COPY --from=build /tmp/bus-speed-install/lib/libautoware_path_optimizer.so /opt/carla_overlay/lib/
+COPY --from=build /opt/bus-speed-build/src/ /opt/bus-speed-build/source/
+COPY --from=build /opt/bus-speed-build/source-manifest.sha256 /opt/bus-speed-build/
+COPY tools/carla_traffic_signal_bridge.py /opt/selfcar-tools/carla_traffic_signal_bridge.py
+COPY config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml /opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml
+COPY config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml /opt/carla-config/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-05T16:03:20.753958+09:00",
+  "image_id": "sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995",
+  "runtime_sha256": {
+    "/opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so": "4aa230aab2d79c1b8b1a189b16ffec6620de42f94662479de69e648ff08a691b",
+    "/opt/carla_overlay/lib/libautoware_path_optimizer.so": "23b0f4b23b59f093bf7d9ce656a670de478d63bb31fbd5f24c2b4a386b4f3367",
+    "/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml": "eb95166cab10cc158aff388d8d63b1ad55ef88abdd7be4cf83db022d1d2c3675"
+  },
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "source_unchanged_from_previous": true,
+  "previous_run": "log/bus-speed-full-lap-20261105-152715"
+}

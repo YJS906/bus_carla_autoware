@@ -81,7 +81,7 @@ class BusService(BusLap):
                            terminal='S01', service_events=[], bell_events=[], restart_verified=False,
                            service_goal_reference='rear axle / base_link, 0.45 m inward from lane centre',
                            stop_tolerance=dict(longitudinal_m=1.5, lateral_m=.65, speed_mps=.05),
-                           late_request_policy='reject explicitly; next-station carry-over not implemented')
+                           late_request_policy='ignore late new inputs; no carry-over')
 
     def ui(self):
         velocity = speed(self.ego)
@@ -126,7 +126,7 @@ class BusService(BusLap):
                     accepting=self.accepting_requests())
                 self.message = {'accepted': 'S10 하차 요청 접수',
                                 'already_requested': 'S10 하차 요청이 이미 접수되어 있습니다',
-                                'too_late': 'S10 접수 마감 · 다음 정류장 이월은 아직 지원하지 않습니다'}[outcome]
+                                'too_late': 'S10 접수 마감 · 하차벨 무시'}[outcome]
                 row = dict(outcome=outcome, source=source, remaining_m=remaining, speed_mps=speed(self.ego),
                            sim_time=self.get_clock().now().nanoseconds/1e9)
                 self.result['bell_events'].append(row)
@@ -583,8 +583,8 @@ def panel(args, channel):
     input_help = ('자동 시험 중에는 하차벨·Space 입력을 잠급니다.\n' if automatic_test else
                   '하차벨은 이 창에 포커스가 있을 때 Space로 누릅니다.\n')
     service_help = ('승객·벨이 없으면 10km/h 서행 통과합니다.\n'
-                    '늦은 요청은 다음 정류장으로 이월합니다.\n' if args.demand_service else
-                    '현재는 S10에서만 서비스 정차하며, 늦은 요청은 거부합니다.\n')
+                    '정류장 30m 이내의 새 하차벨은 무시하며 이월하지 않습니다.\n' if args.demand_service else
+                    'S10에서 서비스 정차하며, 30m 이내의 새 하차벨은 무시합니다.\n')
     ttk.Label(frame, text=input_help+service_help+
                          '신호 대기는 승하차 대기와 별도로 처리합니다.', wraplength=450).pack(anchor='w', pady=12)
     key_down = False
@@ -694,8 +694,21 @@ def main():
     parser.add_argument('--laps', type=int, default=0, help='Continuous validation laps; 0 runs until stopped')
     parser.add_argument('--random-bell-seed', type=int, help='Reproducible request/no-request comparison, requires --laps >= 2')
     parser.add_argument('--speed-kmh', type=float)
+    parser.add_argument('--urban-speed-kmh', type=float, default=30.,
+                        help='Urban ceiling, also bounded by --speed-kmh (default: 30)')
+    parser.add_argument('--ring-speed-kmh', type=float, default=30.,
+                        help='Ring ceiling, also bounded by --speed-kmh (default: 30)')
+    parser.add_argument('--junction-approach-kmh', type=float, default=10.,
+                        help='Junction approach ceiling; signals and collision stops still apply')
+    parser.add_argument('--junction-traversal-kmh', type=float, default=10.,
+                        help='Junction traversal ceiling; curvature and other lower limits still apply')
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
+    for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.),
+                          ('junction_approach_kmh', 20.), ('junction_traversal_kmh', 20.)]:
+        value = getattr(args, name)
+        if not math.isfinite(value) or not 0 < value <= maximum:
+            parser.error(f'--{name.replace("_", "-")} must be finite and in (0,{maximum:g}]')
     if args.traffic_green_seconds is not None and (not args.with_traffic or
             not math.isfinite(args.traffic_green_seconds) or not 0 < args.traffic_green_seconds <= 90):
         parser.error('--traffic-green-seconds requires --with-traffic and a finite duration in (0,90]')

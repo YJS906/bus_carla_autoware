@@ -46,6 +46,13 @@ class TrafficSignalTests(unittest.TestCase):
         node.actors.clear()
         self.assertEqual(self.publish(node), bridge.TrafficLightElement.RED)
 
+    def test_fallback_red_is_not_evidence_of_an_actual_red_phase(self):
+        for state in (None,bridge.carla.TrafficLightState.Unknown,bridge.carla.TrafficLightState.Off):
+            e=bridge.signal_element(state)
+            self.assertEqual(e.color,bridge.TrafficLightElement.RED)
+            self.assertEqual(e.confidence,0.)
+        e=bridge.signal_element(bridge.carla.TrafficLightState.Red)
+        self.assertEqual(e.color,bridge.TrafficLightElement.RED);self.assertEqual(e.confidence,1.)
     def test_frozen_snapshot_uses_wall_time(self):
         node, _, _ = self.fixture()
         self.assertEqual(self.publish(node, now=104), bridge.TrafficLightElement.RED)

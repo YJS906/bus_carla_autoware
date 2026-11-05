@@ -1,0 +1,163 @@
+[
+  {
+    "sim_start": 751.500011198,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning/topic_rate_check/trajectory",
+        "message": ""
+      },
+      {
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn"
+      }
+    ],
+    "sim_end": 753.500011228,
+    "duration_s": 2.00000002999991
+  },
+  {
+    "sim_start": 829.600012362,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 829.700012363,
+    "duration_s": 0.10000000100001216
+  },
+  {
+    "sim_start": 873.500013016,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 873.900013022,
+    "duration_s": 0.4000000060000275
+  },
+  {
+    "sim_start": 1153.400017186,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 1153.900017194,
+    "duration_s": 0.5000000079999154
+  },
+  {
+    "sim_start": 1399.300020851,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 1399.700020857,
+    "duration_s": 0.4000000060000275
+  },
+  {
+    "sim_start": 1487.200022161,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning",
+        "message": ""
+      },
+      {
+        "name": "/autoware/planning/topic_rate_check/trajectory",
+        "message": ""
+      },
+      {
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn"
+      }
+    ],
+    "sim_end": 1488.100022174,
+    "duration_s": 0.9000000129999535
+  },
+  {
+    "sim_start": 1753.800026133,
+    "causes": [
+      {
+        "name": "/autoware/modes/autonomous",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control",
+        "message": ""
+      },
+      {
+        "name": "/autoware/control/performance_monitoring/control_state",
+        "message": ""
+      },
+      {
+        "name": "controller_node_exe: control_state",
+        "message": "emergency occurred due to "
+      }
+    ],
+    "sim_end": 1754.400026142,
+    "duration_s": 0.6000000089998139
+  }
+]

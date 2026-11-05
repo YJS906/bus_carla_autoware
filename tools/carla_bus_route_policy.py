@@ -67,13 +67,17 @@ class JunctionApproachPolicy:
     Distances use the directed course reference, so parallel/elevated roads do
     not activate this policy through Euclidean proximity.
     """
-    cap_kmh = 4.0
+    cap_kmh = 10.0
     traversal_cap_kmh = 10.0
     approach_m = 30.0
     clearance_m = 5.0
 
-    def __init__(self, reference, length):
+    def __init__(self, reference, length, approach_kmh=10.0, traversal_kmh=10.0):
         import math
+        if not all(math.isfinite(v) and 0 < v <= 20 for v in (approach_kmh, traversal_kmh)):
+            raise ValueError('Junction speed ceilings must be finite and in (0,20] km/h')
+        self.cap_kmh = approach_kmh
+        self.traversal_cap_kmh = traversal_kmh
         if not math.isfinite(length) or length <= 0:
             raise ValueError('Expected a finite positive course length')
         self.length = length
@@ -108,23 +112,27 @@ class JunctionApproachPolicy:
             else:
                 self.intervals.append([begin, end])
 
-    def cap(self, progress_m):
+    def phase(self, progress_m):
         import math
         if not math.isfinite(progress_m) or progress_m < 0:
             raise ValueError('Invalid directed course progress')
         local = progress_m % self.length
         # Once inside, allow the existing curve/collision planners to clear the
-        # junction under a 10km/h ceiling. A blanket4km/h cap can leave the long
+        # junction under its selected ceiling. A blanket4km/h cap can leave the long
         # bus occupying the conflict area through the next signal phases.
         # This only selects an upper bound: signals, obstacles and station stops
         # retain authority, and no throttle or steering is commanded here.
         if any(begin <= local+offset <= end
                for begin, end in self.junctions for offset in (-self.length, 0., self.length)):
-            return self.traversal_cap_kmh
+            return 'traversal'
         if any(begin <= local+offset <= end
                for begin, end in self.intervals for offset in (-self.length, 0., self.length)):
-            return self.cap_kmh
+            return 'approach'
         return None
+
+    def cap(self, progress_m):
+        return {'traversal': self.traversal_cap_kmh, 'approach': self.cap_kmh,
+                None: None}[self.phase(progress_m)]
 
     def configuration(self):
         return dict(cap_kmh=self.cap_kmh, traversal_cap_kmh=self.traversal_cap_kmh,

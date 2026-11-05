@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-11-05T16:48:31.778038+09:00",
+  "vehicles": [
+    {
+      "id": 3277,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle",
+      "speed_kmh": 2.5459946982664405e-06,
+      "brake": 1.0,
+      "hand_brake": true
+    }
+  ],
+  "walkers": 0,
+  "image": "selfcar-2026-carla:bus-speed-priority-20261105-v5",
+  "image_id": "sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995",
+  "workers": [],
+  "driving_source_unchanged_from_preflight": true,
+  "good_tag": "162419854a3c1c5c8b2b3ce4dd00e696ba86fe63"
+}

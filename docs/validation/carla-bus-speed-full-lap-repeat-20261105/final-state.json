@@ -1,0 +1,15 @@
+{
+  "time": "2026-11-05T16:10:14.500426+09:00",
+  "vehicles": [
+    {
+      "id": 3277,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle",
+      "speed_kmh": 7.917820767033845e-07,
+      "brake": 1.0,
+      "hand_brake": true
+    }
+  ],
+  "walkers": 0,
+  "workers": []
+}

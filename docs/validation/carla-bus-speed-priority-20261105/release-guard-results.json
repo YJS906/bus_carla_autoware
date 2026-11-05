@@ -1,0 +1,7 @@
+{
+  "moving_release_does_not_reanchor": true,
+  "infeasible_release_remains_stopped": true,
+  "infeasible_release_stop_factors": [
+    "outside_drivable_area"
+  ]
+}

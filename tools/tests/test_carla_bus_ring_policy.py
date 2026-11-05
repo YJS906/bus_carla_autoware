@@ -25,6 +25,13 @@ class RingPolicyTest(unittest.TestCase):
                 RingPolicy().observe(165, -1, offset, .04, 30)
         self.assertIsNone(RingPolicy().observe(165, -1, 1.19, .04, 30))
 
+    def test_selected_speed_keeps_first_lane_and_boundary_guard(self):
+        p = RingPolicy(40.)
+        self.assertEqual(p.cap_kmh(400),40.)
+        with self.assertRaises(RuntimeError):p.observe(400,-2,0.,0.,10.)
+        with self.assertRaises(RuntimeError):p.observe(400,-1,1.21,0.,10.)
+        for value in (0.,-1.,51.,float('nan'),float('inf')):
+            with self.assertRaises(ValueError):RingPolicy(value)
     def test_entry_and_exit_speed_caps(self):
         p = RingPolicy()
         self.assertEqual(p.cap_kmh(40), 20)

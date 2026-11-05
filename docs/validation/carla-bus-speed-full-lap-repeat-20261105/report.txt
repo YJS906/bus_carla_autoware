@@ -1,0 +1,48 @@
+Town05Bus v5 반복 주행 — 2026-11-05 16:03 시작
+
+결과: 미완주. S01에서 출발해 S02/S03을 통과한 뒤 실제 이동190.921385m에서
+서비스가 중단됐다. 직전 완주와 같은 v5 이미지, 코드, 지도, 속도 설정,
+주변 차량50대 및 TM seed20261103을 사용했다. 이번 시험 중 코드 수정 없음.
+
+확인된 직접 원인
+sim2836.650에 버튼에서 S04 하차 요청이 입력됐다.
+진행거리186.043203m, S04까지 남은거리29.700797m에서 서비스가 accepted로 처리했다.
+Autoware mission planner는 S04 경로로 변경하려면 안전 공통 경로가30m보다
+길어야 한다고 판단했다. 실제 공통 구간29.075255m라 첫 요청을 거절했고,
+약2초 후 재시도도25.293537m로 줄어 거절했다.
+그 뒤 서비스의 정류장 경로 전환 마감 조건에 도달해 다음 오류로 종료했다:
+  Could not safely change route before station deadline
+
+서비스의 하차 요청 접수 기준과 Autoware의 재경로 안전 기준이 맞지 않는다.
+신호 대기나 전방 차량 충돌, 경계 검사 실패 때문에 중단한 것으로 해석하지 않는다.
+S04 하차를 완료 처리하거나 다른 정류장 처리로 성공 기록하지 않았다.
+하차 요청이 없었던 직전 연속 한 바퀴 성공으로 이번 하차 요청 시험의 성공을
+대체하지 않는다.
+
+수정이 필요한 부분 (이번 반복 시험에서는 수정하지 않음)
+- tools/carla_bus_demand_policy.py의 bell_target / acceptance_distance는
+  제동 가능 거리 외에 실제 경로 변경 가능 구간과 처리 지연을 함께 고려해야 한다.
+- 요청을 접수했지만 경로를 확정하지 못하는 경우의 상태 전환을 정리해야 한다.
+  늦은 요청은 기존 정책에 따라 다음 안전하게 접근할 정류장으로 이월하되,
+  이미 접수한 요청이 사라지거나 완료 처리되지 않도록 보존/안내/검증이 필요하다.
+- mission planner의30m 안전 기준을 낮춰 통과시키는 방법은 사용하지 않았다.
+- S04 목표는 현재 직진 차로와 다른 차로에 있어 단순히 도로상 남은 거리만
+ 30m와 비교하는 수정만으로 모든 경우가 해결된다고 가정하지 않는다.
+
+관측 및 정리
+주변 차량50대 생성, 소실0, 버스/NPC 충돌0.
+기록된 정지선 통과2건 모두 녹색, 신호 위반0, 긴급정지 진단0.
+S04 승하차 서비스 완료0. 이번 실패는 서비스의 안전 정지 처리다.
+종료 후 버스 속도약0, brake1 및 hand_brake=true, 시험NPC 정리,
+보행자0, 활성 운행 worker0을 직접 확인했다.
+
+파일
+원본: log/bus-speed-full-lap-repeat-20261105-160320/
+service.json/service.log: 하차 요청·경로 전환·오류·정리 기록
+ autoware.log: 재경로 거절 사유와29.075255/25.293537/30.000000 수치
+ command.json: 실행 명령
+ preflight.json: 직전 시험과 동일 코드/이미지/지도 확인
+ assessment.json, summary.json, final-state.json: 요약과 종료 상태
+
+실행 명령
+./scripts/carla/run_bus_service log/bus-speed-full-lap-repeat-20261105-160320 --demand-service --laps 1 --with-traffic --traffic-count 50 --passenger-stops '' --speed-kmh 30 --ring-speed-kmh 30 --urban-speed-kmh 30 --junction-approach-kmh 10 --junction-traversal-kmh 10 --duration 5400 --auto-start

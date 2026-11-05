@@ -2,11 +2,13 @@
 from dataclasses import dataclass
 import math
 
+MIN_BELL_DISTANCE_M = 30.
+
 
 def acceptance_distance(speed_mps):
     """Conservative request window; Autoware still approves every route change."""
     v = max(0., speed_mps)
-    return max(25., 10. + 3. * v + v * v / (2. * .8))
+    return max(MIN_BELL_DISTANCE_M, 10. + 3. * v + v * v / (2. * .8))
 
 
 def route_progress(points, x, y):

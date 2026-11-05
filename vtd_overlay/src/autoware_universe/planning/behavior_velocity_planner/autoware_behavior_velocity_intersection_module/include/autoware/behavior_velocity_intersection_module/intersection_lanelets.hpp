@@ -51,6 +51,10 @@ public:
   {
     return is_prioritized_ ? attention_non_preceding_stoplines_ : attention_stoplines_;
   }
+  const std::vector<std::vector<lanelet::Id>> & attention_signal_ids() const
+  {
+    return is_prioritized_ ? attention_non_preceding_signal_ids_ : attention_signal_ids_;
+  }
   const lanelet::ConstLanelets & conflicting() const { return conflicting_; }
   const lanelet::ConstLanelets & adjacent() const { return adjacent_; }
   const lanelet::ConstLanelets & occlusion_attention() const
@@ -102,6 +106,7 @@ public:
    * without traffic lights, each value is null
    */
   std::vector<std::optional<lanelet::ConstLineString3d>> attention_stoplines_;
+  std::vector<std::vector<lanelet::Id>> attention_signal_ids_;
 
   /**
    * the conflicting part of attention lanelets
@@ -113,6 +118,7 @@ public:
    * the stop lines for each attention_non_preceding_
    */
   std::vector<std::optional<lanelet::ConstLineString3d>> attention_non_preceding_stoplines_;
+  std::vector<std::vector<lanelet::Id>> attention_non_preceding_signal_ids_;
 
   /**
    * the conflicting lanelets of the objective intersection lanelet
