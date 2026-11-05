@@ -1,0 +1,56 @@
+{
+  "live-curve-cached-latency.jsonl": {
+    "trajectory": {
+      "median_hz": 4.735481967111101,
+      "max_gap_wall_s": 0.24681116998544894
+    },
+    "path": {
+      "median_hz": 9.986856747285836,
+      "max_gap_wall_s": 0.13524970598518848
+    },
+    "control": {
+      "median_hz": 19.972532709228005,
+      "max_gap_wall_s": 0.05384271001094021
+    },
+    "actuation": {
+      "median_hz": 19.972405151804313,
+      "max_gap_wall_s": 0.05387541698291898
+    }
+  },
+  "live-curve-cached-v2-latency.jsonl": {
+    "trajectory": {
+      "median_hz": 10.042484863380224,
+      "max_gap_wall_s": 0.32729039798141457
+    },
+    "path": {
+      "median_hz": 9.98765271068041,
+      "max_gap_wall_s": 0.111482211999828
+    },
+    "control": {
+      "median_hz": 19.97295714230246,
+      "max_gap_wall_s": 0.05684163799742237
+    },
+    "actuation": {
+      "median_hz": 19.972939000586663,
+      "max_gap_wall_s": 0.05678660498233512
+    }
+  },
+  "live-curve-clearance030-latency.jsonl": {
+    "trajectory": {
+      "median_hz": 9.9991825017454,
+      "max_gap_wall_s": 0.38605644498602487
+    },
+    "path": {
+      "median_hz": 9.99266533458655,
+      "max_gap_wall_s": 0.12955479198717512
+    },
+    "control": {
+      "median_hz": 19.971444964005975,
+      "max_gap_wall_s": 0.05333308398257941
+    },
+    "actuation": {
+      "median_hz": 19.971603368750493,
+      "max_gap_wall_s": 0.05332248500781134
+    }
+  }
+}

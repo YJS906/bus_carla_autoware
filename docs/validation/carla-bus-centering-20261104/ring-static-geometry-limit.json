@@ -1,0 +1,37 @@
+[
+  {
+    "s": 130,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0
+  },
+  {
+    "s": 160,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.06253664214113996
+  },
+  {
+    "s": 190,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.0626319970433542
+  },
+  {
+    "s": 220,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.06253454192301433
+  },
+  {
+    "s": 250,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.0626373157465423
+  },
+  {
+    "s": 280,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.06253776119297072
+  },
+  {
+    "s": 300,
+    "minimum_body_fitting_right_offset_m": 0.35,
+    "maximum_wheel_centre_outside_m": 0.05565639755410956
+  }
+]

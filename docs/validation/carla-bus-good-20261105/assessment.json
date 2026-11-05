@@ -1,0 +1,1045 @@
+{
+  "version": "good-20261105",
+  "label_meaning": "User-named restoration point; not a strict safety/performance certification.",
+  "continuous_lap_completed": true,
+  "strict_acceptance_passed": false,
+  "strict_failure_reasons": [
+    "Repeated controller emergency and trajectory-rate emergency episodes",
+    "Repeated planning-boundary stops",
+    "Full paved-surface/curb envelope is not independently verified for every frame"
+  ],
+  "service_success_field_scope": "service.json success validates service/lap termination; it does not reject all transient hazards.",
+  "runtime_image": "selfcar-2026-carla:good-20261105",
+  "runtime_image_id": "sha256:7275985cbd3598a177d36b3d16cabac4c8120e21f07e6ff6167e6377fcc726f6",
+  "original_runtime_image": "selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17",
+  "pre_commit_source_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+  "source_status": "Pre-existing dirty source captured in this tag; no driving code changed during the recheck.",
+  "actual_distance_m": 2005.4172862160983,
+  "completed_laps": 1,
+  "lap_crossings": [
+    {
+      "lap": 1,
+      "sim_time": 1666.600024834,
+      "speed_mps": 2.6534779591890514,
+      "mode": 2,
+      "travel_distance_m": 1995.6215659904826
+    }
+  ],
+  "end_sample": {
+    "sim_time": 1678.550025012,
+    "rear_xyz": [
+      -185.1178741455078,
+      -53.59737777709961,
+      0.051772311329841614
+    ],
+    "speed_mps": 1.293267326023996e-06,
+    "road": 44,
+    "lane": -2,
+    "distance_m": 2005.4172862160983,
+    "progress_m": 2010.646658348749,
+    "phase": "DRIVING",
+    "mode": 1,
+    "matches": [],
+    "signed_speed_mps": 3.914233550878933e-08
+  },
+  "end_goal_error_m": 0.08292630314826965,
+  "tm_seed": 20261103,
+  "traffic_spawned": 50,
+  "traffic_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossings": [
+    {
+      "group_id": 35817,
+      "opendrive_id": "2376",
+      "stop_line_id": 35804,
+      "frame": 2558059,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -143.17269897460938,
+        -85.36795806884766
+      ]
+    },
+    {
+      "group_id": 36025,
+      "opendrive_id": "2390",
+      "stop_line_id": 36012,
+      "frame": 2560091,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -128.88438415527344,
+        -13.539083480834961
+      ]
+    },
+    {
+      "group_id": 36249,
+      "opendrive_id": "2404",
+      "stop_line_id": 36236,
+      "frame": 2561599,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -63.269187927246094,
+        2.988758087158203
+      ]
+    },
+    {
+      "group_id": 36265,
+      "opendrive_id": "2405",
+      "stop_line_id": 36252,
+      "frame": 2564018,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        16.36861228942871,
+        3.03495717048645
+      ]
+    },
+    {
+      "group_id": 36153,
+      "opendrive_id": "2398",
+      "stop_line_id": 36140,
+      "frame": 2565618,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        33.515602111816406,
+        -75.28457641601562
+      ]
+    },
+    {
+      "group_id": 36599,
+      "opendrive_id": "2431",
+      "stop_line_id": 36595,
+      "frame": 2566734,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        34.97972869873047,
+        -133.74234008789062
+      ]
+    },
+    {
+      "group_id": 36473,
+      "opendrive_id": "2421",
+      "stop_line_id": 36460,
+      "frame": 2571054,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        36.23472213745117,
+        -175.79432678222656
+      ]
+    },
+    {
+      "group_id": 36615,
+      "opendrive_id": "2432",
+      "stop_line_id": 36602,
+      "frame": 2576698,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        9.525026321411133,
+        202.24093627929688
+      ]
+    },
+    {
+      "group_id": 36537,
+      "opendrive_id": "2426",
+      "stop_line_id": 36524,
+      "frame": 2580025,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        34.811153411865234,
+        103.6313247680664
+      ]
+    },
+    {
+      "group_id": 36281,
+      "opendrive_id": "2406",
+      "stop_line_id": 36268,
+      "frame": 2581271,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        32.40398025512695,
+        14.010564804077148
+      ]
+    },
+    {
+      "group_id": 36217,
+      "opendrive_id": "2402",
+      "stop_line_id": 36204,
+      "frame": 2582805,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -35.59487533569336,
+        -0.9574640989303589
+      ]
+    },
+    {
+      "group_id": 35897,
+      "opendrive_id": "2381",
+      "stop_line_id": 35884,
+      "frame": 2585463,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -53.83597946166992,
+        75.08890533447266
+      ]
+    },
+    {
+      "group_id": 36377,
+      "opendrive_id": "2412",
+      "stop_line_id": 36364,
+      "frame": 2586367,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -108.09904479980469,
+        84.57463836669922
+      ]
+    },
+    {
+      "group_id": 35993,
+      "opendrive_id": "2388",
+      "stop_line_id": 35980,
+      "frame": 2588782,
+      "state": "Green",
+      "previous_state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "front_xy": [
+        -184.81906127929688,
+        15.84052562713623
+      ]
+    }
+  ],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": false,
+      "progress_m": 69.48831566697666,
+      "speed_mps": 1.2485887225065622,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": false,
+      "progress_m": 125.7861365183494,
+      "speed_mps": 1.0945374767836595,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": true,
+      "progress_m": 223.89405272425262,
+      "speed_mps": 1.1667135662468542,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": false,
+      "progress_m": 392.2222211101899,
+      "speed_mps": 1.2357724442709017,
+      "waiting": 0
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "served": false,
+      "progress_m": 1537.2113060569482,
+      "speed_mps": 1.8111596086356465,
+      "waiting": 0
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "served": false,
+      "progress_m": 1633.990889236534,
+      "speed_mps": 1.2869461186259297,
+      "waiting": 0
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "served": false,
+      "progress_m": 1727.6316708940722,
+      "speed_mps": 1.1325424487435003,
+      "waiting": 0
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "served": false,
+      "progress_m": 1851.1628712540503,
+      "speed_mps": 1.3150265640922534,
+      "waiting": 0
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "served": false,
+      "progress_m": 1916.1151271108954,
+      "speed_mps": 1.3133331858515225,
+      "waiting": 0
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "served": false,
+      "progress_m": 2000.8705822403822,
+      "speed_mps": 2.6534779591890514,
+      "waiting": 0
+    }
+  ],
+  "bell_events": [
+    {
+      "outcome": "accepted",
+      "source": "button",
+      "station": "S04",
+      "key": "0:S04",
+      "progress_m": 153.50931833369785,
+      "remaining_m": 62.23468166630215,
+      "sim_time": 194.500002898
+    }
+  ],
+  "service_events": [
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 244.700003646,
+      "hold_sim_s": 5.050000074999986,
+      "longitudinal_error_m": -0.24392001994485443,
+      "lateral_error_m": -0.20197477216398468,
+      "speed_mps": 4.625915721209547e-07,
+      "road": 1,
+      "lane": 2
+    }
+  ],
+  "restart_events": [
+    {
+      "key": "0:S04",
+      "sim_time": 252.550003763
+    }
+  ],
+  "random_bell_seed": null,
+  "bell_test_scope": "One GUI/button request for S04; not a random-bell suite.",
+  "hazard_episodes": [
+    {
+      "start_sim": 413.000006154,
+      "level": 3,
+      "causes": [
+        "controller_node_exe: control_state"
+      ],
+      "end_sim": 413.300006158
+    },
+    {
+      "start_sim": 495.900007389,
+      "level": 3,
+      "causes": [
+        "controller_node_exe: control_state"
+      ],
+      "end_sim": 496.500007398
+    },
+    {
+      "start_sim": 817.700012184,
+      "level": 2,
+      "causes": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status"
+      ],
+      "end_sim": 818.250012192
+    },
+    {
+      "start_sim": 818.700012199,
+      "level": 2,
+      "causes": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status"
+      ],
+      "end_sim": 818.800012201
+    },
+    {
+      "start_sim": 861.200012832,
+      "level": 2,
+      "causes": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status"
+      ],
+      "end_sim": 861.300012834
+    },
+    {
+      "start_sim": 928.15001383,
+      "level": 3,
+      "causes": [
+        "controller_node_exe: control_state"
+      ],
+      "end_sim": 929.400013849
+    },
+    {
+      "start_sim": 1086.000016182,
+      "level": 3,
+      "causes": [
+        "controller_node_exe: control_state"
+      ],
+      "end_sim": 1086.400016188
+    },
+    {
+      "start_sim": 1099.550016384,
+      "level": 2,
+      "causes": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status"
+      ],
+      "end_sim": 1099.700016386
+    },
+    {
+      "start_sim": 1108.600016519,
+      "level": 3,
+      "causes": [
+        "controller_node_exe: control_state"
+      ],
+      "end_sim": 1108.900016523
+    }
+  ],
+  "rate_window_audit": {
+    "measurement_interval": [
+      38.150000568,
+      1678.550025012
+    ],
+    "ten_message_wall_hz": {
+      "min": 4.118455309971102,
+      "p50": 9.933120778027256,
+      "p95": 10.410389751599588,
+      "p99": 10.8570120881766,
+      "max": 13.66319205946694
+    },
+    "source_age_s": {
+      "min": 0.0,
+      "p50": 0.10000000200000159,
+      "p95": 0.3000000040000259,
+      "p99": 0.3500000059999593,
+      "max": 0.800000012000055
+    },
+    "actual_diagnostic_hz": {
+      "min": 4.09,
+      "p50": 10.0,
+      "p95": 10.59,
+      "p99": 11.25,
+      "max": 13.85
+    },
+    "actual_nonzero_diagnostics": [
+      {
+        "event": "diagnostic",
+        "sim": 817.600012183,
+        "source_stamp": 817.600012183,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "817.60 [s]",
+          "last_message_time": "817.50 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 817.700012184,
+        "source_stamp": 817.700012184,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "817.70 [s]",
+          "last_message_time": "817.50 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 817.800012186,
+        "source_stamp": 817.800012186,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "817.80 [s]",
+          "last_message_time": "817.70 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 817.850012186,
+        "source_stamp": 817.900012187,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "817.90 [s]",
+          "last_message_time": "817.70 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 818.000012189,
+        "source_stamp": 818.000012189,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "818.00 [s]",
+          "last_message_time": "817.90 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 818.400012195,
+        "source_stamp": 818.400012195,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "818.40 [s]",
+          "last_message_time": "818.30 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 818.500012196,
+        "source_stamp": 818.500012196,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "818.50 [s]",
+          "last_message_time": "818.30 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 818.550012197,
+        "source_stamp": 818.600012198,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "818.60 [s]",
+          "last_message_time": "818.50 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 861.100012831,
+        "source_stamp": 861.100012831,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "5.00 [Hz]",
+          "now": "861.10 [s]",
+          "last_message_time": "861.00 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 1099.30001638,
+        "source_stamp": 1099.30001638,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "4.09 [Hz]",
+          "now": "1099.30 [s]",
+          "last_message_time": "1099.25 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 1099.400016382,
+        "source_stamp": 1099.400016382,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "4.39 [Hz]",
+          "now": "1099.40 [s]",
+          "last_message_time": "1099.35 [s]"
+        }
+      },
+      {
+        "event": "diagnostic",
+        "sim": 1099.500016383,
+        "source_stamp": 1099.500016383,
+        "level": 1,
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Warn",
+        "values": {
+          "topic": "/planning/trajectory",
+          "status": "WarnRate",
+          "warn_rate": "5.00 [Hz]",
+          "error_rate": "1.00 [Hz]",
+          "timeout": "1.00 [s]",
+          "measured_rate": "4.50 [Hz]",
+          "now": "1099.50 [s]",
+          "last_message_time": "1099.40 [s]"
+        }
+      }
+    ]
+  },
+  "ring": {
+    "moving_frames": 4480,
+    "observed_lanes": [
+      -1
+    ],
+    "centre_offset_m": {
+      "signed_mean": 0.08427363421077123,
+      "absolute_m": {
+        "min": 0.0,
+        "p50": 0.020794285740976193,
+        "p95": 0.5470697381067497,
+        "p99": 0.5829483569028706,
+        "max": 0.5857246717364382
+      }
+    },
+    "planned_lane_offset_m": {
+      "signed_mean": 0.08277389903459043,
+      "absolute_m": {
+        "min": 0.0,
+        "p50": 0.008106924798591209,
+        "p95": 0.5635817490566029,
+        "p99": 0.5751534045444648,
+        "max": 0.5753486801740606
+      }
+    }
+  },
+  "planning_bound_audit": {
+    "tested_moving_frames": 20329,
+    "outside_count": 147,
+    "outside_max": {
+      "frame": 2583087,
+      "ros": 1347.950020086,
+      "area": 9.102007944977153,
+      "road": 1464,
+      "lane": -1,
+      "speed": 0.6290796399116516,
+      "rear": [
+        -44.64019775390625,
+        1.091383934020996,
+        0.029232732951641083
+      ]
+    },
+    "outside_first": [
+      {
+        "frame": 2561334,
+        "ros": 260.300003878,
+        "area": 4.97822959023057e-05,
+        "road": 1,
+        "lane": 1,
+        "speed": 1.1012251377105713,
+        "rear": [
+          -72.29914093017578,
+          3.8169760704040527,
+          -0.004574545659124851
+        ]
+      },
+      {
+        "frame": 2561335,
+        "ros": 260.350003879,
+        "area": 0.0003727168680452167,
+        "road": 1,
+        "lane": 1,
+        "speed": 1.0960729122161865,
+        "rear": [
+          -72.24552917480469,
+          3.810117721557617,
+          -0.004533721134066582
+        ]
+      }
+    ],
+    "offset_actual_mean": 0.045538876577004554,
+    "offset_plan_mean": 0.04260911104847167,
+    "latest": {
+      "event": "frame",
+      "frame": 2589840,
+      "sim": 74268.74121303216,
+      "bound_id": 11255,
+      "bounds_source_stamp": 1685.500025115,
+      "ego_id": 2752,
+      "speed": 6.603171414099052e-07,
+      "rear": [
+        -185.1178741455078,
+        -53.59737777709961,
+        0.05084605515003204
+      ],
+      "yaw": -90.31607055664062,
+      "road": 44,
+      "lane": -2,
+      "is_junction": false,
+      "lane_width": 3.5,
+      "centre_offset_m": -0.5319976899646923,
+      "ros_time": 1685.600025117,
+      "trajectory_source_stamp": 1685.500025115,
+      "planned_lane_offset_m": -0.543655405165131,
+      "planned_road": 44,
+      "planned_lane": -2,
+      "planned_is_junction": false,
+      "planned_rear": [
+        -185.12953186035156,
+        -53.58576965332031,
+        0.055450439453125
+      ],
+      "planned_yaw_deg": -89.8263371710519,
+      "tracking_lateral_error_m": 0.011622477262936717,
+      "tracking_yaw_error_deg": -0.4897333855887279
+    }
+  },
+  "performance": {
+    "pipeline_windows": {
+      "bpp": {
+        "hz": {
+          "min": 5.662889445827226,
+          "p50": 9.975681292670643,
+          "p95": 10.020367952280889,
+          "p99": 10.043569459755345,
+          "max": 10.212735756275446
+        },
+        "gap_p99": {
+          "min": 0.1085931739944499,
+          "p50": 0.13396307699440513,
+          "p95": 0.22362928138318236,
+          "p99": 0.24805932196992223,
+          "max": 0.26534484000876546
+        },
+        "gap_max": {
+          "min": 0.11042256499058567,
+          "p50": 0.14095869049197063,
+          "p95": 0.2426756327098701,
+          "p99": 0.27969114947423807,
+          "max": 0.29446155499317683
+        },
+        "age_p99": {
+          "min": 1.3632874160346507e-14,
+          "p50": 0.15000000200000846,
+          "p95": 0.25000000400001826,
+          "p99": 0.3185000050000496,
+          "max": 0.3500000060000451
+        },
+        "age_max": {
+          "min": 1.3766765505351941e-14,
+          "p50": 0.15000000299997526,
+          "p95": 0.250000004000046,
+          "p99": 0.4000000059999801,
+          "max": 1.7000000250000025
+        }
+      },
+      "smoother": {
+        "hz": {
+          "min": 5.662890508668497,
+          "p50": 9.9729761903013,
+          "p95": 10.025191337035098,
+          "p99": 10.045417357968889,
+          "max": 10.197371082685834
+        },
+        "gap_p99": {
+          "min": 0.10890323901548982,
+          "p50": 0.13565254899731372,
+          "p95": 0.2246733363557723,
+          "p99": 0.24818205468996898,
+          "max": 0.2653260609949939
+        },
+        "gap_max": {
+          "min": 0.10977129999082536,
+          "p50": 0.1419322364963591,
+          "p95": 0.24288575394748477,
+          "p99": 0.2831486451797537,
+          "max": 0.30133650300558656
+        },
+        "age_p99": {
+          "min": 1.3632874160346507e-14,
+          "p50": 0.150000002000017,
+          "p95": 0.250000004000031,
+          "p99": 0.3185000050000496,
+          "max": 0.3500000060000451
+        },
+        "age_max": {
+          "min": 1.3766765505351941e-14,
+          "p50": 0.15000000300000144,
+          "p95": 0.25000000400010053,
+          "p99": 0.4000000059999801,
+          "max": 1.7500000260000033
+        }
+      },
+      "optimizer": {
+        "hz": {
+          "min": 5.6541957929199,
+          "p50": 9.964368745482336,
+          "p95": 10.036692151885289,
+          "p99": 10.096024834506105,
+          "max": 10.116121011904157
+        },
+        "gap_p99": {
+          "min": 0.10840770500362851,
+          "p50": 0.14853846648475155,
+          "p95": 0.2492837270445306,
+          "p99": 0.3078833521448543,
+          "max": 0.601257764006732
+        },
+        "gap_max": {
+          "min": 0.109729472984327,
+          "p50": 0.1630408030032413,
+          "p95": 0.3446344545474857,
+          "p99": 0.5647554340746143,
+          "max": 0.6449457950075157
+        },
+        "age_p99": {
+          "min": 1.3766765505351941e-14,
+          "p50": 0.15000000300000205,
+          "p95": 0.3000000050000225,
+          "p99": 0.41850000636998963,
+          "max": 0.6500000090000633
+        },
+        "age_max": {
+          "min": 1.120215031846783e-13,
+          "p50": 0.1500000030000847,
+          "p95": 0.4425000059999326,
+          "p99": 0.6555000097400611,
+          "max": 1.800000026999997
+        }
+      },
+      "trajectory": {
+        "hz": {
+          "min": 5.704322369997408,
+          "p50": 9.958664431762593,
+          "p95": 10.042243756215768,
+          "p99": 10.110364453199589,
+          "max": 10.198046191202996
+        },
+        "gap_p99": {
+          "min": 0.1089150559855625,
+          "p50": 0.15045715648739133,
+          "p95": 0.25222183276200666,
+          "p99": 0.32652533693442826,
+          "max": 0.5936060339736287
+        },
+        "gap_max": {
+          "min": 0.11077855102485046,
+          "p50": 0.16561427649867255,
+          "p95": 0.3367382040902157,
+          "p99": 0.568179250072863,
+          "max": 0.6485928719921503
+        },
+        "age_p99": {
+          "min": 1.1206313654810174e-13,
+          "p50": 0.20000000299991427,
+          "p95": 0.40000000600000324,
+          "p99": 0.500000007369982,
+          "max": 0.7000000100000072
+        },
+        "age_max": {
+          "min": 1.1313172620930345e-13,
+          "p50": 0.20000000300000786,
+          "p95": 0.492500007000007,
+          "p99": 0.705500010740005,
+          "max": 1.0000000149999984
+        }
+      },
+      "control": {
+        "hz": {
+          "min": 19.86989314793438,
+          "p50": 19.976617030455092,
+          "p95": 20.009848448307928,
+          "p99": 21.57519569259103,
+          "max": 22.55697821867696
+        },
+        "gap_p99": {
+          "min": 0.05209987598937005,
+          "p50": 0.06262754299677908,
+          "p95": 0.06773990554502234,
+          "p99": 0.06907746487413532,
+          "max": 0.06958118101465516
+        },
+        "gap_max": {
+          "min": 0.052308693004306406,
+          "p50": 0.0666356854926562,
+          "p95": 0.07842598625429673,
+          "p99": 0.08276264418062057,
+          "max": 0.10610152501612902
+        },
+        "age_p99": {
+          "min": 3.3306690738754696e-15,
+          "p50": 5.551115123125783e-14,
+          "p95": 1.1212211714628495e-13,
+          "p99": 1.1248613152048392e-13,
+          "max": 1.126043702726065e-13
+        },
+        "age_max": {
+          "min": 3.5318969970887792e-15,
+          "p50": 5.6557506277594115e-14,
+          "p95": 1.134564664440063e-13,
+          "p99": 1.1363132657038477e-13,
+          "max": 1.1367711717151334e-13
+        }
+      }
+    },
+    "onPath_ms": {
+      "min": 0.264,
+      "p50": 4.189,
+      "p95": 58.436,
+      "p99": 83.75060000000038,
+      "max": 633.927
+    },
+    "solve_ms": {
+      "min": 0.091,
+      "p50": 5.179,
+      "p95": 31.670799999999964,
+      "p99": 70.69388999999998,
+      "max": 592.536
+    },
+    "native_frames_per_wall_second": {
+      "min": 19.736059356291346,
+      "p50": 19.97317695408003,
+      "p95": 20.03688908320891,
+      "p99": 20.054513972707348,
+      "max": 20.056446343711848
+    },
+    "host_cpu_pct": {
+      "min": 20.9,
+      "p50": 44.0,
+      "p95": 54.25,
+      "p99": 57.87,
+      "max": 60.4
+    },
+    "host_memory_used_gib": {
+      "min": 11.628921508789062,
+      "p50": 13.912696838378906,
+      "p95": 14.102594375610352,
+      "p99": 14.241149139404296,
+      "max": 14.32168960571289
+    }
+  },
+  "gpu_util_pct": {
+    "min": 29.0,
+    "p50": 43.0,
+    "p95": 48.0,
+    "p99": 50.69999999999999,
+    "max": 51.0
+  },
+  "gpu_memory_mib": {
+    "min": 5630.0,
+    "p50": 5634.0,
+    "p95": 5634.0,
+    "p99": 5634.0,
+    "max": 5635.0
+  },
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "local_raw_log": "/home/a/carla_pp/log/bus-full-lap-recheck-20261105-131933",
+  "limits": [
+    "Ground-truth objects and native signal feed; not sensor perception validation",
+    "No pedestrians or waiting passengers",
+    "Fixed seed does not make asynchronous traffic timing identical",
+    "Boundary polygon exceedance is not identical to pavement departure; native corner check is not a full paved-surface proof"
+  ]
+}

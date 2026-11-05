@@ -1,0 +1,177 @@
+{
+  "live-straight": {
+    "control_test_success": true,
+    "result": "goal_stop_pass",
+    "error": null,
+    "last_distance_m": 59.650104267840106,
+    "collisions": [],
+    "moving": {
+      "count": 183,
+      "median_rear_right_offset_m": 0.2128569321148035,
+      "median_speed_kmh": 10.503308941502343,
+      "max_wheel_centre_outside_m": 0.3424895728138284,
+      "max_trajectory_age_wall_s": 0.17692900999099948,
+      "max_actuation_age_wall_s": 0.05140667001251131
+    },
+    "steady": {
+      "count": 76,
+      "median_rear_right_offset_m": 0.13098538365929713,
+      "median_speed_kmh": 14.829884653290705,
+      "max_wheel_centre_outside_m": 0.0,
+      "max_trajectory_age_wall_s": 0.12079900101525709,
+      "max_actuation_age_wall_s": 0.05140667001251131
+    },
+    "wheel_audit": {
+      "checked": 732,
+      "outside_samples": 27,
+      "max_outside_m": 0.3424895728138284,
+      "centres_only_not_tyre_edges": true
+    },
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    }
+  },
+  "live-curve": {
+    "control_test_success": false,
+    "result": "error",
+    "error": "RuntimeError('Timeout: AUTO available')",
+    "last_distance_m": 0,
+    "collisions": [],
+    "moving": {
+      "count": 0,
+      "median_rear_right_offset_m": null,
+      "median_speed_kmh": null,
+      "max_wheel_centre_outside_m": null,
+      "max_trajectory_age_wall_s": null,
+      "max_actuation_age_wall_s": null
+    },
+    "steady": {
+      "count": 0,
+      "median_rear_right_offset_m": null,
+      "median_speed_kmh": null,
+      "max_wheel_centre_outside_m": null,
+      "max_trajectory_age_wall_s": null,
+      "max_actuation_age_wall_s": null
+    },
+    "wheel_audit": {
+      "checked": 0,
+      "outside_samples": 0,
+      "max_outside_m": null,
+      "centres_only_not_tyre_edges": true
+    },
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    }
+  },
+  "live-curve-cached": {
+    "control_test_success": false,
+    "result": "error",
+    "error": "RuntimeError('Timeout: AUTO available')",
+    "last_distance_m": 0,
+    "collisions": [],
+    "moving": {
+      "count": 0,
+      "median_rear_right_offset_m": null,
+      "median_speed_kmh": null,
+      "max_wheel_centre_outside_m": null,
+      "max_trajectory_age_wall_s": null,
+      "max_actuation_age_wall_s": null
+    },
+    "steady": {
+      "count": 0,
+      "median_rear_right_offset_m": null,
+      "median_speed_kmh": null,
+      "max_wheel_centre_outside_m": null,
+      "max_trajectory_age_wall_s": null,
+      "max_actuation_age_wall_s": null
+    },
+    "wheel_audit": {
+      "checked": 0,
+      "outside_samples": 0,
+      "max_outside_m": null,
+      "centres_only_not_tyre_edges": true
+    },
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    }
+  },
+  "live-curve-cached-v2": {
+    "control_test_success": false,
+    "result": "error",
+    "error": "RuntimeError('Timeout without goal stop')",
+    "last_distance_m": 157.55049917008728,
+    "collisions": [],
+    "moving": {
+      "count": 1101,
+      "median_rear_right_offset_m": 0.35554389101162087,
+      "median_speed_kmh": 4.548799713165684,
+      "max_wheel_centre_outside_m": 0.20450230555910665,
+      "max_trajectory_age_wall_s": 0.31393919500987977,
+      "max_actuation_age_wall_s": 0.05975848299567588
+    },
+    "steady": {
+      "count": 825,
+      "median_rear_right_offset_m": 0.3554046563185693,
+      "median_speed_kmh": 4.508628335989817,
+      "max_wheel_centre_outside_m": 0.10390735873806989,
+      "max_trajectory_age_wall_s": 0.1965366300137248,
+      "max_actuation_age_wall_s": 0.05975848299567588
+    },
+    "wheel_audit": {
+      "checked": 4404,
+      "outside_samples": 1037,
+      "max_outside_m": 0.20450230555910665,
+      "centres_only_not_tyre_edges": true
+    },
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    }
+  },
+  "live-curve-clearance030": {
+    "control_test_success": false,
+    "result": "error",
+    "error": "RuntimeError('Test interrupted')",
+    "last_distance_m": 151.04467669781297,
+    "collisions": [],
+    "moving": {
+      "count": 1366,
+      "median_rear_right_offset_m": 0.6397114455646715,
+      "median_speed_kmh": 3.7425843297434014,
+      "max_wheel_centre_outside_m": 0.38199317962335044,
+      "max_trajectory_age_wall_s": 0.3181416139996145,
+      "max_actuation_age_wall_s": 0.05735982899204828
+    },
+    "steady": {
+      "count": 1006,
+      "median_rear_right_offset_m": 0.6396398052861514,
+      "median_speed_kmh": 3.7417660173071625,
+      "max_wheel_centre_outside_m": 0.38199317962335044,
+      "max_trajectory_age_wall_s": 0.1926171829982195,
+      "max_actuation_age_wall_s": 0.05735982899204828
+    },
+    "wheel_audit": {
+      "checked": 5464,
+      "outside_samples": 2014,
+      "max_outside_m": 0.38199317962335044,
+      "centres_only_not_tyre_edges": true
+    },
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    }
+  }
+}

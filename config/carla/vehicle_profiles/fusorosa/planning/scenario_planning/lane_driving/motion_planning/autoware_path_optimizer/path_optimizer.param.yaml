@@ -77,8 +77,8 @@
 
         # tracking error
         lat_error_weight: 1.0       # weight for lateral error
-        straight_reference_weight: 10.0 # retain the original lane reference across refinements
-        curve_reference_weight: 30.0 # resist drifting into adjacent lanes in bends
+        straight_reference_weight: 700.0 # track the route centre; verified pavement supplies body room
+        curve_reference_weight: 700.0 # keep the route centre through curves, without shifting it toward free space
         yaw_error_weight: 0.0       # weight for yaw error
         yaw_error_rate_weight: 0.0  # weight for yaw error rate
         steer_input_weight: 0.70 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}

@@ -170,7 +170,37 @@ TEST_F(DefaultPlannerTest, BusCorridorUsesOnlyVerifiedPavementStrips)
     right.attributes()["bus:margin_source"] = "carla_paved_straight_v2";
     footprint.outer() = {{10, -2.3}, {10, 2.05}, {20, 2.05}, {20, -2.3}, {10, -2.3}};
     EXPECT_FALSE(planner_.bus_corridor({lane}, footprint));
+    for (auto bound : {left, right}) {
+      bound.attributes()["type"] = "line_thin";
+      bound.attributes()["subtype"] = "solid";
+      bound.attributes()["bus:margin_source"] = "carla_paved_body_margin_v3";
+      bound.attributes()["bus:paved_boundary_kind"] = "road_edge";
+      for (auto point : bound) point.attributes()["bus:margin:" + std::to_string(bound.id())] = "1.2";
+    }
+    EXPECT_TRUE(planner_.bus_corridor({lane}, footprint));
+    right.attributes()["bus:paved_boundary_kind"] = "unverified";
+    EXPECT_FALSE(planner_.bus_corridor({lane}, footprint));
   }
+}
+
+TEST_F(DefaultPlannerTest, BusCorridorMeasuredStripHasNoWedgeBetweenSegments)
+{
+  auto map = std::make_shared<lanelet::LaneletMap>();
+  lanelet::LineString3d left(100, {lanelet::Point3d(200,0.,1.75,0.),
+    lanelet::Point3d(201,20.,1.75,0.),lanelet::Point3d(202,40.,2.10,0.)});
+  lanelet::LineString3d right(101, {lanelet::Point3d(203,0.,-1.75,0.),
+    lanelet::Point3d(204,20.,-1.75,0.),lanelet::Point3d(205,40.,-1.40,0.)});
+  left.attributes()["type"]="line_thin";left.attributes()["subtype"]="solid";
+  left.attributes()["bus:margin_source"]="carla_paved_body_margin_v3";
+  left.attributes()["bus:paved_boundary_kind"]="road_edge";
+  for (auto point:left) point.attributes()["bus:margin:100"]="1.2";
+  right.attributes()["type"]="road_border";
+  lanelet::Lanelet lane(300,left,right);
+  lane.attributes()["subtype"]="road";lane.attributes()["location"]="urban";
+  lane.attributes()["one_way"]="yes";map->add(lane);planner_.set_test_map(map);
+  autoware_utils::Polygon2d footprint;
+  footprint.outer()={{19.,1.65},{19.,2.4},{21.,2.4},{21.,1.65},{19.,1.65}};
+  EXPECT_TRUE(planner_.bus_corridor({lane},footprint));
 }
 
 TEST_F(DefaultPlannerTest, checkGoalInsideLane)

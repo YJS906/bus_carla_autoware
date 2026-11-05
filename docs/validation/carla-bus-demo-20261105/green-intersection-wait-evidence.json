@@ -1,0 +1,106 @@
+{
+  "source": "log/bus-demo-50-20261105-retry-05/stops-live/010-1.json",
+  "sim_time": 209.40000312,
+  "progress_m": 154.69097862811134,
+  "signal": {
+    "group_id": 36025,
+    "state": "Green",
+    "start": [
+      -133.844764266,
+      -13.605756679,
+      -1.5259e-05
+    ],
+    "end": [
+      -126.844770375,
+      -13.58013083,
+      -1.5259e-05
+    ]
+  },
+  "nearby_factors": {
+    "intersection": {
+      "age_wall_s": 0.027358366001863033,
+      "factors": [
+        {
+          "module": "intersection",
+          "is_driving_forward": true,
+          "control_points": [
+            {
+              "pose": {
+                "position": {
+                  "x": -128.53934437328923,
+                  "y": 21.654560182728165,
+                  "z": -1.52587890625e-05
+                },
+                "orientation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -0.7094351216154605,
+                  "w": 0.7047707486966642
+                }
+              },
+              "velocity": 0.0,
+              "shift_length": 0.0,
+              "distance": -0.7000001668930054
+            }
+          ],
+          "behavior": 3,
+          "detail": "collision stop",
+          "safety_factors": {
+            "header": {
+              "stamp": {
+                "sec": 209,
+                "nanosec": 350003119
+              },
+              "frame_id": "map"
+            },
+            "factors": [
+              {
+                "type": 2,
+                "object_id": {
+                  "uuid": [
+                    201,
+                    66,
+                    73,
+                    229,
+                    227,
+                    70,
+                    91,
+                    168,
+                    182,
+                    231,
+                    41,
+                    94,
+                    100,
+                    103,
+                    5,
+                    38
+                  ]
+                },
+                "predicted_path": {
+                  "path": [],
+                  "time_step": {
+                    "sec": 0,
+                    "nanosec": 0
+                  },
+                  "confidence": 0.0
+                },
+                "ttc_begin": 17.299999237060547,
+                "ttc_end": 19.399999618530273,
+                "points": [
+                  {
+                    "x": -191.5782602248422,
+                    "y": 29.182750247989677,
+                    "z": 0.8299457088216572
+                  }
+                ],
+                "is_safe": false
+              }
+            ],
+            "is_safe": false,
+            "detail": ""
+          }
+        }
+      ]
+    }
+  }
+}

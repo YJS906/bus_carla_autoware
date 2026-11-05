@@ -1,0 +1,15 @@
+{
+  "config_equal": true,
+  "images": [
+    {
+      "name": "selfcar-2026-carla:bus-centering-20261104",
+      "id": "sha256:e0f47b979772ca4d417b305d478133b9897cc42d6a1f261c885cda7097f88daf",
+      "layers": 491
+    },
+    {
+      "name": "selfcar-2026-carla:bus-centering-20261104-flat",
+      "id": "sha256:97c7e1d1879de87cd7c53fabcbcd3b4cf511163f03c740d43c8ea30eba31a5ff",
+      "layers": 1
+    }
+  ]
+}

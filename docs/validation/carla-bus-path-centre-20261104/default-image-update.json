@@ -1,0 +1,6 @@
+{
+  "old": "sha256:c0a0754b0649fc9c5bebdf4efd5c778be8cececbeadeb5cec83a5703048a3c71",
+  "new": "sha256:0ccd998c5adbf3b60f31ce91155b5a361735939a4ee266dc09d5ece742cc6fd3",
+  "backup_tag": "selfcar-2026-carla:bus-before-path-centre-20261104",
+  "default_tag": "selfcar-2026-carla:bus"
+}

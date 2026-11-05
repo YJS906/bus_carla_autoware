@@ -1,0 +1,9 @@
+{
+  "existing_node_positions_preserved": true,
+  "all_lanelet_relations_preserved": true,
+  "existing_way_vertex_ids_preserved": true,
+  "explicit_lane_change_permissions_preserved": true,
+  "idempotent": true,
+  "input_sha256": "0c72a94c7d0af46c9052ec5e219edaf662e20e42ac9c2bc7e1551e20e0d011cd",
+  "candidate_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+}

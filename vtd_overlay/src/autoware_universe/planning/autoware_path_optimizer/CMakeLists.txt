@@ -75,6 +75,8 @@ rclcpp_components_register_node(${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
+  ament_add_gtest(test_footprint_constraint test/test_footprint_constraint.cpp)
+  target_link_libraries(test_footprint_constraint ${PROJECT_NAME})
   ament_add_gtest(test_osqp_sparsity test/test_osqp_sparsity.cpp)
   target_link_libraries(test_osqp_sparsity ${PROJECT_NAME})
   ament_add_gtest(test_optimized_resampling test/test_optimized_resampling.cpp)

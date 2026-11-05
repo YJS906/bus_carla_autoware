@@ -1,0 +1,28 @@
+{
+  "name": "good-20261105",
+  "git_tag": "good-20261105",
+  "image": "selfcar-2026-carla:good-20261105",
+  "image_id": "sha256:7275985cbd3598a177d36b3d16cabac4c8120e21f07e6ff6167e6377fcc726f6",
+  "original_image": "selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17",
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "map_path": "/home/a/autoware_data/maps/Town05Bus",
+  "tested_optimizer_config": "config/carla/releases/good-20261105/path_optimizer.param.yaml",
+  "tested_optimizer_config_sha256": "eb95166cab10cc158aff388d8d63b1ad55ef88abdd7be4cf83db022d1d2c3675",
+  "normal_profile_is_not_tested_runtime_profile": true,
+  "local_backup_dir": "/home/a/carla_pp_backups/good-20261105",
+  "github_contains": [
+    "source",
+    "tests",
+    "tested optimizer config",
+    "compact run evidence",
+    "restoration instructions"
+  ],
+  "github_excludes": [
+    "Docker image binary",
+    "external CARLA installation",
+    "full map binary",
+    "raw multi-GB trial logs"
+  ],
+  "source_match_before_run": "191 manifest entries matched; see source-manifest.json",
+  "strict_acceptance_passed": false
+}

@@ -1,0 +1,30 @@
+{
+  "actor_id": 800,
+  "type": "vehicle.mitsubishi.fusorosa",
+  "native_bbox_width_m": 3.9441518783569336,
+  "native_bbox_length_m": 10.272685050964355,
+  "native_bbox_height_m": 4.252848148345947,
+  "wheel_world_cm": [
+    {
+      "x": -18589.2734375,
+      "y": -4460.041015625,
+      "z": 68.53594970703125
+    },
+    {
+      "x": -18327.60546875,
+      "y": -4460.1142578125,
+      "z": 68.536865234375
+    },
+    {
+      "x": -18570.251953125,
+      "y": -3897.0361328125,
+      "z": 68.53681945800781
+    },
+    {
+      "x": -18346.3125,
+      "y": -3897.0986328125,
+      "z": 68.53759765625
+    }
+  ],
+  "note": "Wheel hub locations are world coordinates in cm. AW full body width includes the conservative union calibration."
+}

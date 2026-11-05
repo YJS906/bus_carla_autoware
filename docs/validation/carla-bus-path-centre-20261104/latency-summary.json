@@ -1,0 +1,55 @@
+{
+  "window_count": 10,
+  "window_seconds": 10,
+  "includes_start_stop_and_idle": true,
+  "path": {
+    "hz_min": 9.980524520620301,
+    "hz_median": 9.987745157091753,
+    "hz_max": 10.270521498455716,
+    "max_gap_wall_s": 0.11546848100260831,
+    "max_stamp_age_sim_s": 1.4500000219999991
+  },
+  "trajectory": {
+    "hz_min": 9.976098611988375,
+    "hz_median": 9.993042308657397,
+    "hz_max": 10.361334758938003,
+    "max_gap_wall_s": 0.12930708500789478,
+    "max_stamp_age_sim_s": 0.8500000130000025
+  },
+  "control": {
+    "hz_min": 19.971081510692528,
+    "hz_median": 19.974134372174113,
+    "hz_max": 19.978741950783995,
+    "max_gap_wall_s": 0.05277992697665468,
+    "max_stamp_age_sim_s": 1.292022044907526e-14
+  },
+  "actuation": {
+    "hz_min": 19.97153878888662,
+    "hz_median": 19.974336238702367,
+    "hz_max": 19.978385723896523,
+    "max_gap_wall_s": 0.053006158996140584,
+    "max_stamp_age_sim_s": 1.292022044907526e-14
+  },
+  "reported_pipeline_ms": {
+    "control_pipeline": {
+      "mean": 0.0,
+      "max": 0
+    },
+    "planning_pipeline": {
+      "mean": 43.944410097122514,
+      "max": 850.0000130000001
+    },
+    "total_pipeline": {
+      "mean": 301.520879657,
+      "max": 1107.400013
+    },
+    "lateral_compute": {
+      "mean": 1.0358583783783784,
+      "max": 2.002
+    },
+    "longitudinal_compute": {
+      "mean": 0.03594922972972973,
+      "max": 0.352
+    }
+  }
+}

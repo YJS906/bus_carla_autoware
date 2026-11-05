@@ -1,0 +1,30 @@
+{
+  "s04_handoff_envelope": {
+    "cap_start": [
+      -128.1977985404603,
+      71.38721806402953
+    ],
+    "cap_end": [
+      -75.47274965542411,
+      -2.7330312076189633
+    ],
+    "original_valid": true,
+    "expanded_valid": true,
+    "union_area": 267.2317911432067,
+    "union_valid": true
+  },
+  "junction_260m_envelope": {
+    "cap_start": [
+      -73.83288847222096,
+      -2.7290398019055746
+    ],
+    "cap_end": [
+      -10.043939444060468,
+      200.43598559292153
+    ],
+    "original_valid": true,
+    "expanded_valid": true,
+    "union_area": 1803.0234089864646,
+    "union_valid": true
+  }
+}

@@ -239,6 +239,7 @@ void PathOptimizer::initializePlanning()
 
 void PathOptimizer::resetPreviousData()
 {
+  boundary_horizon_stop_pose_.reset();
   mpt_optimizer_ptr_->resetPreviousData();
 }
 
@@ -325,6 +326,29 @@ void PathOptimizer::onPath(const Path::ConstSharedPtr path_ptr)
       debug_data_ptr_->stop_pose_by_drivable_area ? "still outside drivable area" : "passed");
   }
 
+  if (boundary_horizon_stop_pose_) {
+    // A newly solved stopping prefix remains a geometry stop until a valid
+    // longer solution replaces it. Report the actual stop as well as any
+    // farther violation, so observation cannot mistake it for a clear path.
+    auto feedback = last_boundary_feedback_;
+    feedback.header = planner_data.header;
+    feedback.header.stamp = now();
+    autoware_internal_planning_msgs::msg::PlanningFactor factor;
+    factor.module = "path_optimizer";
+    factor.behavior = autoware_internal_planning_msgs::msg::PlanningFactor::STOP;
+    factor.detail = "validated_boundary_stop_horizon";
+    factor.is_driving_forward = true;
+    autoware_internal_planning_msgs::msg::ControlPoint point;
+    point.pose = *boundary_horizon_stop_pose_;
+    point.velocity = 0.0;
+    point.distance = autoware::motion_utils::calcSignedArcLength(
+      full_traj_points, planner_data.ego_pose.position, point.pose.position);
+    factor.control_points.push_back(point);
+    feedback.factors.push_back(factor);
+    last_boundary_feedback_ = feedback;
+    boundary_stop_pub_->publish(feedback);
+  }
+
   // A one-frame clear corridor is insufficient to restart a bus that has
   // already stopped at a near boundary stop. Confirm clearance while holding
   // the stopped pose. Never move or replace an active boundary-stop target.
@@ -375,6 +399,7 @@ void PathOptimizer::onPath(const Path::ConstSharedPtr path_ptr)
   } else {
     boundary_confirmation_hold_pose_.reset();
   }
+
 
   // 4. set zero velocity after stop point
   setZeroVelocityAfterStopPoint(full_traj_points);
@@ -492,12 +517,47 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
       resetPreviousData();
       return true;
     }
-    // check replan when not resetting previous optimization
-    return replan_checker_ptr_->isReplanRequired(planner_data, now());
+    if (const auto solved_stop = mpt_optimizer_ptr_->getSolvedInputStopPose()) {
+      const auto idx = trajectory_utils::findEgoIndex(
+        planner_data.traj_points, *solved_stop, ego_nearest_param_);
+      // A released/moved input stop needs a newly solved forward path. Merely
+      // refreshing velocities on a cached stopped prefix cannot authorize motion.
+      if (planner_data.traj_points[idx].longitudinal_velocity_mps > 1e-6) {
+        if (!boundary_horizon_stop_pose_) return true;
+        // Our own boundary stop is probed with a full solve on the ordinary
+        // replan schedule. Current geometry is still checked on every callback.
+      }
+    }
+    if (replan_checker_ptr_->isReplanRequired(planner_data, now())) return true;
+    if (!enable_skip_optimization_ && enable_outside_drivable_area_stop_) {
+      // A cache interval is only valid while its geometry fits the current
+      // corridor. Moving object bounds can invalidate it between scheduled
+      // solves. Attempt a fresh constrained solution before publishing a stop
+      // caused solely by that obsolete geometry. Failure still goes through
+      // the unchanged current-bound and final published-footprint checks.
+      autoware_utils::ScopedTimeTrack check("checkCachedGeometry", *time_keeper_);
+      auto cached = getPrevOptimizedTrajectory(p.traj_points);
+      applyInputVelocity(cached, p.traj_points, p.ego_pose);
+      if (findFirstOutsideDrivableArea(p, cached) ||
+          findFirstOutsideDrivableArea(p, extendTrajectory(p.traj_points, cached))) {
+        return true;
+      }
+    }
+    return false;
   }();
   replan_checker_ptr_->updateData(planner_data, is_replan_required, now());
   if (!is_replan_required) {
-    return getPrevOptimizedTrajectory(p.traj_points);
+    auto cached_geometry = getPrevOptimizedTrajectory(p.traj_points);
+    // Reusing geometry must not retain old traffic stops or speed limits.
+    // Current bounds are checked by generateOptimizedTrajectory on every input.
+    applyInputVelocity(cached_geometry, p.traj_points, p.ego_pose);
+    is_optimization_failed_ = conditional_timer_->getElapsedTime().count() > 3.0;
+    if (!enable_skip_optimization_ &&
+        (is_optimization_failed_ || !mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints())) {
+      // The interval between solves cannot refresh an expired/absent solution.
+      for (auto & point : cached_geometry) point.longitudinal_velocity_mps = 0.0;
+    }
+    return cached_geometry;
   }
 
   if (enable_skip_optimization_) {
@@ -506,7 +566,56 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
 
   // 2. make trajectory kinematically-feasible and collision-free (= inside the drivable area)
   //    with model predictive trajectory
-  const auto mpt_traj = mpt_optimizer_ptr_->optimizeTrajectory(planner_data);
+  auto mpt_traj = mpt_optimizer_ptr_->optimizeTrajectory(planner_data);
+  if (mpt_traj) {
+    boundary_horizon_stop_pose_.reset();
+  } else if (enable_outside_drivable_area_stop_ &&
+             mpt_optimizer_ptr_->canOptimizeToInputStop() &&
+             mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints()) {
+    // A future occupied corridor can make the full horizon infeasible even
+    // though a safe stopping path exists before it. Solve that shorter problem
+    // NOW, with the same current bounds, body and kinematic constraints, rather
+    // than driving on until the existing three-second failure timeout places
+    // a zero-velocity target under a moving vehicle. No old solution is renewed.
+    auto previous = getPrevOptimizedTrajectory(p.traj_points);
+    const auto outside = findFirstOutsideDrivableArea(p, previous);
+    std::optional<double> safe_stop_s;
+    if (outside) {
+      safe_stop_s = autoware::motion_utils::calcSignedArcLength(previous, 0, *outside) -
+        vehicle_stop_margin_outside_drivable_area_;
+    }
+    if (boundary_horizon_stop_pose_) {
+      const double previous_stop_s = autoware::motion_utils::calcSignedArcLength(
+        previous, 0, previous.size() - 1);
+      safe_stop_s = safe_stop_s ? std::min(*safe_stop_s, previous_stop_s) : previous_stop_s;
+    }
+    if (safe_stop_s) {
+      for (size_t retry = 0; retry < 3 && !mpt_traj; ++retry) {
+        auto stopped_geometry = previous;
+        const double stop_s = *safe_stop_s - static_cast<double>(retry);
+        const auto stop_idx = autoware::motion_utils::insertTargetPoint(
+          0, stop_s, stopped_geometry);
+        if (!stop_idx) break;
+        const auto stop_pose = stopped_geometry[*stop_idx].pose;
+        const double ahead = autoware::motion_utils::calcSignedArcLength(
+          stopped_geometry, p.ego_pose.position, stop_pose.position);
+        if (ahead < 2.0) break;
+        auto stopping_data = p;
+        const size_t segment = trajectory_utils::findEgoSegmentIndex(
+          stopping_data.traj_points, stop_pose, ego_nearest_param_);
+        trajectory_utils::insertStopPoint(stopping_data.traj_points, stop_pose, segment);
+        setZeroVelocityAfterStopPoint(stopping_data.traj_points);
+        auto candidate = mpt_optimizer_ptr_->optimizeTrajectory(stopping_data);
+        if (candidate && !findFirstOutsideDrivableArea(stopping_data, *candidate) &&
+            !findFirstOutsideDrivableArea(stopping_data,
+              trajectory_utils::resampleOptimizedTrajectoryPoints(
+                *candidate, traj_param_.output_delta_arc_length))) {
+          mpt_traj = std::move(candidate);
+          boundary_horizon_stop_pose_ = mpt_traj->back().pose;
+        }
+      }
+    }
+  }
 
   const double elapsed_time = conditional_timer_->getElapsedTime().count();
   const bool elapsed_time_over_three_seconds = (elapsed_time > 3.0);
@@ -515,9 +624,8 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
     if (mpt_traj) {
       return *mpt_traj;
     }
-    if (elapsed_time_over_three_seconds) {
-      return p.traj_points;
-    }
+    // Keep the last validated geometry on failure. Switching to the raw input
+    // after the timeout can move the controller reference sideways in one frame.
     return getPrevOptimizedTrajectory(p.traj_points);
   }();
 
@@ -529,6 +637,12 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
   //    NOTE: When optimization failed or is skipped, velocity in trajectory points must
   //          be updated since velocity in input trajectory (path) may change.
   applyInputVelocity(optimized_traj_points, p.traj_points, planner_data.ego_pose);
+  if (is_optimization_failed_ ||
+      (optimized_traj_failed && !mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints())) {
+    // An expired solution, or a failed first solve with no validated geometry,
+    // is a stop. Keep the existing failure diagnostic and current-bound checks.
+    for (auto & point : optimized_traj_points) point.longitudinal_velocity_mps = 0.0;
+  }
 
   return optimized_traj_points;
 }
@@ -650,6 +764,11 @@ void PathOptimizer::applyInputVelocity(
       trajectory_utils::insertStopPoint(output_traj_points, input_stop_pose, *stop_seg_idx);
     }
   }
+  if (mpt_optimizer_ptr_->getSolvedInputStopPose()) {
+    // This geometry was solved only as far as the upstream stop. Preserve its
+    // terminal zero until a successful replacement extends the validated path.
+    output_traj_points.back().longitudinal_velocity_mps = 0.0;
+  }
 }
 
 std::optional<size_t> PathOptimizer::findFirstOutsideDrivableArea(
@@ -671,9 +790,11 @@ std::optional<size_t> PathOptimizer::findFirstOutsideDrivableArea(
   //       they have high curvature.
   //       Therefore, these points should be ignored to check if being outside the drivable area
   constexpr int num_points_ignore_drivable_area = 5;
-  const int end_idx = std::min(
-    static_cast<int>(optimized_traj_points.size()) - 1,
-    mpt_optimizer_ptr_->getNumberOfPoints() - num_points_ignore_drivable_area);
+  const int end_idx = mpt_optimizer_ptr_->getSolvedInputStopPose()
+    ? static_cast<int>(optimized_traj_points.size())
+    : std::min(
+        static_cast<int>(optimized_traj_points.size()) - 1,
+        mpt_optimizer_ptr_->getNumberOfPoints() - num_points_ignore_drivable_area);
 
   if (end_idx <= static_cast<int>(ego_idx)) return std::nullopt;
   for (size_t i = ego_idx; i < static_cast<size_t>(end_idx); ++i) {
@@ -782,6 +903,14 @@ std::vector<TrajectoryPoint> PathOptimizer::extendTrajectory(
   const std::vector<TrajectoryPoint> & optimized_traj_points) const
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
+
+  if (mpt_optimizer_ptr_->getSolvedInputStopPose()) {
+    // The upstream stop is the end of the solved, executable trajectory.
+    // Appending an unoptimized reference beyond it can alter the terminal
+    // footprint during interpolation. A released stop requires a new solve.
+    return trajectory_utils::resampleOptimizedTrajectoryPoints(
+      optimized_traj_points, traj_param_.output_delta_arc_length);
+  }
 
   const auto & joint_start_pose = optimized_traj_points.back().pose;
 

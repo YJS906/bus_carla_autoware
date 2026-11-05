@@ -1,0 +1,93 @@
+Town05 버스 경로 중앙 유지 수정 — 2026-11-04
+
+요구사항
+차체/바퀴가 좁은 차로의 도색선을 일시적으로 넘는 것은 허용하되, 평상시 목표 경로가 지속적으로 한쪽 차선으로 밀리지 않도록 한다. 실제 도로 한계와 장애물 검사는 유지한다. 이전의 모든 바퀴를 도색선 안에 넣는 목표와 구분한다.
+
+확인된 원인과 정정
+이전 주행 기록의 road 14 lane 1에서는 BPP 기준선은 중앙이었지만 MPT 경로가 약 1.04 m 오른쪽으로 이동했고 차량이 이를 추종했다.
+중앙 참조 비용보다 차체/추가 여유 비용이 우세했고, 지도는 도색선 일부를 실제 도로 끝(road_border)으로 취급했다.
+CARLA mesh ray 검사 결과 순환로 안쪽 도색선 바깥에 약 1.2~1.3 m의 포장면이 존재했다. 이전 여유 증거는 직선에 한정돼 곡선에서는 이 공간을 사용하지 못했다.
+따라서 이전 보고서의 '현행 1차선에서 더 중앙으로 붙이면 경계 보호와 충돌한다'는 설명은 당시 도색선 경계를 전제로 한 결과다. 실제 포장면 경계까지 고려하면 중앙 경로가 가능한 구간이 확인된다. 차량을 줄여야만 해결된다는 결론으로 해석하면 안 된다.
+
+수정 내용
+1) native Town05 도로와 실제 mesh를 대조해 179개 경계의 차체 여유를 재측정했다. road_edge 92개, painted_divider 87개다.
+   - 도로/도색선 semantic hit와 높이 차 5 cm 이내만 허용한다. 비포장/구조물 hit에서는 확장을 중단한다.
+   - 포장 갓길 최대 1.2 m, 반대 방향 도색 분리선의 차체 여유 최대 0.5 m. 교차로는 이 증거로 확장하지 않는다.
+   - 0.5 m 이하 간격의 구간 검사, 0.25 m 이하 간격의 물리 경계 검사, 실제 확인 범위 안쪽 여유 및 완만한 전환을 적용했다.
+   - 원래 차로 좌표/중심선/관계/명시된 차선 변경 권한은 보존했다. 확인된 도색선을 line_thin.solid로 분류하고 별도의 실제 road_border를 추가했다.
+   - 지도 보고서의 geometry_modified=false는 원래 차로 기하를 보존했다는 뜻이다. 별도 물리 경계 추가 및 의미 분류 수정은 존재한다.
+2) BPP와 mission planner가 동일한 측정 여유를 사용한다. 반대편 도색선 여유는 자신의 경로 반대쪽으로만 적용하며 차량 예측 영역과 겹치면 제공하지 않는다. 차선 변경 권한을 추가하지 않는다.
+3) 직선/곡선 원래 기준선 추종 가중치를 각각 10/30에서 700/700으로 변경했다. 차체 치수, 신호 정지, 충돌/실제 경계 검사, 긴급제동/진단 기준은 줄이거나 끄지 않았다.
+4) 목표점 차체 검사에서 구간마다 독립 법선을 사용해 생기던 미세한 틈을 공유 꼭짓점으로 수정했다. 검사 허용 면적은 그대로다.
+5) 목표점 너머의 실제 앞/뒤 오버행을 고려해 경계 결합용 끝부분을 구성했다. 짧은 경로의 목표점에서 대각선으로 영역을 닫으면 넓힌 경계 끝이 뒤로 꺾여 차체를 막던 오류를 수정했다.
+6) 도색 분리선 여유의 경로 연관 판정에서 끝점 너머 차체 구간은 끝점 접선으로 평가한다. 기존의 횡방향 거리 제한과 장애물 제외는 그대로다.
+7) 검증 로그에 지정 차로 대비 현재 및 전방 5/10/20/30 m 계획 경로 편차와 path_optimizer 정지 원인을 추가했다.
+
+차량/시험 조건
+실제 Fuso Rosa bbox 폭 약 3.944 m, Autoware 폭 약 4.040 m, 길이 약 10.273 m. 치수를 축소하지 않았다.
+Town05_Opt, Town05Bus 지도, ground_truth 인지/직접 위치 입력, 속도 상한 20 km/h, NPC 0대/보행자 0명.
+각 시험의 초기 위치만 STOP 상태에서 배치하고 이후에는 Autoware가 주행한다. 여러 구간을 이어 붙인 완주 시험이 아니다.
+이전 hard_footprint_constraint 실험 코드는 미커밋 작업 트리에 보존했으나 이번 런타임에서는 비활성이다. R79 optimizer 바이너리에 새 참조 가중치, 새 BPP/mission plugin을 적용했다.
+
+실패 기록
+ring-straight: 공유 꼭짓점 수정 전 목표 차체 영역의 작은 틈으로 경로 생성 거부.
+ring-curve-v2 및 ring-curve-v3-ready: 약 170.7 m 주행 후 목표 약 2.1 m 앞에서 outside_drivable_area 정지. 당시 중앙 유지 개선만으로 성공 처리하지 않았다.
+urban-centre-v2: road 0 lane 1, s=8 목표의 차체가 검증된 분리선 여유가 끝나는 구간에 걸려 경로 생성 거부. 이 교차로 접근 목표는 아직 해결/검증 완료가 아니다.
+urban-centre-mid-v2: s=20 목표에서 앞 오버행 여유가 조기에 끊겨 목표 약 3.57 m 앞 정지.
+ring-curve-v3: 재시작 중 버스 actor 준비 전에 검사기를 실행해 주행 시작 전 거부. 이후 준비 완료를 확인한 별도 시험으로 다시 실행했다.
+모든 실패와 정지 스냅샷은 log/bus-path-centre-20261104에 보존했다.
+
+빌드/검증 주의
+초기 격리 빌드 캐시에 이전 common 소스/라이브러리가 남아 있음을 확인했다. 전체 현재 common 소스를 복사하고 새 build library를 우선 로드해 회귀 검사를 다시 수행했다. 최종 시험에는 해당 검증 바이너리를 사용한다.
+끝점 회귀 검사의 기준 다각형은 실제 오버행 끝에서 닫은 독립 Shapely union으로 갱신했다. 물리 경계/면적 허용 오차를 넓힌 것이 아니다.
+
+미검증/남은 범위
+50대 NPC·보행자·하차벨·전체 노선 한 바퀴 시험은 이번 작업에서 수행하지 않았다. 교차로/정류장 전체와 실제 상대 차량이 있는 회피 후 중앙 복귀도 추가 검증이 필요하다.
+실제 장애물이나 도로 한계 때문에 필요한 일시적인 편차는 허용한다. 모든 바퀴/차체가 항상 도색선 안에 있다고 주장하지 않는다.
+곡률 변화 구간의 일시적인 감속은 관측됐으며 속도/승차감 최적화는 별도 검증 범위다.
+
+버전과 증거
+Git 기준 HEAD: abd2aa4f33fc55e3e6e4be596e74360d7724a342 + 보존된 미커밋 변경. 이번 작업에서 새 push는 수행하지 않았다.
+런타임 이미지: selfcar-2026-carla:bus-path-centre-20261104-v4
+지도: /home/a/autoware_data/maps/Town05Bus/lanelet2_map.osm
+지도 백업: /home/a/autoware_data/maps/Town05Bus/backups/bus-straight-margins-20261104T141221865123Z
+검증 여유 증거: config/carla/bus/town05_paved_margins.json
+원시 로그/구간별 전체 샘플/실패 스냅샷: /home/a/carla_pp/log/bus-path-centre-20261104
+소스·바이너리·지도 해시: version-manifest.json
+실주행 수치/최종 정지 상태는 아래에 기록했다.
+
+최종 버전 실주행 결과
+구간별 주행 조건과 원시 자료는 trial-summary.json 및 원시 로그에 있다. 이동 중(speed > 0.5 m/s) 샘플만으로 편차를 계산했다. 양수는 오른쪽이다.
+
+순환로 직선: 성공=True, 주행 59.88 m, 목표 정차 오차 0.141 m.
+현재 위치 근처 계획 경로: 중앙값 -0.0000 m, 절대편차 95% 0.0000 m, 최대 0.0000 m.
+전방 5~30 m 계획 경로: 중앙값 -0.0000 m, 절대편차 95% 0.0000 m, 최대 0.0000 m.
+실제 뒤축 위치: 중앙값 -0.0000 m, 최대 절대편차 0.0019 m.
+충돌=0; path_optimizer 정지 메시지 수=0; 정지/경로 삭제/임시 속도 제한 해제 확인={'stop_verified': True, 'test_speed_limit_clear_sent': True, 'route_cleared': True, 'errors': []}.
+
+순환로 곡선: 성공=True, 주행 172.59 m, 목표 정차 오차 0.165 m.
+현재 위치 근처 계획 경로: 중앙값 0.0015 m, 절대편차 95% 0.1557 m, 최대 0.1950 m.
+전방 5~30 m 계획 경로: 중앙값 0.0003 m, 절대편차 95% 0.1435 m, 최대 0.2202 m.
+실제 뒤축 위치: 중앙값 0.0045 m, 최대 절대편차 0.1631 m.
+충돌=0; path_optimizer 정지 메시지 수=0; 정지/경로 삭제/임시 속도 제한 해제 확인={'stop_verified': True, 'test_speed_limit_clear_sent': True, 'route_cleared': True, 'errors': []}.
+
+일반도로: 성공=True, 주행 24.76 m, 목표 정차 오차 0.301 m.
+현재 위치 근처 계획 경로: 중앙값 0.1427 m, 절대편차 95% 0.1515 m, 최대 0.1518 m.
+전방 5~30 m 계획 경로: 중앙값 0.1319 m, 절대편차 95% 0.1545 m, 최대 0.1715 m.
+실제 뒤축 위치: 중앙값 0.0760 m, 최대 절대편차 0.1472 m.
+충돌=0; path_optimizer 정지 메시지 수=0; 정지/경로 삭제/임시 속도 제한 해제 확인={'stop_verified': True, 'test_speed_limit_clear_sent': True, 'route_cleared': True, 'errors': []}.
+
+세 구간 모두 같은 v4 이미지와 설정에서 성공했다. 계획 경로의 지속적인 약 1 m 쏠림은 이번 구간에서는 관측되지 않았다. 일반도로에는 약 14 cm의 오른쪽 편차가 남아 있으므로 완전한 0 cm 중앙 일치를 주장하지 않는다.
+100초(정지/대기/출발 포함) 관찰에서 경로 발행 중앙값 9.99 Hz, 제어/actuation 19.97 Hz. 최종 경로 메시지 최대 도착 간격 0.129초, actuation 0.053초. 시작 전환을 포함한 최대 stamp age/파이프라인 지연은 latency-summary.json에 별도 보존했다. 전체 50대 조건의 성능 검증은 아니다.
+측정 시점의 CPU/GPU/메모리 사용은 resources-v4.txt에 있다. 화면 FPS를 이번 시험에서 별도로 측정하지 않았다.
+C++: 공통 경계 관련 시험 45개 실행 통과(기존 비활성 1개 별도), mission planner 19개 통과. Python 지도 설치 검증 3개 통과, Python 구문 및 git diff --check 통과.
+
+종료 상태: ego 826, 속도 0.00000412 m/s, throttle 0.0, brake 1.0, NPC 0, 보행자 0. STOP, 시험 경로/임시 속도 제한/충돌 센서 정리 완료. 임시 빌드 컨테이너 제거 완료.
+기본 selfcar-2026-carla:bus 태그를 검증한 v4로 갱신했다. 이전 이미지는 selfcar-2026-carla:bus-before-path-centre-20261104에 보존했다. 기존 이미지로 되돌릴 때는 V3 지도와의 호환성도 함께 처리해야 한다.
+
+재실행(시뮬레이터가 실행 중이며 차량/보행자가 없는 상태의 독립 구간 시험):
+CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:bus-path-centre-20261104-v4 CARLA_PERCEPTION_MODE=ground_truth ./scripts/carla/carla_autoware start-bus
+./scripts/carla/validate_bus_control straight log/recheck-straight 20 -1 --fixture-offset-m 0 --duration 90
+./scripts/carla/validate_bus_control curve log/recheck-curve 20 -1 --fixture-offset-m 0 --duration 120
+./scripts/carla/validate_bus_control straight log/recheck-urban 20 1 --road-id 0 --start-s 45 --goal-s 20 --fixture-offset-m 0 --duration 90
+시작 명령이 완료되어 버스 actor가 준비된 뒤 검증 명령을 한 번에 하나씩 실행한다. 다른 시험이 실행 중일 때 중복 실행하지 않는다.

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Measure paved straight-edge room in the live Town05 mesh; add metadata only.
+"""Measure paved body room beyond lane paint in the live Town05 mesh.
 
-Lane coordinates, widths, routing permissions and curve boundaries are unchanged.
-The optional consumer uses this room for a wide vehicle's body, never as a lane.
+Lane coordinates, widths and routing permissions stay unchanged. The optional
+curve mode also proves independent physical limits inside the paved surface.
+Consumers use the strips for body clearance, never as additional routing lanes.
 """
 import argparse
 from collections import defaultdict, Counter
@@ -14,8 +15,36 @@ import xml.etree.ElementTree as ET
 
 import carla
 from repair_town05_lane_changes import tags, match_lane
+from install_town05_bus_straight_margins import physical_edge_points, candidate as restore_margin_metadata
 
 SOURCE = 'carla_paved_straight_v2'
+PAVED_SOURCE = 'carla_paved_body_margin_v3'
+
+
+def paved_room(world, native, wp, side, road_lengths, allow_painted_divider=False):
+    """Measure body room beyond paint, including bends; stop before any non-road hit."""
+    adjacent = getattr(wp, 'get_'+side+'_lane')()
+    painted = bool(allow_painted_divider and side == 'left' and adjacent and
+                   adjacent.lane_type == carla.LaneType.Driving and wp.lane_id*adjacent.lane_id < 0)
+    if wp.is_junction or not adjacent:
+        return 0.
+    if adjacent.lane_type != carla.LaneType.Shoulder and not painted:
+        return 0.
+    maximum = .5 if painted else min(1.2, adjacent.lane_width-.1)
+    if maximum <= 0:
+        return 0.
+    right = wp.transform.get_right_vector()
+    sign = 1 if side == 'right' else -1
+    last_good = -1.
+    # Probe a further 10 cm so the accepted edge stays inside verified pavement.
+    for i in range(math.ceil((maximum+.1)/.05)+1):
+        offset = i*.05
+        point = wp.transform.location+right*(sign*(wp.lane_width/2+offset))
+        hits = world.cast_ray(point+carla.Location(z=2), point-carla.Location(z=.2))
+        if not hits or str(hits[0].label) not in ('Roads', 'RoadLines') or abs(hits[0].location.z-point.z) > .05:
+            break
+        last_good = offset
+    return max(0., min(maximum, last_good-.1))
 
 
 def project_lane(native, location, keys=None):
@@ -70,10 +99,15 @@ def straight_room(world, native, wp, side, road_lengths, allow_painted_divider=F
     return width
 
 
-def build(map_path, output, report_path):
+def build(map_path, output, report_path, include_curves=False):
     text=map_path.read_text();root=ET.fromstring(text)
+    if include_curves and any(tags(w).get('bus:margin_source')==PAVED_SOURCE for w in root.findall('way')):
+        root=ET.fromstring(restore_margin_metadata(text,dict(
+            source=PAVED_SOURCE,geometry_modified=False,routing_permissions_modified=False,proof=[])))
     client=carla.Client('127.0.0.1',2000);client.set_timeout(10)
     world=client.get_world();native=world.get_map()
+    measure_room = paved_room if include_curves else straight_room
+    source = PAVED_SOURCE if include_curves else SOURCE
     road_lengths={int(r.get('id')):float(r.get('length')) for r in ET.fromstring(native.to_opendrive()).findall('road')}
     if native.name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
         raise ValueError('Live Town05 mesh is required')
@@ -113,9 +147,9 @@ def build(map_path, output, report_path):
             this_sign=1 if dot>0 else -1
             if orientation is not None and orientation!=this_sign:raise ValueError('Reversed boundary')
             orientation=this_sign
-            room=straight_room(world,native,wp,side,road_lengths,painted)
+            room=measure_room(world,native,wp,side,road_lengths,painted)
             if painted and room:
-                room=min(room,straight_room(world,native,wp.get_left_lane(),'left',road_lengths,True))
+                room=min(room,measure_room(world,native,wp.get_left_lane(),'left',road_lengths,True))
             margins.append(room)
         # Also verify each interval at <=0.5m spacing; zero either endpoint if
         # there is a non-paved patch or a curve between map vertices.
@@ -125,10 +159,13 @@ def build(map_path, output, report_path):
             for k in range(1,count):
                 t=k/count;x,y,z=[a[h]+t*(b[h]-a[h]) for h in range(3)]
                 wp=project_lane(native,carla.Location(x,-y,z),keys)
-                room=straight_room(world,native,wp,side,road_lengths,painted) if wp else 0.
-                if painted and room:room=min(room,straight_room(world,native,wp.get_left_lane(),'left',road_lengths,True))
-                if not wp or (wp.road_id,wp.section_id,wp.lane_id) not in keys or room<min(margins[j:j+2]):
+                room=measure_room(world,native,wp,side,road_lengths,painted) if wp else 0.
+                if painted and room:room=min(room,measure_room(world,native,wp.get_left_lane(),'left',road_lengths,True))
+                if not wp or (wp.road_id,wp.section_id,wp.lane_id) not in keys:
                     margins[j]=margins[j+1]=0.;break
+                if room < min(margins[j:j+2]):
+                    margins[j]=min(margins[j],room) if include_curves else 0.
+                    margins[j+1]=min(margins[j+1],room) if include_curves else 0.
         # Taper into/out of the verified strip rather than a sharp bound step.
         for indices in (range(1,len(refs)),range(len(refs)-2,-1,-1)):
             step=-1 if isinstance(indices,range) and indices.step==1 else 1
@@ -139,26 +176,62 @@ def build(map_path, output, report_path):
             old=element.find(f"tag[@k='{key}']")
             if old is None:ET.SubElement(element,'tag',k=key,v=str(value))
             else:old.set('v',str(value))
-        set_tag(ways[way_id],'bus:margin_source',SOURCE)
+        set_tag(ways[way_id],'bus:margin_source',source)
         set_tag(ways[way_id],'bus:outward_sign',0 if painted else orientation)
         for i,value in zip(refs,margins):set_tag(nodes[i],'bus:margin:'+way_id,f'{value:.6f}')
         proof.append(dict(way_id=int(way_id),native=keys,side=side,
                           max_margin_m=max(margins),verified_nodes=sum(v>0 for v in margins),
                           outward_sign=0 if painted else orientation,boundary_kind='painted_divider' if painted else 'road_edge',
                           vertices=[dict(id=int(i),xyz=xyz[i],margin_m=round(v,6)) for i,v in zip(refs,margins)]))
+        if include_curves and not painted:
+            vertices=proof[-1]['vertices']
+            for attempt in range(len(vertices)+1):
+                edge=physical_edge_points(vertices,orientation)
+                invalid=set()
+                for x,y,z in edge:
+                    point=carla.Location(x,-y,z)
+                    hits=world.cast_ray(point+carla.Location(z=2),point-carla.Location(z=.2))
+                    if hits and str(hits[0].label) in ('Roads','RoadLines') and abs(hits[0].location.z-z)<=.05:
+                        continue
+                    distances=[]
+                    for a,b in zip(vertices,vertices[1:]):
+                        ax,ay,_=a['xyz'];bx,by,_=b['xyz'];dx,dy=bx-ax,by-ay
+                        t=max(0.,min(1.,((x-ax)*dx+(y-ay)*dy)/max(1e-12,dx*dx+dy*dy)))
+                        distances.append(math.hypot(x-ax-t*dx,y-ay-t*dy))
+                    nearest=min(range(len(distances)),key=distances.__getitem__)
+                    if distances[nearest]<1e-4:
+                        continue  # Retain the old protected limit where no new space is proved.
+                    invalid.update(range(max(0,nearest-1),min(len(vertices),nearest+3)))
+                if not invalid:break
+                skipped['withdrawn_unpaved_interpolation']+=len(invalid)
+                for i in invalid:vertices[i]['margin_m']=0.
+                for indices in (range(1,len(vertices)),range(len(vertices)-2,-1,-1)):
+                    step=-1 if indices.step==1 else 1
+                    for i in indices:
+                        vertices[i]['margin_m']=min(vertices[i]['margin_m'],vertices[i+step]['margin_m']+.04*math.dist(vertices[i]['xyz'],vertices[i+step]['xyz']))
+            else:raise ValueError('Could not verify physical edge: '+way_id)
+            for vertex in vertices:
+                vertex['margin_m']=round(vertex['margin_m'],6)
+                set_tag(nodes[str(vertex['id'])],'bus:margin:'+way_id,f"{vertex['margin_m']:.6f}")
+            proof[-1]['physical_edge_points']=physical_edge_points(vertices,orientation)
+            proof[-1]['max_margin_m']=max(v['margin_m'] for v in vertices)
+            proof[-1]['verified_nodes']=sum(v['margin_m']>0 for v in vertices)
+        print(f"Measured boundary {way_id}: {keys}, margin={proof[-1]['max_margin_m']:.3f} m",flush=True)
     ET.ElementTree(root).write(output,encoding='UTF-8',xml_declaration=True)
     report=dict(source_sha256=hashlib.sha256(text.encode()).hexdigest(),
                 map_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
                 xodr_sha256=hashlib.sha256(native.to_opendrive().encode()).hexdigest(),
                 geometry_modified=False,routing_permissions_modified=False,
-                mesh_labels=['Roads','RoadLines'],max_height_error_m=.05,max_margin_m=.65,
-                straight_context_m=8,painted_divider_body_margin_max_m=.5,
-                source=SOURCE,proof=proof,skipped=dict(skipped))
+                mesh_labels=['Roads','RoadLines'],max_height_error_m=.05,max_margin_m=1.2 if include_curves else .65,
+                straight_context_m=None if include_curves else 8,painted_divider_body_margin_max_m=.5,
+                physical_edge_vertex_interval_m=.25 if include_curves else None,
+                source=source,proof=proof,skipped=dict(skipped))
     report_path.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({'boundaries':len(proof),'report':str(report_path)}))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--map',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--include-curves',action='store_true',help='Measure pavement and independent physical edges through bends')
     a=p.parse_args()
     if a.map.resolve()==a.output.resolve():p.error('Use a separate candidate output')
-    build(a.map,a.output,a.report)
+    build(a.map,a.output,a.report,a.include_curves)

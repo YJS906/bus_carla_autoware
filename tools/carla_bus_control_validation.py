@@ -55,10 +55,12 @@ class BusValidation(Validation):
         self.start_wp=self.wmap.get_waypoint_xodr(self.args.road_id,self.args.lane_id,s0)
         self.goal_wp=self.wmap.get_waypoint_xodr(self.args.road_id,self.args.lane_id,s1)
         if self.start_wp is None or self.goal_wp is None:raise ValueError('Invalid native fixture endpoints')
+        if any(wp.lane_type != carla.LaneType.Driving for wp in (self.start_wp,self.goal_wp)):
+            raise ValueError('Fixture must stay on native driving lanes')
         t=self.start_wp.transform
         # Edge-lane fixtures start/finish inside the existing protected road
         # boundary. The measured target between them remains the native centre.
-        edge_offset = {-1: .65, -2: 0., -3: -.65}[self.args.lane_id]
+        edge_offset = {1: .65, 2: 0., 3: -.65}[abs(self.args.lane_id)]
         if self.args.fixture_offset_m is not None:edge_offset=self.args.fixture_offset_m
         t.location += t.rotation.get_right_vector()*edge_offset
         offset=t.rotation.get_forward_vector()*self.base_offset[0]
@@ -144,6 +146,8 @@ class BusValidation(Validation):
             yaw=self.ego.get_transform().rotation.yaw
             turn=math.degrees(math.atan2(math.sin(math.radians(yaw-start_yaw)),math.cos(math.radians(yaw-start_yaw))))
             row={'sim_s':now.timestamp.elapsed_seconds-sim_start,'frame':now.frame,'speed_mps':v,
+                 'trajectory_age_wall_s':time.monotonic()-self.received.get('trajectory',0),
+                 'actuation_age_wall_s':time.monotonic()-self.actuation_received,
                  'rear_xyz':xyz(rear),'goal_distance_m':goal_distance,'distance_m':distance,
                  'centreline_error_m':error,'yaw_change_deg':turn,'odometry_position_error_m':odom_error,
                  'signed_lateral_error_m':lateral_error,'native_s':native.s,
@@ -151,7 +155,51 @@ class BusValidation(Validation):
                  'matches':[],
                  'mode':self.last['mode'].mode,'throttle':control.throttle,'brake':control.brake,'steer':control.steer,
                  'ros_control':message_to_ordereddict(self.last['control']) if 'control' in self.last else None}
+            # CARLA reports wheel hub positions in world centimetres. Compare
+            # every wheel with the requested lane, not its nearest neighbour.
+            # This measures hub centres, not the tyre contact-patch outer edge.
+            row['wheel_centres'] = []
+            for index, wheel in enumerate(self.ego.get_physics_control().wheels):
+                location = carla.Location(wheel.position.x / 100.0,
+                                          wheel.position.y / 100.0,
+                                          wheel.position.z / 100.0)
+                nearest = self.wmap.get_waypoint(location)
+                centre = self.wmap.get_waypoint_xodr(self.args.road_id, self.args.lane_id, nearest.s) \
+                    if nearest.road_id == self.args.road_id and not nearest.is_junction else None
+                sample = {'index': index, 'world_xyz_m': xyz(location)}
+                if centre:
+                    delta = location - centre.transform.location
+                    right = centre.transform.get_right_vector()
+                    offset = delta.x * right.x + delta.y * right.y
+                    sample.update(right_offset_m=offset, lane_width_m=centre.lane_width,
+                                  outside_m=max(0.0, abs(offset) - centre.lane_width / 2.0))
+                row['wheel_centres'].append(sample)
             self.result['samples'].append(row)
+            row['planned_centre_offsets'] = []
+            if trajectory and trajectory.points:
+                points=trajectory.points
+                start=min(range(len(points)),key=lambda i:math.hypot(
+                    points[i].pose.position.x-rear.x,points[i].pose.position.y+rear.y))
+                ahead=0.;targets=iter([5.,10.,20.,30.]);target=next(targets,None)
+                for i in range(start+1,len(points)):
+                    a,b=points[i-1].pose.position,points[i].pose.position
+                    ahead+=math.hypot(b.x-a.x,b.y-a.y)
+                    if target is None:break
+                    if ahead < target:continue
+                    location=carla.Location(b.x,-b.y,b.z);wp=self.wmap.get_waypoint(location)
+                    if wp.road_id==self.args.road_id and not wp.is_junction:
+                        centre=self.wmap.get_waypoint_xodr(self.args.road_id,self.args.lane_id,wp.s)
+                        delta=location-centre.transform.location;right=centre.transform.get_right_vector()
+                        row['planned_centre_offsets'].append(dict(ahead_m=ahead,
+                            right_offset_m=delta.x*right.x+delta.y*right.y))
+                    target=next(targets,None)
+            if self.args.require_wheel_centres_in_lane and v > 0.5:
+                if len(row['wheel_centres']) != 4 or any(
+                    'outside_m' not in wheel for wheel in row['wheel_centres']
+                ):
+                    raise RuntimeError('Cannot match all four wheel centres to the requested lane')
+                if any(wheel.get('outside_m', 0.0) > 0.01 for wheel in row['wheel_centres']):
+                    raise RuntimeError('A wheel centre crossed the requested lane boundary')
             if row['sim_s']-last_print>=5:
                 self.event('bus_progress',speed_kmh=v*3.6,distance_m=distance,goal_distance_m=goal_distance,error_m=error)
                 last_print=row['sim_s']
@@ -180,16 +228,27 @@ class BusValidation(Validation):
         if self.collision_sensor:
             self.collision_sensor.stop();self.collision_sensor.destroy()
         self.result['collisions']=self.collisions
+        wheels = [wheel for row in self.result['samples'] if row['speed_mps'] > 0.5
+                  for wheel in row.get('wheel_centres', []) if 'outside_m' in wheel]
+        self.result['moving_wheel_centre_audit'] = {
+            'checked': len(wheels),
+            'outside_samples': sum(wheel['outside_m'] > 0.01 for wheel in wheels),
+            'max_outside_m': max((wheel['outside_m'] for wheel in wheels), default=None),
+            'centres_only_not_tyre_edges': True,
+            'outside_tolerance_m': 0.01,
+        }
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case',choices=['straight','curve','speed'],required=True)
-    parser.add_argument('--lane-id',type=int,choices=[-1,-2,-3],default=-2)
+    parser.add_argument('--lane-id',type=int,choices=[-3,-2,-1,1,2,3],default=-2)
     parser.add_argument('--road-id',type=int,default=37)
     parser.add_argument('--start-s',type=float)
     parser.add_argument('--goal-s',type=float)
     parser.add_argument('--fixture-offset-m',type=float)
+    parser.add_argument('--require-wheel-centres-in-lane', action='store_true',
+                        help='Stop and fail if a moving wheel hub leaves the requested lane by over 1 cm')
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--speed-kmh',type=float,default=20)
     parser.add_argument('--duration',type=float,default=360)

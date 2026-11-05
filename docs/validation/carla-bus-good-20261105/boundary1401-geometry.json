@@ -1,0 +1,49 @@
+{
+  "sim": 1094.700016312,
+  "progress": 1401.509609628536,
+  "bound_valid": true,
+  "actual_footprint_outside_planning_bound_m2": 0.22268546933547828,
+  "stages": {
+    "bpp": {
+      "age_s": 0.25000000399988875,
+      "nearest_pose_outside_m2": 0.0,
+      "first_outside": {
+        "ahead_m": 2.9599836073598382,
+        "outside_m2": 1.0081741518092293,
+        "speed": 8.333333015441895
+      },
+      "max_outside_m2": 2.1094237146126456
+    },
+    "smoother": {
+      "age_s": 0.25000000399988875,
+      "nearest_pose_outside_m2": 0.0,
+      "first_outside": {
+        "ahead_m": 1.8100664787826837,
+        "outside_m2": 0.005571384951055625,
+        "speed": 8.333333015441895
+      },
+      "max_outside_m2": 1.1231585000956215
+    },
+    "mpt": {
+      "age_s": 1.3000000199998887,
+      "nearest_pose_outside_m2": 0.22276854159805473,
+      "first_outside": {
+        "ahead_m": 0.8182406204922721,
+        "outside_m2": 0.08902858718502167,
+        "speed": 8.333333015441895
+      },
+      "max_outside_m2": 0.08902858718502167
+    },
+    "final": {
+      "age_s": 0.25000000399988875,
+      "nearest_pose_outside_m2": 0.23935829554127264,
+      "first_outside": {
+        "ahead_m": 0.00011230407880891136,
+        "outside_m2": 0.23935829554127264,
+        "speed": 0.0
+      },
+      "max_outside_m2": 0.250446314124055
+    }
+  },
+  "note": "Uses configured AW footprint and BPP polygon. This does not by itself prove native paved-road or curb departure. MPT debug is diagnostic, not necessarily accepted output."
+}

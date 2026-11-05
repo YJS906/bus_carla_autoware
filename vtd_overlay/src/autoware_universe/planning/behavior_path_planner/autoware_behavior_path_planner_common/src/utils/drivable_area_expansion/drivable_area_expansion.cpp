@@ -37,6 +37,12 @@
 #include <boost/geometry/geometries/register/point.hpp>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -487,36 +493,118 @@ void preserve_lane_envelope(
   const std::vector<Pose> & path_poses)
 {
   if (original.size() < 2 || expanded.size() < 2 || path_poses.size() < 2) return;
+  const auto record_failure = [&](const char * reason) {
+    const char * directory = std::getenv("CARLA_DRIVABLE_DEBUG_DIR");
+    if (!directory || !*directory) return;
+    static std::atomic<size_t> captured{0};
+    const size_t index = captured.fetch_add(1);
+    if (index >= 500) return;
+    // Opt-in simulation evidence only; never alter the conservative fallback.
+    // Exact double coordinates allow the geometry operation to be replayed.
+    try {
+      std::filesystem::create_directories(directory);
+      const auto time = std::chrono::system_clock::now().time_since_epoch();
+      const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(time).count();
+      std::ofstream out(std::filesystem::path(directory) /
+        (std::to_string(ns) + "-" + std::to_string(index) + "-" + reason + ".csv"));
+      out << std::setprecision(17) << "# " << reason << '\n';
+      for (const auto & p : original) out << "O," << p.x << ',' << p.y << ',' << p.z << '\n';
+      for (const auto & p : expanded) out << "E," << p.x << ',' << p.y << ',' << p.z << '\n';
+      for (const auto & pose : path_poses) {
+        const auto & p = pose.position;
+        out << "P," << p.x << ',' << p.y << ',' << p.z << '\n';
+      }
+    } catch (const std::exception & e) {
+      std::cerr << "[drivable_area_expansion] evidence write failed: " << e.what() << '\n';
+    }
+  };
   // Outward vertex offsets alone do not imply an outward polyline: a chord
   // across a concave corner (or removed loop) can cut through the original lane.
   // Union each half corridor with its original area, preserving the centre path.
-  const auto polygon = [&](const std::vector<Point> & bound) {
+  const auto polygon_with_spine = [&](const std::vector<Point> & bound, const std::vector<Pose> & spine) {
     Polygon2d result;
     for (const auto & p : bound) result.outer().push_back(convert_point(p));
-    for (auto it = path_poses.rbegin(); it != path_poses.rend(); ++it) {
+    for (auto it = spine.rbegin(); it != spine.rend(); ++it) {
       result.outer().push_back(convert_point(it->position));
     }
     boost::geometry::correct(result);
     return result;
   };
+  // Bounds include the vehicle overhang beyond the path endpoints. Closing
+  // their half-polygons at the shorter path creates diagonal artificial caps.
+  // A union of those caps can append the old boundary backwards across the
+  // verified shoulder near the goal. First prove containment with both caps
+  // at the same longitudinal extent; this does not move any published bound.
+  auto extended_spine = path_poses;
+  for (const bool front : {true, false}) {
+    const auto index = front ? 0UL : path_poses.size() - 1;
+    const auto neighbour = front ? 1UL : path_poses.size() - 2;
+    const auto & end = path_poses[index].position;
+    const auto & near = path_poses[neighbour].position;
+    const double dx = end.x - near.x, dy = end.y - near.y;
+    const double length = std::hypot(dx, dy);
+    if (length < 1e-6) continue;
+    double distance = 0.0;
+    for (const auto & p : {front ? original.front() : original.back(),
+                           front ? expanded.front() : expanded.back()}) {
+      distance = std::max(distance, ((p.x - end.x) * dx + (p.y - end.y) * dy) / length);
+    }
+    auto pose = path_poses[index];
+    pose.position.x += distance * dx / length;
+    pose.position.y += distance * dy / length;
+    if (distance > 0.0) {
+      if (front) extended_spine.insert(extended_spine.begin(), pose);
+      else extended_spine.push_back(pose);
+    }
+  }
+  const auto open_before = polygon_with_spine(original, extended_spine);
+  const auto open_after = polygon_with_spine(expanded, extended_spine);
+  if (boost::geometry::is_valid(open_before) && boost::geometry::is_valid(open_after) &&
+      boost::geometry::covered_by(open_before, open_after)) return;
+  const auto polygon = [&](const std::vector<Point> & bound) {
+    return polygon_with_spine(bound, extended_spine);
+  };
   const auto before = polygon(original);
   const auto after = polygon(expanded);
   if (!boost::geometry::is_valid(before)) return;
   if (!boost::geometry::is_valid(after)) {
+    record_failure("invalid_expanded_half");
     expanded = original;
     return;
   }
   if (boost::geometry::covered_by(before, after)) return;
   std::vector<Polygon2d> merged;
   boost::geometry::union_(before, after, merged);
+  const auto area_roundoff = [](const Polygon2d & polygon) {
+    // Boost's Cartesian area sums (x1+x2)*(y1-y2), then divides by two.
+    // Bound the floating-point summation error by gamma_(n+3)*sum(abs(term)).
+    // This is an arithmetic consistency test, not a geometric clearance or
+    // polygon-validity tolerance. Those checks remain unchanged below.
+    const auto & ring = polygon.outer();
+    long double absolute_terms = 0.0L;
+    for (size_t i = 1; i < ring.size(); ++i) {
+      const long double x = static_cast<long double>(ring[i - 1].x()) + ring[i].x();
+      const long double y = static_cast<long double>(ring[i - 1].y()) - ring[i].y();
+      absolute_terms += std::abs(x * y);
+    }
+    const long double ne = (ring.size() + 3) * std::numeric_limits<double>::epsilon();
+    return static_cast<double>((ne / (1.0L - ne)) * absolute_terms / 2.0L);
+  };
+  const auto minimum_union_area = std::max(
+    boost::geometry::area(before) - area_roundoff(before),
+    boost::geometry::area(after) - area_roundoff(after));
   const auto valid_union = [&]() {
     return merged.size() == 1 && merged.front().inners().empty() &&
-           boost::geometry::is_valid(merged.front());
+           boost::geometry::is_valid(merged.front()) &&
+           boost::geometry::area(merged.front()) + area_roundoff(merged.front()) >= minimum_union_area;
   };
   if (!valid_union()) {
     // Both inputs share the centre path and its goal endpoint. Double-precision
-    // overlay can create a tiny crossing at that shared endpoint, even when
-    // both input polygons are valid. Retry the same union with wider arithmetic;
+    // overlay can create a tiny crossing or return a valid polygon that drops
+    // part of an input corridor. A union cannot be smaller than either input;
+    // require that necessary consistency check with its arithmetic error bound.
+    // Direct covered_by tests can themselves fail at shared collinear caps.
+    // Retry the same union with wider arithmetic;
     // keep the original validity checks after conversion to published doubles.
     using PrecisePolygon = boost::geometry::model::polygon<InitializedLongDoublePoint>;
     const auto precise = [](const Polygon2d & input) {
@@ -550,6 +638,7 @@ void preserve_lane_envelope(
     }
   }
   if (!valid_union()) {
+    record_failure("invalid_half_union");
     expanded = original;
     return;
   }
@@ -563,14 +652,15 @@ void preserve_lane_envelope(
     }
     return best;
   };
-  const auto start = closest(path_poses.front().position);
-  const auto finish = closest(path_poses.back().position);
+  const auto start = closest(extended_spine.front().position);
+  const auto finish = closest(extended_spine.back().position);
   if (start == finish) {
+    record_failure("same_cap_endpoint");
     expanded = original;
     return;
   }
   LineString2d path;
-  for (const auto & pose : path_poses) path.push_back(convert_point(pose.position));
+  for (const auto & pose : extended_spine) path.push_back(convert_point(pose.position));
   std::vector<Point> candidates[2];
   double scores[2] = {0.0, 0.0};
   for (size_t direction = 0; direction < 2; ++direction) {
@@ -698,6 +788,11 @@ void expand_drivable_area(
   stop_watch.tic("overall");
   stop_watch.tic("preprocessing");
   const auto & params = planner_data->drivable_area_expansion_parameters;
+  const char * trace_directory = std::getenv("CARLA_DRIVABLE_DEBUG_DIR");
+  const auto & trace_ego = planner_data->self_odometry->pose.pose.position;
+  const bool trace_stages = trace_directory && *trace_directory &&
+    trace_ego.x > -110.0 && trace_ego.x < -90.0 && trace_ego.y > -6.0 && trace_ego.y < 0.0;
+  std::vector<Point> trace_margin, trace_expanded, trace_preserved;
   std::vector<Pose> full_path_poses;
   full_path_poses.reserve(path.points.size());
   for (const auto & point : path.points) full_path_poses.push_back(point.point.pose);
@@ -737,6 +832,7 @@ void expand_drivable_area(
     path.left_bound, *route_handler.getLaneletMapPtr(), uncrossable_polygons, path_poses);
   apply_verified_straight_margins(
     path.right_bound, *route_handler.getLaneletMapPtr(), uncrossable_polygons, path_poses);
+  if (trace_stages) trace_margin = path.left_bound;
   auto expansion =
     calculate_expansion(path_poses, path.left_bound, path.right_bound, curvatures, params);
   const auto curvature_expansion_ms = stop_watch.toc("curvatures_expansion");
@@ -782,8 +878,10 @@ void expand_drivable_area(
   stop_watch.tic("expand");
   expand_bound(path.left_bound, full_path_poses, expansion.left_distances);
   expand_bound(path.right_bound, full_path_poses, expansion.right_distances);
+  if (trace_stages) trace_expanded = path.left_bound;
   preserve_lane_envelope(path.left_bound, left_before_verified_margin, full_path_poses);
   preserve_lane_envelope(path.right_bound, right_before_verified_margin, full_path_poses);
+  if (trace_stages) trace_preserved = path.left_bound;
   if (!uncrossable_polygons.empty()) {
     // Compute the road-only ceiling independently; it is never published by
     // itself. Object predictions are subtracted from every proposed addition.
@@ -864,6 +962,35 @@ void expand_drivable_area(
     }
   }
   const auto expand_ms = stop_watch.toc("expand");
+
+  if (trace_stages) {
+    static std::atomic<size_t> stage_captures{0};
+    if (stage_captures.fetch_add(1) < 500) {
+      try {
+        std::filesystem::create_directories(trace_directory);
+        const auto stamp = planner_data->self_odometry->header.stamp;
+        std::ofstream out(std::filesystem::path(trace_directory) /
+          ("stages-" + std::to_string(stamp.sec) + "-" + std::to_string(stamp.nanosec) + ".csv"));
+        out << std::setprecision(17);
+        const auto write_points = [&](const char kind, const auto & points) {
+          for (const auto & p : points) out << kind << ',' << p.x << ',' << p.y << ',' << p.z << '\n';
+        };
+        write_points('O', left_before_verified_margin);
+        write_points('M', trace_margin);
+        write_points('X', trace_expanded);
+        write_points('L', trace_preserved);
+        write_points('F', path.left_bound);
+        for (const auto & p : full_path_poses) {
+          out << "P," << p.position.x << ',' << p.position.y << ',' << p.position.z << '\n';
+        }
+        for (const auto & p : path_poses) {
+          out << "R," << p.position.x << ',' << p.position.y << ',' << p.position.z << '\n';
+        }
+      } catch (const std::exception & e) {
+        std::cerr << "[drivable_area_expansion] stage evidence write failed: " << e.what() << '\n';
+      }
+    }
+  }
 
   const auto total_ms = stop_watch.toc("overall");
   if (params.print_runtime)

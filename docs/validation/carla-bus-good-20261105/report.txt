@@ -1,0 +1,93 @@
+2026-11-05 good 버전 실제 연속 한 바퀴 재시험
+
+판정
+  연속 한 바퀴 주행과 종료점 정지는 완료했다. 엄격한 안전·성능 기준은 미통과다.
+  good은 사용자가 지정한 복원 버전명이며 미해결 결함을 숨기는 성공 표기가 아니다.
+  service.json success=true는 운행 서비스의 종료 조건을 뜻한다. 반복 긴급 상태와
+  경계 문제까지 모두 통과했다는 뜻이 아니며 assessment.json에서 별도로 실패 판정했다.
+
+실행
+  코드 수정 없이 기존 v17 이미지를 사용했다. 시작 전191개 manifest 항목 일치를 확인했다.
+  ./scripts/carla/run_bus_service log/bus-full-lap-recheck-20261105-131933 \
+    --demand-service --laps 1 --with-traffic --traffic-count 50 \
+    --passenger-stops '' --speed-kmh 20 --auto-start
+  Traffic Manager seed20261103. Town05Bus/Fuso Rosa, GT 객체 및 native 신호 입력.
+  보행자·대기 승객 없음. 최고20km/h, 정류장 접근/통과10km/h,
+  기존 교차로4km/h 접근/10km/h 통과 정책. 순환로 road37 lane-1 유지.
+  실제 코드·지도·라이브러리 해시는 source-manifest.json/runtime-hashes.txt에 기록했다.
+  시험 도중 소스/설정 수정, 버스 순간 이동, 수동 운전, 방해 차량 삭제 없음.
+
+실제 결과
+  실제 이동2,005.417286m. S01 → S02~S10 순서대로 통과 → S01 복귀 → TEST_END 정지.
+  S01 복귀 sim1666.600, 종료 정지 sim1678.550, 종료 목표 오차0.082926m.
+  약27분의 연속 운행이다. 초기화한 구간을 합산한 결과가 아니다.
+  주변 차량50대, 소실0, 버스 충돌0, NPC 충돌0, 신호 정지선 통과14회 모두Green.
+  사람/센서 인지/무작위 하차벨 및 모든 물리적 포장면 준수는 검증되지 않았다.
+
+하차벨
+  GUI 버튼 요청1건: S04, sim194.500, 남은거리62.235m에서 접수.
+  S04 실제 정차: sim244.700, 5.05초 대기, 종방향 오차-0.244m/횡방향-0.202m.
+  자동 재출발 검증 sim252.550, 요청 완료 후 pending 없음.
+  S02/S03/S05/S06/S07/S08/S09/S10/S01은 무요청 통과.
+  무작위 하차벨 전체 시험으로 확대 해석하지 않는다.
+
+문제와 근거
+  긴급 상태 진입9회: controller control_state 5회, trajectory 주기 진단4회.
+  자동 해제돼 연속 주행은 이어졌지만 반복 긴급 상태 없음 기준은 충족하지 못했다.
+  제어 진단은 sim413.0/495.9/928.15/1086.0/1108.6부터 관찰됐다.
+  첫 두 사건에서는 목표 속도가현재 위치 근방에서0으로 바뀌고 정지 목표를 지난
+  거리(약-1.5m 이후)를 보고하며 emergency가 됐다. 근본 원인의 전체 재현은 미완료다.
+  회전부 약337m/529m/1401m/1668m 등에서 경계 정지와 재출발이 반복됐다.
+  1401m snapshot은 BPP 경계와 설정 차체 기준으로 현재 자세의 초과 면적0.223m²,
+  최종 정지 trajectory 근방0.239m²를 보였다. MPT debug 입력은1.3초 전 자료라
+  현재 실행 경로로 단정하지 않았다. 경계 stop 및 cold retry 로그도 보존했다.
+  전체 native 차체 관찰: 최신 경계와 비교 가능한 이동20,329프레임 중147프레임 초과,
+  최대9.102m². 해당 최대 사례의 초과 모서리는 native Driving 차로 위였지만,
+  전체 모서리 검사 중36개는 대응 차로 폭 밖이었다. 이는 포장면/연석 전체 검증이 아니며
+  도로 이탈 없음 또는 경계 문제 해결을 주장하지 않는다.
+
+녹색 신호와 교차 차량
+  501m의 sim652.300에서 버스 신호36473은Green이었고 intersection 충돌 대기였다.
+  UUID5를 bridge session namespace와 대조해 객체를 native actor2844/2768에 연결했다.
+  당시 객체 속도는 약28.8/15.4km/h, TTC는6.7~7.9/4.1~6.2초였다.
+  두 차는 정지 차량이 아니므로 '적색 신호에 정지한 차를 잘못 경계했다'는 근거가 아니다.
+  상대 차로 신호·정지선·이동 여부를 고려하는 개선 제안은 별도 분석 대상이다.
+  단순히 버스가Green이라는 이유로 충돌 판단을 끄지 않았다.
+
+중앙 추종
+  순환로 이동4,480프레임은 모두 road37 lane-1.
+  동일 native 차로에 대응된 계획 중심 편차 절댓값 중앙0.0081m/p95 0.5636m/최대0.5753m.
+  실제 중심 편차 중앙0.0208m/p95 0.5471m/최대0.5857m.
+  순환로 초기 구간의 약30cm 최대치는 이후 출구 구간까지 포함한 최종 최대치가 아니다.
+  순간 차로 폭 초과 허용과 계획의 지속적인 편향 여부는 별개의 문제로 계속 검증해야 한다.
+
+성능
+  진단의 실제 측정 주기 최저4.09Hz, 중앙10Hz: 기존5Hz 기준을 미달한 순간이 있었다.
+  별도10메시지 수신창 최저4.118Hz, 중앙9.933Hz.
+  주행 중 개별 수신 trajectory source age p95 0.300s/p99 0.350s/최대0.800s.
+  10초 집계창 기준 최대 수신간격0.649s. onPath 처리 p95 58.436ms/p99 83.751ms/
+  최대633.927ms. 평균 주기가 좋아도 지연 문제가 해결된 것은 아니다.
+  제어 발행 약20Hz, 최대 관측 메시지 간격0.106s. 물리 액추에이터까지 전체 지연은 미검증.
+  native 프레임/벽시계 중앙19.973Hz, 화면 FPS는 약20 표본 확인.
+  CPU 중앙44%/최대60.4%, 메모리 최대14.322GiB.
+  GPU 중앙43%/최대51%, GPU 메모리 최대5635MiB.
+
+누적 수정과 검증
+  전체 차체 제약/경계 예측/추종 여유, QP warm start와 구조별 재사용,
+  짧은 정지 경로의 기하학적 연결, BPP union 정밀도, 교통 대기 관찰 로직 수정 포함.
+  이전 작업의 optimizer gtest6묶음, BPP47개, watchdog19개 통과 기록은
+  ../carla-bus-full-lap-20261105/report.txt 및 로컬 log에 보존했다.
+  해당 보고는 오전의14회 실패 기록이다. 이번 오후 재시험과 혼동하지 않는다.
+  이번 재시험 중에는 주행 코드·설정을 변경하지 않았다.
+
+종료
+  버스 속도약1.3e-6m/s, brake1, hand_brake=true. NPC0, 보행자0.
+  소유 시험 Traffic Manager/관찰자/recorder 종료, 경로·임시 속도·정류장 설정 복원.
+  현재 후보는 사용자 지정good 이미지로 보존하며 기존 기본 bus 태그는 바꾸지 않는다.
+
+원시 결과
+  /home/a/carla_pp/log/bus-full-lap-recheck-20261105-131933/
+  service.json, driver.log, stops/, evidence-bag/, pipeline.jsonl, rate-windows.jsonl,
+  collision-observer.jsonl, footprint-audit.jsonl, host-performance.jsonl,
+  controller-emergency-evidence.json, boundary1401-geometry.json, assessment.json 등.
+  GitHub에는 compact 결과와 해시를 보관한다. 복원은 ../../good-20261105.txt 참조.

@@ -1,0 +1,69 @@
+good-20261105 — 사용자가 지정한 Town05 버스 복원 버전
+
+저장소: https://github.com/YJS906/bus_carla_autoware
+불변 복원 태그: good-20261105
+동일 커밋의 별칭 태그: good
+반영 브랜치: main, mission/town05-bus
+
+사용자가 나중에 “good 버전”을 요청하면 이 태그와 아래 이미지 조합을 사용한다.
+현재 작업을 덮어쓰는 reset 대신 별도 worktree로 복원한다.
+임의의 최신 이미지나 일반 fusorosa 설정으로 대체하지 않는다.
+
+실제로 주행한 이미지
+  selfcar-2026-carla:good-20261105
+  sha256:7275985cbd3598a177d36b3d16cabac4c8120e21f07e6ff6167e6377fcc726f6
+원래 이름
+  selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17
+
+실행 전 소스 복원
+  cd /home/a/carla_pp
+  git fetch bus --tags
+  git worktree add ../carla_pp-good-20261105 good-20261105
+  cd ../carla_pp-good-20261105
+  docker image inspect selfcar-2026-carla:good-20261105 --format '{{.Id}}'
+
+Docker 이미지가 삭제된 경우 이 PC의 별도 백업에서 복구
+  docker load -i /home/a/carla_pp_backups/good-20261105/docker-image.tar.gz
+
+지도
+  경로: /home/a/autoware_data/maps/Town05Bus
+  lanelet2_map.osm SHA256:
+  a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
+  확인: sha256sum /home/a/autoware_data/maps/Town05Bus/lanelet2_map.osm
+  별도 백업: /home/a/carla_pp_backups/good-20261105/Town05Bus-map.tar.gz
+  지도 복구가 필요하면 현재 지도를 별도 보존한 뒤, Autoware가 정지된 상태에서 복구한다.
+
+이번 시험 설정
+  config/carla/releases/good-20261105/manifest.json
+  config/carla/releases/good-20261105/path_optimizer.param.yaml
+  실제 optimizer 설정 SHA256:
+  eb95166cab10cc158aff388d8d63b1ad55ef88abdd7be4cf83db022d1d2c3675
+
+주의할 소스/설정 차이
+  기존 미커밋 변경을 보존하기 위해 일반 fusorosa profile의 중심 가중치700/700은
+  그대로 저장했다. 이번 주행 이미지는 별도 고정 설정의700/350 및 전체 차체 제약,
+  warm start, tracking clearance 등을 사용한다. 정확한 복원은 위 good 이미지를 쓴다.
+  소스부터 재빌드할 때에는 별도 worktree에서 고정 설정을 일반 profile로 복사한 뒤
+  docker/carla/Dockerfile.bus를 사용한다. 기반 이미지와 외부 Autoware 의존성도 필요하며,
+  재빌드 결과는 원본 이미지와 바이너리 동일성이 보장되지 않아 새 주행 검증이 필요하다.
+
+재실행 (CARLA 실행 상태를 먼저 확인하고, 다른 사용자의 작업이 없을 때)
+  ./scripts/carla/carla_autoware stop
+  CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:good-20261105 ./scripts/carla/carla_autoware start-bus
+  ./scripts/carla/run_bus_service log/bus-good-recheck \
+    --demand-service --laps 1 --with-traffic --traffic-count 50 \
+    --passenger-stops '' --speed-kmh 20 --auto-start
+
+  기존 결과 폴더를 덮어쓰지 않도록 실행할 때마다 출력 경로를 새 이름으로 바꾼다.
+  AUTO는 위 시험 명령이 조작한다. 하차벨은 GUI에서 누를 수 있다.
+  이번 재현은 무작위 벨 옵션 없이 수행했다. Traffic Manager seed는20261103이다.
+  고정 시드여도 비동기 ROS/CARLA 시작 시각과 NPC 반응까지 같아지지는 않는다.
+
+GitHub와 로컬 백업 범위
+  GitHub: 소스·설정·테스트·누적 검증 기록·이번 compact 결과·복원 안내.
+  로컬 별도 백업: Docker 이미지 약9.5GB(압축 전), Town05Bus 지도, 저장소 bundle.
+  이미지/지도 바이너리와 수GB 원시 로그는 GitHub 저장소에 넣지 않는다.
+  다른 PC에서 정확히 복원하려면 로컬 백업 디렉터리를 함께 옮기고 CARLA0.9.16을 준비한다.
+  현재 주행 이미지 태그를 기본 bus 이미지로 승격하지 않는다.
+
+검증과 남은 문제는 docs/validation/carla-bus-good-20261105/report.txt를 참조한다.

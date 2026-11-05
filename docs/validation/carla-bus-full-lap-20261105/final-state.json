@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-11-05T07:00:25.450828+09:00",
+  "completed": false,
+  "completed_laps": 0,
+  "base_image_restored": "selfcar-2026-carla:bus-path-centre-20261104-v4",
+  "candidate_promoted": false,
+  "last_candidate": "selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17",
+  "last_actual_distance_m": 162.7016509046207,
+  "best_actual_distance_m": 497.65287240308066,
+  "frame": 2091014,
+  "map": "Carla/Maps/Town05_Opt",
+  "ego": {
+    "id": 2747,
+    "speed_mps": 0.0,
+    "throttle": 0.0,
+    "brake": 1.0,
+    "hand_brake": true
+  },
+  "npc_count": 0,
+  "walker_count": 0,
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "operating_container": "sha256:0ccd998c5adbf3b60f31ce91155b5a361735939a4ee266dc09d5ece742cc6fd3",
+  "trial_workers_remaining": [],
+  "owned_build_container_state": "exited",
+  "runtime_image_name": "selfcar-2026-carla:bus-path-centre-20261104-v4",
+  "restored_runtime_hashes": "restored-runtime-hashes.txt",
+  "source_runtime_relationship": "Stable base runtime restored. Unpromoted candidate source and exact per-trial manifests retained separately."
+}

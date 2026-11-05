@@ -21,8 +21,10 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 TEST(DrivableFootprintTest, ConcaveBoundaryAndOutsideContainment)
@@ -97,5 +99,448 @@ TEST(PlanningModuleInterfaceTest, NodeTestWithExceptionTrajectory)
   ASSERT_NO_THROW_WITH_ERROR_MSG(
     test_manager->testWithAbnormalPath(test_target_node, input_trajectory_topic));
 
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, CachedGeometryUsesCurrentVelocityAndBounds)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  options.parameter_overrides({{"mpt.use_acados", false}, {"replan.max_delta_time_sec", 1000.0},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  auto io = std::make_shared<rclcpp::Node>("cached_geometry_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  autoware_planning_msgs::msg::Trajectory::ConstSharedPtr output;
+  builtin_interfaces::msg::Time expected_stamp;
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1, [&](autoware_planning_msgs::msg::Trajectory::ConstSharedPtr message) {
+      if (message->header.stamp == expected_stamp) output = message;
+    });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -40; x <= 140; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = 2.0;
+    path.points.push_back(point);
+    auto bound = point.pose.position;
+    bound.y = 10.0;
+    path.left_bound.push_back(bound);
+    bound.y = -10.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto publish = [&]() {
+    output.reset();
+    path.header.stamp = io->now();
+    expected_stamp = path.header.stamp;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!output && std::chrono::steady_clock::now() < deadline) {
+      odom.header.stamp = io->now();
+      odom_pub->publish(odom);
+      executor.spin_some();
+      path_pub->publish(path);
+      executor.spin_some();
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    EXPECT_TRUE(output);
+  };
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+  for (auto & point : path.points) point.longitudinal_velocity_mps = 0.0;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+  for (auto & point : path.points) point.longitudinal_velocity_mps = 1.0;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 1.0);
+  for (auto & point : path.left_bound) point.y = 0.1;
+  for (auto & point : path.right_bound) point.y = -0.1;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+    }
+  }
+  // Reproduce the timeout fallback after a changed reference cannot be solved.
+  // The previous valid path must remain the controller reference, with a stop;
+  // jumping laterally to the unoptimized input is not a recovery.
+  for (auto & point : path.left_bound) point.y = 10.0;
+  for (auto & point : path.right_bound) point.y = -10.0;
+  target->set_parameters({rclcpp::Parameter("replan.max_delta_time_sec", 0.3),
+    rclcpp::Parameter("mpt.collision_free_constraints.option.hard_footprint_constraint", true),
+    rclcpp::Parameter("option.enable_drivable_area_recovery", false)});
+  // Parameter changes deliberately clear optimization history; establish a
+  // fresh valid path before making the current physical corridor infeasible.
+  std::this_thread::sleep_for(std::chrono::milliseconds(350));
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 1.0);
+  for (auto & point : path.points) point.pose.position.y = 0.7;
+  for (auto & point : path.left_bound) point.y = 0.4;
+  for (auto & point : path.right_bound) point.y = -0.4;
+  std::this_thread::sleep_for(std::chrono::milliseconds(350));
+  publish();
+  std::this_thread::sleep_for(std::chrono::milliseconds(3200));
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 30.0) {
+      EXPECT_NEAR(point.pose.position.y, 0.0, 0.01);
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+    }
+  }
+  // A newly clear corridor still needs a fresh successful solve; a cache hit
+  // must not clear the failure and republish an old positive velocity.
+  for (auto & point : path.left_bound) point.y = 10.0;
+  for (auto & point : path.right_bound) point.y = -10.0;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 30.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+    }
+  }
+  executor.remove_node(target);
+  executor.remove_node(io);
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, ReleasedStopRequiresValidatedExtensionDuringCacheInterval)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  options.parameter_overrides({{"mpt.use_acados", false}, {"replan.max_delta_time_sec", 1000.0},
+    {"mpt.option.optimize_up_to_input_stop", true},
+    {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
+    {"option.enable_drivable_area_recovery", false},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  auto io = std::make_shared<rclcpp::Node>("input_stop_release_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  autoware_planning_msgs::msg::Trajectory::ConstSharedPtr output;
+  builtin_interfaces::msg::Time expected_stamp;
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1, [&](autoware_planning_msgs::msg::Trajectory::ConstSharedPtr message) {
+      if (message->header.stamp == expected_stamp) output = message;
+    });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -40; x <= 140; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = x < 30 ? 2.0 : 0.0;
+    path.points.push_back(point);
+    auto bound = point.pose.position;
+    bound.y = x < 45 ? 10.0 : 0.4;
+    path.left_bound.push_back(bound);
+    bound.y *= -1.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto publish = [&]() {
+    output.reset();
+    path.header.stamp = io->now();
+    expected_stamp = path.header.stamp;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!output && std::chrono::steady_clock::now() < deadline) {
+      odom.header.stamp = io->now();
+      odom_pub->publish(odom);
+      executor.spin_some();
+      path_pub->publish(path);
+      executor.spin_some();
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    EXPECT_TRUE(output);
+  };
+  const auto expect_stop_at_thirty = [&]() {
+    EXPECT_NEAR(output->points.back().pose.position.x, 30.0, 0.05);
+    bool stopped = false;
+    for (const auto & point : output->points) {
+      if (point.pose.position.x < 0.0) continue;
+      if (!stopped && point.longitudinal_velocity_mps == 0.0) {
+        EXPECT_NEAR(point.pose.position.x, 30.0, 0.05);
+        stopped = true;
+      }
+      if (stopped) {
+        EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+      }
+    }
+    EXPECT_TRUE(stopped);
+  };
+  publish();
+  ASSERT_TRUE(output);
+  expect_stop_at_thirty();
+  // The signal releases within the normal cache interval, while the future
+  // corridor is still too narrow. It must not reopen the unoptimized extension.
+  for (auto & point : path.points) point.longitudinal_velocity_mps = 2.0;
+  publish();
+  ASSERT_TRUE(output);
+  expect_stop_at_thirty();
+  // A current successful solve must be requested immediately when the corridor
+  // clears, even though the usual 1000-second replan interval has not elapsed.
+  for (auto & point : path.left_bound) point.y = 10.0;
+  for (auto & point : path.right_bound) point.y = -10.0;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 60.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+    }
+  }
+  executor.remove_node(target);
+  executor.remove_node(io);
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, ChangedBoundaryRequiresValidatedPathDuringCacheInterval)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  options.parameter_overrides({{"mpt.use_acados", false}, {"replan.max_delta_time_sec", 1000.0},
+    {"mpt.option.refine_until_footprint_valid", true},
+    {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
+    {"option.enable_drivable_area_recovery", false},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  auto io = std::make_shared<rclcpp::Node>("changed_boundary_cache_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  autoware_planning_msgs::msg::Trajectory::ConstSharedPtr output;
+  builtin_interfaces::msg::Time expected_stamp;
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1, [&](autoware_planning_msgs::msg::Trajectory::ConstSharedPtr message) {
+      if (message->header.stamp == expected_stamp) output = message;
+    });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -40; x <= 140; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = 2.0;
+    path.points.push_back(point);
+    auto bound = point.pose.position;
+    bound.y = 10.0;
+    path.left_bound.push_back(bound);
+    bound.y *= -1.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto publish = [&]() {
+    output.reset();
+    path.header.stamp = io->now();
+    expected_stamp = path.header.stamp;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!output && std::chrono::steady_clock::now() < deadline) {
+      odom.header.stamp = io->now();
+      odom_pub->publish(odom);
+      executor.spin_some();
+      path_pub->publish(path);
+      executor.spin_some();
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    EXPECT_TRUE(output);
+  };
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    EXPECT_NEAR(point.pose.position.y, 0.0, 0.01);
+    EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+  }
+  // The lane reference and ego do not change, but a current boundary now
+  // excludes the old path farther ahead. A feasible path exists on the right.
+  // The normal 1000-second cache interval must not turn this into a stale-path
+  // stop when a fresh full-body solve can safely preserve forward motion.
+  for (auto & point : path.left_bound) {
+    if (point.x >= 35.0) point.y = 0.3;
+  }
+  publish();
+  ASSERT_TRUE(output);
+  bool shifted = false;
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 60.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+    }
+    if (point.pose.position.x >= 40.0 && point.pose.position.x <= 50.0 &&
+        point.pose.position.y < -0.5) shifted = true;
+  }
+  EXPECT_TRUE(shifted);
+  // An actually impassable current corridor must still stop the vehicle.
+  for (auto & point : path.left_bound) point.y = 0.1;
+  for (auto & point : path.right_bound) point.y = -0.1;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+    }
+  }
+  executor.remove_node(target);
+  executor.remove_node(io);
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, FutureBlockedCorridorKeepsFreshStoppingPath)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  options.parameter_overrides({{"mpt.use_acados", false}, {"mpt.option.optimize_up_to_input_stop", true}, {"replan.max_delta_time_sec", 0.3},
+    {"mpt.option.refine_until_footprint_valid", true},
+    {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
+    {"option.enable_drivable_area_recovery", false},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  auto io = std::make_shared<rclcpp::Node>("future_blocked_corridor_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  autoware_planning_msgs::msg::Trajectory::ConstSharedPtr output;
+  builtin_interfaces::msg::Time expected_stamp;
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1, [&](autoware_planning_msgs::msg::Trajectory::ConstSharedPtr message) {
+      if (message->header.stamp == expected_stamp) output = message;
+    });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -40; x <= 140; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = 2.0;
+    path.points.push_back(point);
+    auto bound = point.pose.position;
+    bound.y = 10.0;
+    path.left_bound.push_back(bound);
+    bound.y *= -1.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto publish = [&]() {
+    output.reset();
+    path.header.stamp = io->now();
+    expected_stamp = path.header.stamp;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!output && std::chrono::steady_clock::now() < deadline) {
+      odom.header.stamp = io->now();
+      odom_pub->publish(odom);
+      executor.spin_some();
+      path_pub->publish(path);
+      executor.spin_some();
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    EXPECT_TRUE(output);
+  };
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    EXPECT_NEAR(point.pose.position.y, 0.0, 0.01);
+    EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+  }
+  // The present corridor is free, but the future one is physically impassable.
+  // Solve a current, full-body-feasible stopping path. A cached failure must
+  // not put an immediate stop under a moving bus when its 3 s timer expires.
+  for (auto & point : path.left_bound) if (point.x >= 30.0) point.y = 0.1;
+  for (auto & point : path.right_bound) if (point.x >= 30.0) point.y = -0.1;
+  const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(3500);
+  do {
+    publish();
+    ASSERT_TRUE(output);
+    bool forward_motion = false;
+    bool safe_stop = false;
+    for (const auto & point : output->points) {
+      if (point.pose.position.x >= 0.0 && point.pose.position.x <= 5.0) {
+        EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+        forward_motion = true;
+      }
+      if (point.longitudinal_velocity_mps == 0.0 && point.pose.position.x >= 10.0 &&
+          point.pose.position.x < 30.0) safe_stop = true;
+    }
+    EXPECT_TRUE(forward_motion);
+    EXPECT_TRUE(safe_stop);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  } while (std::chrono::steady_clock::now() < until);
+  // A fresh full solve releases the stop once the actual corridor is free.
+  for (auto & point : path.left_bound) point.y = 10.0;
+  for (auto & point : path.right_bound) point.y = -10.0;
+  std::this_thread::sleep_for(std::chrono::milliseconds(350));
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 60.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+    }
+  }
+  // An actually impassable current corridor must still stop the vehicle.
+  for (auto & point : path.left_bound) point.y = 0.1;
+  for (auto & point : path.right_bound) point.y = -0.1;
+  publish();
+  ASSERT_TRUE(output);
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+    }
+  }
+  executor.remove_node(target);
+  executor.remove_node(io);
   rclcpp::shutdown();
 }

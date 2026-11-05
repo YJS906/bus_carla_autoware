@@ -1,0 +1,33 @@
+{
+  "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+  "modified_source_sha256": {
+    "config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml": "2ace0e783e03752ba0a121f385a4fe39dfb80afb0f6ffa2e5c85c3e79fd818f5",
+    "tools/carla_bus_control_validation.py": "f762a3a84c3ac62800eb4dcc13daa51dd21019a717dfc3dac49085df7cbc70a5",
+    "tools/carla_closed_loop_validation.py": "33016b9397267a30680fa6b528b5a6671a29a5541cc39b4d19ff755447808288",
+    "tools/map/annotate_bus_straight_margins.py": "4967afac31ce67a1b20c5d8cf473b4dd98cb2e82bc780c54c78b6542c572c2eb",
+    "tools/map/install_town05_bus_straight_margins.py": "8752177f83083e0df53a7e36b7cdae7c772f09cae5385771354a6ae389c9fd3e",
+    "vtd_overlay/src/autoware_universe/planning/autoware_mission_planner_universe/src/lanelet2_plugins/default_planner.cpp": "997aa4c66234895fe2c6711fb8749d8fb1be07d7317d00e2c9fe487c2bb0f231",
+    "vtd_overlay/src/autoware_universe/planning/autoware_mission_planner_universe/test/test_lanelet2_plugins_default_planner.cpp": "a58e3c4146a6aecd2ee9720c0aa9af222f9cd3edb212978b34bfee6700f8ad76",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/CMakeLists.txt": "1abc0a4b032f05e892f30f534eefb635d26e952d21ba34ed495bd17d86150d85",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/include/autoware/path_optimizer/mpt_optimizer.hpp": "165ec3e81431411dddf24226a5d4be5c23e22355d8a572ddc4023d480bff896a",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/mpt_optimizer.cpp": "4d60a5b0cc2019878d580c132db6f7defc3a8e9f3470e92111b6c74a703a2d5c",
+    "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/src/utils/drivable_area_expansion/drivable_area_expansion.cpp": "4ba9a9cfdbbbe504de2609fa62fdb305c1e735793024329626415eae53d566a5",
+    "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/src/utils/drivable_area_expansion/map_utils.cpp": "67d608df667b4dae6474f8bf9296010a0d57c4a16e012fecd0a760c0d45c21cb",
+    "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/test/test_drivable_area_expansion.cpp": "d3287698dafc9d07b6c2d0d1f10ec70f8b6bf3135e0a938ba92a4e8090cd07f8",
+    "config/carla/bus/town05_paved_margins.json": "65bb488ceb807b93a4fb79ad0c410805b0321c51d0b7bc622a222b02721735a0",
+    "tools/map/test_install_town05_bus_paved_margins.py": "576804c3c2a61657e30964fdcdc843c600470c5a872ebf23757960cc6cac5b0f"
+  },
+  "runtime_libraries_sha256": {
+    "libautoware_path_optimizer.so": "eb99d891ca9192cbfe84ff4da6dd812d815627b72d443bcbca7b6436bbc4131f",
+    "libautoware_mission_planner_universe_lanelet2_plugins.so": "ee9f96f6852b7f097e71bcd1334d5f12fcb928e17b1ed2cbf4fef6834fcf6e86",
+    "libautoware_behavior_path_planner_common.so": "c1f51b3103f54083b732f18b5a2223717b98eeda6321e31fa7fb8e1426cb65f3"
+  },
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "runtime_image": "selfcar-2026-carla:bus-path-centre-20261104-v4",
+  "notes": [
+    "Uncommitted work; earlier inactive hard-footprint prototype preserved in working tree.",
+    "Runtime optimizer is original R79 binary with hard-footprint prototype inactive.",
+    "Behavior common rebuilt from complete current working source; mission goal plugin rebuilt.",
+    "V3 pavement map requires matching updated common and mission plugins."
+  ]
+}

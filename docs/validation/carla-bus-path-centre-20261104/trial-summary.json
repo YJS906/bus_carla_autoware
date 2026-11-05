@@ -1,0 +1,636 @@
+{
+  "ring-curve-v2": {
+    "case": "curve",
+    "success": false,
+    "result": "error",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 37,
+      "lane": -1,
+      "s": 130.0
+    },
+    "native_goal": {
+      "road": 37,
+      "lane": -1,
+      "s": 300.0
+    },
+    "speed_cap_kmh": 20.0,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 1864,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 170.67137986280977,
+    "moving_samples": 466,
+    "signed_lateral_error_m": {
+      "count": 466,
+      "median": 0.007349146577540822,
+      "mean": 0.02190900811219446,
+      "abs_p95": 0.14676906608201534,
+      "abs_max": 0.16589972795645735
+    },
+    "planned_lateral_error_m": {
+      "count": 466,
+      "median": 0.0021521976677831844,
+      "mean": 0.028890630856808475,
+      "abs_p95": 0.1667805966371816,
+      "abs_max": 0.19363875440012634
+    },
+    "trajectory_age_wall_s": {
+      "count": 466,
+      "median": 0.058814818985410966,
+      "mean": 0.05478740653405096,
+      "abs_p95": 0.09818857000209391,
+      "abs_max": 0.11540224199416116
+    },
+    "actuation_age_wall_s": {
+      "count": 466,
+      "median": 0.03202298849646468,
+      "mean": 0.03226669040632728,
+      "abs_p95": 0.050358503009192646,
+      "abs_max": 0.05240570497699082
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 1507,
+      "median": 0.0006040957778168377,
+      "mean": 0.019922496426970412,
+      "abs_p95": 0.14312675419614607,
+      "abs_max": 0.21998046487715328
+    },
+    "moving_speed_kmh": {
+      "count": 466,
+      "median": 11.486809138386015,
+      "mean": 12.381322580273055,
+      "abs_p95": 18.845378425807805,
+      "abs_max": 19.574779724633107
+    },
+    "original_npc_count": 0
+  },
+  "ring-curve-v3-ready": {
+    "case": "curve",
+    "success": false,
+    "result": "error",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 37,
+      "lane": -1,
+      "s": 130.0
+    },
+    "native_goal": {
+      "road": 37,
+      "lane": -1,
+      "s": 300.0
+    },
+    "speed_cap_kmh": 20.0,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 1880,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {
+      "path_optimizer": 1620
+    },
+    "max_recorded_distance_m": 170.6492326898424,
+    "moving_samples": 470,
+    "signed_lateral_error_m": {
+      "count": 470,
+      "median": 0.008371923138383863,
+      "mean": 0.023034761847407607,
+      "abs_p95": 0.14798344772771088,
+      "abs_max": 0.1653087276381484
+    },
+    "planned_lateral_error_m": {
+      "count": 470,
+      "median": 0.002336369996423393,
+      "mean": 0.029689209525607572,
+      "abs_p95": 0.16920265623411979,
+      "abs_max": 0.1938052849855012
+    },
+    "trajectory_age_wall_s": {
+      "count": 470,
+      "median": 0.05845238249457907,
+      "mean": 0.05319712140053719,
+      "abs_p95": 0.09478348802076653,
+      "abs_max": 0.11019675098941661
+    },
+    "actuation_age_wall_s": {
+      "count": 470,
+      "median": 0.0321025235025445,
+      "mean": 0.03150668749437133,
+      "abs_p95": 0.05012188799446449,
+      "abs_max": 0.05143495000083931
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 1531,
+      "median": 0.0006077508905946161,
+      "mean": 0.020169909323247075,
+      "abs_p95": 0.14226437219440413,
+      "abs_max": 0.22023544351395685
+    },
+    "moving_speed_kmh": {
+      "count": 470,
+      "median": 11.492310674936153,
+      "mean": 12.345789545257245,
+      "abs_p95": 18.76100142414538,
+      "abs_max": 19.538043493059767
+    },
+    "original_npc_count": 0
+  },
+  "ring-curve-v4": {
+    "case": "curve",
+    "success": true,
+    "result": "goal_stop_pass",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 37,
+      "lane": -1,
+      "s": 130.0
+    },
+    "native_goal": {
+      "road": 37,
+      "lane": -1,
+      "s": 300.0
+    },
+    "speed_cap_kmh": 20.0,
+    "travel_distance_m": 172.5853055844018,
+    "duration_sim_s": 56.45000084117055,
+    "duration_wall_s": 56.50724155199714,
+    "final_goal_error_m": 0.16543687880039215,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 1848,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 172.5853055844018,
+    "moving_samples": 462,
+    "signed_lateral_error_m": {
+      "count": 462,
+      "median": 0.004545140228742639,
+      "mean": 0.01885588029042746,
+      "abs_p95": 0.1318975967615188,
+      "abs_max": 0.163098010705653
+    },
+    "planned_lateral_error_m": {
+      "count": 462,
+      "median": 0.0015487189780287736,
+      "mean": 0.02660758186868209,
+      "abs_p95": 0.15571330766942992,
+      "abs_max": 0.19502940373968158
+    },
+    "trajectory_age_wall_s": {
+      "count": 462,
+      "median": 0.05691020250378642,
+      "mean": 0.05200073233345983,
+      "abs_p95": 0.09679769599460997,
+      "abs_max": 0.1073026180092711
+    },
+    "actuation_age_wall_s": {
+      "count": 462,
+      "median": 0.031514741509454325,
+      "mean": 0.031102272029953516,
+      "abs_p95": 0.05005185099435039,
+      "abs_max": 0.053901803999906406
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 1484,
+      "median": 0.00029020069700891327,
+      "mean": 0.019909838197833714,
+      "abs_p95": 0.1435191111995664,
+      "abs_max": 0.22022064314023737
+    },
+    "moving_speed_kmh": {
+      "count": 462,
+      "median": 11.73509104639177,
+      "mean": 12.667227173143745,
+      "abs_p95": 18.75006789528773,
+      "abs_max": 19.539387883383355
+    },
+    "original_npc_count": 0
+  },
+  "ring-straight": {
+    "case": "straight",
+    "success": false,
+    "result": "error",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "speed_cap_kmh": 20.0,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 0,
+      "outside_samples": 0,
+      "max_outside_m": null,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 0,
+    "moving_samples": 0,
+    "signed_lateral_error_m": {
+      "count": 0
+    },
+    "planned_lateral_error_m": {
+      "count": 0
+    },
+    "trajectory_age_wall_s": {
+      "count": 0
+    },
+    "actuation_age_wall_s": {
+      "count": 0
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 0
+    },
+    "moving_speed_kmh": {
+      "count": 0
+    },
+    "original_npc_count": 0
+  },
+  "ring-straight-v2": {
+    "case": "straight",
+    "success": true,
+    "result": "goal_stop_pass",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 37,
+      "lane": -1,
+      "s": 330.0
+    },
+    "native_goal": {
+      "road": 37,
+      "lane": -1,
+      "s": 390.0
+    },
+    "speed_cap_kmh": 20.0,
+    "travel_distance_m": 59.85524341553446,
+    "duration_sim_s": 22.40000033378601,
+    "duration_wall_s": 22.39237280198722,
+    "final_goal_error_m": 0.17340631783008575,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 560,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 59.85524341553446,
+    "moving_samples": 140,
+    "signed_lateral_error_m": {
+      "count": 140,
+      "median": 6.692770415916982e-05,
+      "mean": 0.00047449657573756123,
+      "abs_p95": 0.0017912928691607988,
+      "abs_max": 0.0018678594904528723
+    },
+    "planned_lateral_error_m": {
+      "count": 140,
+      "median": -9.329869513408084e-06,
+      "mean": -8.369924518599906e-06,
+      "abs_p95": 9.667012371039618e-06,
+      "abs_max": 2.492414615318239e-05
+    },
+    "trajectory_age_wall_s": {
+      "count": 140,
+      "median": 0.0475236659985967,
+      "mean": 0.04822199602370217,
+      "abs_p95": 0.09416616999078542,
+      "abs_max": 0.10154714901000261
+    },
+    "actuation_age_wall_s": {
+      "count": 140,
+      "median": 0.02320236999366898,
+      "mean": 0.028600850963682336,
+      "abs_p95": 0.05007392700645141,
+      "abs_max": 0.05086945299990475
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 361,
+      "median": -9.329869513408084e-06,
+      "mean": -7.652130774869733e-06,
+      "abs_p95": 9.554631418495774e-06,
+      "abs_max": 9.667012371039618e-06
+    },
+    "moving_speed_kmh": {
+      "count": 140,
+      "median": 17.37562198609995,
+      "mean": 14.519596636971114,
+      "abs_p95": 19.4460117787611,
+      "abs_max": 19.543313929182567
+    },
+    "original_npc_count": 0
+  },
+  "ring-straight-v4": {
+    "case": "straight",
+    "success": true,
+    "result": "goal_stop_pass",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 37,
+      "lane": -1,
+      "s": 330.0
+    },
+    "native_goal": {
+      "road": 37,
+      "lane": -1,
+      "s": 390.0
+    },
+    "speed_cap_kmh": 20.0,
+    "travel_distance_m": 59.883281655955216,
+    "duration_sim_s": 21.850000325590372,
+    "duration_wall_s": 21.88397377601359,
+    "final_goal_error_m": 0.1408383697271347,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 576,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 59.883281655955216,
+    "moving_samples": 144,
+    "signed_lateral_error_m": {
+      "count": 144,
+      "median": -9.498440942223851e-06,
+      "mean": 0.00039367088784226297,
+      "abs_p95": 0.0018674099666426969,
+      "abs_max": 0.0019438080165059546
+    },
+    "planned_lateral_error_m": {
+      "count": 144,
+      "median": -9.329869513408084e-06,
+      "mean": -7.038134788812162e-06,
+      "abs_p95": 9.610821894767696e-06,
+      "abs_max": 9.667012371039618e-06
+    },
+    "trajectory_age_wall_s": {
+      "count": 144,
+      "median": 0.046863462004694156,
+      "mean": 0.048457489998933546,
+      "abs_p95": 0.09496120599214919,
+      "abs_max": 0.11072289198637009
+    },
+    "actuation_age_wall_s": {
+      "count": 144,
+      "median": 0.028099158516852185,
+      "mean": 0.02905467673493452,
+      "abs_p95": 0.05044709698995575,
+      "abs_max": 0.05160858100862242
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 370,
+      "median": -9.329869513408084e-06,
+      "mean": -7.86471659975528e-06,
+      "abs_p95": 9.554631418495774e-06,
+      "abs_max": 9.667012371039618e-06
+    },
+    "moving_speed_kmh": {
+      "count": 144,
+      "median": 16.940712088407825,
+      "mean": 14.152394026878445,
+      "abs_p95": 19.49198423220427,
+      "abs_max": 19.547779616379408
+    },
+    "original_npc_count": 0
+  },
+  "urban-centre-mid-v2": {
+    "case": "straight",
+    "success": false,
+    "result": "error",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 0,
+      "lane": 1,
+      "s": 45.0
+    },
+    "native_goal": {
+      "road": 0,
+      "lane": 1,
+      "s": 20.0
+    },
+    "speed_cap_kmh": 20.0,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 292,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 21.460890124925754,
+    "moving_samples": 73,
+    "signed_lateral_error_m": {
+      "count": 73,
+      "median": 0.060300541890761394,
+      "mean": 0.07710519168184171,
+      "abs_p95": 0.147699564225658,
+      "abs_max": 0.1487817464130209
+    },
+    "planned_lateral_error_m": {
+      "count": 73,
+      "median": 0.13589256489940027,
+      "mean": 0.11245243642819186,
+      "abs_p95": 0.15161798046595232,
+      "abs_max": 0.15165946401442343
+    },
+    "trajectory_age_wall_s": {
+      "count": 73,
+      "median": 0.06368852101149969,
+      "mean": 0.05488276158894846,
+      "abs_p95": 0.09839742499752901,
+      "abs_max": 0.10189636700670235
+    },
+    "actuation_age_wall_s": {
+      "count": 73,
+      "median": 0.03407180801150389,
+      "mean": 0.03233192212503301,
+      "abs_p95": 0.05036185501376167,
+      "abs_max": 0.05116508700302802
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 134,
+      "median": 0.13293640781924188,
+      "mean": 0.13767387788674024,
+      "abs_p95": 0.1577837397844959,
+      "abs_max": 0.16983226337555246
+    },
+    "moving_speed_kmh": {
+      "count": 73,
+      "median": 9.692176164430714,
+      "mean": 9.705043140667966,
+      "abs_p95": 15.995060039623466,
+      "abs_max": 16.16344182502913
+    },
+    "original_npc_count": 0
+  },
+  "urban-centre-v2": {
+    "case": "straight",
+    "success": false,
+    "result": "error",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "speed_cap_kmh": 20.0,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 0,
+      "outside_samples": 0,
+      "max_outside_m": null,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 0,
+    "moving_samples": 0,
+    "signed_lateral_error_m": {
+      "count": 0
+    },
+    "planned_lateral_error_m": {
+      "count": 0
+    },
+    "trajectory_age_wall_s": {
+      "count": 0
+    },
+    "actuation_age_wall_s": {
+      "count": 0
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 0
+    },
+    "moving_speed_kmh": {
+      "count": 0
+    },
+    "original_npc_count": 0
+  },
+  "urban-centre-v4": {
+    "case": "straight",
+    "success": true,
+    "result": "goal_stop_pass",
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": []
+    },
+    "native_start": {
+      "road": 0,
+      "lane": 1,
+      "s": 45.0
+    },
+    "native_goal": {
+      "road": 0,
+      "lane": 1,
+      "s": 20.0
+    },
+    "speed_cap_kmh": 20.0,
+    "travel_distance_m": 24.761175976003415,
+    "duration_sim_s": 15.300000227987766,
+    "duration_wall_s": 15.297838123020483,
+    "final_goal_error_m": 0.3009624183177948,
+    "collisions": [],
+    "moving_wheel_centre_audit": {
+      "checked": 320,
+      "outside_samples": 0,
+      "max_outside_m": 0.0,
+      "centres_only_not_tyre_edges": true,
+      "outside_tolerance_m": 0.01
+    },
+    "factor_message_counts": {},
+    "max_recorded_distance_m": 24.761175976003415,
+    "moving_samples": 80,
+    "signed_lateral_error_m": {
+      "count": 80,
+      "median": 0.07603370835935785,
+      "mean": 0.08218449834241438,
+      "abs_p95": 0.14679929603266362,
+      "abs_max": 0.1472079419380572
+    },
+    "planned_lateral_error_m": {
+      "count": 80,
+      "median": 0.14266474122728134,
+      "mean": 0.11571302389291836,
+      "abs_p95": 0.1515328641262187,
+      "abs_max": 0.15178988729346105
+    },
+    "trajectory_age_wall_s": {
+      "count": 80,
+      "median": 0.06382031348766759,
+      "mean": 0.057037300798401705,
+      "abs_p95": 0.0964938209799584,
+      "abs_max": 0.09911111401743256
+    },
+    "actuation_age_wall_s": {
+      "count": 80,
+      "median": 0.03148700400197413,
+      "mean": 0.028799127987804242,
+      "abs_p95": 0.050037686014547944,
+      "abs_max": 0.05063387201516889
+    },
+    "planned_5_to_30_m_ahead_offset_m": {
+      "count": 128,
+      "median": 0.13192562365890548,
+      "mean": 0.13613409570571108,
+      "abs_p95": 0.15449403262424932,
+      "abs_max": 0.17149762611533337
+    },
+    "moving_speed_kmh": {
+      "count": 80,
+      "median": 10.034865499142832,
+      "mean": 10.260737471733682,
+      "abs_p95": 17.087570365766727,
+      "abs_max": 17.327622447102154
+    },
+    "original_npc_count": 0
+  }
+}

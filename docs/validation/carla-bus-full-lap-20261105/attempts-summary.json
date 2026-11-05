@@ -1,0 +1,1900 @@
+{
+  "status": "failed_not_completed",
+  "base_image": "selfcar-2026-carla:bus-path-centre-20261104-v4",
+  "candidate_not_promoted": true,
+  "attempts": [
+    {
+      "path": "log/bus-full-lap-20261105/attempt-01",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 262.2528615089234,
+      "route_progress_m": 264.4640452492084,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.49166177084996,
+          "speed_mps": 1.2380474569289486,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.77112192695938,
+          "speed_mps": 1.5298148259111863,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.7702153239441,
+          "speed_mps": 1.2474857372559842,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1576196,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.1681365966797,
+            -84.93074035644531
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1579482,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.9075469970703,
+            -13.541682243347168
+          ]
+        },
+        {
+          "group_id": 36249,
+          "opendrive_id": "2404",
+          "stop_line_id": 36236,
+          "frame": 1580994,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -63.15645980834961,
+            3.0001394748687744
+          ]
+        }
+      ],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "traffic_count": 50,
+      "traffic_actor_loss": [],
+      "tm_seed": 20261103
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-02",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 153.49278349744236,
+      "route_progress_m": 154.0770649049598,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.4869245387203,
+          "speed_mps": 1.2601935951231513,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.76423325388338,
+          "speed_mps": 1.5372282521875364,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1636326,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.14309692382812,
+            -84.96039581298828
+          ]
+        }
+      ],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "traffic_count": 50,
+      "traffic_actor_loss": [],
+      "tm_seed": 20261103
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-03",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 228.38815642692134,
+      "route_progress_m": 230.95802201416666,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.38680788750456,
+          "speed_mps": 1.238757938668208,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.82169187590387,
+          "speed_mps": 2.5736516796507405,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.82177734332777,
+          "speed_mps": 1.2260667093443327,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1663190,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.2085723876953,
+            -84.9290771484375
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1665208,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -129.1277313232422,
+            -13.516963958740234
+          ]
+        }
+      ],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "traffic_count": 50,
+      "tm_seed": 20261103,
+      "problems": [
+        "one optimizer rate warning at 117.1-117.2 s",
+        "controller emergencies at 214 and 230.8 s",
+        "partial native footprint observation; see observation-gap.json"
+      ],
+      "candidate_not_promoted": true
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-04",
+      "success": false,
+      "result": "error",
+      "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+      "completed_laps": 0,
+      "actual_distance_m": 259.82090083671073,
+      "route_progress_m": 262.28215325903153,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.54135174571596,
+          "speed_mps": 1.2506344071592197,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.69274671696814,
+          "speed_mps": 1.1587986418633547,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.84062505226618,
+          "speed_mps": 1.3037293915052952,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1718100,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.07891845703125,
+            -85.05359649658203
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1720140,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.79345703125,
+            -13.450967788696289
+          ]
+        },
+        {
+          "group_id": 36249,
+          "opendrive_id": "2404",
+          "stop_line_id": 36236,
+          "frame": 1722978,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -63.16502380371094,
+            3.2049508094787598
+          ]
+        }
+      ],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "traffic_count": 50,
+      "traffic_actor_loss": [],
+      "tm_seed": 20261103,
+      "emergency_transitions": [
+        {
+          "sim": 227.400003388,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        },
+        {
+          "sim": 231.900003455,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        }
+      ],
+      "onPath_ms": {
+        "min": 0.251,
+        "p50": 3.7625,
+        "p95": 38.90699999999997,
+        "p99": 64.74117999999993,
+        "max": 141.595
+      },
+      "candidate_not_promoted": true
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-05",
+      "success": false,
+      "result": "error",
+      "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+      "actual_distance_m": 395.4103056694704,
+      "route_progress_m": 397.9475841154878,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.40875894541959,
+          "speed_mps": 1.2308966939671828,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.82498738064612,
+          "speed_mps": 1.1163285501728972,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.81405236164866,
+          "speed_mps": 1.5411215703371235,
+          "waiting": 0
+        },
+        {
+          "key": "0:S05",
+          "station": "S05",
+          "served": false,
+          "progress_m": 392.23393488210274,
+          "speed_mps": 1.2639291839139044,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1770699,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.06748962402344,
+            -85.19469451904297
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1772771,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.8955078125,
+            -13.438392639160156
+          ]
+        },
+        {
+          "group_id": 36249,
+          "opendrive_id": "2404",
+          "stop_line_id": 36236,
+          "frame": 1774387,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -63.265804290771484,
+            3.2559561729431152
+          ]
+        },
+        {
+          "group_id": 36265,
+          "opendrive_id": "2405",
+          "stop_line_id": 36252,
+          "frame": 1776694,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            16.279327392578125,
+            3.333589792251587
+          ]
+        }
+      ],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "traffic_count": 50,
+      "traffic_actor_loss": [],
+      "tm_seed": 20261103,
+      "emergency_transitions": [
+        {
+          "sim": 219.800003275,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        },
+        {
+          "sim": 305.40000455,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        },
+        {
+          "sim": 417.100006215,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        }
+      ],
+      "onPath_ms": {
+        "min": 0.25,
+        "p50": 2.4145000000000003,
+        "p95": 46.30399999999998,
+        "p99": 67.29866999999999,
+        "max": 198.057
+      },
+      "candidate_not_promoted": true
+    },
+    {
+      "success": false,
+      "result": "error",
+      "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+      "completed_laps": 0,
+      "last_sample": {
+        "sim_time": 340.350005071,
+        "rear_xyz": [
+          -94.89425659179688,
+          2.984133005142212,
+          -0.003682484617456794
+        ],
+        "speed_mps": 2.9564103031184407e-07,
+        "road": 1,
+        "lane": 1,
+        "distance_m": 205.65283510892505,
+        "progress_m": 206.59466682824709,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "signed_speed_mps": -3.83231174073083e-10
+      },
+      "station_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.46081485420574,
+          "speed_mps": 1.2263619888609791,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.68945119236093,
+          "speed_mps": 1.1100226573058973,
+          "waiting": 0
+        }
+      ],
+      "signal_crossings": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1808932,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.22589111328125,
+            -85.14508819580078
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1811015,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.9154052734375,
+            -13.505498886108398
+          ]
+        }
+      ],
+      "collisions": [],
+      "traffic_spawned": 50,
+      "traffic_losses": [],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "hazard_transitions": [
+        {
+          "sim": 91.100001357,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/planning",
+              "message": ""
+            },
+            {
+              "name": "/autoware/planning/trajectory_validation",
+              "message": ""
+            },
+            {
+              "name": "/autoware/planning/trajectory_validation/trajectory_shift",
+              "message": ""
+            },
+            {
+              "name": "planning_validator: trajectory_validation_trajectory_shift",
+              "message": "detected sudden shift in trajectory"
+            }
+          ]
+        },
+        {
+          "sim": 220.400003284,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        }
+      ],
+      "measurement_start_sim": 29.750000443,
+      "measurement_end_sim": 340.350005071,
+      "pipeline_windows": {
+        "bpp": {
+          "hz": {
+            "min": 7.466284032295565,
+            "p50": 9.990479641025471,
+            "p95": 10.02152186699688,
+            "p99": 10.157547159181773,
+            "max": 10.212226103112057
+          },
+          "gap_p99": {
+            "min": 0.10993668402079493,
+            "p50": 0.1260430800030008,
+            "p95": 0.16887154699361417,
+            "p99": 0.21891741700237613,
+            "max": 0.2303793820028659
+          },
+          "gap_max": {
+            "min": 0.11239711102098227,
+            "p50": 0.13199009900563397,
+            "p95": 0.2431381920032436,
+            "p99": 0.26733876689395397,
+            "max": 0.27423706799163483
+          },
+          "age_p99": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001058,
+            "p95": 0.3000000044999974,
+            "p99": 0.3500000050000065,
+            "max": 0.3500000050000206
+          },
+          "age_max": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001312,
+            "p95": 0.3500000050000205,
+            "p99": 1.2600000190000062,
+            "max": 1.6500000249999989
+          }
+        },
+        "smoother": {
+          "hz": {
+            "min": 7.469474725775657,
+            "p50": 9.991932795056229,
+            "p95": 10.027082934487494,
+            "p99": 10.172386445816503,
+            "max": 10.229533344429052
+          },
+          "gap_p99": {
+            "min": 0.11122391201206483,
+            "p50": 0.12772858899552375,
+            "p95": 0.16656862098898273,
+            "p99": 0.21714758567977693,
+            "max": 0.2302426039823331
+          },
+          "gap_max": {
+            "min": 0.11213879499700852,
+            "p50": 0.13337381900055334,
+            "p95": 0.24034410349850077,
+            "p99": 0.26933721339155453,
+            "max": 0.2793867909931578
+          },
+          "age_p99": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001125,
+            "p95": 0.3000000044999974,
+            "p99": 0.3500000050000065,
+            "max": 0.3500000050000206
+          },
+          "age_max": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001491,
+            "p95": 0.3500000050000205,
+            "p99": 1.2600000190000062,
+            "max": 1.6500000249999989
+          }
+        },
+        "optimizer": {
+          "hz": {
+            "min": 7.4629013475974455,
+            "p50": 9.986770054610195,
+            "p95": 10.049454451037967,
+            "p99": 10.193560508212622,
+            "max": 10.254061455829696
+          },
+          "gap_p99": {
+            "min": 0.11434977801400237,
+            "p50": 0.14018547799787484,
+            "p95": 0.19852528598858044,
+            "p99": 0.22623286908201407,
+            "max": 0.23287369997706264
+          },
+          "gap_max": {
+            "min": 0.11530570199829526,
+            "p50": 0.15032969598541968,
+            "p95": 0.2745519354939461,
+            "p99": 0.3050673558958806,
+            "max": 0.30983374299830757
+          },
+          "age_p99": {
+            "min": 0.0500000010000064,
+            "p50": 0.15000000199999786,
+            "p95": 0.3250000049999978,
+            "p99": 0.38500000569998516,
+            "max": 0.4000000059999902
+          },
+          "age_max": {
+            "min": 0.05000000100000668,
+            "p50": 0.15000000200002828,
+            "p95": 0.3750000055000209,
+            "p99": 1.310000020000007,
+            "max": 1.7000000259999997
+          }
+        },
+        "trajectory": {
+          "hz": {
+            "min": 7.451987768766482,
+            "p50": 9.982100827793964,
+            "p95": 10.059870647894527,
+            "p99": 10.156948289385527,
+            "max": 10.197242391000538
+          },
+          "gap_p99": {
+            "min": 0.11868832600885071,
+            "p50": 0.14143371098907664,
+            "p95": 0.1997816880029859,
+            "p99": 0.23563108761445617,
+            "max": 0.24770245401305147
+          },
+          "gap_max": {
+            "min": 0.12234627199359238,
+            "p50": 0.15209445101208985,
+            "p95": 0.27767523549846373,
+            "p99": 0.3055156352027552,
+            "max": 0.31077445100527257
+          },
+          "age_p99": {
+            "min": 0.05000000100000668,
+            "p50": 0.15000000300001104,
+            "p95": 0.37500000550000046,
+            "p99": 0.43500000599999333,
+            "max": 0.45000000600000156
+          },
+          "age_max": {
+            "min": 0.05000000100000688,
+            "p50": 0.15000000300002325,
+            "p95": 0.4500000070000123,
+            "p99": 0.905000013300007,
+            "max": 1.1000000159999987
+          }
+        },
+        "control": {
+          "hz": {
+            "min": 19.92952279590013,
+            "p50": 19.976303710976794,
+            "p95": 20.385186232013126,
+            "p99": 21.131027346422997,
+            "max": 21.282721911226176
+          },
+          "gap_p99": {
+            "min": 0.05237247099285014,
+            "p50": 0.061611582001205534,
+            "p95": 0.06449837800755631,
+            "p99": 0.06877365378895774,
+            "max": 0.07055528898490593
+          },
+          "gap_max": {
+            "min": 0.05273173999739811,
+            "p50": 0.06525202700868249,
+            "p95": 0.07568583149986807,
+            "p99": 0.07844641940901056,
+            "max": 0.07870028301840648
+          },
+          "age_p99": {
+            "min": 1.6653345369377348e-15,
+            "p50": 1.3766765505351941e-14,
+            "p95": 2.7922109069322687e-14,
+            "p99": 2.8016478026415825e-14,
+            "max": 2.8033131371785203e-14
+          },
+          "age_max": {
+            "min": 1.7208456881689926e-15,
+            "p50": 1.404432126150823e-14,
+            "p95": 2.827086133282749e-14,
+            "p99": 0.035000000700002254,
+            "max": 0.050000000999991134
+          }
+        }
+      },
+      "onPath_ms": {
+        "min": 0.27,
+        "p50": 13.160499999999999,
+        "p95": 47.27674999999997,
+        "p99": 76.46925000000007,
+        "max": 232.271
+      },
+      "solve_ms": {
+        "min": 0.154,
+        "p50": 7.877000000000001,
+        "p95": 47.370099999999965,
+        "p99": 61.57240999999997,
+        "max": 96.718
+      },
+      "native_frames_per_wall_second": {
+        "min": 19.774390854348024,
+        "p50": 19.970754256015802,
+        "p95": 20.041886370841226,
+        "p99": 20.04934997546634,
+        "max": 20.051014907427792
+      },
+      "host_cpu_pct": {
+        "min": 15.9,
+        "p50": 34.0,
+        "p95": 43.04,
+        "p99": 45.81,
+        "max": 46.8
+      },
+      "host_memory_used_gib": {
+        "min": 11.56304931640625,
+        "p50": 13.352828979492188,
+        "p95": 13.660446166992188,
+        "p99": 13.683448028564452,
+        "max": 13.701122283935547
+      },
+      "gpu_samples": [
+        "29, 5616, 16380, 48",
+        "27, 5617, 16380, 47",
+        "31, 5617, 16380, 48",
+        "33, 5619, 16380, 46",
+        "38, 5619, 16380, 45",
+        "32, 5619, 16380, 45",
+        "31, 5614, 16380, 45",
+        "33, 5614, 16380, 44",
+        "33, 5614, 16380, 43",
+        "32, 5614, 16380, 44",
+        "36, 5614, 16380, 44",
+        "38, 5614, 16380, 43",
+        "35, 5614, 16380, 42",
+        "38, 5614, 16380, 42",
+        "39, 5614, 16380, 43",
+        "37, 5614, 16380, 43",
+        "35, 5614, 16380, 44",
+        "38, 5614, 16380, 43",
+        "35, 5614, 16380, 42",
+        "40, 5614, 16380, 41",
+        "35, 5614, 16380, 42",
+        "38, 5614, 16380, 41",
+        "37, 5614, 16380, 42",
+        "35, 5614, 16380, 42",
+        "36, 5614, 16380, 41",
+        "37, 5614, 16380, 40",
+        "33, 5614, 16380, 40",
+        "31, 5614, 16380, 41",
+        "42, 5614, 16380, 41",
+        "35, 5614, 16380, 41",
+        "37, 5614, 16380, 42",
+        "34, 5614, 16380, 41",
+        "41, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "33, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "37, 5614, 16380, 41",
+        "38, 5614, 16380, 41",
+        "42, 5614, 16380, 40",
+        "33, 5614, 16380, 40",
+        "37, 5614, 16380, 41",
+        "39, 5614, 16380, 41",
+        "41, 5614, 16380, 41",
+        "37, 5614, 16380, 41",
+        "36, 5614, 16380, 40",
+        "33, 5614, 16380, 41",
+        "34, 5614, 16380, 40",
+        "39, 5614, 16380, 40",
+        "36, 5614, 16380, 42",
+        "40, 5614, 16380, 40",
+        "35, 5614, 16380, 39",
+        "38, 5614, 16380, 39",
+        "28, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "39, 5614, 16380, 40",
+        "37, 5614, 16380, 40",
+        "39, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "32, 5614, 16380, 40",
+        "38, 5614, 16380, 40",
+        "36, 5614, 16380, 40",
+        "37, 5614, 16380, 39",
+        "39, 5614, 16380, 39",
+        "36, 5614, 16380, 39",
+        "35, 5614, 16380, 39",
+        "31, 5614, 16380, 39"
+      ],
+      "path": "log/bus-full-lap-20261105/attempt-06"
+    },
+    {
+      "success": false,
+      "result": "interrupted",
+      "error": "RuntimeError('Lap interrupted')",
+      "completed_laps": 0,
+      "last_sample": {
+        "sim_time": 319.250004757,
+        "rear_xyz": [
+          -71.66342163085938,
+          2.895308017730713,
+          0.0052218204364180565
+        ],
+        "speed_mps": 0.0068296010282118645,
+        "road": 1,
+        "lane": 1,
+        "distance_m": 228.8771167285695,
+        "progress_m": 230.86760546014546,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "signed_speed_mps": -0.006828804891671972
+      },
+      "station_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.49176570458229,
+          "speed_mps": 1.2366470793578566,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.74843953860977,
+          "speed_mps": 1.154327531287233,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.77364654879295,
+          "speed_mps": 1.472783460284749,
+          "waiting": 0
+        }
+      ],
+      "signal_crossings": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1837229,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.22137451171875,
+            -85.38646697998047
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1840534,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.8804473876953,
+            -13.505395889282227
+          ]
+        }
+      ],
+      "collisions": [],
+      "traffic_spawned": 50,
+      "traffic_losses": [],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "hazard_transitions": [
+        {
+          "sim": 285.000004246,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        },
+        {
+          "sim": 290.500004328,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        }
+      ],
+      "measurement_start_sim": 31.55000047,
+      "measurement_end_sim": 319.250004757,
+      "pipeline_windows": {
+        "bpp": {
+          "hz": {
+            "min": 9.905038661976144,
+            "p50": 9.988116802482814,
+            "p95": 10.08992040977962,
+            "p99": 10.164697247570286,
+            "max": 10.184937864526441
+          },
+          "gap_p99": {
+            "min": 0.10888725399854593,
+            "p50": 0.13044652799726464,
+            "p95": 0.1491608269920107,
+            "p99": 0.15055721235112288,
+            "max": 0.15098510499228723
+          },
+          "gap_max": {
+            "min": 0.11018084600800648,
+            "p50": 0.13475772898527794,
+            "p95": 0.19382230139453888,
+            "p99": 0.2311849117989186,
+            "max": 0.2403178160020616
+          },
+          "age_p99": {
+            "min": 6.827871601444713e-15,
+            "p50": 0.10000000200001136,
+            "p95": 0.20000000300000947,
+            "p99": 0.2000000030000175,
+            "max": 0.2000000030000198
+          },
+          "age_max": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001351,
+            "p95": 0.20000000300002374,
+            "p99": 1.2080000174000043,
+            "max": 1.6000000229999984
+          }
+        },
+        "smoother": {
+          "hz": {
+            "min": 9.904541362957666,
+            "p50": 9.988396987710974,
+            "p95": 10.084820696455166,
+            "p99": 10.179275440280476,
+            "max": 10.20463837549711
+          },
+          "gap_p99": {
+            "min": 0.10879880699212663,
+            "p50": 0.12908654700731859,
+            "p95": 0.15165128080407156,
+            "p99": 0.15252132960828022,
+            "max": 0.15257159800967202
+          },
+          "gap_max": {
+            "min": 0.11195463300100528,
+            "p50": 0.13836917001754045,
+            "p95": 0.19059599680476816,
+            "p99": 0.23438611718942406,
+            "max": 0.2472488159837667
+          },
+          "age_p99": {
+            "min": 6.827871601444713e-15,
+            "p50": 0.10000000200001324,
+            "p95": 0.20000000300001441,
+            "p99": 0.20000000300002263,
+            "max": 0.20000000300002374
+          },
+          "age_max": {
+            "min": 6.8833827526759706e-15,
+            "p50": 0.10000000200001402,
+            "p95": 0.20000000300002374,
+            "p99": 1.2080000174000043,
+            "max": 1.6000000229999984
+          }
+        },
+        "optimizer": {
+          "hz": {
+            "min": 9.90989594467964,
+            "p50": 9.987523479745187,
+            "p95": 10.052388482925064,
+            "p99": 10.088586101350769,
+            "max": 10.101147834658684
+          },
+          "gap_p99": {
+            "min": 0.11509368399856612,
+            "p50": 0.13773040598607622,
+            "p95": 0.19337463819538242,
+            "p99": 0.2194885893061291,
+            "max": 0.22921576298540458
+          },
+          "gap_max": {
+            "min": 0.11773392901523039,
+            "p50": 0.144009529001778,
+            "p95": 0.2340891594067216,
+            "p99": 0.27933093107771123,
+            "max": 0.29599762699217536
+          },
+          "age_p99": {
+            "min": 0.05000000100000679,
+            "p50": 0.1000000020000219,
+            "p95": 0.2000000030000231,
+            "p99": 0.3440000051600065,
+            "max": 0.4000000059999995
+          },
+          "age_max": {
+            "min": 0.05000000100000701,
+            "p50": 0.15000000200000088,
+            "p95": 0.20000000300002532,
+            "p99": 1.2440000181200057,
+            "max": 1.6500000239999992
+          }
+        },
+        "trajectory": {
+          "hz": {
+            "min": 9.902626693676652,
+            "p50": 9.989574144819551,
+            "p95": 10.059072935851626,
+            "p99": 10.195610957241207,
+            "max": 10.24825352370094
+          },
+          "gap_p99": {
+            "min": 0.1193779660097789,
+            "p50": 0.13680654601193964,
+            "p95": 0.20293704879004507,
+            "p99": 0.21395323902135713,
+            "max": 0.21740380697883666
+          },
+          "gap_max": {
+            "min": 0.11958017398137599,
+            "p50": 0.14647918299306184,
+            "p95": 0.22607951341196894,
+            "p99": 0.27767688620835534,
+            "max": 0.2966367320041172
+          },
+          "age_p99": {
+            "min": 0.05000000100000688,
+            "p50": 0.15000000200000352,
+            "p95": 0.2500000035999939,
+            "p99": 0.25000000399998423,
+            "max": 0.250000003999988
+          },
+          "age_max": {
+            "min": 0.05000000100000701,
+            "p50": 0.15000000299999094,
+            "p95": 0.2500000040000093,
+            "p99": 0.790000011920003,
+            "max": 1.0000000150000012
+          }
+        },
+        "control": {
+          "hz": {
+            "min": 19.963576594938704,
+            "p50": 19.97560059089912,
+            "p95": 20.0008310944852,
+            "p99": 20.93270537271149,
+            "max": 21.292977625901255
+          },
+          "gap_p99": {
+            "min": 0.05276615999173373,
+            "p50": 0.06384642800549045,
+            "p95": 0.06644904839922673,
+            "p99": 0.06706315438146702,
+            "max": 0.06714524197741412
+          },
+          "gap_max": {
+            "min": 0.05602856300538406,
+            "p50": 0.06617646099766716,
+            "p95": 0.07677736359764821,
+            "p99": 0.08359385216492227,
+            "max": 0.08609431600780226
+          },
+          "age_p99": {
+            "min": 3.1225022567582528e-15,
+            "p50": 1.3655743202889425e-14,
+            "p95": 2.7822188997106422e-14,
+            "p99": 2.7986502004750944e-14,
+            "max": 2.8033131371785203e-14
+          },
+          "age_max": {
+            "min": 3.3861802251067274e-15,
+            "p50": 1.4016565685892601e-14,
+            "p95": 2.8310687127941492e-14,
+            "p99": 0.03600000072000077,
+            "max": 0.050000000999990135
+          }
+        }
+      },
+      "onPath_ms": {
+        "min": 0.407,
+        "p50": 3.296,
+        "p95": 44.64319999999999,
+        "p99": 73.53575999999988,
+        "max": 229.626
+      },
+      "solve_ms": {
+        "min": 0.175,
+        "p50": 5.401,
+        "p95": 38.44929999999991,
+        "p99": 65.13302000000002,
+        "max": 206.225
+      },
+      "native_frames_per_wall_second": {
+        "min": 19.842410151098616,
+        "p50": 19.962204054764065,
+        "p95": 20.051343795805053,
+        "p99": 20.061814952424946,
+        "max": 20.063546766598353
+      },
+      "host_cpu_pct": {
+        "min": 15.3,
+        "p50": 32.6,
+        "p95": 41.99,
+        "p99": 44.21600000000001,
+        "max": 46.2
+      },
+      "host_memory_used_gib": {
+        "min": 11.217235565185547,
+        "p50": 13.198699951171875,
+        "p95": 13.33043212890625,
+        "p99": 13.34112403869629,
+        "max": 13.341712951660156
+      },
+      "gpu_samples": [
+        "30, 5630, 16380, 49",
+        "39, 5632, 16380, 48",
+        "34, 5600, 16380, 46",
+        "29, 5602, 16380, 47",
+        "32, 5602, 16380, 45",
+        "35, 5602, 16380, 45",
+        "35, 5602, 16380, 44",
+        "31, 5598, 16380, 44",
+        "33, 5598, 16380, 44",
+        "34, 5598, 16380, 44",
+        "36, 5598, 16380, 44",
+        "36, 5598, 16380, 44",
+        "39, 5598, 16380, 43",
+        "39, 5598, 16380, 42",
+        "35, 5598, 16380, 43",
+        "35, 5598, 16380, 43",
+        "35, 5598, 16380, 43",
+        "37, 5598, 16380, 41",
+        "36, 5598, 16380, 42",
+        "40, 5598, 16380, 42",
+        "34, 5598, 16380, 41",
+        "32, 5598, 16380, 41",
+        "36, 5598, 16380, 42",
+        "35, 5598, 16380, 43",
+        "38, 5598, 16380, 41",
+        "29, 5598, 16380, 40",
+        "28, 5598, 16380, 41",
+        "34, 5598, 16380, 41",
+        "37, 5598, 16380, 41",
+        "34, 5598, 16380, 42",
+        "35, 5598, 16380, 41",
+        "34, 5598, 16380, 41",
+        "35, 5598, 16380, 40",
+        "30, 5598, 16380, 40",
+        "34, 5598, 16380, 40",
+        "35, 5598, 16380, 41",
+        "38, 5598, 16380, 41",
+        "37, 5598, 16380, 41",
+        "35, 5598, 16380, 40",
+        "27, 5598, 16380, 40",
+        "32, 5598, 16380, 40",
+        "36, 5598, 16380, 41",
+        "35, 5598, 16380, 40",
+        "34, 5598, 16380, 40",
+        "37, 5598, 16380, 39",
+        "31, 5598, 16380, 40",
+        "36, 5598, 16380, 40",
+        "37, 5598, 16380, 40",
+        "36, 5598, 16380, 41",
+        "38, 5598, 16380, 41",
+        "35, 5598, 16380, 40",
+        "43, 5598, 16380, 40",
+        "35, 5598, 16380, 40",
+        "38, 5598, 16380, 41",
+        "38, 5598, 16380, 42",
+        "40, 5598, 16380, 41",
+        "38, 5598, 16380, 40",
+        "37, 5598, 16380, 40",
+        "38, 5598, 16380, 40",
+        "35, 5598, 16380, 40",
+        "38, 5598, 16380, 41",
+        "33, 5598, 16380, 40",
+        "37, 5598, 16380, 40"
+      ],
+      "path": "log/bus-full-lap-20261105/attempt-07"
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-08",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 369.7187558256892,
+      "route_progress_m": 372.54739243477087,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.42517410431515,
+          "speed_mps": 1.2231125819640056,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.73351338368292,
+          "speed_mps": 2.1711170448587964,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.786534257846,
+          "speed_mps": 1.1893009190368475,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1867137,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.1368865966797,
+            -85.22513580322266
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1870487,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.8640899658203,
+            -13.536446571350098
+          ]
+        },
+        {
+          "group_id": 36249,
+          "opendrive_id": "2404",
+          "stop_line_id": 36236,
+          "frame": 1871923,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -63.18762969970703,
+            3.0876803398132324
+          ]
+        },
+        {
+          "group_id": 36265,
+          "opendrive_id": "2405",
+          "stop_line_id": 36252,
+          "frame": 1873134,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            16.227771759033203,
+            2.9466135501861572
+          ]
+        }
+      ],
+      "hazards": [],
+      "cause": "Actual left body clearance 0.109518 m below unchanged hard 0.12 m after tracking a path with 0.127500 m clearance. Fixed state conflicts by 0.010478 m; stopped for analysis.",
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-verified-union-v11",
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      }
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-09",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 0.0,
+      "route_progress_m": 3.81888792912483e-06,
+      "stop_passes": [],
+      "collisions": [],
+      "signals": [],
+      "hazards": [],
+      "cause": "Unramped extra tracking clearance makes S01 QP infeasible from fixed current position/yaw. No departure.",
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-tracking-reserve-v12",
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      }
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-10",
+      "success": false,
+      "result": "error",
+      "completed_laps": 0,
+      "actual_distance_m": 497.65287240308066,
+      "route_progress_m": 501.9035845749936,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.41582178936844,
+          "speed_mps": 1.2242189197256002,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.74917207714547,
+          "speed_mps": 1.1412978116643568,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.77277867680166,
+          "speed_mps": 1.1708379877401232,
+          "waiting": 0
+        },
+        {
+          "key": "0:S05",
+          "station": "S05",
+          "served": false,
+          "progress_m": 392.31218349848234,
+          "speed_mps": 1.4813530868328502,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1929021,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.1870880126953,
+            -85.24462127685547
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1932373,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.8885955810547,
+            -13.492692947387695
+          ]
+        },
+        {
+          "group_id": 36249,
+          "opendrive_id": "2404",
+          "stop_line_id": 36236,
+          "frame": 1933821,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -63.10736083984375,
+            3.0516457557678223
+          ]
+        },
+        {
+          "group_id": 36265,
+          "opendrive_id": "2405",
+          "stop_line_id": 36252,
+          "frame": 1935031,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            16.208154678344727,
+            2.97027850151062
+          ]
+        },
+        {
+          "group_id": 36153,
+          "opendrive_id": "2398",
+          "stop_line_id": 36140,
+          "frame": 1936723,
+          "state": "Yellow",
+          "previous_state": "Yellow",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            33.29862976074219,
+            -75.18315124511719
+          ]
+        },
+        {
+          "group_id": 36599,
+          "opendrive_id": "2431",
+          "stop_line_id": 36595,
+          "frame": 1937745,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            34.87835693359375,
+            -133.96267700195312
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "sim": 503.000007495,
+          "causes": [
+            {
+              "name": "/autoware/modes/autonomous",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control",
+              "message": ""
+            },
+            {
+              "name": "/autoware/control/performance_monitoring/control_state",
+              "message": ""
+            },
+            {
+              "name": "controller_node_exe: control_state",
+              "message": "emergency occurred due to "
+            }
+          ]
+        }
+      ],
+      "cause": "Normal red wait incorrectly rejected by floating source-age arithmetic at sim700.950010444. Separate control emergency at503 caused by 3-second infeasible full-horizon expiry moving first zero behind ego. Current recorded inputs confirm both.",
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-tracking-ramp-v13",
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      }
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-11",
+      "success": false,
+      "result": "interrupted",
+      "completed_laps": 0,
+      "actual_distance_m": 228.27434661503594,
+      "route_progress_m": 230.07204622926346,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.43781817127372,
+          "speed_mps": 1.207454811620276,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.735228276846,
+          "speed_mps": 1.210243539399037,
+          "waiting": 0
+        },
+        {
+          "key": "0:S04",
+          "station": "S04",
+          "served": false,
+          "progress_m": 223.8822977357636,
+          "speed_mps": 1.1918944701884338,
+          "waiting": 0
+        }
+      ],
+      "collisions": [],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1971957,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.16586303710938,
+            -85.40201568603516
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 1974009,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.83909606933594,
+            -13.541817665100098
+          ]
+        }
+      ],
+      "hazards": [],
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-boundary-horizon-v14",
+      "cause": "Receding tracking-clearance ramp withdraws reserve near ego: same future stop clearance falls 0.228 to0.133m during approach. Tracking leaves actual0.115655m below hard0.12m, then moving-object bounds trigger boundary stop; remains infeasible after transient bound clears. Stopped for analysis.",
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      }
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-12",
+      "success": false,
+      "result": "preflight_aborted",
+      "completed_laps": 0,
+      "actual_distance_m": 0,
+      "traffic_spawned": 0,
+      "service_launched": false,
+      "cause": "Start command had not completed; native ego observer exited before actor creation. Runner correctly stopped before service/NPC creation. Waiting for startup and loaded-library verification resolved preparation race.",
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-tracking-persistence-v15"
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-13",
+      "success": false,
+      "result": "error",
+      "completed_laps": 0,
+      "actual_distance_m": 153.5607192621669,
+      "route_progress_m": 153.49659966251707,
+      "traffic_count": 50,
+      "tm_seed": 20261103,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.42740156892879,
+          "speed_mps": 1.2255618450600891,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.7174296550697,
+          "speed_mps": 1.0900367634942814,
+          "waiting": 0
+        }
+      ],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 1999183,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.200439453125,
+            -85.28895568847656
+          ]
+        }
+      ],
+      "collisions": [],
+      "hazards": [],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-tracking-persistence-v15",
+      "cause": "At154m after178sec verified traffic wait a new current geometry stop appeared as actor2600 predicted protected envelope approached. Watchdog immediately aborted because prior normal wait had already exceeded120sec. Stationary native bus never collided. Geometry cause remains separately unresolved; not mislabeled signal error."
+    },
+    {
+      "path": "log/bus-full-lap-20261105/attempt-14",
+      "success": false,
+      "result": "error",
+      "completed_laps": 0,
+      "actual_distance_m": 162.7016509046207,
+      "route_progress_m": 162.58154172857965,
+      "traffic_count": 50,
+      "tm_seed": 20261103,
+      "stop_passes": [
+        {
+          "key": "0:S02",
+          "station": "S02",
+          "served": false,
+          "progress_m": 69.38637401732133,
+          "speed_mps": 1.2207631867837212,
+          "waiting": 0
+        },
+        {
+          "key": "0:S03",
+          "station": "S03",
+          "served": false,
+          "progress_m": 125.69705882704952,
+          "speed_mps": 1.111170711983635,
+          "waiting": 0
+        }
+      ],
+      "signals": [
+        {
+          "group_id": 35817,
+          "opendrive_id": "2376",
+          "stop_line_id": 35804,
+          "frame": 2055201,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -143.0653076171875,
+            -85.3331527709961
+          ]
+        },
+        {
+          "group_id": 36025,
+          "opendrive_id": "2390",
+          "stop_line_id": 36012,
+          "frame": 2060883,
+          "state": "Green",
+          "previous_state": "Green",
+          "phase_transition": false,
+          "violation": false,
+          "front_xy": [
+            -128.9636688232422,
+            -13.317100524902344
+          ]
+        }
+      ],
+      "collisions": [],
+      "hazards": [],
+      "cleanup": {
+        "stop_verified": true,
+        "test_speed_limit_clear_sent": true,
+        "route_cleared": true,
+        "errors": [],
+        "waiting_passengers_removed": true
+      },
+      "image": "selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17",
+      "cause": "After205sec verified154m wait auto resumed onGreen. Actor2715 transitioned from stationary/zero-displacement prediction to moving long-horizon branches; bus stopped/restarted and became blocked at162.58m by actor2715 and current geometry. Native bothbraked inintersection, noownedNPCbrakehold.120secwatchdogcorrectlyendedtrial withunresolvedgeometry."
+    }
+  ],
+  "completed_laps": 0,
+  "actual_driving_attempts": 12,
+  "best_actual_distance_m": 497.65287240308066,
+  "last_actual_distance_m": 162.7016509046207
+}

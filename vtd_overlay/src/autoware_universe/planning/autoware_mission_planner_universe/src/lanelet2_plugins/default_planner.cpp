@@ -610,11 +610,15 @@ bool DefaultPlanner::check_goal_footprint_inside_lane_changeable_corridor(
       const auto bound = left_side ? lane.leftBound() : lane.rightBound();
       const auto source = bound.attributeOr<std::string>("bus:margin_source", "");
       const auto type = bound.attributeOr<std::string>("type", "");
+      const auto kind = bound.attributeOr<std::string>("bus:paved_boundary_kind", "");
+      const bool measured = source == "carla_paved_body_margin_v3" && type == "line_thin" &&
+        bound.attributeOr<std::string>("subtype", "") == "solid" &&
+        (kind == "road_edge" || kind == "painted_divider");
       const bool painted = source == "carla_paved_straight_v2" && type == "line_thin" &&
         bound.attributeOr<std::string>("subtype", "") == "solid" &&
         bound.attributeOr<std::string>("carla:bus_boundary_source", "") ==
           "native_nonjunction_edges_v1";
-      if (!(painted || (type == "road_border" &&
+      if (!(measured || painted || (type == "road_border" &&
           (source == "carla_paved_straight_v1" || source == "carla_paved_straight_v2")))) {
         continue;
       }
@@ -624,18 +628,25 @@ bool DefaultPlanner::check_goal_footprint_inside_lane_changeable_corridor(
         const auto & b = bound[i];
         const double ma = a.attributeOr<double>(key, 0.0);
         const double mb = b.attributeOr<double>(key, 0.0);
-        const double maximum = painted ? 0.5 : 0.65;
+        const double maximum = measured ? (kind == "road_edge" ? 1.2 : 0.5) : (painted ? 0.5 : 0.65);
         if (!(ma > 0 && ma <= maximum && mb > 0 && mb <= maximum)) continue;
-        const double dx = b.x() - a.x(), dy = b.y() - a.y();
-        const double length = std::hypot(dx, dy);
-        if (length < 1e-6) continue;
         // Lanelet bounds (including inverted ones) follow lane travel direction.
         const double sign = left_side ? 1.0 : -1.0;
-        const double nx = -dy / length * sign, ny = dx / length * sign;
+        // Adjacent strips must share the same offset vertex. Independent
+        // segment normals leave tiny uncovered wedges even on gentle bends.
+        const auto offset = [&](const size_t index, const double margin) {
+          const auto & previous = bound[index == 0 ? 0 : index - 1];
+          const auto & next = bound[std::min(index + 1, bound.size() - 1)];
+          const double dx = next.x() - previous.x(), dy = next.y() - previous.y();
+          const double length = std::hypot(dx, dy);
+          return autoware_utils::Point2d{
+            bound[index].x() - sign * dy / std::max(1e-6, length) * margin,
+            bound[index].y() + sign * dx / std::max(1e-6, length) * margin};
+        };
+        const auto outer_a = offset(i - 1, ma), outer_b = offset(i, mb);
         autoware_utils::Polygon2d strip;
         strip.outer() = {{a.x(), a.y()}, {b.x(), b.y()},
-          {b.x() + nx * mb, b.y() + ny * mb},
-          {a.x() + nx * ma, a.y() + ny * ma}, {a.x(), a.y()}};
+          outer_b, outer_a, {a.x(), a.y()}};
         boost::geometry::correct(strip);
         subtract(strip);
       }

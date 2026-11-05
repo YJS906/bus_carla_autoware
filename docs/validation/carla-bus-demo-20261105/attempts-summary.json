@@ -1,0 +1,370 @@
+[
+  {
+    "directory": "/home/a/carla_pp/log/bus-demo-50-20261105-0024",
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+    "completed_laps": 0,
+    "visited_stops": [
+      "S01"
+    ],
+    "distance_m": 0.0,
+    "progress_m": 0.0,
+    "npc_spawned": 50,
+    "collisions": [],
+    "signal_crossings": [],
+    "emergency_status_samples": 0,
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": [],
+      "waiting_passengers_removed": true
+    },
+    "bell_events": [],
+    "service_events": [],
+    "station_passes": [],
+    "speed_cap_kmh": 20.0,
+    "seed": null,
+    "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+    "runtime_image": "sha256:0ccd998c5adbf3b60f31ce91155b5a361735939a4ee266dc09d5ece742cc6fd3",
+    "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+  },
+  {
+    "directory": "/home/a/carla_pp/log/bus-demo-50-20261105-retry-02",
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+    "completed_laps": 0,
+    "visited_stops": [
+      "S01",
+      "S02"
+    ],
+    "distance_m": 74.85856565925678,
+    "progress_m": 75.10869208603212,
+    "npc_spawned": 50,
+    "collisions": [],
+    "signal_crossings": [
+      {
+        "group_id": 35817,
+        "opendrive_id": "2376",
+        "stop_line_id": 35804,
+        "frame": 1410466,
+        "state": "Green",
+        "previous_state": "Green",
+        "phase_transition": false,
+        "violation": false,
+        "front_xy": [
+          -143.1680145263672,
+          -84.79828643798828
+        ]
+      }
+    ],
+    "emergency_status_samples": 0,
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": [],
+      "waiting_passengers_removed": true
+    },
+    "bell_events": [],
+    "service_events": [],
+    "station_passes": [
+      {
+        "key": "0:S02",
+        "station": "S02",
+        "served": false,
+        "progress_m": 69.42494608645198,
+        "speed_mps": 1.2225384365669596,
+        "waiting": 0
+      }
+    ],
+    "speed_cap_kmh": 20.0,
+    "seed": null,
+    "monitor_count_at_50_npcs": 17,
+    "fps": {
+      "min": 19.766970872862196,
+      "median": 19.97634804387354,
+      "max": 20.060597349862544
+    },
+    "simulation_speed_ratio": {
+      "min": 0.9883485583706508,
+      "median": 0.998817417077216,
+      "max": 1.003029882439437
+    },
+    "trajectory_hz": {
+      "min": 6.4735225468237605,
+      "median": 7.718076005676933,
+      "max": 8.483314406851163
+    },
+    "max_trajectory_gap": {
+      "min": 0.14953665900975466,
+      "median": 0.1679606769757811,
+      "max": 0.2290913070028182
+    },
+    "npc_moving": {
+      "min": 31,
+      "median": 38,
+      "max": 44
+    },
+    "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+    "runtime_image": "sha256:0ccd998c5adbf3b60f31ce91155b5a361735939a4ee266dc09d5ece742cc6fd3",
+    "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+  },
+  {
+    "directory": "/home/a/carla_pp/log/bus-demo-50-20261105-retry-03",
+    "success": false,
+    "result": "interrupted",
+    "error": "RuntimeError('Lap interrupted')",
+    "completed_laps": 0,
+    "visited_stops": [
+      "S01",
+      "S02"
+    ],
+    "distance_m": 110.96739809054088,
+    "progress_m": 110.54860439317707,
+    "npc_spawned": 50,
+    "collisions": [],
+    "signal_crossings": [
+      {
+        "group_id": 35817,
+        "opendrive_id": "2376",
+        "stop_line_id": 35804,
+        "frame": 1439090,
+        "state": "Green",
+        "previous_state": "Green",
+        "phase_transition": false,
+        "violation": false,
+        "front_xy": [
+          -143.12783813476562,
+          -85.03856658935547
+        ]
+      }
+    ],
+    "emergency_status_samples": 0,
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": [],
+      "waiting_passengers_removed": true
+    },
+    "bell_events": [],
+    "service_events": [],
+    "station_passes": [
+      {
+        "key": "0:S02",
+        "station": "S02",
+        "served": false,
+        "progress_m": 69.5143007833066,
+        "speed_mps": 1.2440134439698314,
+        "waiting": 0
+      }
+    ],
+    "speed_cap_kmh": 20.0,
+    "seed": null,
+    "monitor_count_at_50_npcs": 21,
+    "fps": {
+      "min": 19.7953344415638,
+      "median": 19.97147126651227,
+      "max": 20.048626121350836
+    },
+    "simulation_speed_ratio": {
+      "min": 0.9897667368268633,
+      "median": 0.9985735782055192,
+      "max": 1.0024313210049323
+    },
+    "trajectory_hz": {
+      "min": 6.135975473309852,
+      "median": 6.643074677388097,
+      "max": 9.024190777213791
+    },
+    "max_trajectory_gap": {
+      "min": 0.15713357101776637,
+      "median": 0.18654550600331277,
+      "max": 0.32531727899913676
+    },
+    "npc_moving": {
+      "min": 31,
+      "median": 38,
+      "max": 43
+    },
+    "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+    "runtime_image": "sha256:907cf8081f006baa4262a6ae1b9c32c10c0500f3b4c1e405112081625b4ab0eb",
+    "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+  },
+  {
+    "directory": "/home/a/carla_pp/log/bus-demo-50-20261105-retry-04",
+    "success": false,
+    "result": "interrupted",
+    "error": "RuntimeError('Lap interrupted')",
+    "completed_laps": 0,
+    "visited_stops": [
+      "S01",
+      "S02"
+    ],
+    "distance_m": 81.40660682127782,
+    "progress_m": 81.283321748356,
+    "npc_spawned": 50,
+    "collisions": [],
+    "signal_crossings": [
+      {
+        "group_id": 35817,
+        "opendrive_id": "2376",
+        "stop_line_id": 35804,
+        "frame": 1456860,
+        "state": "Green",
+        "previous_state": "Green",
+        "phase_transition": false,
+        "violation": false,
+        "front_xy": [
+          -143.14613342285156,
+          -84.94053649902344
+        ]
+      }
+    ],
+    "emergency_status_samples": 120,
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": [],
+      "waiting_passengers_removed": true
+    },
+    "bell_events": [],
+    "service_events": [],
+    "station_passes": [
+      {
+        "key": "0:S02",
+        "station": "S02",
+        "served": false,
+        "progress_m": 69.45905321372916,
+        "speed_mps": 1.2364635608149164,
+        "waiting": 0
+      }
+    ],
+    "speed_cap_kmh": 20.0,
+    "seed": null,
+    "monitor_count_at_50_npcs": 14,
+    "fps": {
+      "min": 19.749484437591445,
+      "median": 19.975293115132757,
+      "max": 20.03918759839779
+    },
+    "simulation_speed_ratio": {
+      "min": 0.9874742365940848,
+      "median": 0.9987646706393909,
+      "max": 1.0019593948502477
+    },
+    "trajectory_hz": {
+      "min": 0,
+      "median": 5.1819007772686465,
+      "max": 8.655066969339495
+    },
+    "max_trajectory_gap": {
+      "min": 0,
+      "median": 0.35291363050055224,
+      "max": 0.424326470005326
+    },
+    "npc_moving": {
+      "min": 33,
+      "median": 37.0,
+      "max": 48
+    },
+    "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+    "runtime_image": "sha256:31b288c848f72c09bb41928d95e27c3b10f4d0cd9054102cc1dbec6a4cd96603",
+    "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+  },
+  {
+    "directory": "/home/a/carla_pp/log/bus-demo-50-20261105-retry-05",
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+    "completed_laps": 0,
+    "visited_stops": [
+      "S01",
+      "S02",
+      "S03"
+    ],
+    "distance_m": 154.215938746549,
+    "progress_m": 154.69097862811134,
+    "npc_spawned": 50,
+    "collisions": [],
+    "signal_crossings": [
+      {
+        "group_id": 35817,
+        "opendrive_id": "2376",
+        "stop_line_id": 35804,
+        "frame": 1471694,
+        "state": "Green",
+        "previous_state": "Green",
+        "phase_transition": false,
+        "violation": false,
+        "front_xy": [
+          -143.10203552246094,
+          -84.93710327148438
+        ]
+      }
+    ],
+    "emergency_status_samples": 20,
+    "cleanup": {
+      "stop_verified": true,
+      "test_speed_limit_clear_sent": true,
+      "route_cleared": true,
+      "errors": [],
+      "waiting_passengers_removed": true
+    },
+    "bell_events": [],
+    "service_events": [],
+    "station_passes": [
+      {
+        "key": "0:S02",
+        "station": "S02",
+        "served": false,
+        "progress_m": 69.39984799103365,
+        "speed_mps": 1.2488389424125066,
+        "waiting": 0
+      },
+      {
+        "key": "0:S03",
+        "station": "S03",
+        "served": false,
+        "progress_m": 125.71370483728504,
+        "speed_mps": 1.917253769623925,
+        "waiting": 0
+      }
+    ],
+    "speed_cap_kmh": 20.0,
+    "seed": null,
+    "monitor_count_at_50_npcs": 26,
+    "fps": {
+      "min": 19.65212610821541,
+      "median": 19.968619992789232,
+      "max": 20.058849763165803
+    },
+    "simulation_speed_ratio": {
+      "min": 0.9826063200527453,
+      "median": 0.9984310145172429,
+      "max": 1.0029425031032977
+    },
+    "trajectory_hz": {
+      "min": 0,
+      "median": 9.875584165820825,
+      "max": 10.153083415668922
+    },
+    "max_trajectory_gap": {
+      "min": 0,
+      "median": 0.25337293148913886,
+      "max": 0.7010882510221563
+    },
+    "npc_moving": {
+      "min": 28,
+      "median": 37.0,
+      "max": 50
+    },
+    "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+    "runtime_image": "sha256:faa7be0b2ddd0149a3d50c86c16546fc3de829cbb5e3b897a45c870d04180c02",
+    "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+  }
+]

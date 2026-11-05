@@ -35,6 +35,7 @@
 #include <std_msgs/msg/multi_array_dimension.hpp>
 #include <std_msgs/msg/multi_array_layout.hpp>
 
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
@@ -100,12 +101,15 @@ struct ReferencePoint
   double curvature{0.0};
   double delta_arc_length{0.0};
   double alpha{0.0};           // for minimizing lateral error
-  Bounds bounds{};             // bounds on `pose`
+  Bounds bounds{};             // preferred bounds including additional clearance
+  Bounds footprint_bounds{};   // supplied road/object bounds with full vehicle width
   std::vector<double> beta{};  // for collision-free constraint
   double normalized_avoidance_cost{0.0};
 
   // bounds and its local pose on each collision-free constraint
   std::vector<Bounds> bounds_on_constraints{};
+  std::vector<Bounds> footprint_bounds_on_constraints{};
+  std::vector<double> footprint_beta{};
   std::vector<geometry_msgs::msg::Pose> pose_on_constraints{};
 
   // optimization result
@@ -186,6 +190,14 @@ public:
   std::optional<std::vector<TrajectoryPoint>> optimizeTrajectory(const PlannerData & planner_data);
   std::optional<std::vector<TrajectoryPoint>> optimizeTrajectoryOnce(const PlannerData & planner_data);
   std::optional<std::vector<TrajectoryPoint>> getPrevOptimizedTrajectoryPoints() const;
+  bool canOptimizeToInputStop() const
+  {
+    return mpt_param_.optimize_up_to_input_stop && !mpt_param_.use_acados;
+  }
+  std::optional<geometry_msgs::msg::Pose> getSolvedInputStopPose() const
+  {
+    return solved_input_stop_pose_;
+  }
 
   void initialize(const bool enable_debug_info, const TrajectoryParam & traj_param);
   void resetPreviousData();
@@ -272,6 +284,7 @@ private:
 
     // clearance
     double hard_clearance_from_road;
+    double tracking_clearance_from_road;
     double soft_clearance_from_road;
     double straight_soft_clearance_from_road;
     double soft_collision_free_weight;
@@ -304,6 +317,10 @@ private:
     bool fix_ego_kinematic_state;
     int solver_max_iterations;
     int solver_rho_interval;
+    double solver_initial_rho;
+    bool refine_until_footprint_valid;
+    bool optimize_up_to_input_stop;
+    bool anticipate_body_clearance;
     double avoidance_lat_error_weight;
     double avoidance_yaw_error_weight;
     double avoidance_steer_input_weight;
@@ -311,6 +328,7 @@ private:
     // constraint type
     bool soft_constraint;
     bool hard_constraint;
+    bool hard_footprint_constraint;
     bool l_inf_norm;
 
     // vehicle circles
@@ -352,7 +370,21 @@ private:
   MPTParam mpt_param_;
 
   StateEquationGenerator state_equation_generator_;
-  std::unique_ptr<autoware::osqp_interface::OSQPInterface> osqp_solver_ptr_;
+  struct SolverWorkspace
+  {
+    std::unique_ptr<autoware::osqp_interface::OSQPInterface> solver;
+    int n = 0;
+    int m = 0;
+    autoware::osqp_interface::CSC_Matrix p_csc;
+    autoware::osqp_interface::CSC_Matrix a_csc;
+    int solution_status = 0;
+  };
+  // Each refinement has a different reference frame. Reuse its own numerical
+  // workspace across planning cycles instead of seeding it with another stage.
+  std::array<SolverWorkspace, 4> solver_workspaces_;
+  size_t refinement_index_ = 0;
+  std::string previous_reference_frame_;
+  std::optional<geometry_msgs::msg::Pose> solved_input_stop_pose_;
   AcadosInterface acados_interface_{20, 1e-6};
 
   const double osqp_epsilon_ = 1.0e-3;
@@ -362,15 +394,12 @@ private:
   std::vector<double> vehicle_circle_radiuses_;
 
   // previous data
-  int prev_mat_n_ = 0;
-  int prev_mat_m_ = 0;
-  autoware::osqp_interface::CSC_Matrix prev_p_csc_;
-  autoware::osqp_interface::CSC_Matrix prev_a_csc_;
-  int prev_solution_status_ = 0;
   std::shared_ptr<std::vector<ReferencePoint>> prev_ref_points_ptr_{nullptr};
   std::vector<ReferencePoint> centering_ref_points_;
   std::shared_ptr<std::vector<TrajectoryPoint>> prev_optimized_traj_points_ptr_{nullptr};
   geometry_msgs::msg::Pose continuity_pose_;
+  std::optional<geometry_msgs::msg::Pose> tracking_ramp_previous_pose_;
+  double tracking_ramp_progress_m_{0.0};
 
   void updateVehicleCircles();
 
@@ -396,7 +425,9 @@ private:
     const double ego_vel) const;
   void updateVehicleBounds(
     std::vector<ReferencePoint> & ref_points,
-    const autoware::interpolation::SplineInterpolationPoints2d & ref_points_spline) const;
+    const autoware::interpolation::SplineInterpolationPoints2d & ref_points_spline,
+    const std::vector<geometry_msgs::msg::Point> & left_bound,
+    const std::vector<geometry_msgs::msg::Point> & right_bound) const;
   void updateFixedPoint(std::vector<ReferencePoint> & ref_points) const;
   void updateDeltaArcLength(std::vector<ReferencePoint> & ref_points) const;
   void updateExtraPoints(std::vector<ReferencePoint> & ref_points) const;

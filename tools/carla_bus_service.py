@@ -24,7 +24,8 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from carla_bus_lap import BusLap
 from carla_closed_loop_validation import speed, xyz
 from carla_bus_service_policy import ServicePolicy, acceptance_distance, route_progress
-from carla_bus_wait_policy import ProgressWatchdog, traffic_wait_evidence
+from carla_bus_wait_policy import (ProgressWatchdog, coherent_observation_clock, evidence_age,
+    geometry_stop_context, source_age_ns, traffic_wait_evidence)
 
 
 class Channel:
@@ -134,8 +135,18 @@ class BusService(BusLap):
 
     def observe(self):
         self.spin(.1)
+        def source_stamps():
+            stamps = [self.last[k].header.stamp
+                      for k in ('odom', 'objects', 'trajectory') if k in self.last]
+            if self.latest_hazard_status is not None:
+                stamps.append(self.latest_hazard_status.stamp)
+            stamps.extend(message.header.stamp for message in self.latest_factors.values())
+            return [s.sec*1_000_000_000+s.nanosec for s in stamps]
+        sim_ns = coherent_observation_clock(
+            lambda: self.get_clock().now().nanoseconds, source_stamps,
+            lambda remaining: rclpy.spin_once(self, timeout_sec=remaining))
         now = time.monotonic()
-        sim = self.get_clock().now().nanoseconds/1e9
+        sim = sim_ns/1e9
         if self.carla.get_world().id != self.world_id:
             raise RuntimeError('CARLA world changed')
         for key in ('odom', 'trajectory', 'objects'):
@@ -168,13 +179,17 @@ class BusService(BusLap):
         if self.last_moving_position is None or rear.distance(self.last_moving_position) > 1.:
             self.last_moving_position = rear
             self.last_progress_wall = now
-        wait_reason, wait_inputs_healthy = self.traffic_wait_context(velocity, now, sim)
-        wait_key = (json.dumps((wait_reason['kind'], wait_reason.get('group_id'),
-                               wait_reason.get('state'), wait_reason.get('module'),
-                               [x['uuid'] for x in wait_reason.get('hazards', [])]))
+        wait_reason, wait_inputs_healthy = self.traffic_wait_context(velocity, now, sim_ns)
+        traffic = wait_reason.get('traffic', wait_reason) if wait_reason else None
+        wait_key = (json.dumps((wait_reason['kind'], traffic.get('group_id'),
+                               traffic.get('state'), traffic.get('module'),
+                               [x['uuid'] for x in traffic.get('hazards', [])],
+                               [(x['module'], x.get('detail'))
+                                for x in wait_reason.get('current_geometry_stops', [])]))
                     if wait_reason else None)
         if wait_key != self.wait_reason_key:
             self.event('traffic_wait_evidence', evidence=wait_reason,
+                       input_status=self.wait_input_status if wait_reason is None else None,
                        progress_m=self.progress_m)
             self.wait_reason_key = wait_key
         watchdog = self.progress_watchdog.observe(
@@ -205,31 +220,40 @@ class BusService(BusLap):
                 self.event('service_restart_verified', distance_m=rear.distance(self.restart_origin))
         return sim, rear, velocity, wp
 
-    def traffic_wait_context(self, velocity, wall, sim):
+    def traffic_wait_context(self, velocity, wall, sim_ns):
         """Read-only evidence; never releases a stop, clears a fault or resets progress."""
         hazard = self.latest_hazard_status
         mode = self.last.get('mode')
+        age = lambda stamp: source_age_ns(sim_ns, stamp.sec, stamp.nanosec)
+        self.wait_input_status = dict(sim_ns=sim_ns, phase=self.phase,
+            source_ages={k:age(self.last[k].header.stamp)
+                         for k in ('odom', 'objects', 'trajectory') if k in self.last},
+            hazard_age=age(hazard.stamp) if hazard is not None else None)
         if (hazard is None or mode is None or self.phase != 'DRIVING' or
                 mode.mode != OperationModeState.AUTONOMOUS or
                 not mode.is_autoware_control_enabled or mode.is_in_transition):
             return None, False
-        stamp = hazard.stamp.sec+hazard.stamp.nanosec*1e-9
-        if (not 0 <= sim-stamp <= .5 or hazard.status.level >= 2 or
+        if (not 0 <= age(hazard.stamp) <= .5 or hazard.status.level >= 2 or
                 hazard.status.emergency or hazard.status.emergency_holding or
-                any(wall-self.received.get(k, 0) > .5
+                any(evidence_age(wall-self.received.get(k, 0),
+                                 age(self.last[k].header.stamp)) > .5
                     for k in ('odom', 'objects', 'trajectory'))):
             return None, False
-        factors = {name: dict(age=wall-self.factor_received[name],
+        factors = {name: dict(age=evidence_age(wall-self.factor_received[name],
+                                    age(message.header.stamp)),
                               message=message_to_ordereddict(message))
                    for name, message in self.latest_factors.items()}
-        if any(factors.get(name, {}).get('message', {}).get('factors')
-               for name in ('path_optimizer', 'out_of_lane')):
+        known_geometry, ahead_geometry, current_geometry = geometry_stop_context(factors)
+        self.wait_input_status.update(current_geometry_stops=current_geometry,
+                                      ahead_geometry_stops=ahead_geometry,
+                                      geometry_input_known=known_geometry)
+        if not known_geometry:
             return None, False
         if velocity >= .1:
-            return None, True
+            return None, not current_geometry
         control = self.ego.get_control()
         if control.throttle > .01 or control.brake <= 0:
-            return None, True
+            return None, not current_geometry
         ids = {tuple(o.object_id.uuid) for o in self.last['objects'].objects}
         signals = [dict(group_id=group['group_id'], state=str(actor.get_state()),
                         start=start, end=end, directions=directions)
@@ -241,7 +265,20 @@ class BusService(BusLap):
                   (rear.y-transform.location.y)*forward.y +
                   (rear.z-transform.location.z)*forward.z)
         front_offset = self.ego.bounding_box.location.x+self.ego.bounding_box.extent.x-offset
-        return traffic_wait_evidence(factors, ids, signals, front_offset), True
+        # Native asymmetric body front, rather than a rear-axle distance alone.
+        bbox = self.ego.bounding_box
+        corners = []
+        for side in (-1., 1.):
+            corner = transform.transform(carla.Location(
+                bbox.location.x+bbox.extent.x,
+                bbox.location.y+side*bbox.extent.y, 0.))
+            corners.append((corner.x, corner.y, rear.z))
+        ego_pose = message_to_ordereddict(self.last['odom'].pose.pose)
+        reason = traffic_wait_evidence(factors, ids, signals, front_offset, ego_pose, corners,
+                                      observe_concurrent_geometry=True)
+        # A farther geometry stop remains visible in the evidence and must not
+        # acquire traffic-release grace after the current traffic reason clears.
+        return reason, not ahead_geometry and not current_geometry
 
     def capture_stop(self, velocity, wall, sim):
         """Record current evidence before the no-progress watchdog, without changing motion."""

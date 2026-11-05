@@ -1,0 +1,16 @@
+{
+  "vehicles_and_walkers": [
+    {
+      "id": 1354,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle",
+      "speed_mps": 0.0,
+      "throttle": 0.0,
+      "brake": 1.0,
+      "hand_brake": true
+    }
+  ],
+  "runtime_image": "selfcar-2026-carla:bus-path-centre-20261104-v4",
+  "runtime_image_id": "sha256:0ccd998c5adbf3b60f31ce91155b5a361735939a4ee266dc09d5ece742cc6fd3",
+  "git_head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342"
+}

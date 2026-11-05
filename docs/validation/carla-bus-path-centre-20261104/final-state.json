@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-04T14:45:30.355112+00:00",
+  "map": "Carla/Maps/Town05_Opt",
+  "ego_id": 826,
+  "speed_mps": 4.116224583871144e-06,
+  "throttle": 0.0,
+  "brake": 1.0,
+  "npc_count": 0,
+  "pedestrian_count": 0,
+  "ego_collision_sensors": [],
+  "position": {
+    "x": -239.53565979003906,
+    "y": -10.003240585327148,
+    "z": 9.995392799377441
+  }
+}

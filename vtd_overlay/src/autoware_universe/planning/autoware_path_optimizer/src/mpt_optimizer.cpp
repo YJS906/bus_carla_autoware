@@ -113,14 +113,29 @@ std::tuple<std::vector<double>, std::vector<double>> calcVehicleCirclesByFitting
   return {radiuses, longitudinal_offsets};
 }
 
+std::vector<double> physicalBodyOffsets(
+  const autoware::vehicle_info_utils::VehicleInfo & vehicle)
+{
+  const double rear = -vehicle.rear_overhang_m;
+  const double front = vehicle.wheel_base_m + vehicle.front_overhang_m;
+  const size_t segments = static_cast<size_t>(std::ceil(front - rear));
+  std::vector<double> offsets;
+  offsets.reserve(segments + 1);
+  for (size_t i = 0; i <= segments; ++i) {
+    offsets.push_back(rear + (front - rear) * static_cast<double>(i) / segments);
+  }
+  return offsets;
+}
+
 std::tuple<Eigen::VectorXd, Eigen::VectorXd> extractBounds(
   const std::vector<ReferencePoint> & ref_points, const size_t l_idx, const double offset)
 {
   Eigen::VectorXd ub_vec(ref_points.size());
   Eigen::VectorXd lb_vec(ref_points.size());
   for (size_t i = 0; i < ref_points.size(); ++i) {
-    ub_vec(i) = ref_points.at(i).bounds_on_constraints.at(l_idx).upper_bound + offset;
-    lb_vec(i) = ref_points.at(i).bounds_on_constraints.at(l_idx).lower_bound - offset;
+    const auto & bounds = ref_points.at(i).bounds_on_constraints.at(l_idx);
+    ub_vec(i) = bounds.upper_bound + offset;
+    lb_vec(i) = bounds.lower_bound - offset;
   }
   return {ub_vec, lb_vec};
 }
@@ -199,6 +214,13 @@ MPTOptimizer::MPTParam::MPTParam(
     node->declare_parameter<bool>("mpt.option.fix_ego_kinematic_state", false);
   solver_max_iterations = node->declare_parameter<int>("mpt.solver.max_iterations", 4000);
   solver_rho_interval = node->declare_parameter<int>("mpt.solver.adaptive_rho_interval", 0);
+  solver_initial_rho = node->declare_parameter<double>("mpt.solver.initial_rho", 0.1);
+  refine_until_footprint_valid =
+    node->declare_parameter<bool>("mpt.option.refine_until_footprint_valid", false);
+  optimize_up_to_input_stop =
+    node->declare_parameter<bool>("mpt.option.optimize_up_to_input_stop", false);
+  anticipate_body_clearance =
+    node->declare_parameter<bool>("mpt.option.anticipate_body_clearance", false);
   // Enable/disable the new MPT-style circle road-bound constraints in acados.
   // Default false so we can A/B test behavior safely.
   use_acados_circle_constraints =
@@ -217,6 +239,8 @@ MPTOptimizer::MPTParam::MPTParam(
   {  // clearance
     hard_clearance_from_road =
       node->declare_parameter<double>("mpt.clearance.hard_clearance_from_road");
+    tracking_clearance_from_road =
+      node->declare_parameter<double>("mpt.clearance.tracking_clearance_from_road", 0.0);
     soft_clearance_from_road =
       node->declare_parameter<double>("mpt.clearance.soft_clearance_from_road");
     straight_soft_clearance_from_road = node->declare_parameter<double>(
@@ -271,6 +295,11 @@ MPTOptimizer::MPTParam::MPTParam(
       node->declare_parameter<bool>("mpt.collision_free_constraints.option.soft_constraint");
     hard_constraint =
       node->declare_parameter<bool>("mpt.collision_free_constraints.option.hard_constraint");
+    hard_footprint_constraint = node->declare_parameter<bool>(
+      "mpt.collision_free_constraints.option.hard_footprint_constraint", false);
+    if (use_acados && hard_footprint_constraint) {
+      throw std::invalid_argument("hard_footprint_constraint requires the OSQP optimizer");
+    }
   }
 
   {  // vehicle_circles
@@ -328,6 +357,10 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
   update_param<bool>(parameters, "mpt.option.fix_ego_kinematic_state", fix_ego_kinematic_state);
   update_param<int>(parameters, "mpt.solver.max_iterations", solver_max_iterations);
   update_param<int>(parameters, "mpt.solver.adaptive_rho_interval", solver_rho_interval);
+  update_param<double>(parameters, "mpt.solver.initial_rho", solver_initial_rho);
+  update_param<bool>(parameters, "mpt.option.refine_until_footprint_valid", refine_until_footprint_valid);
+  update_param<bool>(parameters, "mpt.option.optimize_up_to_input_stop", optimize_up_to_input_stop);
+  update_param<bool>(parameters, "mpt.option.anticipate_body_clearance", anticipate_body_clearance);
   update_param<bool>(
     parameters, "mpt.use_acados_circle_constraints", use_acados_circle_constraints);
 
@@ -341,6 +374,8 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
     parameters, "mpt.collision_free_constraints.option.soft_constraint", soft_constraint);
   update_param<bool>(
     parameters, "mpt.collision_free_constraints.option.hard_constraint", hard_constraint);
+  update_param<bool>(parameters, "mpt.collision_free_constraints.option.hard_footprint_constraint",
+    hard_footprint_constraint);
 
   {  // vehicle_circles
     update_param<std::string>(
@@ -375,6 +410,8 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
   {  // clearance
     update_param<double>(
       parameters, "mpt.clearance.hard_clearance_from_road", hard_clearance_from_road);
+    update_param<double>(
+      parameters, "mpt.clearance.tracking_clearance_from_road", tracking_clearance_from_road);
     update_param<double>(
       parameters, "mpt.clearance.soft_clearance_from_road", soft_clearance_from_road);
     update_param<double>(
@@ -451,9 +488,6 @@ MPTOptimizer::MPTOptimizer(
   state_equation_generator_ =
     StateEquationGenerator(vehicle_info_.wheel_base_m, mpt_param_.max_steer_rad, time_keeper_);
 
-  // osqp solver
-  osqp_solver_ptr_ = std::make_unique<autoware::osqp_interface::OSQPInterface>(osqp_epsilon_);
-
   // publisher
   debug_fixed_traj_pub_ = node->create_publisher<Trajectory>("~/debug/mpt_fixed_traj", 1);
   debug_ref_traj_pub_ = node->create_publisher<Trajectory>("~/debug/mpt_ref_traj", 1);
@@ -508,11 +542,13 @@ void MPTOptimizer::initialize(const bool enable_debug_info, const TrajectoryPara
 void MPTOptimizer::resetPreviousData()
 {
   // A boundary recovery reset must also discard the numerical warm start.
-  prev_solution_status_ = 0;
-  prev_p_csc_ = {};
-  prev_a_csc_ = {};
+  for (auto & workspace : solver_workspaces_) workspace = SolverWorkspace{};
   prev_ref_points_ptr_ = nullptr;
   prev_optimized_traj_points_ptr_ = nullptr;
+  previous_reference_frame_.clear();
+  solved_input_stop_pose_.reset();
+  tracking_ramp_previous_pose_.reset();
+  tracking_ramp_progress_m_ = 0.0;
 }
 
 void MPTOptimizer::onParam(const std::vector<rclcpp::Parameter> & parameters)
@@ -524,7 +560,60 @@ void MPTOptimizer::onParam(const std::vector<rclcpp::Parameter> & parameters)
 std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
   const PlannerData & planner_data)
 {
+  if ((prev_optimized_traj_points_ptr_ || tracking_ramp_previous_pose_) &&
+      previous_reference_frame_ != planner_data.header.frame_id) {
+    resetPreviousData();
+  }
+  previous_reference_frame_ = planner_data.header.frame_id;
+  if (tracking_ramp_previous_pose_ && planner_data.ego_vel > 0.1) {
+    const double travelled = autoware::motion_utils::calcSignedArcLength(
+      planner_data.traj_points, tracking_ramp_previous_pose_->position,
+      planner_data.ego_pose.position);
+    if (std::isfinite(travelled) && travelled >= 0.0 &&
+        travelled <= vehicle_info_.vehicle_length_m) {
+      tracking_ramp_progress_m_ = std::min(
+        vehicle_info_.vehicle_length_m, tracking_ramp_progress_m_ + travelled);
+    } else {
+      // A discontinuous/reversed reference cannot inherit the transition.
+      tracking_ramp_progress_m_ = 0.0;
+    }
+  }
+  tracking_ramp_previous_pose_ = planner_data.ego_pose;
   auto iteration_data = planner_data;
+  std::optional<geometry_msgs::msg::Pose> input_stop_pose;
+  if (mpt_param_.optimize_up_to_input_stop && !mpt_param_.use_acados) {
+    const auto ego = trajectory_utils::findEgoIndex(
+      iteration_data.traj_points, planner_data.ego_pose, ego_nearest_param_);
+    for (size_t i = std::max(size_t{1}, ego); i < iteration_data.traj_points.size(); ++i) {
+      if (std::abs(iteration_data.traj_points[i].longitudinal_velocity_mps) > 1e-6) continue;
+      // A current input stop is an executable horizon. Do not require the body
+      // to pass a later, temporarily occupied corridor before reaching that stop.
+      // Keep all road/object bounds and the downstream temporal collision checks.
+      const double ahead = autoware::motion_utils::calcSignedArcLength(
+        iteration_data.traj_points, planner_data.ego_pose.position,
+        iteration_data.traj_points[i].pose.position);
+      const double available = mpt_param_.num_points * mpt_param_.delta_arc_length -
+        traj_param_.output_backward_traj_length - 2.0 * mpt_param_.delta_arc_length;
+      if (ahead < available) {
+        input_stop_pose = iteration_data.traj_points[i].pose;
+        // An immediate stop is a velocity constraint, not a command to remove
+        // the controller's forward geometry. Ending exactly at the measured
+        // axle puts the endpoint behind a moving vehicle by publication time.
+        // Retain at least two forward kinematic samples, with the original
+        // zero velocities and all current body/boundary constraints intact.
+        size_t geometry_end = i;
+        const double minimum_forward = 2.0 * mpt_param_.delta_arc_length;
+        while (geometry_end + 1 < iteration_data.traj_points.size() &&
+               autoware::motion_utils::calcSignedArcLength(
+                 iteration_data.traj_points, planner_data.ego_pose.position,
+                 iteration_data.traj_points[geometry_end].pose.position) < minimum_forward) {
+          ++geometry_end;
+        }
+        iteration_data.traj_points.resize(geometry_end + 1);
+      }
+      break;
+    }
+  }
   centering_ref_points_.clear();
   continuity_pose_ = planner_data.ego_pose;
   if (mpt_param_.fix_ego_kinematic_state && prev_optimized_traj_points_ptr_ &&
@@ -562,8 +651,15 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
     }
   }
   std::optional<std::vector<TrajectoryPoint>> result;
+  const auto finish = [&]() {
+    // A failed replacement cannot release the stop at the end of the last
+    // solved geometry. Clear it only after a new longer problem is solved.
+    if (result) solved_input_stop_pose_ = input_stop_pose;
+    return result;
+  };
   const int count = mpt_param_.use_acados ? 1 : std::clamp(mpt_param_.refinement_iterations, 1, 4);
   for (int iteration = 0; iteration < count; ++iteration) {
+    refinement_index_ = static_cast<size_t>(iteration);
     if (count > 1) {
       // Preserve the previous path's fixed start in world coordinates. Scalar
       // lateral/yaw deviations from an older reference frame cannot be reused
@@ -576,11 +672,32 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
         : nullptr;
     }
     auto candidate = optimizeTrajectoryOnce(iteration_data);
-    if (!candidate) return result;
+    if (!candidate) return finish();
     result = candidate;
+    if (mpt_param_.refine_until_footprint_valid && mpt_param_.hard_footprint_constraint) {
+      // Refinements repair the linearized footprint approximation. Once both
+      // the solved states and their published sampling pass the exact polygon
+      // check, another linearization is unnecessary. Bounds and the lane-centre
+      // objective were already included in this solve. Keep the node's final
+      // checks, including the extension to the input path, on every publication.
+      autoware_utils::ScopedTimeTrack check("checkRefinementFootprint", *time_keeper_);
+      const auto inside = [&](const std::vector<TrajectoryPoint> & points) {
+        if (points.size() < 2) return false;
+        const size_t begin = trajectory_utils::findEgoIndex(
+          points, planner_data.ego_pose, ego_nearest_param_);
+        for (size_t i = begin; i < points.size(); ++i) {
+          if (geometry_utils::isOutsideDrivableAreaFromRectangleFootprint(
+              points[i].pose, planner_data.left_bound, planner_data.right_bound,
+              vehicle_info_, true)) return false;
+        }
+        return true;
+      };
+      if (inside(*candidate) && inside(trajectory_utils::resampleOptimizedTrajectoryPoints(
+          *candidate, traj_param_.output_delta_arc_length))) return finish();
+    }
     iteration_data.traj_points = *candidate;
   }
-  return result;
+  return finish();
 }
 
 std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectoryOnce(
@@ -1214,7 +1331,7 @@ MPTOptimizer::calcReferencePoints(
   // 6. update bounds
   // NOTE: After this, resample must not be called since bounds are not interpolated.
   updateBounds(ref_points, p.left_bound, p.right_bound, p.ego_pose, p.ego_vel);
-  updateVehicleBounds(ref_points, ref_points_spline);
+  updateVehicleBounds(ref_points, ref_points_spline, p.left_bound, p.right_bound);
 
   // 7. update delta arc length
   updateDeltaArcLength(ref_points);
@@ -1463,6 +1580,15 @@ void MPTOptimizer::updateBounds(
     const double dist_to_right_bound = calcLateralDistToBounds(
       ref_point_for_bound_search.pose, right_bound, soft_road_clearance, false);
     ref_points.at(i).bounds = Bounds{dist_to_right_bound, dist_to_left_bound};
+    if (mpt_param_.hard_footprint_constraint) {
+      // Keep the physical road/object envelope mandatory while the extra
+      // clearance remains a preference. Never widen the supplied corridor.
+      const double half_width = vehicle_info_.vehicle_width_m / 2.0 +
+        std::max(0.0, mpt_param_.hard_clearance_from_road);
+      ref_points.at(i).footprint_bounds = Bounds{
+        calcLateralDistToBounds(ref_point_for_bound_search.pose, right_bound, half_width, false),
+        calcLateralDistToBounds(ref_point_for_bound_search.pose, left_bound, half_width, true)};
+    }
   }
 
   // keep vehicle width + margin
@@ -1755,7 +1881,9 @@ void MPTOptimizer::avoidSuddenSteering(
 
 void MPTOptimizer::updateVehicleBounds(
   std::vector<ReferencePoint> & ref_points,
-  const autoware::interpolation::SplineInterpolationPoints2d & ref_points_spline) const
+  const autoware::interpolation::SplineInterpolationPoints2d & ref_points_spline,
+  const std::vector<geometry_msgs::msg::Point> & left_bound,
+  const std::vector<geometry_msgs::msg::Point> & right_bound) const
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
 
@@ -1764,17 +1892,39 @@ void MPTOptimizer::updateVehicleBounds(
     // NOTE: This clear is required.
     // It seems they sometimes already have previous values.
     ref_points.at(p_idx).bounds_on_constraints.clear();
+    ref_points.at(p_idx).footprint_bounds_on_constraints.clear();
+    ref_points.at(p_idx).footprint_beta.clear();
     ref_points.at(p_idx).pose_on_constraints.clear();
     ref_points.at(p_idx).beta.clear();
 
-    for (const double lon_offset : vehicle_circle_longitudinal_offsets_) {
-      const auto collision_check_pose =
+    auto longitudinal_offsets = vehicle_circle_longitudinal_offsets_;
+    if (mpt_param_.hard_footprint_constraint) {
+      const auto body_offsets = physicalBodyOffsets(vehicle_info_);
+      longitudinal_offsets.insert(longitudinal_offsets.end(), body_offsets.begin(), body_offsets.end());
+    }
+    for (size_t offset_index = 0; offset_index < longitudinal_offsets.size(); ++offset_index) {
+      const double lon_offset = longitudinal_offsets[offset_index];
+      const bool footprint_only = offset_index >= vehicle_circle_longitudinal_offsets_.size();
+      auto collision_check_pose =
         ref_points_spline.getSplineInterpolatedPose(p_idx, lon_offset);
+      const double collision_check_s = ref_points_spline.getAccumulatedLength(p_idx) + lon_offset;
+      const double last_s = ref_points_spline.getAccumulatedLength(ref_points.size() - 1);
+      const bool beyond_reference = collision_check_s < 0.0 || collision_check_s > last_s;
+      if (footprint_only && beyond_reference) {
+        // A stop ends the rear-axle trajectory, not the physical vehicle.
+        // Interpolating its last sampled bound would ignore narrowing under
+        // the front overhang. Extend only the boundary-query frame along the
+        // endpoint tangent; no executable trajectory or road bound is extended.
+        const auto & endpoint = collision_check_s < 0.0 ? ref_points.front() : ref_points.back();
+        const double offset = collision_check_s < 0.0 ? collision_check_s : collision_check_s - last_s;
+        collision_check_pose = autoware_utils::calc_offset_pose(endpoint.pose, offset, 0.0, 0.0);
+      }
       const double collision_check_yaw = tf2::getYaw(collision_check_pose.orientation);
 
       // calculate beta
       const double beta = ref_point.getYaw() - collision_check_yaw;
-      ref_points.at(p_idx).beta.push_back(beta);
+      if (footprint_only) ref_points.at(p_idx).footprint_beta.push_back(beta);
+      else ref_points.at(p_idx).beta.push_back(beta);
 
       // calculate vehicle_bounds_pose
       const double tmp_yaw = std::atan2(
@@ -1787,7 +1937,7 @@ void MPTOptimizer::updateVehicleBounds(
         autoware_utils::calc_offset_pose(collision_check_pose, 0.0, offset_y, 0.0);
 
       // interpolate bounds
-      const auto bounds = [&]() {
+      const auto interpolate_bounds = [&](const bool footprint_only) {
         const double collision_check_s = ref_points_spline.getAccumulatedLength(p_idx) + lon_offset;
         const size_t collision_check_idx = ref_points_spline.getOffsetIndex(p_idx, lon_offset);
 
@@ -1796,8 +1946,10 @@ void MPTOptimizer::updateVehicleBounds(
           static_cast<size_t>(ref_points_spline.getSize() - 2));
         const size_t next_idx = prev_idx + 1;
 
-        const auto & prev_bounds = ref_points.at(prev_idx).bounds;
-        const auto & next_bounds = ref_points.at(next_idx).bounds;
+        const auto & prev_bounds = footprint_only
+          ? ref_points.at(prev_idx).footprint_bounds : ref_points.at(prev_idx).bounds;
+        const auto & next_bounds = footprint_only
+          ? ref_points.at(next_idx).footprint_bounds : ref_points.at(next_idx).bounds;
 
         const double prev_s = ref_points_spline.getAccumulatedLength(prev_idx);
         const double next_s = ref_points_spline.getAccumulatedLength(next_idx);
@@ -1807,10 +1959,22 @@ void MPTOptimizer::updateVehicleBounds(
         auto bounds = Bounds::lerp(prev_bounds, next_bounds, ratio);
         bounds.translate(offset_y);
         return bounds;
-      }();
+      };
 
-      ref_points.at(p_idx).bounds_on_constraints.push_back(bounds);
-      ref_points.at(p_idx).pose_on_constraints.push_back(vehicle_bounds_pose);
+      if (footprint_only) {
+        if (beyond_reference) {
+          const double half_width = vehicle_info_.vehicle_width_m / 2.0 +
+            std::max(0.0, mpt_param_.hard_clearance_from_road);
+          ref_points.at(p_idx).footprint_bounds_on_constraints.push_back(Bounds{
+            calcLateralDistToBounds(vehicle_bounds_pose, right_bound, half_width, false),
+            calcLateralDistToBounds(vehicle_bounds_pose, left_bound, half_width, true)});
+        } else {
+          ref_points.at(p_idx).footprint_bounds_on_constraints.push_back(interpolate_bounds(true));
+        }
+      } else {
+        ref_points.at(p_idx).bounds_on_constraints.push_back(interpolate_bounds(false));
+        ref_points.at(p_idx).pose_on_constraints.push_back(vehicle_bounds_pose);
+      }
     }
   }
 }
@@ -1938,12 +2102,58 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
   g.segment(N_x + N_u, N_s) = mpt_param_.soft_collision_free_weight * Eigen::VectorXd::Ones(N_s);
   if ((mpt_param_.straight_reference_weight > 0.0 || mpt_param_.curve_reference_weight > 0.0) &&
       centering_ref_points_.size() >= 2) {
+    std::vector<double> clearance_reference(centering_ref_points_.size(), 0.0);
+    if (mpt_param_.anticipate_body_clearance && mpt_param_.hard_footprint_constraint) {
+      // Prepare the smallest required body offset before an approaching narrow
+      // section reaches the current pose. Retain the selected lane centre when
+      // it fits, and return to it after the restriction. This only changes the
+      // soft reference; every physical bound and final footprint check remains.
+      const double body_length = vehicle_info_.vehicle_length_m;
+      const double half_width = vehicle_info_.vehicle_width_m / 2.0;
+      for (size_t i = 0; i < centering_ref_points_.size(); ++i) {
+        double distance = 0.0;
+        double lower = -std::numeric_limits<double>::infinity();
+        double upper = std::numeric_limits<double>::infinity();
+        for (size_t j = i; j < centering_ref_points_.size(); ++j) {
+          if (j > i) distance += autoware_utils::calc_distance2d(
+            centering_ref_points_[j - 1].pose, centering_ref_points_[j].pose);
+          if (distance > 3.0 * body_length) break;
+          const auto & bounds = centering_ref_points_[j].footprint_bounds;
+          const double tracking = std::max(0.0, mpt_param_.tracking_clearance_from_road);
+          const double lo = bounds.lower_bound + tracking +
+            (-vehicle_info_.min_lateral_offset_m - half_width);
+          const double hi = bounds.upper_bound - tracking -
+            (vehicle_info_.max_lateral_offset_m - half_width);
+          if (lo > hi || !std::isfinite(lo) || !std::isfinite(hi)) continue;
+          // Complete the offset before the front reaches the restriction and
+          // leave room to straighten the long rear body as it approaches.
+          const double blend = std::clamp(3.0 - distance / body_length, 0.0, 1.0);
+          if (lo > 0.0) lower = std::max(lower, blend * lo);
+          if (hi < 0.0) upper = std::min(upper, blend * hi);
+        }
+        // Opposite upcoming requirements cannot share one preview offset.
+        // Leave such a chicane to the original constrained optimization.
+        if (lower <= upper) {
+          const auto & current_bounds = centering_ref_points_[i].footprint_bounds;
+          const double current_lower = current_bounds.lower_bound +
+            (-vehicle_info_.min_lateral_offset_m - half_width);
+          const double current_upper = current_bounds.upper_bound -
+            (vehicle_info_.max_lateral_offset_m - half_width);
+          const double current_offset = current_lower <= current_upper
+            ? std::clamp(0.0, current_lower, current_upper) : 0.0;
+          // Existing constraints already enforce the local offset. Only add
+          // the preparation for a tighter section ahead, avoiding a permanent
+          // extra bias from adding the same local clearance twice.
+          clearance_reference[i] = std::clamp(0.0, lower, upper) - current_offset;
+        }
+      }
+    }
     const size_t window = static_cast<size_t>(std::ceil(
       vehicle_info_.vehicle_length_m / mpt_param_.delta_arc_length));
     for (size_t i = 0; i + 1 < N_ref; ++i) {
       const auto & pose = ref_points[i].pose;
       double best_distance = std::numeric_limits<double>::max();
-      double displacement = 0.0, alignment = 0.0;
+      double displacement = 0.0, alignment = 0.0, reference_ratio = 0.0;
       size_t nearest = 0;
       for (size_t j = 0; j + 1 < centering_ref_points_.size(); ++j) {
         const auto & a = centering_ref_points_[j].pose.position;
@@ -1955,6 +2165,7 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
         const double distance = std::hypot(px - t * dx, py - t * dy);
         if (distance < best_distance) {
           best_distance = distance; nearest = j;
+          reference_ratio = t;
           displacement = (dx * py - dy * px) / length;
           alignment = std::cos(ref_points[i].getYaw() - std::atan2(dy, dx));
         }
@@ -1969,8 +2180,10 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
       // This is a soft objective; road and obstacle constraints retain priority.
       const double weight = roadClearance(
         curvature, mpt_param_.straight_reference_weight, mpt_param_.curve_reference_weight);
+      const double reference_offset = autoware::interpolation::lerp(
+        clearance_reference[nearest], clearance_reference[nearest + 1], reference_ratio);
       H(i * D_x, i * D_x) += weight * alignment * alignment;
-      g(i * D_x) += weight * alignment * displacement;
+      g(i * D_x) += weight * alignment * (displacement - reference_offset);
     }
   }
   time_keeper_->end_track("objectiveMatrix_Hg");
@@ -1981,6 +2194,13 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
     ", H=" + std::to_string(N_v) + "x" + std::to_string(N_v) + ", g=" + std::to_string(N_v));
 
   ObjectiveMatrix obj_matrix;
+  if (mpt_param_.hard_footprint_constraint) {
+    // A common positive objective scale leaves its minimizer and every
+    // geometric constraint unchanged while conditioning the hard-bound QP.
+    const double objective_scale = std::max(1.0, mpt_param_.soft_collision_free_weight);
+    H /= objective_scale;
+    g /= objective_scale;
+  }
   obj_matrix.hessian = H;
   obj_matrix.gradient = g;
 
@@ -2020,6 +2240,18 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
   }
 
   // calculate rows and cols of A
+  // The extra footprint constraint applies from the current pose onward.
+  // Historical points are not future vehicle poses; constraining them can
+  // make a valid recovery depend on a road/object boundary already passed.
+  const size_t hard_start = mpt_param_.hard_footprint_constraint && !mpt_param_.hard_constraint
+    ? trajectory_utils::findEgoIndex(ref_points, continuity_pose_, ego_nearest_param_) : 0;
+  const size_t hard_count = N_ref - hard_start;
+  std::vector<double> tracking_blend(N_ref, 0.0);
+  double forward_distance = tracking_ramp_progress_m_;
+  for (size_t i = hard_start + 1; i < N_ref; ++i) {
+    forward_distance += autoware_utils::calc_distance2d(ref_points[i - 1], ref_points[i]);
+    tracking_blend[i] = std::clamp(forward_distance / vehicle_info_.vehicle_length_m, 0.0, 1.0);
+  }
   size_t A_rows = 0;
   A_rows += N_x;
   if (mpt_param_.soft_constraint) {
@@ -2029,6 +2261,8 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
   }
   if (mpt_param_.hard_constraint) {
     A_rows += N_ref * N_collision_check;
+  } else if (mpt_param_.hard_footprint_constraint) {
+    A_rows += 2 * hard_count * physicalBodyOffsets(vehicle_info_).size();
   }
   A_rows += fixed_points_indices.size() * D_x;
   if (mpt_param_.steer_limit_constraint) {
@@ -2108,18 +2342,72 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
       A_rows_end += A_blk_rows;
     }
 
-    // hard constraints
+    // Legacy hard constraints include the preferred additional clearance.
     if (mpt_param_.hard_constraint) {
       const size_t A_blk_rows = N_ref;
-
       Eigen::MatrixXd A_blk = Eigen::MatrixXd::Zero(A_blk_rows, N_v);
       A_blk.block(0, 0, N_ref, N_x) = C_sparse_mat;
-
       A.block(A_rows_end, 0, A_blk_rows, N_v) = A_blk;
       lb.segment(A_rows_end, A_blk_rows) = part_lb - C_vec;
       ub.segment(A_rows_end, A_blk_rows) = part_ub - C_vec;
-
       A_rows_end += A_blk_rows;
+    }
+  }
+  if (mpt_param_.hard_footprint_constraint && !mpt_param_.hard_constraint) {
+    // Constrain the actual asymmetric body sides, not the larger enclosing
+    // circles used for the soft clearance preference. Samples along both sides
+    // (at most one metre apart) guide the QP; the full polygon/edge check decides
+    // whether the nonlinear, resampled result may be driven.
+    const auto body_offsets = physicalBodyOffsets(vehicle_info_);
+    const double half_width = vehicle_info_.vehicle_width_m / 2.0;
+    const double left = vehicle_info_.wheel_tread_m / 2.0 + vehicle_info_.left_overhang_m;
+    const double right = -(vehicle_info_.wheel_tread_m / 2.0 + vehicle_info_.right_overhang_m);
+    for (size_t body_index = 0; body_index < body_offsets.size(); ++body_index) {
+      const double x = body_offsets[body_index];
+      for (size_t i = hard_start; i < N_ref; ++i) {
+        const double beta = ref_points.at(i).footprint_beta.at(body_index);
+        const double cosine = std::cos(beta);
+        const auto & bounds = ref_points.at(i).footprint_bounds_on_constraints.at(body_index);
+        for (const double y : {left, right}) {
+          // At the fixed rear axle, the yaw deviation is known exactly. A
+          // zero-yaw tangent can falsely exclude an already feasible body
+          // corner (recorded case: +6.5 mm linear vs -35.6 mm exact violation).
+          // Linearize the rotation at that fixed yaw without changing bounds.
+          const double yaw_anchor = ref_points.at(i).fixed_kinematic_state
+            ? ref_points.at(i).fixed_kinematic_state->yaw : 0.0;
+          const double rotated_cosine = std::cos(beta + yaw_anchor);
+          const double rotated_sine = std::sin(beta + yaw_anchor);
+          const double yaw_derivative = x * rotated_cosine - y * rotated_sine;
+          A(A_rows_end, D_x * i) = cosine;
+          A(A_rows_end, D_x * i + 1) = yaw_derivative;
+          const double constant =
+            x * rotated_sine + y * rotated_cosine - yaw_derivative * yaw_anchor;
+          // A solved free state becomes the next cycle's fixed start. Leave
+          // an interior reserve for solver residuals and interpolation so that
+          // this transition cannot consume the mandatory physical clearance
+          // (recorded synthetic failure: 1.07 mm beyond its hard interval).
+          // The fixed state still satisfies the full original hard margin.
+          // Reserve additional room for tracking error in future poses. The
+          // current fixed pose must still satisfy the original hard margin;
+          // it is never shifted or exempted from that physical constraint.
+          // Build this additional reserve over one body length: lateral
+          // position cannot jump at the next sample from a fixed start/yaw.
+          // Carry progress through that transition across planning cycles.
+          // Restarting the ramp at each new ego pose would shed the reserve
+          // exactly when the vehicle reaches a previously protected point.
+          // A reference reset starts a new transition. The original hard
+          // margin and numerical reserve remain active throughout.
+          const double numerical_reserve = ref_points.at(i).fixed_kinematic_state
+            ? 0.0 : 0.01 + tracking_blend[i] *
+              std::max(0.0, mpt_param_.tracking_clearance_from_road);
+          if (y > 0.0) {
+            ub(A_rows_end) = bounds.upper_bound + half_width - constant - numerical_reserve;
+          } else {
+            lb(A_rows_end) = bounds.lower_bound - half_width - constant + numerical_reserve;
+          }
+          ++A_rows_end;
+        }
+      }
     }
   }
   if (mpt_param_.soft_constraint) {
@@ -2223,57 +2511,109 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   const auto upper_bound = toStdVector(updated_const_mat.upper_bound);
   const auto lower_bound = toStdVector(updated_const_mat.lower_bound);
 
+  // A corridor narrower than the complete vehicle has no valid hard interval.
+  // Do not initialize OSQP with reversed bounds or reuse an earlier solution.
+  for (size_t i = 0; i < lower_bound.size(); ++i) {
+    if (!std::isfinite(lower_bound[i]) || !std::isfinite(upper_bound[i]) ||
+        lower_bound[i] > upper_bound[i]) {
+      RCLCPP_WARN(logger_, "No feasible interval for the full vehicle footprint");
+      return std::nullopt;
+    }
+  }
+
+  // A constraint containing only fixed state variables cannot be repaired by
+  // more QP iterations. Prove that conflict directly instead of spending the
+  // entire solver budget on it. Free/slack variables must remain free here.
+  time_keeper_->start_track("checkFixedConstraints");
+  std::vector<bool> known(N_v, false);
+  Eigen::VectorXd fixed_values = Eigen::VectorXd::Zero(N_v);
+  for (size_t i = 0; i < ref_points.size(); ++i) {
+    if (!ref_points[i].fixed_kinematic_state) continue;
+    const auto state = ref_points[i].fixed_kinematic_state->toEigenVector();
+    for (size_t j = 0; j < D_x; ++j) {
+      known[D_x * i + j] = true;
+      fixed_values(D_x * i + j) = state(j) - (u0 ? (*u0)(D_x * i + j) : 0.0);
+    }
+  }
+  for (Eigen::Index row = 0; row < A.rows(); ++row) {
+    bool fixed_only = true;
+    double value = 0.0;
+    for (Eigen::Index col = 0; col < A.cols(); ++col) {
+      if (A(row, col) == 0.0) continue;
+      if (!known[col]) { fixed_only = false; break; }
+      value += A(row, col) * fixed_values(col);
+    }
+    if (fixed_only && (value < lower_bound[row] - 1e-7 || value > upper_bound[row] + 1e-7)) {
+      time_keeper_->end_track("checkFixedConstraints");
+      RCLCPP_WARN(
+        logger_, "Fixed state conflicts with current constraint row %ld: value=%.9f bounds=[%.9f, %.9f]",
+        row, value, lower_bound[row], upper_bound[row]);
+      return std::nullopt;
+    }
+  }
+  time_keeper_->end_track("checkFixedConstraints");
+
   // initialize or update solver according to warm start
   time_keeper_->start_track("initOsqp");
 
   auto P_csc =
     autoware::osqp_interface::calCSCMatrixTrapezoidal(H);
   auto A_csc = autoware::osqp_interface::calCSCMatrix(A);
-  if (mpt_param_.enable_warm_start && prev_mat_n_ == H.rows() && prev_mat_m_ == A.rows()) {
-    P_csc = retainSparseStructure(P_csc, prev_p_csc_);
-    A_csc = retainSparseStructure(A_csc, prev_a_csc_);
+  auto & workspace = solver_workspaces_.at(refinement_index_);
+  if (mpt_param_.enable_warm_start && workspace.n == H.rows() && workspace.m == A.rows()) {
+    P_csc = retainSparseStructure(P_csc, workspace.p_csc);
+    A_csc = retainSparseStructure(A_csc, workspace.a_csc);
   }
   if (
-    prev_solution_status_ == 1 && mpt_param_.enable_warm_start && prev_mat_n_ == H.rows() &&
-    prev_mat_m_ == A.rows() &&
-    prev_p_csc_.m_row_idxs == P_csc.m_row_idxs &&
-    prev_p_csc_.m_col_idxs == P_csc.m_col_idxs &&
-    prev_a_csc_.m_row_idxs == A_csc.m_row_idxs &&
-    prev_a_csc_.m_col_idxs == A_csc.m_col_idxs) {
+    workspace.solution_status == 1 && mpt_param_.enable_warm_start && workspace.n == H.rows() &&
+    workspace.m == A.rows() &&
+    workspace.p_csc.m_row_idxs == P_csc.m_row_idxs &&
+    workspace.p_csc.m_col_idxs == P_csc.m_col_idxs &&
+    workspace.a_csc.m_row_idxs == A_csc.m_row_idxs &&
+    workspace.a_csc.m_col_idxs == A_csc.m_col_idxs) {
     RCLCPP_INFO_EXPRESSION(logger_, enable_debug_info_, "warm start");
-    osqp_solver_ptr_->updateCscP(P_csc);
-    osqp_solver_ptr_->updateQ(f);
-    osqp_solver_ptr_->updateCscA(A_csc);
-    osqp_solver_ptr_->updateBounds(lower_bound, upper_bound);
+    workspace.solver->updateCscP(P_csc);
+    workspace.solver->updateQ(f);
+    workspace.solver->updateCscA(A_csc);
+    workspace.solver->updateBounds(lower_bound, upper_bound);
   } else {
     RCLCPP_INFO_EXPRESSION(logger_, enable_debug_info_, "no warm start");
-    osqp_solver_ptr_ =
+    workspace.solver =
       std::make_unique<autoware::osqp_interface::OSQPInterface>(osqp_epsilon_);
     // Set the adaptive interval before problem initialization. A fixed interval
     // avoids choosing it from machine-dependent setup/solve timing.
-    osqp_solver_ptr_->updateRhoInterval(std::max(0, mpt_param_.solver_rho_interval));
-    osqp_solver_ptr_->initializeProblem(P_csc, A_csc, f, lower_bound, upper_bound);
+    workspace.solver->updateRhoInterval(std::max(0, mpt_param_.solver_rho_interval));
+    // This is the augmented-Lagrangian solver penalty, not a trajectory cost
+    // or geometric clearance. Keep the objective, bounds and tolerances intact.
+    const double initial_rho = std::isfinite(mpt_param_.solver_initial_rho) &&
+      mpt_param_.solver_initial_rho > 0.0 ? mpt_param_.solver_initial_rho : 0.1;
+    workspace.solver->updateRho(initial_rho);
+    workspace.solver->initializeProblem(P_csc, A_csc, f, lower_bound, upper_bound);
   }
-  osqp_solver_ptr_->updateMaxIter(std::max(1, mpt_param_.solver_max_iterations));
-  prev_mat_n_ = H.rows();
-  prev_mat_m_ = A.rows();
+  workspace.solver->updateMaxIter(std::max(1, mpt_param_.solver_max_iterations));
+  workspace.n = H.rows();
+  workspace.m = A.rows();
   // OSQP matrix updates require an identical sparsity pattern, not only size.
-  prev_p_csc_ = P_csc;
-  prev_a_csc_ = A_csc;
+  workspace.p_csc = P_csc;
+  workspace.a_csc = A_csc;
   time_keeper_->end_track("initOsqp");
 
   // solve qp
   time_keeper_->start_track("solveOsqp");
-  const autoware::osqp_interface::OSQPResult osqp_result = osqp_solver_ptr_->optimize();
+  const autoware::osqp_interface::OSQPResult osqp_result = workspace.solver->optimize();
+  time_keeper_->comment(
+    "stage=" + std::to_string(refinement_index_) +
+    ", status=" + std::to_string(osqp_result.solution_status) +
+    ", iterations=" + std::to_string(osqp_result.iteration_status));
   time_keeper_->end_track("solveOsqp");
 
   // check solution status
   const int solution_status = osqp_result.solution_status;
-  prev_solution_status_ = solution_status;
+  workspace.solution_status = solution_status;
   RCLCPP_INFO_EXPRESSION(logger_, enable_debug_info_, "QP status=%d iterations=%d",
     solution_status, osqp_result.iteration_status);
   if (solution_status != 1) {
-    osqp_solver_ptr_->logUnsolvedStatus("[MPT]");
+    workspace.solver->logUnsolvedStatus("[MPT]");
     return std::nullopt;
   }
 
@@ -2285,10 +2625,10 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   auto optimization_result =
     osqp_result.primal_solution;  // NOTE: const cannot be added due to the next operation.
 
-  const auto has_nan = std::any_of(
+  const auto has_invalid = std::any_of(
     optimization_result.begin(), optimization_result.end(),
-    [](const auto v) { return std::isnan(v); });
-  if (has_nan) {
+    [](const auto v) { return !std::isfinite(v); });
+  if (has_invalid || optimization_result.size() != N_v) {
     return std::nullopt;
   }
   const Eigen::VectorXd optimized_variables =

@@ -175,7 +175,7 @@ class Validation(Node):
                        'obstacle_stop', 'obstacle_slow_down', 'obstacle_cruise',
                        'dynamic_obstacle_stop', 'run_out', 'road_user_stop',
                        'crosswalk', 'traffic_light', 'intersection', 'out_of_lane',
-                       'motion_velocity_planner'):
+                       'motion_velocity_planner', 'path_optimizer'):
             def factor(msg, key=module):
                 self.latest_factors[key] = msg
                 self.factor_received[key] = time.monotonic()

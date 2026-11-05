@@ -1,0 +1,6 @@
+{"BlockIO":"860kB / 23.1MB","CPUPerc":"279.42%","Container":"selfcar-carla-autoware","ID":"ce00e8edf55a","MemPerc":"23.04%","MemUsage":"7.166GiB / 31.1GiB","Name":"selfcar-carla-autoware","NetIO":"0B / 0B","PIDs":"1070"}
+timestamp, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB]
+2026/11/04 23:44:36.418, NVIDIA GeForce RTX 4060 Ti, 28 %, 5406 MiB, 16380 MiB
+               total        used        free      shared  buff/cache   available
+Mem:           31850       12425        5730          64       14220       19424
+Swap:          32767        6629       26138

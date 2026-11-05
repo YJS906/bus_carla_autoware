@@ -444,7 +444,7 @@ TEST(VerifiedStraightMargin, RequiresProofAndKeepsObjectsOtherLevelsAndGapsProte
   EXPECT_DOUBLE_EQ(check({}), -1.75);  // No interpolation across unverified gaps.
 }
 
-TEST(VerifiedStraightMargin, OpposingPaintedDividerCannotBecomeBodyClearance)
+TEST(VerifiedStraightMargin, PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute)
 {
   using namespace autoware::behavior_path_planner::drivable_area_expansion;
   lanelet::LaneletMap map;
@@ -463,16 +463,58 @@ TEST(VerifiedStraightMargin, OpposingPaintedDividerCannotBecomeBodyClearance)
   Pose pose; pose.position.x = 10.0; pose.position.y = -1.75;
   std::vector<Point> right_side{p};
   apply_verified_straight_margins(right_side, map, {}, {pose});
-  EXPECT_DOUBLE_EQ(right_side.front().y, 0.0);
+  EXPECT_DOUBLE_EQ(right_side.front().y, 0.5);
   pose.position.y = 1.75;
   std::vector<Point> left_side{p};
   apply_verified_straight_margins(left_side, map, {}, {pose});
-  EXPECT_DOUBLE_EQ(left_side.front().y, 0.0);
+  EXPECT_DOUBLE_EQ(left_side.front().y, -0.5);
+  Polygon2d approaching_vehicle;
+  approaching_vehicle.outer() = {{9.,-0.6},{9.,-0.2},{11.,-0.2},{11.,-0.6},{9.,-0.6}};
+  std::vector<Point> blocked{p};
+  apply_verified_straight_margins(blocked, map, {approaching_vehicle}, {pose});
+  EXPECT_DOUBLE_EQ(blocked.front().y, 0.0);
+  std::vector<Point> no_route{p};
+  apply_verified_straight_margins(no_route, map, {});
+  EXPECT_DOUBLE_EQ(no_route.front().y, 0.0);
+  std::vector<Pose> short_route(2,pose);
+  short_route[0].position.x = 0.0; short_route[1].position.x = 2.0;
+  std::vector<Point> beyond_goal{p};
+  apply_verified_straight_margins(beyond_goal, map, {}, short_route);
+  EXPECT_DOUBLE_EQ(beyond_goal.front().y, -0.5);
+  std::vector<Point> blocked_overhang{p};
+  apply_verified_straight_margins(blocked_overhang, map, {approaching_vehicle}, short_route);
+  EXPECT_DOUBLE_EQ(blocked_overhang.front().y, 0.0);
+  for (auto & reference : short_route) reference.position.y = 10.0;
+  std::vector<Point> unrelated_lane{p};
+  apply_verified_straight_margins(unrelated_lane, map, {}, short_route);
+  EXPECT_DOUBLE_EQ(unrelated_lane.front().y, 0.0);
   EXPECT_EQ(edge.attributeOr("lane_change", std::string{}), "no");
   edge.attributes()["type"] = "curbstone";
   std::vector<Point> physical_divider{p};
   apply_verified_straight_margins(physical_divider, map, {}, {pose});
   EXPECT_DOUBLE_EQ(physical_divider.front().y, 0.0);
+}
+
+TEST(VerifiedStraightMargin, CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  lanelet::LaneletMap map;
+  lanelet::Point3d a(9201,0.,0.,0.), b(9202,10.,2.,0.);
+  lanelet::LineString3d edge(9203,{a,b});
+  edge.attributes()["type"]="line_thin";edge.attributes()["subtype"]="solid";
+  edge.attributes()["bus:margin_source"]="carla_paved_body_margin_v3";
+  edge.attributes()["bus:paved_boundary_kind"]="road_edge";
+  edge.attributes()["bus:outward_sign"]="1";
+  a.attributes()["bus:margin:9203"]="1.2";b.attributes()["bus:margin:9203"]="1.2";
+  map.add(edge);
+  Point p;p.x=5.;p.y=1.;std::vector<Point> bound{p};
+  apply_verified_straight_margins(bound,map,{});
+  EXPECT_NEAR(bound[0].x,5.-1.2*2./std::sqrt(104.),1e-9);
+  EXPECT_NEAR(bound[0].y,1.+1.2*10./std::sqrt(104.),1e-9);
+  EXPECT_DOUBLE_EQ(a.x(),0.);EXPECT_DOUBLE_EQ(b.y(),2.);
+  b.attributes()["bus:margin:9203"]="1.21";bound={p};
+  apply_verified_straight_margins(bound,map,{});
+  EXPECT_DOUBLE_EQ(bound[0].y,1.);
 }
 
 
@@ -739,6 +781,50 @@ TEST(DrivableAreaExpansion, InvalidExpandedEnvelopeFallsBackToOriginalLane)
   preserve_lane_envelope(expanded, original, poses);
   ASSERT_EQ(expanded.size(), original.size());
   EXPECT_EQ(expanded, original);
+}
+
+TEST(DrivableAreaExpansion, VerifiedMarginDoesNotFoldBackAcrossGoalOverhang)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  std::vector<Pose> poses(2);
+  poses[1].position.x = 10.0;
+  for (const double side : {-1.0, 1.0}) {
+    std::vector<Point> original(2), expanded(2);
+    original[0].x = expanded[0].x = -3.0;
+    original[1].x = expanded[1].x = 20.0;
+    original[0].y = original[1].y = side * 1.75;
+    expanded[0].y = expanded[1].y = side * 2.95;
+    const auto measured = expanded;
+    preserve_lane_envelope(expanded, original, poses);
+    // Every lateral segment remains at the proven physical edge. The original
+    // painted boundary must not be reinserted as a spur under the front axle.
+    EXPECT_EQ(expanded, measured);
+  }
+}
+
+TEST(DrivableAreaExpansion, OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  std::vector<Pose> poses(2);
+  poses[1].position.x = 10.0;
+  for (const double side : {-1.0, 1.0}) {
+    std::vector<Point> original(2), expanded(2);
+    original[0].x = -3.0; original[1].x = 20.0;
+    // Curved edge normals change longitudinal coordinates slightly. The old
+    // goal cap consequently folded backwards several metres into the body.
+    expanded[0].x = -2.95; expanded[1].x = 19.95;
+    original[0].y = original[1].y = side * 1.75;
+    expanded[0].y = expanded[1].y = side * 2.95;
+    preserve_lane_envelope(expanded, original, poses);
+    ASSERT_GE(expanded.size(), 2U);
+    for (size_t i = 1; i < expanded.size(); ++i) {
+      EXPECT_GE(expanded[i].x, expanded[i-1].x - 1e-9);
+    }
+    LineString2d boundary;
+    for (const auto & point : expanded) boundary.emplace_back(point.x,point.y);
+    // A centred bus front side at goal+7.3 m must retain the proven clearance.
+    EXPECT_GT(boost::geometry::distance(Point2d{17.3,side*2.1},boundary),0.5);
+  }
 }
 
 TEST(DrivableAreaExpansion, S06EnvelopeNeverClosesBoundaryAcrossGoal)
@@ -1396,6 +1482,13 @@ TEST(DrivableAreaExpansion, RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoin
   ASSERT_NE(nearest, expanded.end());
   EXPECT_NEAR(nearest->x, -126.1573375846149, 1e-8);
   EXPECT_NEAR(nearest->y, 40.87247085882188, 1e-8);
+  // Independent Shapely oracle: close both half-corridors at their overhang
+  // extents, not diagonally at the rear-axle start/goal. No published road
+  // boundary or physical clearance tolerance is changed by these test caps.
+  Pose cap_start, cap_end;
+  cap_start.position.x = -128.1977985404603; cap_start.position.y = 71.38721806402953;
+  cap_end.position.x = -75.47274965542411; cap_end.position.y = -2.7330312076189633;
+  poses.insert(poses.begin(),cap_start); poses.push_back(cap_end);
   Polygon2d area;
   for (const auto & p : expanded) area.outer().push_back({p.x, p.y});
   for (auto i = poses.rbegin(); i != poses.rend(); ++i) {
@@ -1403,7 +1496,64 @@ TEST(DrivableAreaExpansion, RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoin
   }
   boost::geometry::correct(area);
   EXPECT_TRUE(boost::geometry::is_valid(area));
-  EXPECT_NEAR(boost::geometry::area(area), 257.2288379923, 1e-6);
+  EXPECT_NEAR(boost::geometry::area(area), 267.2317911432067, 1e-6);
+}
+
+static void checkRecordedUnionFixture(
+  const std::string & filename, const double expected_area,
+  const double start_x, const double start_y, const double end_x, const double end_y)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  const auto file = std::filesystem::path(__FILE__).parent_path().parent_path() /
+    ("test_data/" + filename);
+  std::ifstream input(file);
+  ASSERT_TRUE(input.good());
+  std::vector<Point> original, expanded;
+  std::vector<Pose> poses;
+  std::string row;
+  while (std::getline(input, row)) {
+    if (row.empty() || row.front() == '#') continue;
+    std::replace(row.begin(), row.end(), ',', ' ');
+    std::istringstream stream(row);
+    char kind;
+    Point point;
+    ASSERT_TRUE(static_cast<bool>(stream >> kind >> point.x >> point.y >> point.z));
+    if (kind == 'O') original.push_back(point);
+    else if (kind == 'E') expanded.push_back(point);
+    else if (kind == 'P') { Pose pose; pose.position = point; poses.push_back(pose); }
+    else FAIL() << "Unexpected fixture row";
+  }
+  preserve_lane_envelope(expanded, original, poses);
+  const auto nearest = std::min_element(expanded.begin(), expanded.end(),
+    [](const auto & a, const auto & b) { return std::abs(a.x + 100.0) < std::abs(b.x + 100.0); });
+  ASSERT_NE(nearest, expanded.end());
+  EXPECT_NEAR(nearest->y, -0.5421187191410026, 1e-8);
+  // Independent GEOS union of the recorded valid inputs. A syntactically
+  // valid Boost result used to lose 52.6 m² of the expanded half corridor.
+  Pose cap_start, cap_end;
+  cap_start.position.x = start_x; cap_start.position.y = start_y;
+  cap_end.position.x = end_x; cap_end.position.y = end_y;
+  poses.insert(poses.begin(), cap_start); poses.push_back(cap_end);
+  Polygon2d area;
+  for (const auto & point : expanded) area.outer().push_back({point.x, point.y});
+  for (auto i = poses.rbegin(); i != poses.rend(); ++i) {
+    area.outer().push_back({i->position.x, i->position.y});
+  }
+  boost::geometry::correct(area);
+  EXPECT_TRUE(boost::geometry::is_valid(area));
+  EXPECT_NEAR(boost::geometry::area(area), expected_area, 1e-6);
+}
+
+TEST(DrivableAreaExpansion, ValidUnionMustRetainTheExpandedHalfCorridor)
+{
+  checkRecordedUnionFixture("s03_verified_union.csv", 776.793775544759,
+    -127.82125431737869, 7.0414331120988285, 35.45240811209411, 168.91785620702794);
+}
+
+TEST(DrivableAreaExpansion, AreaSummationRoundoffDoesNotDiscardVerifiedStrip)
+{
+  checkRecordedUnionFixture("s03_verified_union_roundoff.csv", 799.0388719988603,
+    -128.4978096411991, 11.06592301088628, 35.608624337183855, 174.7585374548391);
 }
 
 TEST(DrivableAreaExpansion, SharedEndpointUsesExactPublishedCoordinateBeforeValidation)
@@ -1427,10 +1577,17 @@ TEST(DrivableAreaExpansion, SharedEndpointUsesExactPublishedCoordinateBeforeVali
     else if (kind == 'P') { Pose pose; pose.position = p; poses.push_back(pose); }
     else FAIL() << "Unexpected fixture row";
   }
+  // Shared overhang caps from an independent Shapely union of this fixture.
+  auto verification_spine = poses;
+  Pose cap_start, cap_end;
+  cap_start.position.x = -73.83288847222096; cap_start.position.y = -2.7290398019055746;
+  cap_end.position.x = -10.043939444060468; cap_end.position.y = 200.43598559292153;
+  verification_spine.insert(verification_spine.begin(),cap_start);
+  verification_spine.push_back(cap_end);
   const auto polygon = [&](const std::vector<Point> & bound) {
     Polygon2d area;
     for (const auto & p : bound) area.outer().emplace_back(p.x, p.y);
-    for (auto i = poses.rbegin(); i != poses.rend(); ++i)
+    for (auto i = verification_spine.rbegin(); i != verification_spine.rend(); ++i)
       area.outer().emplace_back(i->position.x, i->position.y);
     boost::geometry::correct(area);
     return area;
@@ -1451,7 +1608,7 @@ TEST(DrivableAreaExpansion, SharedEndpointUsesExactPublishedCoordinateBeforeVali
   // runtime polygon validity and physical margins are unchanged.
   constexpr double numeric_area_tolerance = 1e-6;
   // Reference area from an independent union of the recorded valid inputs.
-  EXPECT_NEAR(boost::geometry::area(actual), 1757.8773263741543, numeric_area_tolerance);
+  EXPECT_NEAR(boost::geometry::area(actual), 1803.0234089864646, numeric_area_tolerance);
   std::vector<Polygon2d> lost_original, lost_expanded, added;
   boost::geometry::difference(original_area, actual, lost_original);
   boost::geometry::difference(expanded_area, actual, lost_expanded);

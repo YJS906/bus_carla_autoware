@@ -68,6 +68,9 @@ class GroundTruthObjects:
         self.max_distance = max_distance
         # IDs are stable during a bridge session, distinct after simulator restart.
         self.namespace = session_namespace or uuid.uuid4()
+        # Persist the session identity in bridge logs so recorded prediction UUIDs
+        # can be joined exactly to CARLA actor IDs and blueprint types afterward.
+        print(f"[ground_truth_objects] session_namespace={self.namespace}", flush=True)
 
     def actor_message(self, actor, state):
         label = classify_actor(actor)

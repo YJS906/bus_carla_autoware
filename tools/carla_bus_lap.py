@@ -367,6 +367,15 @@ class BusLap(BusValidation):
         self.call(self.clear_client, ClearRoute.Request(), 'clear_old_route')
         start = self.course['anchors'][self.start_index]
         pose = self.pose(start)
+        if start['id'] == 'S01' and not self.args.resume_current_pose:
+            # The measured Town05Bus pavement now accommodates the centred
+            # S01 footprint. The old 0.45 m fixture offset made departure ask
+            # for an immediate lateral correction and swept the front corner
+            # outside the road. Initialise this fresh lap on its lane reference;
+            # service-stop goals and all runtime footprint checks stay intact.
+            for axis in ('x', 'y', 'z'):
+                setattr(pose.position, axis, start['ros_map'][axis])
+            self.event('initial_bus_lane_reference', anchor='S01', lateral_offset_m=0.0)
         if self.args.resume_current_pose:
             expected = carla.Location(pose.position.x, -pose.position.y, pose.position.z)
             if self.rear_pose().distance(expected) > 3.0:

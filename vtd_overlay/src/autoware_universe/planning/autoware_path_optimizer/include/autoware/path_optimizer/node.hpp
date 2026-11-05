@@ -89,6 +89,7 @@ protected:  // for the static_centerline_generator package
   SettledStopState boundary_settled_stop_;
   BoundaryClearanceConfirmation boundary_clearance_confirmation_;
   std::optional<geometry_msgs::msg::Pose> boundary_confirmation_hold_pose_;
+  std::optional<geometry_msgs::msg::Pose> boundary_horizon_stop_pose_;
   mutable autoware_internal_planning_msgs::msg::PlanningFactorArray last_boundary_feedback_;
 
   // core algorithms

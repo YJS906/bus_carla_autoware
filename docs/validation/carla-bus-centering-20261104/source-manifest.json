@@ -1,0 +1,12 @@
+{
+  "base_commit": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+  "candidate_enabled_in_bus_profile": false,
+  "candidate_promoted": false,
+  "files": {
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/CMakeLists.txt": "1abc0a4b032f05e892f30f534eefb635d26e952d21ba34ed495bd17d86150d85",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/mpt_optimizer.cpp": "4d60a5b0cc2019878d580c132db6f7defc3a8e9f3470e92111b6c74a703a2d5c",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/include/autoware/path_optimizer/mpt_optimizer.hpp": "165ec3e81431411dddf24226a5d4be5c23e22355d8a572ddc4023d480bff896a",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/test/test_footprint_constraint.cpp": "69e567ddaceb1a5c26b7fd104ea8c85102c755e91d0ca9f01c01e25f7bcb2167",
+    "tools/carla_bus_control_validation.py": "ee486d7362d3cf70fe16169a6fdf3886f28b22a4dca0f00f1913a4f40cd43e3d"
+  }
+}

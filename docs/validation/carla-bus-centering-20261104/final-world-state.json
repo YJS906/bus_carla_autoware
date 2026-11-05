@@ -1,0 +1,16 @@
+{
+  "map": "Carla/Maps/Town05_Opt",
+  "vehicles": [
+    {
+      "id": 800,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "speed_mps": 0.0,
+      "control": {
+        "brake": 1.0,
+        "throttle": 0.0
+      }
+    }
+  ],
+  "walkers": 0,
+  "sensors": 4
+}

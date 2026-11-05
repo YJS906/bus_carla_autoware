@@ -1,0 +1,20 @@
+{
+  "frame": 2590910,
+  "sim": 74322.24121382937,
+  "vehicles": [
+    {
+      "id": 2752,
+      "type": "vehicle.mitsubishi.fusorosa",
+      "role": "ego_vehicle",
+      "speed_mps": 1.2588508503819629e-06,
+      "brake": 1.0,
+      "hand_brake": true,
+      "xyz": [
+        -185.13229370117188,
+        -56.21238708496094,
+        0.050844497978687286
+      ]
+    }
+  ],
+  "walkers": 0
+}

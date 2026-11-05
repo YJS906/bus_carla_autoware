@@ -1,0 +1,15 @@
+{
+  "head": "abd2aa4f33fc55e3e6e4be596e74360d7724a342",
+  "source_files": {
+    "tools/carla_bus_service.py": "f278d50876fbd50beb80ae9537bd2edf1f83958f4d5f7b7d7c019fdba41b50cb",
+    "tools/carla_bus_wait_policy.py": "d2bb4fef423a27e6d2c70ad09e0589d2d82f221df028d8433df8826f6f638373",
+    "tools/tests/test_carla_bus_wait_policy.py": "14b8aac8f7aef2b7437748eb93d275ed815ab40959128a87a3da598e19e54e23",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/mpt_optimizer.cpp": "95331a4886f7da9560bd35f84b7cc04d67c0134e9cbf0664415c1ef2e89a61fc",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/node.cpp": "0487d12ce22939f7da7f143e6e5ccad388f31f9c9ed397d28d489297f8c69533",
+    "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/src/utils/drivable_area_expansion/drivable_area_expansion.cpp": "dc75b8c85f26bd20d0021f3d1b4896e7f5222f6481479bbd81012552b371568d",
+    "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/src/utils/drivable_area_expansion/map_utils.cpp": "67d608df667b4dae6474f8bf9296010a0d57c4a16e012fecd0a760c0d45c21cb"
+  },
+  "candidate": "selfcar-2026-carla:bus-full-lap-20261105-wait-observation-v17",
+  "source_manifest": "log/bus-full-lap-20261105/runtime-wait-observation-v17/source-manifest.json",
+  "preexisting_changes": "log/bus-full-lap-20261105/preflight/existing-changes.patch"
+}
