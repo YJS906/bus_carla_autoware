@@ -1,0 +1,28 @@
+very_good-20261106: 정류장 승객 배치와 출발 버튼 수정
+
+확인된 원인
+새 Autoware 실행에서 경로가 생성되기 전에는 actuation이 발행되지 않는다.
+출발 버튼의 connected 판정이 actuation을 요구해 첫 경로 생성까지 막혔다.
+운전 모드는 변화 시 발행되는 latched 상태이므로 수신 간격을 heartbeat로 사용할 수 없다.
+실행 중 4초 관찰에서 mode 1회, odom 241회, actuation 0회를 확인했다.
+
+수정
+BusDemandService.ui의 READY 상태에서 신선한 odom, STOP 모드,
+전환 중 아님, 속도 0.05m/s 미만을 요구한다.
+그 외 단계의 actuation 신선도 검사와 실제 AUTO 전환 전 검사는 유지한다.
+
+검증
+격리된 컨테이너(network none, ROS_DOMAIN_ID 214)에서 관련 pytest 43개 통과.
+대상: test_carla_bus_demand_readiness, test_carla_bus_demand_commands,
+      test_carla_bus_demand_policy, test_carla_bus_service_policy.
+READY에서 제어 신호 없이 준비 가능, 오래된 위치/이동/모드 전환 중에는 잠금,
+주행 중 오래된 제어 신호는 잠금, 기존 하차벨 정책을 확인했다.
+실제 새 서비스의 출발 버튼 활성화와 연결 잠금 문구 해제를 ready-panel.png로 확인했다.
+CARLA 객체: Fuso Rosa 버스 1대, 다른 차량 0대, 지정 보도 위 대기 승객 8명.
+배치: S02 1명, S03 3명, S08 2명, S09 2명, 고정 시드 20261106.
+
+기록 범위
+verified-state.json과 화면은 수정 직후 S01 출발 대기 시점의 증거다.
+게시 시점에는 사용자가 시작한 동일 버전의 시험이 진행 중이었다.
+그 운행을 중단하거나 재시작하지 않았으며 최종 완주 판정은 이 기록에 포함하지 않는다.
+원본: log/bus-passengers-ready-fix-20261106/run-v2/

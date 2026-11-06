@@ -1,0 +1,58 @@
+very_good 복원 버전: very_good-20261106
+
+저장소: https://github.com/YJS906/bus_carla_autoware
+브랜치: very_good
+고정 복원 태그: very_good-20261106
+기준 버전: good-20261105-bell30 (c10bb452ca4e68f119ab0270fca619d6ea153111)
+
+이번 변경
+  처음 실행한 Autoware에서 경로가 없어 제어 신호가 아직 나오지 않을 때,
+  출발 버튼까지 제어 신호를 기다리며 잠기는 문제를 수정했다.
+  READY에서는 신선한 위치 정보, STOP 모드, 전환 중 아님, 정지 상태를 확인한다.
+  변경 시 발행되는 운전 모드 메시지의 수신 간격을 주기 신호로 오해하지 않는다.
+  경로 생성 후 실제 AUTO 전환 전에는 기존 경로·제어 신호·AUTO 가용성 검사를 유지한다.
+
+이번 실험 배치
+  주변 차량 0대. 정류장 대기 승객 S02:1, S03:3, S08:2, S09:2, 총 8명.
+  S02..S10에서 4개 정류장을 비복원 추출한 고정 시드 20261106의 배치다.
+  나머지 정류장에는 승객이 없으며, 배경 보행자와 자동 하차벨 입력은 사용하지 않는다.
+  승객은 실제 보도 위에 서 있고, 기존 승차 대기 로직으로 처리한다.
+  시내/순환로 상한 30km/h, 교차로 접근/통과 10km/h, 정류장 접근/통과 10km/h.
+  30m 이하의 새 하차벨 무시 정책과 순환로 1차선 유지 정책을 유지한다.
+
+코드 복원 (기존 변경을 보존하는 별도 worktree)
+  cd /home/a/carla_pp
+  git fetch bus --tags
+  git worktree add ../carla_pp-very-good-20261106 refs/tags/very_good-20261106
+  cd ../carla_pp-very-good-20261106
+
+실행 이미지와 지도
+  selfcar-2026-carla:good-20261105-bell30
+  이미지 ID sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995
+  동일 이미지 이름 selfcar-2026-carla:bus-speed-priority-20261105-v5
+  지도 /home/a/autoware_data/maps/Town05Bus
+  lanelet2_map.osm SHA256 a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
+  이미지와 지도는 이전 good와 동일하며 기존 로컬 백업을 사용한다:
+  /home/a/carla_pp_backups/good-20261105-bell30/
+  필요 시 docker load -i /home/a/carla_pp_backups/good-20261105-bell30/docker-image.tar.gz
+  이미지 내부의 기존 Python만으로 이번 수정을 복원할 수 없다.
+  반드시 위 태그의 run_bus_service를 사용해야 최신 tools가 컨테이너로 복사된다.
+  고정 설정과 해시: config/carla/releases/very_good-20261106/manifest.json
+
+기동 (다른 시험이 종료되어 정리된 상태에서 실행)
+  ./scripts/carla/carla_autoware stop
+  CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:good-20261105-bell30 ./scripts/carla/carla_autoware start-bus
+  ./scripts/carla/run_bus_service log/bus-very-good-<새시각> --demand-service --laps 1 --passenger-stops S02:1,S03:3,S08:2,S09:2 --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 --junction-approach-kmh 10 --junction-traversal-kmh 10 --duration 5400
+  출력 폴더의 <새시각>은 실제 고유한 이름으로 바꾼다.
+  승객 배치 후 GUI의 '시범 운행 출발' 버튼으로 시작한다.
+  바로 자동 출발하려면 같은 명령 끝에 --auto-start를 추가한다.
+  --with-traffic을 지정하지 않는다. 기존 다른 차량/보행자가 있는 시험과 중복 실행하지 않는다.
+
+검증 범위
+  관련 테스트 43개 통과. 새 실행에서 출발 버튼 활성화와 승객 배치를 화면/실제 객체로 확인했다.
+  이 기록은 버튼 수정 검증이며, 승객 배치 조건의 전체 노선 완주 판정은 포함하지 않는다.
+  이전 good의 경계 정지·경로 급변·일시적 긴급 진단 해결을 의미하지 않는다.
+  검증 기록: docs/validation/carla-bus-ready-start-20261106/
+  실행 중인 원본 기록: log/bus-passengers-ready-fix-20261106/run-v2/
+  GitHub에는 소스·시험·배치·복원 문서와 작은 검증 기록을 보관한다.
+  Docker 이미지/전체 지도/대용량 원본 로그는 로컬 백업에 보관한다.

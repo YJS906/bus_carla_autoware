@@ -23,7 +23,19 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
   </tr>
 </table>
 
-## 현재 저장 버전 — good-20261105-bell30
+## 현재 저장 버전 — very_good-20261106
+
+`very_good` 브랜치와 고정 태그 `very_good-20261106`으로 복원할 수 있다.
+새 Autoware 실행에서 경로 생성 전 제어 신호를 기다리며 출발 버튼이 잠기는 문제를
+수정했다. 관련 테스트 43개와 실제 출발 버튼 활성화를 확인했다.
+이번 배치는 주변 차량 0대, S02 1명·S03 3명·S08 2명·S09 2명이며 시드는 20261106이다.
+이 저장점은 승객 배치 조건의 전체 노선 완주 판정을 포함하지 않는다.
+
+[very_good 복원·실행 안내](docs/very_good.txt) ·
+[실행 이미지·설정·배치](config/carla/releases/very_good-20261106/manifest.json) ·
+[버튼 수정 검증](docs/validation/carla-bus-ready-start-20261106/report.txt)
+
+## 이전 저장 버전 — good-20261105-bell30
 
 `good` 브랜치와 `main`에 반영한 사용자 지정 복원 버전이다.
 차량 **50대**와 S01 → S02~S10 → S01 복귀 → 종료점 정차까지

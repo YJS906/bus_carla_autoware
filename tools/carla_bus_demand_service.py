@@ -243,7 +243,21 @@ class BusDemandService(BusLoopService):
                 if 0<=sim-stamp<1 and any(0<=p.distance<25 for f in message.factors for p in f.control_points):
                     reason='신호 대기'
             if self.goal_id=='TEST_END' and self.goal_distance()<15:reason='검증 종료점 정차'
-        connected=time.monotonic()-self.received.get('odom',0)<2 and time.monotonic()-self.actuation_received<2
+        now=time.monotonic()
+        connected=now-self.received.get('odom',0)<2
+        if self.phase=='READY':
+            # The start button creates the first route. A fresh runtime cannot
+            # publish actuation before that route exists; requiring it here
+            # locks both the button and route creation indefinitely. Only allow
+            # preparation with fresh localization and a stationary STOP state.
+            # OperationModeState is latched and published on changes, so its
+            # receipt age is not a heartbeat. submit() still
+            # checks the trajectory, actuation and AUTO availability afterwards.
+            mode=self.last.get('mode')
+            connected=bool(connected and mode is not None and mode.mode==OperationModeState.STOP and
+                           not mode.is_in_transition and velocity<.05)
+        else:
+            connected=connected and now-self.actuation_received<2
         self.channel.publish(phase=self.phase,message=self.message,connected=connected,
             requested=bell is not None,bell_target=bell.station if bell else None,
             accepting=demand is not None and self.phase in ('READY','WAITING_AUTO','DRIVING','DWELLING'),

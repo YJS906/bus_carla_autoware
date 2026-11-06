@@ -1,0 +1,22 @@
+{
+  "sim_time": 842.5191200718982,
+  "npc_count": 0,
+  "passengers": {
+    "S01": 0,
+    "S02": 1,
+    "S03": 3,
+    "S04": 0,
+    "S05": 0,
+    "S06": 0,
+    "S07": 0,
+    "S08": 2,
+    "S09": 2,
+    "S10": 0
+  },
+  "ego_speed_kmh": 0.0,
+  "ui_verification": "READY panel has enabled start and bell buttons; connection-lock warning absent",
+  "screenshot": "ready-panel.png",
+  "tests": "43 passed",
+  "source_sha256": "75b4cf45f6f6d2cf3762f9f68a37e49929cf075df8103b68fa0d1c37eba674a0",
+  "driving_validation": false
+}
