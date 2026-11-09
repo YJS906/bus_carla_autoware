@@ -20,6 +20,12 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
         <sub><b>taeyeon-gif</b></sub>
       </a>
     </td>
+    <td align="center" width="180">
+      <a href="https://github.com/Naeyeong">
+        <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="Naeyeong 프로필 사진" /><br />
+        <sub><b>Naeyeong</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 
