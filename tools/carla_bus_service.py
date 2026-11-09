@@ -582,7 +582,7 @@ def panel(args, channel):
     ttk.Button(frame, text='시험 중단 · 버스 정지', command=request_stop).pack(fill='x', pady=4)
     input_help = ('자동 시험 중에는 하차벨·Space 입력을 잠급니다.\n' if automatic_test else
                   '하차벨은 이 창에 포커스가 있을 때 Space로 누릅니다.\n')
-    service_help = ('승객·벨이 없으면 10km/h 서행 통과합니다.\n'
+    service_help = (f'승객·벨이 없으면 {args.station_slow_kmh:g}km/h 이하로 통과합니다.\n'
                     '정류장 30m 이내의 새 하차벨은 무시하며 이월하지 않습니다.\n' if args.demand_service else
                     'S10에서 서비스 정차하며, 30m 이내의 새 하차벨은 무시합니다.\n')
     ttk.Label(frame, text=input_help+service_help+
@@ -689,6 +689,8 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--demo-signal-timing', action='store_true',
+                        help='Demo: route green25/yellow3/red8, other directions red; restore on exit')
     parser.add_argument('--service-stops', type=Path)
     parser.add_argument('--passenger-stops', help='Waiting passengers, e.g. S03:2,S06:1; empty string creates none')
     parser.add_argument('--laps', type=int, default=0, help='Continuous validation laps; 0 runs until stopped')
@@ -702,10 +704,15 @@ def main():
                         help='Junction approach ceiling; signals and collision stops still apply')
     parser.add_argument('--junction-traversal-kmh', type=float, default=10.,
                         help='Junction traversal ceiling; curvature and other lower limits still apply')
+    parser.add_argument('--station-slow-kmh', type=float, default=10.,
+                        help='Station approach/pass ceiling; requested stops still require full stop (max20)')
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
+    if args.demo_signal_timing and (not args.demand_service or args.traffic_green_seconds is not None):
+        parser.error('--demo-signal-timing requires --demand-service without fixed green override')
     for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.),
-                          ('junction_approach_kmh', 20.), ('junction_traversal_kmh', 20.)]:
+                          ('junction_approach_kmh', 20.), ('junction_traversal_kmh', 20.),
+                          ('station_slow_kmh', 20.)]:
         value = getattr(args, name)
         if not math.isfinite(value) or not 0 < value <= maximum:
             parser.error(f'--{name.replace("_", "-")} must be finite and in (0,{maximum:g}]')

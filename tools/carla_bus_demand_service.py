@@ -17,6 +17,7 @@ from carla_bus_loop_service import BusLoopService
 from carla_bus_passengers import WaitingPassengers
 from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfile
 from carla_bus_service_policy import MIN_BELL_DISTANCE_M, acceptance_distance
+from carla_bus_signal_timing import RouteSignalTimingProfile
 from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy
 from carla_closed_loop_validation import speed
 
@@ -24,6 +25,7 @@ from carla_closed_loop_validation import speed
 class BusDemandService(BusLoopService):
     def __init__(self, args, channel):
         self.passengers = None
+        self.demo_signal_timing = None
         self.maneuver_profile = None
         self.planning_speed_profile = None
         super().__init__(args, channel)
@@ -80,7 +82,8 @@ class BusDemandService(BusLoopService):
         self.last_passenger_sample = 0.
         self.service_restart_key = None
         self.result.update(case='bus_demand_service',service_station='all',
-                           stop_policy='waiting_passengers OR bell',slow_pass_cap_kmh=10.,
+                           stop_policy='waiting_passengers OR bell',
+                           slow_pass_cap_kmh=getattr(args,'station_slow_kmh',10.),
                            waiting_passenger_configuration=counts,comparison_plan=comparison,
                            service_goal_configuration=config,station_passes=[],
                            random_bell_schedule=[],late_request_policy='ignore late new inputs; no carry-over',
@@ -141,6 +144,8 @@ class BusDemandService(BusLoopService):
 
     def observe(self):
         observation=super().observe()
+        if self.demo_signal_timing and not self.args.cleaning:
+            self.demo_signal_timing.update(self.progress_m)
         velocity=self.ego.get_velocity()
         forward=self.ego.get_transform().get_forward_vector()
         signed=velocity.x*forward.x+velocity.y*forward.y+velocity.z*forward.z
@@ -155,7 +160,8 @@ class BusDemandService(BusLoopService):
     def adjust_course_speed_cap(self, cap, reason):
         velocity = speed(self.ego)
         for demand in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
-            slow = approach_cap(demand.distance_m-self.progress_m,velocity)
+            slow = approach_cap(demand.distance_m-self.progress_m,velocity,
+                                slow_kmh=getattr(self.args,'station_slow_kmh',10.))
             if slow is not None:
                 cap, reason = min(cap,slow), 'station_slow_approach_or_pass'
         junction_cap = self.junction_approach_policy.cap(self.progress_m)
@@ -224,6 +230,8 @@ class BusDemandService(BusLoopService):
         return start
 
     def ui(self):
+        if self.demo_signal_timing and not self.args.cleaning:
+            self.demo_signal_timing.check()
         demand=self.current_demand
         velocity=speed(self.ego)
         bell=next((d for d in self.demands[self.stop_index:] if d.bell),None)
@@ -318,10 +326,21 @@ class BusDemandService(BusLoopService):
         self.phase = 'DRIVING'
         self.event('manual_auto_observed', goal=self.goal_id, cycle=self.goal_cycle)
 
+    def prepare_demo_signals(self):
+        if getattr(self.args, 'demo_signal_timing', False) and self.demo_signal_timing is None:
+            if any(a.id!=self.ego.id for a in self.world.get_actors().filter('vehicle.*')):
+                raise RuntimeError('Prepare demo signals before spawning owned traffic')
+            self.demo_signal_timing=RouteSignalTimingProfile(
+                self.world, self.signal_audit.lines, self.reference, self.length,
+                self.result.setdefault('demo_signal_timing', {}),
+                event=self.event)
+            self.demo_signal_timing.start(self.progress_m)
+
     def run(self):
         self.planning_speed_profile = PlanningSpeedProfile(self)
         self.planning_speed_profile.activate()
         self.initialise()
+        self.prepare_demo_signals()
         self.maneuver_profile=StationManeuverProfile(self)
         self.maneuver_profile.activate()
         self.passengers=WaitingPassengers(self.world,self.course,self.waiting_counts,self.event)
@@ -383,7 +402,8 @@ class BusDemandService(BusLoopService):
             if velocity>min(self.args.speed_kmh,50 if wp.road_id in (36,37) else 30)/3.6+.5:
                 raise RuntimeError('Road-zone speed cap exceeded')
             for d in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
-                if abs(d.distance_m-self.progress_m)<10 and velocity>10/3.6+.5:
+                if (abs(d.distance_m-self.progress_m)<10 and
+                        velocity>min(self.args.speed_kmh,getattr(self.args,'station_slow_kmh',10.))/3.6+.5):
                     raise RuntimeError('Station slow approach/pass speed exceeded')
             self.update_station_exit(self.future_anchors(self.goal_id,self.goal_cycle))
             if current and current.required and current.dwell.committed:
@@ -454,8 +474,12 @@ class BusDemandService(BusLoopService):
                     self.result['cleanup']['waiting_passengers_removed']=True
             finally:
                 try:
-                    if self.maneuver_profile:
-                        self.maneuver_profile.restore()
+                    try:
+                        if self.demo_signal_timing:
+                            self.demo_signal_timing.restore()
+                    finally:
+                        if self.maneuver_profile:
+                            self.maneuver_profile.restore()
                 finally:
                     if self.planning_speed_profile:
                         self.planning_speed_profile.restore()

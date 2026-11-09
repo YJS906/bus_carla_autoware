@@ -1,0 +1,510 @@
+{
+  "green_s": 25.0,
+  "yellow_s": 3.0,
+  "red_s": 8.0,
+  "other_directions": "Red",
+  "time_base": "CARLA simulation seconds",
+  "applied": true,
+  "restored": true,
+  "native_tick_s": 0.05,
+  "visits": [
+    {
+      "group": [
+        95,
+        96,
+        97,
+        98
+      ],
+      "crossings": [
+        {
+          "distance_m": 81.843,
+          "actor_id": 95
+        }
+      ]
+    },
+    {
+      "group": [
+        108,
+        109,
+        110,
+        111
+      ],
+      "crossings": [
+        {
+          "distance_m": 1739.605,
+          "actor_id": 111
+        }
+      ]
+    },
+    {
+      "group": [
+        116,
+        117,
+        119,
+        120
+      ],
+      "crossings": [
+        {
+          "distance_m": 1941.784,
+          "actor_id": 117
+        }
+      ]
+    },
+    {
+      "group": [
+        99,
+        100,
+        101,
+        102
+      ],
+      "crossings": [
+        {
+          "distance_m": 162.37099999999998,
+          "actor_id": 102
+        }
+      ]
+    },
+    {
+      "group": [
+        87,
+        88,
+        89,
+        90
+      ],
+      "crossings": [
+        {
+          "distance_m": 407.273,
+          "actor_id": 88
+        }
+      ]
+    },
+    {
+      "group": [
+        103,
+        104,
+        105,
+        106
+      ],
+      "crossings": [
+        {
+          "distance_m": 239.966,
+          "actor_id": 103
+        },
+        {
+          "distance_m": 1653.709,
+          "actor_id": 105
+        }
+      ]
+    },
+    {
+      "group": [
+        134,
+        135,
+        136,
+        137
+      ],
+      "crossings": [
+        {
+          "distance_m": 318.93600000000004,
+          "actor_id": 134
+        },
+        {
+          "distance_m": 1575.54,
+          "actor_id": 135
+        }
+      ]
+    },
+    {
+      "group": [
+        112,
+        113,
+        114,
+        115
+      ],
+      "crossings": [
+        {
+          "distance_m": 1799.495,
+          "actor_id": 114
+        }
+      ]
+    },
+    {
+      "group": [
+        128,
+        132,
+        133
+      ],
+      "crossings": [
+        {
+          "distance_m": 509.278,
+          "actor_id": 133
+        }
+      ]
+    },
+    {
+      "group": [
+        86,
+        107,
+        118,
+        129
+      ],
+      "crossings": [
+        {
+          "distance_m": 1484.349,
+          "actor_id": 107
+        }
+      ]
+    },
+    {
+      "group": [
+        84,
+        85
+      ],
+      "crossings": [
+        {
+          "distance_m": 467.928,
+          "actor_id": 85
+        }
+      ]
+    },
+    {
+      "group": [
+        127,
+        130,
+        131
+      ],
+      "crossings": [
+        {
+          "distance_m": 1371.374,
+          "actor_id": 127
+        }
+      ]
+    }
+  ],
+  "original": [
+    {
+      "actor_id": 137,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 136,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 135,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 134,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 133,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 132,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 131,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 130,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 129,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 128,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 127,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 126,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 125,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 124,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 123,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 122,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 121,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 120,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 119,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 118,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 117,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 116,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 115,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 114,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 113,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 112,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 111,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 110,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 109,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 108,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 107,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 106,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 105,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 104,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 103,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 102,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 101,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 100,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 99,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 98,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 97,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 96,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 95,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 94,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 93,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 92,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 91,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 90,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 89,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 88,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 87,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 86,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 85,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    },
+    {
+      "actor_id": 84,
+      "green_s": 10.0,
+      "yellow_s": 3.0,
+      "red_s": 2.0
+    }
+  ]
+}

@@ -32,7 +32,7 @@ def test_prepare_route_and_driving_require_different_inputs(
     demand=StopDemand('0:S02', 'S02', 61.371, waiting=1)
     node=SimpleNamespace(
         current_demand=demand, ego=object(), demands=[demand], stop_index=0,
-        phase=phase, message='', diagnostic_paths={}, goal_id='S02',
+        phase=phase, message='', diagnostic_paths={}, goal_id='S02', demo_signal_timing=None,
         received={'odom':100.-odom_age, 'mode':100.-mode_age},
         actuation_received=100.-actuation_age,
         last={'mode':SimpleNamespace(
@@ -47,3 +47,20 @@ def test_prepare_route_and_driving_require_different_inputs(
     assert status['connected'] is expected
     assert status['phase']==phase
     assert status['total_waiting_passengers']==1
+
+
+@pytest.mark.parametrize('station_cap,junction_cap,global_cap,expected', [
+    (10.,None,30.,10.), (20.,None,30.,20.), (20.,10.,30.,10.),
+    (20.,20.,30.,20.), (20.,None,15.,15.),
+])
+def test_station_and_junction_caps_preserve_the_lowest_limit(
+        station_cap,junction_cap,global_cap,expected):
+    demand=StopDemand('0:S02','S02',100.,waiting=1)
+    node=SimpleNamespace(ego=object(),args=SimpleNamespace(station_slow_kmh=station_cap),
+                         demands=[demand],stop_index=0,progress_m=60.,
+                         junction_approach_policy=SimpleNamespace(
+                             cap=lambda p:junction_cap,phase=lambda p:'traversal'))
+    with patch('carla_bus_demand_service.speed',return_value=30./3.6):
+        cap,_=BusDemandService.adjust_course_speed_cap(node,global_cap,'urban')
+    assert cap==expected
+    assert demand.required

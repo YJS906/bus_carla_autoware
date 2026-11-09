@@ -1,58 +1,63 @@
-very_good 복원 버전: very_good-20261106
+현재 very_good 복원 버전: very_good-20261109
 
 저장소: https://github.com/YJS906/bus_carla_autoware
-브랜치: very_good
-고정 복원 태그: very_good-20261106
-기준 버전: good-20261105-bell30 (c10bb452ca4e68f119ab0270fca619d6ea153111)
+최신 브랜치: main, very_good / 고정 복원 태그: very_good-20261109
+이전 태그와 good 브랜치는 보존한다. 이전 very_good 안내: docs/very_good-20261106.txt
 
-이번 변경
-  처음 실행한 Autoware에서 경로가 없어 제어 신호가 아직 나오지 않을 때,
-  출발 버튼까지 제어 신호를 기다리며 잠기는 문제를 수정했다.
-  READY에서는 신선한 위치 정보, STOP 모드, 전환 중 아님, 정지 상태를 확인한다.
-  변경 시 발행되는 운전 모드 메시지의 수신 간격을 주기 신호로 오해하지 않는다.
-  경로 생성 후 실제 AUTO 전환 전에는 기존 경로·제어 신호·AUTO 가용성 검사를 유지한다.
+현재 설정
+Town05Bus / Fuso Rosa, S01 출발 → 노선 한 바퀴 → S01 복귀 → 종료점 정차.
+주변 차량20대, Traffic Manager seed20261103.
+승객 S01=1 S02=3 S03=0 S04=0 S05=0 S06=3 S07=2 S08=1 S09=3 S10=2, 총15명.
+배치 seed20261109: S02=3/S03=S04=0 고정 후 나머지0..3명 추출.
+시내/순환로 상한30km/h, 교차로·정류장 접근/통과 상한20km/h.
+새 하차벨은 남은 거리30m 이하에서 무시하고 이월하지 않는다.
 
-이번 실험 배치
-  주변 차량 0대. 정류장 대기 승객 S02:1, S03:3, S08:2, S09:2, 총 8명.
-  S02..S10에서 4개 정류장을 비복원 추출한 고정 시드 20261106의 배치다.
-  나머지 정류장에는 승객이 없으며, 배경 보행자와 자동 하차벨 입력은 사용하지 않는다.
-  승객은 실제 보도 위에 서 있고, 기존 승차 대기 로직으로 처리한다.
-  시내/순환로 상한 30km/h, 교차로 접근/통과 10km/h, 정류장 접근/통과 10km/h.
-  30m 이하의 새 하차벨 무시 정책과 순환로 1차선 유지 정책을 유지한다.
+전용 신호 데모
+--demo-signal-timing: 노선 방향 녹색25초 → 황색3초 → 적색8초.
+시간은 CARLA 시뮬레이션 초 기준. 교차 방향은 적색이므로 해당 차량은 계속 대기할 수 있다.
+일반 교통 신호 시험과 구분한다. NPC 전에 신호를 준비하고 별도 스레드가 프레임을 관찰한다.
+bridge 외에 world.tick을 호출하지 않는다. 신호·충돌·경계·완전 정차 검사는 유지한다.
+정상 종료 시 기존 신호 순환과 운행 파라미터를 복구한다.
 
-코드 복원 (기존 변경을 보존하는 별도 worktree)
+코드 복원 (기존 작업을 보존하는 별도 worktree)
   cd /home/a/carla_pp
   git fetch bus --tags
-  git worktree add ../carla_pp-very-good-20261106 refs/tags/very_good-20261106
-  cd ../carla_pp-very-good-20261106
+  git worktree add ../carla_pp-very-good-20261109 refs/tags/very_good-20261109
+  cd ../carla_pp-very-good-20261109
 
-실행 이미지와 지도
-  selfcar-2026-carla:good-20261105-bell30
-  이미지 ID sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995
-  동일 이미지 이름 selfcar-2026-carla:bus-speed-priority-20261105-v5
+이미지/지도
+  selfcar-2026-carla:good-20261105-bell30 (bus-speed-priority-20261105-v5와 동일)
+  이미지 sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995
   지도 /home/a/autoware_data/maps/Town05Bus
-  lanelet2_map.osm SHA256 a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
-  이미지와 지도는 이전 good와 동일하며 기존 로컬 백업을 사용한다:
-  /home/a/carla_pp_backups/good-20261105-bell30/
+  지도 SHA256 a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
+  이미지/지도 로컬 백업 /home/a/carla_pp_backups/good-20261105-bell30/
   필요 시 docker load -i /home/a/carla_pp_backups/good-20261105-bell30/docker-image.tar.gz
-  이미지 내부의 기존 Python만으로 이번 수정을 복원할 수 없다.
-  반드시 위 태그의 run_bus_service를 사용해야 최신 tools가 컨테이너로 복사된다.
-  고정 설정과 해시: config/carla/releases/very_good-20261106/manifest.json
+  위 태그의 tools와 launcher가 최신 Python을 배포하므로 이미지 이름만으로는 복원되지 않는다.
+  설정과 해시: config/carla/releases/very_good-20261109/manifest.json
+  실제 optimizer 직선700/곡선350과 일반 profile700/700의 구분은 유지한다.
 
-기동 (다른 시험이 종료되어 정리된 상태에서 실행)
+재실행 (다른 시험이 종료·정리된 상태에서)
+  nvidia-smi
+  ./scripts/carla/carla_run
+CARLA가 기동되면 별도 터미널에서:
   ./scripts/carla/carla_autoware stop
   CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:good-20261105-bell30 ./scripts/carla/carla_autoware start-bus
-  ./scripts/carla/run_bus_service log/bus-very-good-<새시각> --demand-service --laps 1 --passenger-stops S02:1,S03:3,S08:2,S09:2 --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 --junction-approach-kmh 10 --junction-traversal-kmh 10 --duration 5400
-  출력 폴더의 <새시각>은 실제 고유한 이름으로 바꾼다.
-  승객 배치 후 GUI의 '시범 운행 출발' 버튼으로 시작한다.
-  바로 자동 출발하려면 같은 명령 끝에 --auto-start를 추가한다.
-  --with-traffic을 지정하지 않는다. 기존 다른 차량/보행자가 있는 시험과 중복 실행하지 않는다.
+  ./scripts/carla/run_bus_service "log/bus-very-good-$(date +%Y%m%d-%H%M%S)" --demand-service --laps 1 --with-traffic --traffic-count 20 --passenger-stops S01:1,S02:3,S06:3,S07:2,S08:1,S09:3,S10:2 --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20 --duration 5400 --demo-signal-timing
+GUI의 '시범 운행 출발'로 시작한다. 자동 출발하려면 --auto-start를 추가한다.
+launcher는 현재 셸의 DISPLAY를 전달한다. 컨테이너 생성 시에도 현재 DISPLAY를 사용한다.
+기존 컨테이너의 화면 번호가 다르면 실행 기록을 보존한 뒤 현재 환경으로 재생성한다.
 
-검증 범위
-  관련 테스트 43개 통과. 새 실행에서 출발 버튼 활성화와 승객 배치를 화면/실제 객체로 확인했다.
-  이 기록은 버튼 수정 검증이며, 승객 배치 조건의 전체 노선 완주 판정은 포함하지 않는다.
-  이전 good의 경계 정지·경로 급변·일시적 긴급 진단 해결을 의미하지 않는다.
-  검증 기록: docs/validation/carla-bus-ready-start-20261106/
-  실행 중인 원본 기록: log/bus-passengers-ready-fix-20261106/run-v2/
-  GitHub에는 소스·시험·배치·복원 문서와 작은 검증 기록을 보관한다.
-  Docker 이미지/전체 지도/대용량 원본 로그는 로컬 백업에 보관한다.
+검증
+관련 테스트78개 통과, bash 문법 검사 및 실제 DISPLAY=:1 Tk 연결과 버튼 활성화 확인.
+동일 소스/설정으로 차량20대 유지, 2,005.17m / 935.20초 연속 한 바퀴와15명 승차를 완료했다.
+수동 하차벨 S03/S05도 처리했다. 버스/NPC 충돌0, 정지선14건 모두 녹색, NPC 소실0.
+일시적 긴급 진단2구간(약1.0초/0.8초), 경계 정지 스냅샷1건이 남았다.
+실측 최고30.82km/h이며, 차체 도로 이탈은 독립 검증하지 않았다. 엄격한 안정성 기준은 미통과.
+상세 결과: docs/validation/carla-bus-demo-20261109/report.txt
+원본 로그: log/bus-autoware-restart-20261109-150638/
+
+환경 복구
+NVIDIA kernel580.173.02/userspace580.178.04 불일치는 사용자 승인 재부팅으로580.178.04에 일치시켰다.
+이 저장소에서 시스템 드라이버 패키지를 변경하지 않았다.
+GitHub에는 소스·테스트·설정·compact 결과를, 이미지·전체 지도·대용량 원본은 로컬에 보관한다.
+very_good은 사용자 지정 복원 이름이며 무결함 인증을 의미하지 않는다.

@@ -1,0 +1,198 @@
+[
+  {
+    "group_id": 35817,
+    "opendrive_id": "2376",
+    "stop_line_id": 35804,
+    "frame": 27204,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -143.1997528076172,
+      -85.27891540527344
+    ]
+  },
+  {
+    "group_id": 36025,
+    "opendrive_id": "2390",
+    "stop_line_id": 36012,
+    "frame": 28623,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -128.7000732421875,
+      -13.465209007263184
+    ]
+  },
+  {
+    "group_id": 36249,
+    "opendrive_id": "2404",
+    "stop_line_id": 36236,
+    "frame": 29430,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -63.008853912353516,
+      3.230443239212036
+    ]
+  },
+  {
+    "group_id": 36265,
+    "opendrive_id": "2405",
+    "stop_line_id": 36252,
+    "frame": 30073,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      16.302736282348633,
+      3.0267465114593506
+    ]
+  },
+  {
+    "group_id": 36153,
+    "opendrive_id": "2398",
+    "stop_line_id": 36140,
+    "frame": 31644,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      36.08523941040039,
+      -75.15606689453125
+    ]
+  },
+  {
+    "group_id": 36599,
+    "opendrive_id": "2431",
+    "stop_line_id": 36595,
+    "frame": 32251,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      35.0032958984375,
+      -133.8688507080078
+    ]
+  },
+  {
+    "group_id": 36473,
+    "opendrive_id": "2421",
+    "stop_line_id": 36460,
+    "frame": 32959,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      36.22526168823242,
+      -175.93760681152344
+    ]
+  },
+  {
+    "group_id": 36615,
+    "opendrive_id": "2432",
+    "stop_line_id": 36602,
+    "frame": 36959,
+    "state": "Yellow",
+    "previous_state": "Yellow",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      9.343788146972656,
+      202.182861328125
+    ]
+  },
+  {
+    "group_id": 36537,
+    "opendrive_id": "2426",
+    "stop_line_id": 36524,
+    "frame": 38002,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      34.707576751708984,
+      103.38944244384766
+    ]
+  },
+  {
+    "group_id": 36281,
+    "opendrive_id": "2406",
+    "stop_line_id": 36268,
+    "frame": 39044,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      32.56351852416992,
+      13.787368774414062
+    ]
+  },
+  {
+    "group_id": 36217,
+    "opendrive_id": "2402",
+    "stop_line_id": 36204,
+    "frame": 40250,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -35.51374435424805,
+      -1.270220398902893
+    ]
+  },
+  {
+    "group_id": 35897,
+    "opendrive_id": "2381",
+    "stop_line_id": 35884,
+    "frame": 41556,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -53.725685119628906,
+      75.1112289428711
+    ]
+  },
+  {
+    "group_id": 36377,
+    "opendrive_id": "2412",
+    "stop_line_id": 36364,
+    "frame": 42265,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -108.01544189453125,
+      84.61109924316406
+    ]
+  },
+  {
+    "group_id": 35993,
+    "opendrive_id": "2388",
+    "stop_line_id": 35980,
+    "frame": 44138,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -184.9600067138672,
+      15.525052070617676
+    ]
+  }
+]

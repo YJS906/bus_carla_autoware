@@ -1,0 +1,57 @@
+{
+  "native_observed_phases": [
+    {
+      "state": "Green",
+      "sim_time": 302664.7736175739
+    },
+    {
+      "state": "Yellow",
+      "sim_time": 302665.17361757986
+    },
+    {
+      "state": "Red",
+      "sim_time": 302668.17361762456
+    },
+    {
+      "state": "Green",
+      "sim_time": 302676.17361774377
+    },
+    {
+      "state": "Yellow",
+      "sim_time": 302701.1736181163
+    },
+    {
+      "state": "Red",
+      "sim_time": 302704.173618161
+    }
+  ],
+  "native_observed_complete_intervals": [
+    {
+      "phase": "Yellow",
+      "duration_s": 3.0000000447034836
+    },
+    {
+      "phase": "Red",
+      "duration_s": 8.00000011920929
+    },
+    {
+      "phase": "Green",
+      "duration_s": 25.00000037252903
+    },
+    {
+      "phase": "Yellow",
+      "duration_s": 3.0000000447034836
+    }
+  ],
+  "controller_verified_green_s": [
+    25.00000037252903,
+    25.00000037252903
+  ],
+  "controller_verified_red_s": [
+    8.00000011920929,
+    8.00000011920929
+  ],
+  "npc_count": 20,
+  "walkers": 15,
+  "elapsed_sim_s": 45.000000670552254
+}

@@ -1,0 +1,54 @@
+2026-11-09 현재 데모 저장 및 검증: very_good-20261109
+
+최신 실행
+원본: log/bus-autoware-restart-20261109-150638/service.json
+실행 소스/이미지/지도 해시: tested-source-version.json (현재 Python 및 launcher와 일치 확인).
+success=true, demand_service_validation_completed, completed_laps=1.
+S01 출발 → 지정 노선/정류장 순서 → S01 복귀 → 종료점 정지.
+실제 이동2,005.165m, 샘플 기준935.200초(15분35.2초), 실제 최고30.824km/h.
+정지 포함 평균7.719km/h, 정지 제외 평균8.894km/h.
+정지 제외는 끝 샘플 속도0.1m/s 초과 구간의 이동거리/시간으로 계산한다.
+차량은 모든 교통 표본에서20대, NPC 소실0, 버스 충돌0, NPC 충돌0.
+정지선 통과14건 모두Green, 관측된 신호 위반0.
+
+승객/하차벨
+승객: S01=1 S02=3 S03=0 S04=0 S05=0 S06=3 S07=2 S08=1 S09=3 S10=2, 총15명.
+배치 seed20261109: S02=3/S03=S04=0 고정, 나머지0..3명 추출.
+15명 승차 완료. S03/S05는 수동 버튼으로 접수한 하차벨로 정차했다.
+S04는 승객·벨이 없어 통과했다. 총9회 서비스에서 약5.0~5.05초 정지 후 재출발했다.
+정류장별 오차/속도/대기/접수 시점과 재출발은 assessment.json을 따른다.
+새 하차벨30m 이하 무시 정책은 유지했다.
+
+신호/속도 변경
+녹색25초·황색3초·적색8초, CARLA 시뮬레이션 초 기준이며 교차 방향은 적색 유지.
+독립 native 관측: 녹색25.0000004초, 황색3.00000004초, 적색8.00000012초.
+14개 정지선과12개 교차로 그룹의 노선 방문 순서로 대상 방향을 계산한다.
+NPC 전에 신호를 준비하고 별도 관찰 스레드로 변경한다. bridge 외에 world.tick을 호출하지 않는다.
+교차 방향 차량이 계속 대기할 수 있으므로 일반 신호 교통 시험과 구분한다.
+현재 시내/순환로 상한30, 교차로·정류장 접근/통과 상한20km/h.
+--station-slow-kmh를 생략한 정류장 접근/통과 기본값은10이다.
+신호·충돌·경계·정지·경로 유효성·진단 검사는 유지했다.
+정상 종료 시 정지·경로 해제·NPC/승객 정리·기본 신호 및 운행 파라미터 복원을 확인했다.
+
+검증과 남은 문제
+관련 pytest78개 통과, 변경 후 launcher bash -n 및 실제 Tk DISPLAY=:1 연결 확인.
+긴급 진단2구간: sim415.4~416.4(1.0초), sim564.9~565.7(0.8초).
+controller_node_exe control_state와 service_log_checker 진단이 기록됐으며, 원인을 해결한 결과로 보지 않는다.
+경계 정지 요인이 포함된 stop_snapshot1건은 전체 경계 정지 횟수 추정이 아니다.
+최고 속도는 설정30km/h를 일시 초과했다. wheel-centre audit checked=0은 이탈0의 근거가 아니다.
+차체/실제 포장면 도로 이탈 및 전체 차로 중앙 추종은 독립 검증하지 않았다.
+연속 한 바퀴 완료는 확인했으나 strict_stability_passed=false.
+
+이전 실패/환경 복구
+log/bus-demo-speed20-20261109-135818: 정류장 경로 변경 안전 검사로 미완주.
+log/bus-traffic20-green25-red8-20261109-142701: CARLA 연결 시간 초과로 미완주/정리 오류.
+kernel NVIDIA580.173.02/userspace580.178.04 불일치는 사용자 승인 재부팅 후580.178.04로 일치했다.
+최신 주행은 환경 복구 후 결과다. launcher에 현재 DISPLAY를 전달하는 수정도 포함한다.
+
+증거 파일
+assessment.json: 차량/속도/서비스/하차벨/진단/정리와 원본 보고서 해시.
+native-signal-measurement.json: 독립 색상 관측 및 시뮬레이션 시각.
+signal-plan-and-restoration.json: 신호 방문 계획과 기본 순환 복원.
+signal-crossings.json: 정지선14건. tests.txt: 테스트 결과.
+departure-state.json / ready-panel.png: 출발 직전 확인. 완주 판정은 service.json에서 추출했다.
+이미지/지도/원본80MB 보고서는 GitHub에 넣지 않고 로컬에 보존한다.

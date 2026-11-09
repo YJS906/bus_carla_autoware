@@ -62,7 +62,7 @@ interrupt_service() {
 }
 trap interrupt_service INT TERM
 set +e
-docker exec "$container" bash -lc '
+docker exec -e DISPLAY="${DISPLAY:-:0}" "$container" bash -lc '
   source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&
   source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&
   report="$1"; shift

@@ -1,0 +1,36 @@
+{
+  "state": "ready_waiting_start",
+  "npc_count": 20,
+  "waiting_passengers": 15,
+  "passenger_counts": {
+    "S01": 1,
+    "S02": 3,
+    "S03": 0,
+    "S04": 0,
+    "S05": 0,
+    "S06": 3,
+    "S07": 2,
+    "S08": 1,
+    "S09": 3,
+    "S10": 2
+  },
+  "signal_cycle": {
+    "green_s": 25,
+    "yellow_s": 3,
+    "red_s": 8,
+    "other_directions": "Red",
+    "time_base": "CARLA simulation seconds"
+  },
+  "speed_caps_kmh": {
+    "urban": 30,
+    "ring": 30,
+    "junction_approach": 20,
+    "junction_traversal": 20,
+    "station_approach_pass": 20
+  },
+  "ego_id": 209,
+  "ego_speed_kmh": 0.0,
+  "ego_control": "VehicleControl(throttle=0.000000, steer=0.000000, brake=1.000000, hand_brake=True, reverse=False, manual_gear_shift=True, gear=0)",
+  "carla_world_id": 12608802411641536755,
+  "auto_start": false
+}

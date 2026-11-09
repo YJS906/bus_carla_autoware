@@ -406,6 +406,10 @@ class BusLap(BusValidation):
             self.result['visited_stops'].append(start['id'])
         if getattr(self.args, 'with_traffic', False):
             self.course_traffic = CourseTraffic(self)
+            # Initialise the selected signal scenario before NPCs start moving.
+            prepare = getattr(self, 'prepare_demo_signals', None)
+            if prepare:
+                prepare()
             self.course_traffic.spawn()
             self.traffic_sampling_enabled = True
             self.until(lambda: 'objects' in self.last and perceived_object_count(self.last['objects'])>0,

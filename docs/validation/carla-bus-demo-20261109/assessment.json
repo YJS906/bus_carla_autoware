@@ -1,0 +1,346 @@
+{
+  "result": "demand_service_validation_completed",
+  "continuous_lap_completed": true,
+  "travel_distance_m": 2005.1654868838114,
+  "duration_sim_s": 935.200013935,
+  "peak_kmh": 30.824236146197837,
+  "mean_kmh_including_stops": 7.718772075727793,
+  "moving_mean_kmh": 8.894323986726613,
+  "moving_interval_threshold_mps": 0.1,
+  "traffic_count_min": 20,
+  "traffic_count_max": 20,
+  "traffic_seed": 20261103,
+  "bus_collision_count": 0,
+  "npc_collision_count": 0,
+  "unexpected_actor_loss": [],
+  "signal_crossing_count": 14,
+  "signal_violations": 0,
+  "signal_crossing_states": [
+    "Green",
+    "Yellow"
+  ],
+  "boarded_passengers": 15,
+  "service_events": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "sim_time": 173.750002589,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.3405104881888038,
+      "lateral_error_m": -0.12407270691517776,
+      "speed_mps": 6.963032809978607e-07,
+      "road": 8,
+      "lane": 2
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 213.400003179,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.30110921066493646,
+      "lateral_error_m": -0.13377628881141057,
+      "speed_mps": 9.309887812391492e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 395.200005888,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.3920052366828528,
+      "lateral_error_m": -0.07221085102096697,
+      "speed_mps": 4.058855195772939e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "sim_time": 747.200011134,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.22520618506838913,
+      "lateral_error_m": -0.06974265854377847,
+      "speed_mps": 4.768420096573187e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 819.800012215,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": -0.23942603102502796,
+      "lateral_error_m": -0.21971319531468517,
+      "speed_mps": 1.1587210356331253e-06,
+      "road": 0,
+      "lane": -2
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 890.050013262,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": -0.32660009621020736,
+      "lateral_error_m": -0.0815181031979631,
+      "speed_mps": 1.6593981828807458e-06,
+      "road": 40,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "sim_time": 976.150014545,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": -0.3531144332766153,
+      "lateral_error_m": -0.09258790340159632,
+      "speed_mps": 1.5500467409231195e-06,
+      "road": 23,
+      "lane": -2
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1017.150015156,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": -0.2452045822626973,
+      "lateral_error_m": -0.0771824756875881,
+      "speed_mps": 1.335394783794277e-06,
+      "road": 43,
+      "lane": -2
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 1055.100015722,
+      "hold_sim_s": 5.000000075000116,
+      "longitudinal_error_m": -0.20319662449548817,
+      "lateral_error_m": -0.06519274686349226,
+      "speed_mps": 1.7740270325276343e-06,
+      "road": 44,
+      "lane": -2
+    }
+  ],
+  "station_passes": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "served": true,
+      "progress_m": 69.61238170201376,
+      "speed_mps": 2.649019732718576,
+      "waiting": 0
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "served": true,
+      "progress_m": 125.82737569941425,
+      "speed_mps": 1.575018439966485,
+      "waiting": 0
+    },
+    {
+      "key": "0:S04",
+      "station": "S04",
+      "served": false,
+      "progress_m": 223.85374897869903,
+      "speed_mps": 2.7847590902782784,
+      "waiting": 0
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "served": true,
+      "progress_m": 392.2698275793239,
+      "speed_mps": 2.6107228739369663,
+      "waiting": 0
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "served": true,
+      "progress_m": 1537.0633339158833,
+      "speed_mps": 1.5774854091225916,
+      "waiting": 0
+    },
+    {
+      "key": "0:S07",
+      "station": "S07",
+      "served": true,
+      "progress_m": 1633.8980117953724,
+      "speed_mps": 1.5737007768581548,
+      "waiting": 0
+    },
+    {
+      "key": "0:S08",
+      "station": "S08",
+      "served": true,
+      "progress_m": 1727.6226613435429,
+      "speed_mps": 2.074343916956557,
+      "waiting": 0
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "served": true,
+      "progress_m": 1851.3569222014787,
+      "speed_mps": 2.8503662298918107,
+      "waiting": 0
+    },
+    {
+      "key": "0:S10",
+      "station": "S10",
+      "served": true,
+      "progress_m": 1915.9921358297645,
+      "speed_mps": 2.1215534024995986,
+      "waiting": 0
+    },
+    {
+      "key": "1:S01",
+      "station": "S01",
+      "served": true,
+      "progress_m": 2001.1377118214123,
+      "speed_mps": 3.7063316289988872,
+      "waiting": 0
+    }
+  ],
+  "bell_events": [
+    {
+      "outcome": "accepted",
+      "source": "button",
+      "station": "S03",
+      "key": "0:S03",
+      "progress_m": 85.08801417413582,
+      "remaining_m": 32.598985825864176,
+      "ignored_station": null,
+      "speed_mps": 1.074020606454887,
+      "acceptance_distance_m": 30.0,
+      "sim_time": 189.600002825
+    },
+    {
+      "outcome": "accepted",
+      "source": "button",
+      "station": "S05",
+      "key": "0:S05",
+      "progress_m": 310.372319158115,
+      "remaining_m": 73.71968084188501,
+      "ignored_station": null,
+      "speed_mps": 1.8130290607024767e-07,
+      "acceptance_distance_m": 30.0,
+      "sim_time": 322.950004812
+    }
+  ],
+  "restart_events": [
+    {
+      "key": "0:S02",
+      "sim_time": 180.950002696
+    },
+    {
+      "key": "0:S03",
+      "sim_time": 220.350003283
+    },
+    {
+      "key": "0:S05",
+      "sim_time": 402.350005995
+    },
+    {
+      "key": "0:S06",
+      "sim_time": 754.100011236
+    },
+    {
+      "key": "0:S07",
+      "sim_time": 826.550012316
+    },
+    {
+      "key": "0:S08",
+      "sim_time": 896.750013362
+    },
+    {
+      "key": "0:S09",
+      "sim_time": 982.900014646
+    },
+    {
+      "key": "0:S10",
+      "sim_time": 1023.800015255
+    },
+    {
+      "key": "1:S01",
+      "sim_time": 1060.450015801
+    }
+  ],
+  "emergency_episodes": [
+    {
+      "start_sim_time": 415.400006189,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end_sim_time": 416.400006204,
+      "duration_s": 1.000000015000012
+    },
+    {
+      "start_sim_time": 564.900008417,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end_sim_time": 565.700008429,
+      "duration_s": 0.800000012000055
+    }
+  ],
+  "strict_stability_passed": false,
+  "road_departure_independently_audited": false,
+  "moving_wheel_centre_audit": {
+    "checked": 0,
+    "outside_samples": 0,
+    "max_outside_m": null,
+    "centres_only_not_tyre_edges": true,
+    "outside_tolerance_m": 0.01
+  },
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "demo_signals_restored": true,
+  "boundary_stop_snapshot_count": 1,
+  "source_run": "log/bus-autoware-restart-20261109-150638",
+  "raw_report_sha256": "79e4024aa611ae6f9f60716b368ef35fa180d9451b656e1dba5dbb1d78162cdc"
+}

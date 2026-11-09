@@ -51,7 +51,7 @@ class JunctionApproachTests(unittest.TestCase):
     def test_station_policy_and_lower_existing_caps_remain_authoritative(self):
         try:from carla_bus_demand_service import BusDemandService
         except ModuleNotFoundError as exc:self.skipTest(str(exc))
-        n=SimpleNamespace(ego=object(),demands=[],stop_index=0,
+        n=SimpleNamespace(ego=object(),args=SimpleNamespace(station_slow_kmh=10.),demands=[],stop_index=0,
                           progress_m=40,junction_approach_policy=self.policy())
         with patch('carla_bus_demand_service.speed',return_value=1.):
             self.assertEqual(BusDemandService.adjust_course_speed_cap(n,20,'route'),(10.,'junction_cautious_approach'))
