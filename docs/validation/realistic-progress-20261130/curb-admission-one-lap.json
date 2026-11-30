@@ -1,0 +1,370 @@
+{
+  "completed_laps": 1,
+  "result": "demand_service_validation_completed",
+  "source_sha256": "f1d3d8bd32ace167696701442d8ed040166be85cc1d008b74db755a9b04b6891",
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1000.6000149099999,
+      "distance_m": 1165.6648865254479,
+      "average_kmh": 4.19387720263932
+    },
+    "urban_moving": {
+      "seconds": 624.2750093019998,
+      "distance_m": 1165.0198671380058,
+      "average_kmh": 6.71830757150795
+    },
+    "urban_stopped": {
+      "seconds": 376.3250056080001,
+      "distance_m": 0.6450193874421757,
+      "average_kmh": 0.006170384003689148
+    },
+    "urban_service": {
+      "seconds": 21.050000312999714,
+      "distance_m": 0.02912101132051248,
+      "average_kmh": 0.004980315401188011
+    },
+    "ring_all": {
+      "seconds": 208.32500310399996,
+      "distance_m": 844.7054005512167,
+      "average_kmh": 14.597092987759531
+    }
+  },
+  "traffic_seed": 20261124,
+  "minimum_traffic_count": 40,
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 14,
+  "signal_violations": [],
+  "peak_kmh": 29.854598283643504,
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 930.475013865,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": 0.06169019193947437,
+      "lateral_error_m": -0.12575468335416645,
+      "speed_mps": 4.053133893039086e-08,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 1195.475017813,
+      "hold_sim_s": 5.125000076000106,
+      "longitudinal_error_m": -0.05956375055008088,
+      "lateral_error_m": -0.07600792559059304,
+      "speed_mps": 3.2220944291936016e-08,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 1598.900023825,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": 0.12732083202572517,
+      "lateral_error_m": -0.07131785721475355,
+      "speed_mps": 3.433657587472992e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1864.800027787,
+      "hold_sim_s": 5.100000076000015,
+      "longitudinal_error_m": 0.11326510788085252,
+      "lateral_error_m": -0.070859022056431,
+      "speed_mps": 2.4557397540413594e-06,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "native_frames": 48357,
+  "native_missing": 0,
+  "comfort": {
+    "acceleration_mps2": {
+      "episodes": 39,
+      "min": -8.329595245323267,
+      "max": 7.891889240420392
+    },
+    "jerk_mps3": {
+      "episodes": 99,
+      "min": -18.2710498889163,
+      "max": 20.04811124383107
+    }
+  },
+  "hard_brake_peak_entry_below_3_kmh": 37,
+  "crossings": [
+    {
+      "crosswalk": 46,
+      "actor": 2400,
+      "cycle": 0,
+      "frames": 550,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.3871163166837,
+      "first_subsequent_bus_entry_s": 21178.379981900973,
+      "started": 21077.62998039968,
+      "finished": 21091.3549806042,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 87.02500129677355
+    },
+    {
+      "crosswalk": 55,
+      "actor": 2401,
+      "cycle": 0,
+      "frames": 525,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 1.012398417852759,
+      "first_subsequent_bus_entry_s": 21388.479985031707,
+      "started": 21374.75498482719,
+      "finished": 21387.854985022394,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 0.6250000093132257
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2402,
+      "cycle": 0,
+      "frames": 649,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 39.4432511683045,
+      "first_subsequent_bus_entry_s": 21792.479991051776,
+      "started": 21745.87999035738,
+      "finished": 21762.07999059878,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 30.4000004529953
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2403,
+      "cycle": 0,
+      "frames": 659,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 31.642275162910373,
+      "first_subsequent_bus_entry_s": 21792.479991051776,
+      "started": 21753.104990465043,
+      "finished": 21769.554990710167,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 22.92500034160912
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2404,
+      "cycle": 0,
+      "frames": 659,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 19.241601630133935,
+      "first_subsequent_bus_entry_s": 21792.479991051776,
+      "started": 21761.654990592448,
+      "finished": 21778.10499083757,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 14.375000214204192
+    }
+  ],
+  "ring": {
+    "ring_ids": [
+      2329,
+      2337,
+      2347,
+      2351,
+      2353,
+      2355,
+      2357,
+      2363,
+      2371,
+      2375
+    ],
+    "observations": 41150,
+    "motions_over_25cm": 36185,
+    "anomalies": [],
+    "max_heading_difference_deg": 1.800324623810585,
+    "max_displacement_difference_deg": 1.848910230850548
+  },
+  "curb_full_laps": {
+    "old": {
+      "curb_osm_id": 90001000,
+      "observations": 988,
+      "intersecting_frames": 0,
+      "minimum": {
+        "frame": 479480,
+        "distance_m": 0.6351443480953417,
+        "xyz": [
+          33.93265151977539,
+          157.63653564453125,
+          -0.0045700836926698685
+        ],
+        "speed_kmh": 4.143416421672985
+      },
+      "frame_gaps": 0
+    },
+    "failed": {
+      "curb_osm_id": 90001000,
+      "observations": 5756,
+      "intersecting_frames": 5036,
+      "minimum": {
+        "frame": 585216,
+        "distance_m": 0.0,
+        "xyz": [
+          33.88945388793945,
+          157.66851806640625,
+          -0.00454727141186595
+        ],
+        "speed_kmh": 3.8273314801318867
+      },
+      "frame_gaps": 0
+    },
+    "new": {
+      "curb_osm_id": 90001000,
+      "observations": 895,
+      "intersecting_frames": 0,
+      "minimum": {
+        "frame": 708085,
+        "distance_m": 1.3161938890428297,
+        "xyz": [
+          33.851661682128906,
+          154.22592163085938,
+          -0.0041470336727797985
+        ],
+        "speed_kmh": 6.929869966811784
+      },
+      "frame_gaps": 0
+    }
+  },
+  "curb_gate_log": "2026-11-30T15:29:26.006484395Z [component_container_mt-36] [INFO] [1796052566.006173483] [lane_change.NORMAL]: Reject lane change at surveyed curb 90001000",
+  "trajectory_timing": {
+    "whole_lap": {
+      "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/processing_time_ms": {
+        "count": 11961,
+        "median_ms": 3.7339999675750732,
+        "max_ms": 815.0989990234375
+      },
+      "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/total_time/processing_time_ms": {
+        "count": 12037,
+        "median_ms": 38.504,
+        "max_ms": 276.46
+      }
+    },
+    "alarms": [
+      {
+        "alarm_s": [
+          1545.500023029,
+          1546.000023037,
+          1546.100023038,
+          1547.000023052,
+          1547.100023053,
+          1548.000023066,
+          1548.100023068,
+          1549.000023081,
+          1549.100023083
+        ],
+        "previous_2s": {
+          "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/processing_time_ms": {
+            "count": 13,
+            "median_ms": 530.3049926757812,
+            "max_ms": 815.0989990234375
+          },
+          "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/total_time/processing_time_ms": {
+            "count": 56,
+            "median_ms": 33.721000000000004,
+            "max_ms": 63.015
+          }
+        }
+      },
+      {
+        "alarm_s": [
+          1735.400025859,
+          1736.000025868,
+          1736.100025869
+        ],
+        "previous_2s": {
+          "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/processing_time_ms": {
+            "count": 14,
+            "median_ms": 108.5260009765625,
+            "max_ms": 791.114013671875
+          },
+          "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/total_time/processing_time_ms": {
+            "count": 27,
+            "median_ms": 54.962,
+            "max_ms": 91.713
+          }
+        }
+      }
+    ]
+  },
+  "emergency_updates": 18,
+  "emergency_windows": {
+    "1545.5": {
+      "cause": "planning trajectory frequency",
+      "speed_min_during_next_5s_kmh": -0.06073425114154816,
+      "speed_max_during_next_5s_kmh": 10.573067951202393,
+      "min_command_mps2": -6.0,
+      "max_message_stamp_gap_s": 0.800000012000055,
+      "context_s": [
+        1542.5,
+        1550.5
+      ]
+    },
+    "1707.7": {
+      "cause": "longitudinal control state",
+      "speed_min_during_next_5s_kmh": -0.05570905208587647,
+      "speed_max_during_next_5s_kmh": 7.097676086425781,
+      "min_command_mps2": -6.0,
+      "max_message_stamp_gap_s": 0.10000000200011527,
+      "context_s": [
+        1704.7,
+        1712.7
+      ]
+    },
+    "1735.4": {
+      "cause": "planning trajectory frequency",
+      "speed_min_during_next_5s_kmh": -0.056641273945569996,
+      "speed_max_during_next_5s_kmh": 5.56417179107666,
+      "min_command_mps2": -6.0,
+      "max_message_stamp_gap_s": 0.7000000100001671,
+      "context_s": [
+        1732.4,
+        1740.4
+      ]
+    },
+    "2011.5": {
+      "cause": "longitudinal control state",
+      "speed_min_during_next_5s_kmh": -0.05792685002088547,
+      "speed_max_during_next_5s_kmh": 13.450695419311524,
+      "min_command_mps2": -6.0,
+      "max_message_stamp_gap_s": 0.10000000200011527,
+      "context_s": [
+        2008.5,
+        2016.5
+      ]
+    }
+  },
+  "archive": "log/optimizer-stop-recovery-20261130/curb-admission-one-lap.tar.zst",
+  "perception": "CARLA GT objects and traffic signals. No sensor-perception validation.",
+  "acceptance": "Operational lap completed. Four emergency clusters and low average urban speed remain. No whole-course physical road containment pass."
+}
