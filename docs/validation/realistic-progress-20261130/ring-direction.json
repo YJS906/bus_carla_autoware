@@ -1,0 +1,112 @@
+{
+  "original": {
+    "ring_ids": [
+      168,
+      176,
+      186,
+      190,
+      192,
+      194,
+      196,
+      202,
+      210,
+      214
+    ],
+    "observations": 50630,
+    "motions_over_25cm": 43833,
+    "travel_m": {
+      "168": 7290.460672073919,
+      "176": 7195.24906294525,
+      "186": 7158.969065842249,
+      "190": 7986.482834023651,
+      "192": 7981.06891474374,
+      "194": 8006.309696617035,
+      "196": 7928.98707384473,
+      "202": 8039.756415663769,
+      "210": 7324.342972215516,
+      "214": 8198.96310966924
+    },
+    "max_heading_difference_deg": 1.7627269675605932,
+    "max_displacement_difference_deg": 1.8301817213508362,
+    "anomalies": [],
+    "raw_lane_projection_mismatches": [
+      {
+        "time": 469.050006989,
+        "actor": 202,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_ring_center_m": 0.001149584781265285,
+        "heading_difference_deg": 0.00963261520148101,
+        "displacement_difference_deg": 0.0003420997384581924
+      },
+      {
+        "time": 1197.300017841,
+        "actor": 210,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_ring_center_m": 0.0009334778386680163,
+        "heading_difference_deg": 0.011143235318671134,
+        "displacement_difference_deg": 0.003988616754887738
+      }
+    ],
+    "scope": "Sampled actor origins, headings and displacements on directed ring lanes. Short displacements use heading only. This does not audit NPC body clearance.",
+    "map": "Carla/Maps/Town05_Opt",
+    "opendrive_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+    "service_sha256": "4bb3aca687325560b3e39550576dd0033a0b2c7b0c8e5c1da55e8bbf5fa93b66"
+  },
+  "segment": {
+    "ring_ids": [
+      568,
+      576,
+      586,
+      590,
+      592,
+      594,
+      596,
+      602,
+      610,
+      614
+    ],
+    "observations": 46370,
+    "motions_over_25cm": 40608,
+    "travel_m": {
+      "568": 6972.45210029798,
+      "576": 7111.954175796884,
+      "586": 7060.107466614061,
+      "590": 7033.196695037105,
+      "592": 6985.998492008999,
+      "594": 7072.200932399994,
+      "596": 6985.151305182007,
+      "602": 7108.424352305607,
+      "610": 7242.228191704346,
+      "614": 7189.488731171265
+    },
+    "max_heading_difference_deg": 1.7775585105293343,
+    "max_displacement_difference_deg": 1.715251712969366,
+    "anomalies": [],
+    "raw_lane_projection_mismatches": [
+      {
+        "time": 318.600004747,
+        "actor": 576,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_ring_center_m": 0.0008385534907234214,
+        "heading_difference_deg": 0.007701369173513886,
+        "displacement_difference_deg": 0.004300900457578752
+      },
+      {
+        "time": 1269.900018922,
+        "actor": 576,
+        "road": 2363,
+        "lane": 1,
+        "distance_to_ring_center_m": 0.011564048860891667,
+        "heading_difference_deg": 0.00554526326389113,
+        "displacement_difference_deg": 0.0007977800606096265
+      }
+    ],
+    "scope": "Sampled actor origins, headings and displacements on directed ring lanes. Short displacements use heading only. This does not audit NPC body clearance.",
+    "map": "Carla/Maps/Town05_Opt",
+    "opendrive_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+    "service_sha256": "960d1cd44611f0189aeca358408f275f98228d7f32dd0e05546b61a9d4391224"
+  }
+}
