@@ -1,0 +1,72 @@
+[
+  {
+    "crosswalk": 46,
+    "actor": 239,
+    "cycle": 0,
+    "frames": 276,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 44.72945995656197,
+    "first_subsequent_bus_entry_s": 229.29468278907007,
+    "started": 126.74468126095599,
+    "finished": 140.49468146584695,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 88.80000132322311
+  },
+  {
+    "crosswalk": 55,
+    "actor": 240,
+    "cycle": 0,
+    "frames": 260,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 0.8764557740019541,
+    "first_subsequent_bus_entry_s": 438.1446859011776,
+    "started": 424.5446856985218,
+    "finished": 437.4946858914918,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 0.6500000096857548
+  },
+  {
+    "crosswalk": 61,
+    "actor": 241,
+    "cycle": 0,
+    "frames": 387,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 4.299224824080028,
+    "first_subsequent_bus_entry_s": 959.9446936766035,
+    "started": 904.2946928473539,
+    "finished": 923.5946931349463,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 36.35000054165721
+  },
+  {
+    "crosswalk": 61,
+    "actor": 242,
+    "cycle": 0,
+    "frames": 348,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 4.299224824080028,
+    "first_subsequent_bus_entry_s": 959.9446936766035,
+    "started": 906.3946928786463,
+    "finished": 923.7446931371815,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 36.200000539422035
+  },
+  {
+    "crosswalk": 61,
+    "actor": 243,
+    "cycle": 0,
+    "frames": 414,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 2.6298430413830465,
+    "first_subsequent_bus_entry_s": 959.9446936766035,
+    "started": 908.4446929091937,
+    "finished": 929.0946932169027,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 30.850000459700823
+  }
+]
