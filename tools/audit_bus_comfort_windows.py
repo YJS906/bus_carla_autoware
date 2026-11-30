@@ -39,6 +39,7 @@ def audit(report, trace):
         episode['end_frame'] = frame
         episode['minimum'] = min(episode['minimum'], value)
         episode['maximum'] = max(episode['maximum'], value)
+        return episode
 
     for line in trace:
         row = json.loads(line)
@@ -59,7 +60,17 @@ def audit(report, trace):
         if len(history) > acceleration_steps:
             start_speed = history[-1 - acceleration_steps]
             if max(start_speed, speed) > .1:
-                record('acceleration_mps2', frame, (speed - start_speed) / .05, -3., math.inf)
+                acceleration = (speed - start_speed) / .05
+                episode = record('acceleration_mps2', frame, acceleration, -3., math.inf)
+                if (episode is not None and acceleration == episode['minimum'] and
+                        ('peak_window' not in episode or
+                         acceleration < episode['peak_window']['acceleration_mps2'])):
+                    episode['peak_window'] = {
+                        'start_frame': frame - acceleration_steps, 'end_frame': frame,
+                        'start_speed_kmh': start_speed * 3.6, 'end_speed_kmh': speed * 3.6,
+                        'acceleration_mps2': acceleration,
+                        'end_brake': row.get('brake') if row.get('control_same_observed_frame') else None,
+                    }
         if len(history) == history.maxlen and max(history) > .1:
             jerk = (speed - 2 * history[jerk_steps] + history[0]) / .25**2
             record('jerk_mps3', frame, jerk, -3.1, 2.2)
