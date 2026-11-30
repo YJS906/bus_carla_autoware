@@ -51,20 +51,20 @@ class DeferredRosMessage:
     Receipt timestamps remain those of the raw subscription callback.
     """
     def __init__(self, data, message_type):
-        self.data = data
+        self._serialized = data
         self.message_type = message_type
         self.decoded = None
 
     def __getattr__(self, name):
         if self.decoded is None:
-            self.decoded = deserialize_message(self.data, self.message_type)
+            self.decoded = deserialize_message(self._serialized, self.message_type)
         return getattr(self.decoded, name)
 
 
 def perceived_object_count(message):
     """Read the array length after Header without constructing forecast poses."""
     if isinstance(message, DeferredRosMessage) and message.message_type is PredictedObjects:
-        data = message.data
+        data = message._serialized
         # ROS CDR1 Header: encapsulation, sec/nanosec, frame_id string, then
         # the objects sequence length. Other encodings use normal decoding.
         if len(data) >= 20 and data[:2] in (b'\x00\x00', b'\x00\x01'):

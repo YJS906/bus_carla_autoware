@@ -8,6 +8,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 try:
     from carla_closed_loop_validation import DeferredRosMessage, perceived_object_count
     from autoware_perception_msgs.msg import PredictedObjects, PredictedObject, PredictedPath
+    from autoware_internal_debug_msgs.msg import Float64MultiArrayStamped
     from geometry_msgs.msg import Pose
     from visualization_msgs.msg import MarkerArray, Marker
     from rclpy.serialization import serialize_message, deserialize_message
@@ -45,6 +46,12 @@ class DeferredMessageTest(unittest.TestCase):
         with patch('carla_closed_loop_validation.deserialize_message',return_value=msg) as decode:
             self.assertEqual(perceived_object_count(lazy),1)
             decode.assert_called_once()
+
+    def test_timing_snapshot_preserves_numeric_data_field(self):
+        msg=Float64MultiArrayStamped()
+        msg.data=[0.0, 1.25, 27.0]
+        lazy=DeferredRosMessage(serialize_message(msg),Float64MultiArrayStamped)
+        self.assertEqual(message_to_ordereddict(lazy),message_to_ordereddict(msg))
 
     def test_debug_marker_snapshot_preserves_text_and_geometry(self):
         marker=Marker();marker.text='collision evidence';marker.ns='debug';marker.id=2
