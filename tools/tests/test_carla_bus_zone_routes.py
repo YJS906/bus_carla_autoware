@@ -17,12 +17,21 @@ class ZoneRoutesTest(unittest.TestCase):
         ring=waypoint(2344,20);urban=waypoint(2358,10);start=waypoint(37,0)
         start.next.return_value=[urban,ring]
         traffic=CourseTraffic.__new__(CourseTraffic)
-        traffic.node=SimpleNamespace(wmap=Mock(),get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=0)))
+        traffic.node=SimpleNamespace(wmap=Mock(),args=SimpleNamespace(),get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=0)))
         traffic.node.wmap.get_waypoint.return_value=start
         traffic.actor_zones={7:zone};traffic.report={'route_refreshes':[]};traffic.tm=Mock()
         traffic.route_distance=lambda location:location.x
         actor=Mock(id=7);actor.get_location.return_value=carla.Location()
         return traffic,actor
+
+    def test_departure_lead_released_once_across_service_restarts(self):
+        traffic, actor = self.fixture('urban')
+        traffic.node.event = Mock()
+        traffic.report['departure_lead'] = {'id': actor.id, 'released_sim_time': None}
+        traffic.release_departure_lead()
+        traffic.release_departure_lead()
+        traffic.node.event.assert_called_once_with('departure_lead_released', actor_id=actor.id)
+        self.assertEqual(traffic.report['departure_lead']['released_sim_time'], 0.)
 
     def test_ring_keeps_closed_native_branch_despite_city_branch_nearer_bus(self):
         traffic,actor=self.fixture('ring');traffic.refresh_route(actor)

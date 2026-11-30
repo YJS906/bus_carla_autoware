@@ -124,6 +124,7 @@ PathOptimizer::PathOptimizer(const rclcpp::NodeOptions & node_options)
       declare_parameter<bool>("option.enable_reset_prev_optimization");
     use_footprint_polygon_for_outside_drivable_area_check_ =
       declare_parameter<bool>("option.use_footprint_polygon_for_outside_drivable_area_check");
+    spread_stopped_recovery_ = declare_parameter<bool>("option.spread_stopped_recovery", false);
     enable_drivable_area_recovery_ =
       declare_parameter<bool>("option.enable_drivable_area_recovery", false);
 
@@ -197,6 +198,7 @@ rcl_interfaces::msg::SetParametersResult PathOptimizer::onParam(
   update_param<bool>(
     parameters, "option.enable_outside_drivable_area_stop", enable_outside_drivable_area_stop_);
   update_param<bool>(parameters, "option.enable_skip_optimization", enable_skip_optimization_);
+  update_param<bool>(parameters, "option.spread_stopped_recovery", spread_stopped_recovery_);
   update_param<bool>(
     parameters, "option.enable_drivable_area_recovery", enable_drivable_area_recovery_);
   update_param<bool>(
@@ -253,6 +255,7 @@ void PathOptimizer::initializePlanning()
 void PathOptimizer::resetPreviousData()
 {
   boundary_horizon_stop_pose_.reset();
+  next_stopped_probe_ = 0;
   mpt_optimizer_ptr_->resetPreviousData();
 }
 
@@ -540,6 +543,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
       resetPreviousData();
       return true;
     }
+    if (next_stopped_probe_ != 0) return true;
     if (const auto solved_stop = mpt_optimizer_ptr_->getSolvedInputStopPose()) {
       const auto idx = trajectory_utils::findEgoIndex(
         planner_data.traj_points, *solved_stop, ego_nearest_param_);
@@ -589,7 +593,27 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
 
   // 2. make trajectory kinematically-feasible and collision-free (= inside the drivable area)
   //    with model predictive trajectory
-  auto mpt_traj = mpt_optimizer_ptr_->optimizeTrajectory(planner_data);
+  // At rest, several failed 450 ms solves in one callback can starve the
+  // trajectory watchdog. Carry only the next probe index across inputs.
+  // Rebuild every candidate from the current bounds, path, and measured pose.
+  const bool split_probes = spread_stopped_recovery_ && enable_outside_drivable_area_stop_ &&
+    mpt_optimizer_ptr_->canOptimizeToInputStop() && std::abs(p.ego_vel) <= 0.05;
+  const size_t first_probe = split_probes ? next_stopped_probe_ : 0;
+  next_stopped_probe_ = 0;
+  bool attempted_probe = false;
+  auto solve = [&](const PlannerData & input, size_t index)
+    -> std::optional<std::vector<TrajectoryPoint>> {
+    if (split_probes) {
+      if (index < first_probe) return std::nullopt;
+      if (attempted_probe) {
+        if (next_stopped_probe_ == 0) next_stopped_probe_ = index;
+        return std::nullopt;
+      }
+      attempted_probe = true;
+    }
+    return mpt_optimizer_ptr_->optimizeTrajectory(input);
+  };
+  auto mpt_traj = solve(planner_data, 0);
   if (mpt_traj) {
     boundary_horizon_stop_pose_.reset();
   } else if (enable_outside_drivable_area_stop_ &&
@@ -650,7 +674,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
           stopping_data.traj_points, stop_pose, ego_nearest_param_);
         trajectory_utils::insertStopPoint(stopping_data.traj_points, stop_pose, segment);
         setZeroVelocityAfterStopPoint(stopping_data.traj_points);
-        auto candidate = mpt_optimizer_ptr_->optimizeTrajectory(stopping_data);
+        auto candidate = solve(stopping_data, 1 + retry);
         if (candidate && !findFirstOutsideDrivableArea(stopping_data, *candidate) &&
             !findFirstOutsideDrivableArea(stopping_data,
               trajectory_utils::resampleOptimizedTrajectoryPoints(
@@ -670,7 +694,9 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
       const double body_length = vehicle_info_.vehicle_length_m;
       const double ego_s = autoware::motion_utils::calcSignedArcLength(
         p.traj_points, 0, p.ego_pose.position);
+      size_t probe_index = 3;
       for (const double lengths : {2.0, 1.0}) {
+        ++probe_index;
         auto target_geometry = p.traj_points;
         const auto index = autoware::motion_utils::insertTargetPoint(
           0, ego_s + lengths * body_length, target_geometry);
@@ -681,7 +707,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
           stopping_data.traj_points, stop_pose, ego_nearest_param_);
         trajectory_utils::insertStopPoint(stopping_data.traj_points, stop_pose, segment);
         setZeroVelocityAfterStopPoint(stopping_data.traj_points);
-        auto candidate = mpt_optimizer_ptr_->optimizeTrajectory(stopping_data);
+        auto candidate = solve(stopping_data, probe_index);
         if (candidate && !findFirstOutsideDrivableArea(stopping_data, *candidate) &&
             !findFirstOutsideDrivableArea(stopping_data,
               trajectory_utils::resampleOptimizedTrajectoryPoints(
@@ -716,7 +742,8 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
   //    NOTE: When optimization failed or is skipped, velocity in trajectory points must
   //          be updated since velocity in input trajectory (path) may change.
   applyInputVelocity(optimized_traj_points, p.traj_points, planner_data.ego_pose);
-  if (is_optimization_failed_ ||
+  const bool hold_during_probes = optimized_traj_failed && (first_probe || next_stopped_probe_);
+  if (hold_during_probes || is_optimization_failed_ ||
       (optimized_traj_failed && !mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints())) {
     // An expired solution, or a failed first solve with no validated geometry,
     // is a stop. Keep the existing failure diagnostic and current-bound checks.

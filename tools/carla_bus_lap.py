@@ -463,6 +463,8 @@ class BusLap(BusValidation):
         if self.args.preflight:
             return
         self.start_autonomous()
+        if self.course_traffic:
+            self.course_traffic.release_departure_lead()
 
     def start_autonomous(self):
         if getattr(self.args, 'random_bell_seed', None) is not None:

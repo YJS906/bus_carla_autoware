@@ -29,3 +29,7 @@ scripts/carla/run_bus_city_demo "log/city40-lap-$(date +%Y%m%d-%H%M%S)" --headle
 ```
 
 원본 서비스 기록·정지 스냅샷은 `log/optimizer-stop-recovery-20261130/retry-qp-seed20261124/`, 물리 프레임은 같은 상위 디렉터리의 `retry-native.jsonl`에 있다. 당시 ROS bag은 `selfcar-carla-autoware:/tmp/retry-demo-bag`에 보관했다.
+
+### 출발 앞차 추가 시험
+
+기본 시연에는 고정 배치와 기존 교통 신호를 사용한다. 별도 시험에서만 `--departure-lead`로 출발 차로 약 21.4m 앞에 승용차를 배치했다. 실제 앞차와 버스가 함께 움직인 관측이 있었지만 버스는 첫 커브 38.57m에서 주행 가능 영역 경계 판정으로 120초 동안 정지했다. 당시 앞차는 이미 떠났다. 이 회차에서는 정차 중 최적화 재시도를 여러 콜백으로 나누는 옵션도 함께 시험했으므로, 두 변경 중 하나만을 정지의 원인으로 특정할 수 없다. 이 조합은 기본 시연에 채택하지 않았다. 실패 기록은 `log/optimizer-stop-recovery-20261130/split-qp-lead-seed20261124/`에 보존했다.

@@ -358,7 +358,8 @@ class CourseTraffic:
         def select_successor(choices):
             if len(choices) == 1:
                 return choices[0]
-            if zone != 'urban' or not getattr(self.node.args, 'distributed_city_routes', False):
+            if (zone != 'urban' or not getattr(self.node.args, 'distributed_city_routes', False)
+                    or actor.id == self.report.get('departure_lead', {}).get('id')):
                 return min(choices, key=preference)
             by_distance = [(self.route_distance(c.transform.location), c) for c in choices]
             closest = min(d for d, _ in by_distance)
@@ -402,10 +403,17 @@ class CourseTraffic:
                 resume_anchor=xyz(anchor.transform.location) if reseed else None))
         return dict(origin=origin, anchor=anchor, reseed=reseed)
 
+    def release_departure_lead(self):
+        lead = self.report.get('departure_lead')
+        if lead and lead['released_sim_time'] is None:
+            lead['released_sim_time'] = self.node.get_clock().now().nanoseconds / 1e9
+            self.node.event('departure_lead_released', actor_id=lead['id'])
+
     def spawn_dense(self, target):
         """Add only owned vehicles near the course, without moving existing actors."""
         n = self.node
         ring_target=getattr(n.args,'ring_traffic_count',None)
+        departure_wp = None
         if self.dense_candidates is None:
             roads = {p['road_id'] for p in self.route_points}
             self.dense_candidates = [wp for wp in n.wmap.generate_waypoints(18.)
@@ -417,6 +425,16 @@ class CourseTraffic:
                 and all(not q.is_junction for q in wp.next(10.) + wp.previous(10.))]
             self.dense_candidates.sort(key=lambda wp: (wp.road_id, wp.lane_id, wp.s))
             random.Random(self.seed).shuffle(self.dense_candidates)
+            if getattr(n.args, 'departure_lead', False):
+                # S01 is road 44, lane -2, s=30. Stage the sedan on the same
+                # straight before any bus motion; TM owns its entire drive.
+                departure_wp = n.wmap.get_waypoint_xodr(44, -2, 54.)
+                if departure_wp is None or departure_wp.is_junction or speed(n.ego) > .1:
+                    raise RuntimeError('Departure lead requires a stationary S01 start')
+                bus_wp = n.wmap.get_waypoint(n.ego.get_location())
+                if lane_key(bus_wp) != lane_key(departure_wp) or not 20 <= 54. - bus_wp.s <= 30:
+                    raise RuntimeError('Departure lead position does not match the current start')
+                self.dense_candidates.append(departure_wp)
         occupied = [a.get_location() for a in n.world.get_actors().filter('vehicle.*')]
         library = n.world.get_blueprint_library()
         zone_counts={'urban':0,'ring':0}
@@ -431,7 +449,8 @@ class CourseTraffic:
                 if zone=='urban' and zone_counts['urban']>=target-ring_target:
                     continue
             t = wp.transform
-            if (t.location.distance(n.ego.get_location()) < 35. or
+            is_departure_lead = wp is departure_wp
+            if ((not is_departure_lead and t.location.distance(n.ego.get_location()) < 35.) or
                     any(t.location.distance(p) < 14. for p in occupied)):
                 continue
             reference = min(self.route_points, key=lambda p: math.hypot(
@@ -449,6 +468,10 @@ class CourseTraffic:
                                                   native_s=wp.s, reason='occupied_dense_spawn'))
                 continue
             self.actors.append(actor)
+            if is_departure_lead:
+                self.report['departure_lead'] = dict(id=actor.id, road=wp.road_id, lane=wp.lane_id,
+                    native_s=wp.s, initial_centre_distance_m=t.location.distance(n.ego.get_location()),
+                    released_sim_time=None)
             if ring_target is not None:
                 self.actor_zones[actor.id]=zone
                 self.route_slots[actor.id]=len(self.actors)-1
@@ -467,7 +490,7 @@ class CourseTraffic:
             self.tm.collision_detection(actor, n.ego, True)
             self.tm.distance_to_leading_vehicle(actor, 4.)
             self.tm.auto_lane_change(actor, False)
-            cap = 30. if wp.road_id == 37 else 20.
+            cap = 0. if is_departure_lead else (30. if wp.road_id == 37 else 20.)
             self.tm.set_desired_speed(actor, cap)
             self.caps[actor.id] = cap
             actor.set_autopilot(True, self.tm_port)
@@ -480,6 +503,8 @@ class CourseTraffic:
             self.report['spawned'].append(dict(id=actor.id, type=actor.type_id,
                 initial_direction=direction, road=wp.road_id, lane=wp.lane_id, native_s=wp.s,
                 initial_xyz=xyz(t.location)))
+        if departure_wp is not None and 'departure_lead' not in self.report:
+            raise RuntimeError('Reserved departure lead could not be placed before driving')
         self.report['requested_count'] = target
         self.report['distributed_city_routes'] = getattr(n.args, 'distributed_city_routes', False)
         if ring_target is not None:
@@ -645,7 +670,12 @@ class CourseTraffic:
             recovered_cap = self.recover_speed_ceiling(actor, cap, now, actual_speed_kmh)
             if recovered_cap < cap - .01:
                 self.report['following_recovery_limited_samples'] += 1
-            applied_cap = self.apply_following_cap(actor, recovered_cap, now)
+            lead = self.report.get('departure_lead')
+            if lead and actor.id == lead['id'] and lead['released_sim_time'] is None:
+                # Initial staging only. Keep regular TM signal and collision checks.
+                applied_cap = 0.
+            else:
+                applied_cap = self.apply_following_cap(actor, recovered_cap, now)
             distance = t.location.distance(ego_t.location)
             row = dict(id=actor.id, xyz=xyz(t.location), speed_kmh=actual_speed_kmh,
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,

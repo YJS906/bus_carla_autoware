@@ -719,6 +719,8 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--departure-lead', action='store_true',
+                        help='Stage one city sedan on the S01 lane and join normal traffic at departure')
     parser.add_argument('--distributed-city-routes', action='store_true',
                         help='Distribute city NPC turns across legal branches near the course')
     parser.add_argument('--crossing-walkers', action='store_true',
@@ -763,6 +765,10 @@ def main():
     if args.traffic_count is not None and (not args.with_traffic or
             args.traffic_layout != 'course' or not 1 <= args.traffic_count <= 160):
         parser.error('--traffic-count requires --with-traffic --traffic-layout course and 1..160')
+    if args.departure_lead and not (args.demand_service and args.with_traffic and
+            args.traffic_layout == 'course' and args.traffic_count and args.ring_traffic_count is not None
+            and args.ring_traffic_count < args.traffic_count):
+        parser.error('--departure-lead requires demand service with a city and ring traffic allocation')
     if args.manual_engage and (not args.demand_service or args.auto_start or args.headless or
                                args.random_bell_seed is not None):
         parser.error('--manual-engage requires interactive --demand-service without automatic testing')

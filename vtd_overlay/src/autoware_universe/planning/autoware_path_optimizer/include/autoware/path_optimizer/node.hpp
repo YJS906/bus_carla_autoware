@@ -85,6 +85,8 @@ protected:  // for the static_centerline_generator package
   bool is_optimization_failed_{false};
   bool use_footprint_polygon_for_outside_drivable_area_check_;
   bool enable_drivable_area_recovery_{false};
+  bool spread_stopped_recovery_{false};
+  size_t next_stopped_probe_{0};
   DrivableAreaRecoveryState drivable_area_recovery_;
   SettledStopState boundary_settled_stop_;
   BoundaryClearanceConfirmation boundary_clearance_confirmation_;
