@@ -1,0 +1,72 @@
+{
+  "run_completed": false,
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "traffic_seed": 20261124,
+  "minimum_traffic_count": 40,
+  "signal_crossing_count": 13,
+  "signal_violations": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1063.900015853,
+      "distance_m": 1026.013506271524,
+      "average_kmh": 3.471800514652724
+    },
+    "urban_moving": {
+      "seconds": 570.5000085009999,
+      "distance_m": 1025.4731116001494,
+      "average_kmh": 6.470995875110609
+    },
+    "urban_stopped": {
+      "seconds": 493.4000073520001,
+      "distance_m": 0.5403946713744858,
+      "average_kmh": 0.003942887693473933
+    },
+    "urban_service": {
+      "seconds": 21.000000313000015,
+      "distance_m": 0.02936311314442719,
+      "average_kmh": 0.005033676464018908
+    },
+    "ring_all": {
+      "seconds": 210.27500313399997,
+      "distance_m": 844.6887133133041,
+      "average_kmh": 14.461440126528316
+    }
+  },
+  "stationary_corridor_evidence": {
+    "/planning/scenario_planning/lane_driving/behavior_planning/path_with_lane_id": {
+      "samples": 115,
+      "max_static_body_outside_m2": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/behavior_planning/path": {
+      "samples": 115,
+      "max_static_body_outside_m2": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "samples": 115,
+      "max_static_body_outside_m2": 0.0
+    }
+  },
+  "carla_surface_at_frame_789297": {
+    "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+    "map": "Carla/Maps/Town05_Opt",
+    "frames": 1,
+    "step_m": 3.0,
+    "labels": {
+      "Roads": 25,
+      "RoadLines": 5
+    },
+    "exceptions": []
+  },
+  "short_section_with_stationary_hold_and_npc_red_approach": {
+    "from": "S09",
+    "to": "S10",
+    "spawned_vehicles": 40,
+    "success": true,
+    "result": "section_completed",
+    "total_distance_m": 65.59305743594632,
+    "collisions": [],
+    "hazard_events": []
+  }
+}
