@@ -1,0 +1,261 @@
+{
+  "status": "One service lap completed. Comfort, urban speed, lead following and full safety acceptance are still open.",
+  "scenario_seed": 20261124,
+  "bell_seed": 197,
+  "requested_laps": 1,
+  "completed_laps": 1,
+  "travelled_m": 2011.210441528695,
+  "route_progress_m": 2010.434533738599,
+  "elapsed_driving_sim_s": 1404.300020926,
+  "overall_kmh": 5.155848096284288,
+  "peak_kmh": 29.781703718979728,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1151.1500171540001,
+      "distance_m": 1164.6196480612452,
+      "average_kmh": 3.6421236767958067
+    },
+    "urban_moving": {
+      "seconds": 707.9000105499996,
+      "distance_m": 1163.3051335713826,
+      "average_kmh": 5.915946346155878
+    },
+    "urban_stopped": {
+      "seconds": 443.25000660400036,
+      "distance_m": 1.3145144898626313,
+      "average_kmh": 0.010676259657077159
+    },
+    "urban_service": {
+      "seconds": 20.65000030799989,
+      "distance_m": 0.07612120528528976,
+      "average_kmh": 0.01327052469441758
+    },
+    "ring_all": {
+      "seconds": 253.150003772,
+      "distance_m": 845.2477119628447,
+      "average_kmh": 12.020113441542064
+    }
+  },
+  "speed_scope": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "vehicle_count_min": 40,
+  "traffic_zone_audit": {
+    "audited_samples": 5063,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 2,
+    "ring_direction_mismatch_samples": 2
+  },
+  "unexpected_actor_loss": [],
+  "service": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 108.900001622,
+      "hold_sim_s": 5.050000075,
+      "longitudinal_error_m": -0.3083519450160033,
+      "lateral_error_m": -0.11466786377871149,
+      "speed_mps": 4.48229331324234e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 364.45000543,
+      "hold_sim_s": 5.000000073999956,
+      "longitudinal_error_m": -0.28972871658331434,
+      "lateral_error_m": -0.06770346545794725,
+      "speed_mps": 3.529618070946782e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 850.850012678,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.3108754771706829,
+      "lateral_error_m": -0.06677492203411348,
+      "speed_mps": 1.6169978659462198e-06,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1223.900018237,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": -0.2928222537404958,
+      "lateral_error_m": -0.07517794509363951,
+      "speed_mps": 3.1949108004559796e-07,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "restart_count": 4,
+  "crossing_walkers": 5,
+  "complete_crossings": true,
+  "walkers_exited": [
+    [
+      239,
+      46
+    ],
+    [
+      240,
+      55
+    ],
+    [
+      242,
+      61
+    ],
+    [
+      241,
+      61
+    ],
+    [
+      243,
+      61
+    ]
+  ],
+  "signal_entries": {
+    "Green": 13,
+    "Yellow": 1
+  },
+  "red_violations": 0,
+  "collisions": {
+    "bus": 0,
+    "npc": 0,
+    "walkers": 0
+  },
+  "hazard_messages": [
+    {
+      "time": 217.500003241,
+      "progress_m": 193.2705997863246,
+      "speed_mps": 1.8628752228534877,
+      "faults": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ]
+    },
+    {
+      "time": 218.000003248,
+      "progress_m": 193.57271615547262,
+      "speed_mps": 0.011520266777038796,
+      "faults": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ]
+    },
+    {
+      "time": 1093.600016295,
+      "progress_m": 1678.4631418488243,
+      "speed_mps": 1.1223269078649116,
+      "faults": []
+    },
+    {
+      "time": 1094.000016301,
+      "progress_m": 1678.6672656071084,
+      "speed_mps": 0.006027641025521827,
+      "faults": []
+    },
+    {
+      "time": 1094.100016303,
+      "progress_m": 1678.6682505276608,
+      "speed_mps": 0.014727760917957099,
+      "faults": []
+    },
+    {
+      "time": 1376.000020503,
+      "progress_m": 1947.0466195548827,
+      "speed_mps": 2.375610411920945,
+      "faults": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ]
+    },
+    {
+      "time": 1376.150020506,
+      "progress_m": 1947.3767461941145,
+      "speed_mps": 2.0202810493961874,
+      "faults": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ]
+    },
+    {
+      "time": 1383.200020611,
+      "progress_m": 1954.3194872213448,
+      "speed_mps": 1.3068556927625314,
+      "faults": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to "
+        }
+      ]
+    }
+  ],
+  "native_comfort": {
+    "frame_range": [
+      14372,
+      42457
+    ],
+    "observed_frames": 28086,
+    "missing_frames": 0,
+    "minimum_acceleration_mps2": -18.779375844206445,
+    "hard_brake_frames": 96,
+    "minimum_jerk_mps3": -22.04283939916671,
+    "maximum_jerk_mps3": 27.92161038683737,
+    "flagged_jerk_windows": 659
+  },
+  "perception": "GT object and signal inputs, direct GT localization, Autoware prediction/planning/control.",
+  "image": "selfcar-2026-carla:town05-city40-one-lap-20261130",
+  "image_id": "sha256:1a52b46a680857dab95d9cdec8068b032523b82584173c003804eb9daab976db",
+  "source_commit": "2476517",
+  "trial_files": "log/optimizer-stop-recovery-20261130/retry-qp-seed20261124",
+  "rosbag": "selfcar-carla-autoware:/tmp/retry-demo-bag",
+  "service_sha256": "4bb3aca687325560b3e39550576dd0033a0b2c7b0c8e5c1da55e8bbf5fa93b66",
+  "lead_observation": "A ring car pulled away about 19 to 39m ahead of a stationary bus at the merge. Does not establish sustained bus following.",
+  "notes": [
+    "Signals use normal CARLA cycles. No bus teleportation or direct pedal control during service.",
+    "Static surface, whole-body clearance and pedestrian yielding require independent review.",
+    "A hazard message is not the same as a distinct emergency stop."
+  ],
+  "static_mesh_samples": {
+    "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+    "map": "Carla/Maps/Town05_Opt",
+    "frames": 1864,
+    "step_m": 1.0,
+    "labels": {
+      "Roads": 53500,
+      "RoadLines": 2420
+    },
+    "exceptions": []
+  }
+}
