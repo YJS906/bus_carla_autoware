@@ -58,7 +58,7 @@ double DrivableAreaRecovery::parameter(const std::string & key) const
 }
 
 bool DrivableAreaRecovery::activeLocked(
-  double now, const geometry_msgs::msg::Pose & ego, const Path & path) const
+  double now, const geometry_msgs::msg::Pose & ego, const Path & path, const VehicleInfo * vehicle) const
 {
   if (
     !node_.get_parameter(prefix + "enabled").as_bool() || !factors_ || !received_at_ ||
@@ -79,10 +79,19 @@ bool DrivableAreaRecovery::activeLocked(
       continue;
     for (const auto & point : factor.control_points) {
       if (
-        !std::isfinite(point.distance) || point.distance < -1.0 || point.distance > max_distance ||
+        !std::isfinite(point.distance) || point.distance > max_distance ||
         !std::isfinite(point.velocity) || std::abs(point.velocity) > 1e-3 ||
         !std::isfinite(point.pose.position.x) || !std::isfinite(point.pose.position.y))
         continue;
+      // At rest a recently passed boundary stop can still be underneath a long rear overhang.
+      // Only recovery may use this physical overlap; it cannot authorize the resulting path.
+      if (point.distance < -1.0) {
+        if (!vehicle || point.distance < -vehicle->rear_overhang_m) continue;
+        const auto local = autoware_utils::inverse_transform_point(point.pose.position, ego);
+        if (!(local.x >= -vehicle->rear_overhang_m && local.x <= 0.0 &&
+              local.y >= -(vehicle->wheel_tread_m * 0.5 + vehicle->right_overhang_m) &&
+              local.y <= vehicle->wheel_tread_m * 0.5 + vehicle->left_overhang_m)) continue;
+      }
       // A fresh stop must also belong to this running maneuver near the current vehicle.
       if (autoware_utils::calc_distance2d(ego, point.pose) > max_distance + 1.0) continue;
       const auto index =
@@ -112,7 +121,8 @@ bool DrivableAreaRecovery::hasActiveStop(const geometry_msgs::msg::Pose & ego, c
 }
 
 bool DrivableAreaRecovery::shouldReplan(
-  bool eligible, double speed, const geometry_msgs::msg::Pose & ego, const Path & path)
+  bool eligible, double speed, const geometry_msgs::msg::Pose & ego, const Path & path,
+  const VehicleInfo * vehicle)
 {
   const auto now = node_.now().seconds();
   std::lock_guard<std::mutex> lock(mutex_);
@@ -124,7 +134,7 @@ bool DrivableAreaRecovery::shouldReplan(
   if (interrupted_) timer_.reset();
   interrupted_ = false;
   const bool active =
-    eligible && std::isfinite(speed) && std::abs(speed) <= 0.1 && activeLocked(now, ego, path);
+    eligible && std::isfinite(speed) && std::abs(speed) <= 0.1 && activeLocked(now, ego, path, vehicle);
   if (!active) last_attempt_.reset();
   if (!timer_.update(now, active, parameter("duration"), parameter("message_timeout")))
     return false;

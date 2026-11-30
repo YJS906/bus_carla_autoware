@@ -1,0 +1,170 @@
+{
+  "result": "error",
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "completed_laps": 0,
+  "traffic_seed": 20261124,
+  "minimum_traffic_count": 40,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 486.925007256,
+      "distance_m": 398.5709093819379,
+      "average_kmh": 2.9467685010899505
+    },
+    "urban_moving": {
+      "seconds": 231.80000345500005,
+      "distance_m": 398.3342246389948,
+      "average_kmh": 6.186381308569601
+    },
+    "urban_stopped": {
+      "seconds": 255.12500380099993,
+      "distance_m": 0.23668474294311181,
+      "average_kmh": 0.003339794461149021
+    },
+    "urban_service": {
+      "seconds": 10.500000157000102,
+      "distance_m": 0.014786130229822447,
+      "average_kmh": 0.005069530288708956
+    },
+    "ring_all": {
+      "seconds": 0.0,
+      "distance_m": 0.0,
+      "average_kmh": null
+    }
+  },
+  "peak_kmh": 26.47340990949525,
+  "bus_collisions": [],
+  "signal_crossing_count": 4,
+  "signal_violations": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 269.000004008,
+      "hold_sim_s": 5.125000075999992,
+      "longitudinal_error_m": 0.07426108752364101,
+      "lateral_error_m": -0.11836404563597237,
+      "speed_mps": 1.240159979297432e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 534.650007966,
+      "hold_sim_s": 5.075000074999934,
+      "longitudinal_error_m": -0.061799157234206155,
+      "lateral_error_m": -0.07569246103989886,
+      "speed_mps": 1.6238702214747965e-09,
+      "road": 16,
+      "lane": 2
+    }
+  ],
+  "hazard_events": [],
+  "crosswalks": [
+    {
+      "crosswalk": 46,
+      "actor": 1415,
+      "cycle": 0,
+      "frames": 557,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.377779138558076,
+      "first_subsequent_bus_entry_s": 12081.079846340639,
+      "started": 11977.804844801722,
+      "finished": 11991.704845008848,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 89.37500133179128
+    },
+    {
+      "crosswalk": 55,
+      "actor": 1416,
+      "cycle": 0,
+      "frames": 0,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": null,
+      "first_subsequent_bus_entry_s": null,
+      "road_crossing_covered": false,
+      "seconds_from_exit_to_bus_entry": null
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1417,
+      "cycle": 0,
+      "frames": 0,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": null,
+      "first_subsequent_bus_entry_s": null,
+      "road_crossing_covered": false,
+      "seconds_from_exit_to_bus_entry": null
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1418,
+      "cycle": 0,
+      "frames": 0,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": null,
+      "first_subsequent_bus_entry_s": null,
+      "road_crossing_covered": false,
+      "seconds_from_exit_to_bus_entry": null
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1419,
+      "cycle": 0,
+      "frames": 0,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": null,
+      "first_subsequent_bus_entry_s": null,
+      "road_crossing_covered": false,
+      "seconds_from_exit_to_bus_entry": null
+    }
+  ],
+  "comfort": {
+    "acceleration_mps2": {
+      "windows": 9259,
+      "flagged": 24,
+      "minimum": -5.399482213556588,
+      "maximum": 15.834946055541401
+    },
+    "jerk_mps3": {
+      "windows": 9490,
+      "flagged": 312,
+      "minimum": -22.44071758906914,
+      "maximum": 26.44295486562914
+    }
+  },
+  "stop_progress_m": 398.352,
+  "geometry": {
+    "road": 16,
+    "lane": 1,
+    "native_lane_width_m": 3.5,
+    "measured_vehicle_envelope_width_m": 4.04,
+    "path_optimizer_stop_distance_m": -1.128,
+    "marker_in_bus_frame_xy_m": [
+      -1.163,
+      0.863
+    ],
+    "rear_overhang_m": 2.967,
+    "prior_recovery_minimum_distance_m": -1.0
+  },
+  "stop_evidence": "The bus waited at a signal and stayed stopped after the traffic reason cleared. A current outside_drivable_area stop point lay beneath the rear body. At that distance the prior stationary recovery could not start. Other failure mechanisms are possible.",
+  "validation": "6 feedback and 12 obstacle/boundary tests pass, including a reproduction of the measured rear-body position. Full lap acceptance remains open.",
+  "recording": "The running shell launcher was edited during the trip and failed to copy results after the watchdog had already recorded the driving failure. Original report, stop snapshots and traffic manager log were recovered directly from the container. Offline metrics and archive integrity verified.",
+  "archive": "log/optimizer-stop-recovery-20261130/refit-first-traffic-trial.tar.zst",
+  "baseline_restore_image": "selfcar-2026-carla:city40-stationary-merge-refit-20261130",
+  "local_old_optimizer_csv": "Earlier diagnostic stages CSVs in container /tmp/drivable-boundary-evidence are preserved in historical-stages-before-2139.tar.gz. Restore with tar xzf from that directory."
+}

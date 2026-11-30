@@ -5,6 +5,7 @@
 
 #include "obstacle_stop_recovery.hpp"
 
+#include <autoware/vehicle_info_utils/vehicle_info.hpp>
 #include <autoware_internal_planning_msgs/msg/path_with_lane_id.hpp>
 #include <std_msgs/msg/header.hpp>
 
@@ -14,19 +15,22 @@ namespace autoware::behavior_path_planner
 class DrivableAreaRecovery
 {
 public:
+  using VehicleInfo = autoware::vehicle_info_utils::VehicleInfo;
   using Factors = autoware_internal_planning_msgs::msg::PlanningFactorArray;
   using Path = autoware_internal_planning_msgs::msg::PathWithLaneId;
   static void declareParameters(rclcpp::Node & node);
   explicit DrivableAreaRecovery(rclcpp::Node & node);
   bool shouldReplan(
-    bool eligible, double speed, const geometry_msgs::msg::Pose & ego, const Path & path);
+    bool eligible, double speed, const geometry_msgs::msg::Pose & ego, const Path & path,
+    const VehicleInfo * vehicle = nullptr);
   bool hasActiveStop(const geometry_msgs::msg::Pose & ego, const Path & path);
   bool shouldRefitForObject(const std::string & object, bool stopped, double distance);
   void onReplanned();
   void reset();
 
 private:
-  bool activeLocked(double now, const geometry_msgs::msg::Pose & ego, const Path & path) const;
+  bool activeLocked(double now, const geometry_msgs::msg::Pose & ego, const Path & path,
+    const VehicleInfo * vehicle = nullptr) const;
   double parameter(const std::string & key) const;
   rclcpp::Node & node_;
   rclcpp::Subscription<Factors>::SharedPtr subscription_;

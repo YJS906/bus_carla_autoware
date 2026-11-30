@@ -147,7 +147,7 @@ void LaneChangeInterface::updateData()
       stop_distance);
     if ((drivable_area_recovery_->shouldReplan(
           eligible, module_type_->getEgoVelocity(), module_type_->getEgoPose(),
-          module_type_->getLaneChangePath().path) || refit) && normal->replanAfterDrivableAreaStop()) {
+          module_type_->getLaneChangePath().path, &planner_data_->parameters.vehicle_info) || refit) && normal->replanAfterDrivableAreaStop()) {
       drivable_area_recovery_->onReplanned();
       post_process_safety_status_ = {};
     }

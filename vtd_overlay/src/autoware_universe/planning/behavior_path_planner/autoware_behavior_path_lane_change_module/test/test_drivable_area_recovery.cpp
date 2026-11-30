@@ -54,7 +54,8 @@ protected:
   }
   bool tick(
     double now, bool eligible = true, double speed = 0.0, const char * source = "path_optimizer",
-    double age = 0.0, double distance = 0.0)
+    double age = 0.0, double distance = 0.0, double x = 0.0, double y = 0.0,
+    const DrivableAreaRecovery::VehicleInfo * vehicle = nullptr)
   {
     EXPECT_EQ(
       rcl_set_ros_time_override(
@@ -70,12 +71,14 @@ protected:
     factor.is_driving_forward = true;
     autoware_internal_planning_msgs::msg::ControlPoint point;
     point.pose = ego;
+    point.pose.position.x += x;
+    point.pose.position.y += y;
     point.distance = distance;
     factor.control_points.push_back(point);
     message.factors.push_back(factor);
     publisher->publish(message);
     spin();
-    return recovery->shouldReplan(eligible, speed, ego, path);
+    return recovery->shouldReplan(eligible, speed, ego, path, vehicle);
   }
   rclcpp::Node::SharedPtr node;
   rclcpp::executors::SingleThreadedExecutor executor;
@@ -144,6 +147,21 @@ TEST_F(BoundaryFeedback, MissingStreamClockJumpAndModuleExitRestartTheWait)
   EXPECT_FALSE(tick(19.0));
   path.header.frame_id = "another_map";
   for (int i = 1; i <= 44; ++i) EXPECT_FALSE(tick(19.0 + i * .25));
+}
+TEST_F(BoundaryFeedback, StopUnderMeasuredRearBodyCanTriggerOnlyStationaryRecovery)
+{
+  DrivableAreaRecovery::VehicleInfo bus{};
+  bus.rear_overhang_m = 2.97;
+  bus.wheel_tread_m = 2.62;
+  bus.left_overhang_m = 0.78;
+  bus.right_overhang_m = 0.64;
+  for (int i = 0; i <= 40; ++i)
+    EXPECT_FALSE(tick(10 + i * .25, true, .5, "path_optimizer", 0, -1.13, -1.16, .86, &bus));
+  for (int i = 0; i <= 40; ++i)
+    EXPECT_FALSE(tick(21 + i * .25, true, 0, "path_optimizer", 0, -3.5, -3.5, 0, &bus));
+  for (int i = 0; i < 40; ++i)
+    EXPECT_FALSE(tick(32 + i * .25, true, 0, "path_optimizer", 0, -1.13, -1.16, .86, &bus));
+  EXPECT_TRUE(tick(42, true, 0, "path_optimizer", 0, -1.13, -1.16, .86, &bus));
 }
 TEST_F(BoundaryFeedback, MatchesThePathSegmentBetweenSparsePoints)
 {

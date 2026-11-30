@@ -57,6 +57,10 @@ record = {
         ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
          '/opt/carla_overlay/lib/libautoware_behavior_path_planner_common.so'],
         text=True).split()[0],
+    'runtime_lane_change_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/libautoware_behavior_path_lane_change_module.so'],
+        text=True).split()[0],
     'runtime_smoother_library_sha256': subprocess.check_output(
         ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
          '/opt/carla_overlay/lib/libsmoother.so'], text=True).split()[0],
