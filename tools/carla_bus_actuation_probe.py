@@ -16,7 +16,7 @@ import carla
 
 def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
         mass_kg=None, brake_pedals=None, throttle_pedals=None, port=2000, observation_s=1.,
-        vehicle_blueprint='vehicle.mitsubishi.fusorosa'):
+        vehicle_blueprint='vehicle.mitsubishi.fusorosa', world_step=.05, physics_step=None):
     client=carla.Client('127.0.0.1',port);client.set_timeout(10)
     world=client.get_world()
     if world.get_map().name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
@@ -31,8 +31,19 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
     result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[],
             'vehicle_blueprint':vehicle_blueprint,'rpc_port':port,'observation_s':observation_s,'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
     try:
-        settings=world.get_settings();settings.synchronous_mode=True;settings.fixed_delta_seconds=.05
+        settings=world.get_settings();settings.synchronous_mode=True;settings.fixed_delta_seconds=world_step
+        if physics_step is not None:
+            settings.substepping=True
+            settings.max_substeps=math.ceil(world_step/physics_step-1e-9)
+            settings.max_substep_delta_time=physics_step
         world.apply_settings(settings)
+        settings=world.get_settings()
+        if abs(settings.fixed_delta_seconds-world_step)>1e-7:
+            raise RuntimeError('Requested world timestep was not applied')
+        if physics_step is not None and (not settings.substepping or
+                abs(settings.max_substep_delta_time-physics_step)>1e-7 or
+                settings.max_substeps!=math.ceil(world_step/physics_step-1e-9)):
+            raise RuntimeError('Requested physics substeps were not applied')
         result['world_settings']={'fixed_delta_seconds':settings.fixed_delta_seconds,
             'substepping':settings.substepping,
             'max_substep_delta_time':settings.max_substep_delta_time,
@@ -73,13 +84,13 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
         for target in speeds:
             for kind,pedal in controls:
                 active[0]=False
-                for _ in range(30):tick(0,1)
+                for _ in range(round(1.5/world_step)):tick(0,1)
                 bus.set_transform(origin)
                 bus.set_target_velocity(carla.Vector3D())
                 bus.set_target_angular_velocity(carla.Vector3D())
-                for _ in range(30):tick(0,1)
+                for _ in range(round(1.5/world_step)):tick(0,1)
                 reached=False
-                for _ in range(400):
+                for _ in range(round(20/world_step)):
                     tick(acceleration_pedal)
                     if speed()>=target:
                         reached=True;break
@@ -97,7 +108,8 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
                 # Skip the first 0.1s of actuator transition. Exclude stopped
                 # samples: zero speed cannot reveal additional brake torque.
                 values=[(b['speed_mps']-a['speed_mps'])/(b['t']-a['t'])
-                        for a,b in zip(samples[2:10],samples[3:11]) if b['speed_mps']>.5]
+                        for a,b in zip(samples,samples[1:]) if
+                        .1-1e-7<=a['t']-samples[0]['t']<.5-1e-7 and b['speed_mps']>.5]
                 record={'kind':kind,'pedal':pedal,'target_speed_mps':target,
                         'mean_acceleration_mps2':statistics.mean(values) if values else None,
                         'samples':samples,'collisions':collisions[before:]}
@@ -139,7 +151,13 @@ if __name__=='__main__':
     parser.add_argument('--port',type=int,default=2000,help='RPC port of the empty calibration world')
     parser.add_argument('--observation-s',type=float,default=1.,
                         help='Sample duration per pedal after reaching target speed')
+    parser.add_argument('--world-step',type=float,default=.05,help='World tick in seconds, isolated calibration only')
+    parser.add_argument('--physics-step',type=float,help='Maximum physics timestep; at most 16 substeps per tick')
     args=parser.parse_args();args.output.parent.mkdir(parents=True,exist_ok=True)
+    if not .01<=args.world_step<=.05:
+        parser.error('World tick must be within [0.01,0.05] seconds')
+    if args.physics_step is not None and not args.world_step/16<=args.physics_step<=args.world_step:
+        parser.error('Physics timestep must fit between 1 and 16 substeps per world tick')
     if not 1<=args.port<=65535 or not .5<=args.observation_s<=10:
         parser.error('Expected a valid RPC port and observation time from 0.5 to 10 seconds')
     if any(not math.isfinite(v) or not 0<v<=14 for v in args.speeds):
@@ -153,4 +171,5 @@ if __name__=='__main__':
     if args.brake_pedals==[] and args.throttle_pedals==[] and not args.extended:
         parser.error('At least one control case is required')
     run(args.output,args.speeds,args.acceleration_pedal,args.extended,
-        args.mass_kg,args.brake_pedals,args.throttle_pedals,args.port,args.observation_s,args.vehicle_blueprint)
+        args.mass_kg,args.brake_pedals,args.throttle_pedals,args.port,args.observation_s,args.vehicle_blueprint,
+        args.world_step,args.physics_step)

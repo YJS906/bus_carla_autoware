@@ -1,0 +1,286 @@
+{
+  "scope": "Isolated native Fuso, empty native Town05, road 37 lane -2. Time resolution experiment only. No live bus settings changed. Separate server exited abnormally during teardown after each completed report and actor cleanup.",
+  "configurations": {
+    "50ms": [
+      0.05,
+      0.005,
+      10
+    ],
+    "10ms1": [
+      0.01,
+      0.001,
+      10
+    ],
+    "10ms625": [
+      0.01,
+      0.000625,
+      16
+    ]
+  },
+  "results": [
+    {
+      "config": "50ms",
+      "target": 0.7,
+      "start_mps": 0.7888281360368331,
+      "brake": 0.0,
+      "min_native_acc": -0.4298062799971089,
+      "min_all_50ms_offsets": -0.4298062799971089,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 0.7,
+      "start_mps": 0.7449100520177429,
+      "brake": 0.0001,
+      "min_native_acc": -9.962366594017574,
+      "min_all_50ms_offsets": -9.962366594017574,
+      "time_to_0_1_s": 0.850000012665987,
+      "distance_to_0_1_m": 0.5482401808752778,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 0.7,
+      "start_mps": 0.7084963872449589,
+      "brake": 0.08,
+      "min_native_acc": -10.969375704753922,
+      "min_all_50ms_offsets": -10.969375704753922,
+      "time_to_0_1_s": 0.4000000059604645,
+      "distance_to_0_1_m": 0.2492884409792291,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 0.7,
+      "start_mps": 0.7077335467902378,
+      "brake": 1.0,
+      "min_native_acc": -9.938099735646837,
+      "min_all_50ms_offsets": -9.938099735646837,
+      "time_to_0_1_s": 0.15000000223517418,
+      "distance_to_0_1_m": 0.06473585633287099,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 1.39,
+      "start_mps": 1.394267658100917,
+      "brake": 0.0,
+      "min_native_acc": -0.6647629274119093,
+      "min_all_50ms_offsets": -0.6647629274119093,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 1.39,
+      "start_mps": 1.394367403565974,
+      "brake": 0.0001,
+      "min_native_acc": -9.119572597130094,
+      "min_all_50ms_offsets": -9.119572597130094,
+      "time_to_0_1_s": 1.750000026077032,
+      "distance_to_0_1_m": 1.6636140314471284,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 1.39,
+      "start_mps": 1.3935758461117613,
+      "brake": 0.08,
+      "min_native_acc": -10.97467386529176,
+      "min_all_50ms_offsets": -10.97467386529176,
+      "time_to_0_1_s": 1.0000000149011612,
+      "distance_to_0_1_m": 0.9940033043309077,
+      "collisions": []
+    },
+    {
+      "config": "50ms",
+      "target": 1.39,
+      "start_mps": 1.418248792561259,
+      "brake": 1.0,
+      "min_native_acc": -14.573126793644823,
+      "min_all_50ms_offsets": -14.573126793644823,
+      "time_to_0_1_s": 0.2500000037252903,
+      "distance_to_0_1_m": 0.2487360423700716,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 0.7,
+      "start_mps": 0.7006787998198214,
+      "brake": 0.0,
+      "min_native_acc": -0.39638995921866144,
+      "min_all_50ms_offsets": -0.39625768692646995,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 0.7,
+      "start_mps": 0.7021464819939016,
+      "brake": 0.0001,
+      "min_native_acc": -0.3599917337473567,
+      "min_all_50ms_offsets": -0.3598556699114614,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 0.7,
+      "start_mps": 0.7021464216823671,
+      "brake": 0.08,
+      "min_native_acc": -11.37627382445345,
+      "min_all_50ms_offsets": -2.666609262303319,
+      "time_to_0_1_s": 1.1799999736249447,
+      "distance_to_0_1_m": 0.5094724368449925,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 0.7,
+      "start_mps": 0.7021475488347814,
+      "brake": 1.0,
+      "min_native_acc": -19.240264248017972,
+      "min_all_50ms_offsets": -7.9136774223117765,
+      "time_to_0_1_s": 0.19999999552965164,
+      "distance_to_0_1_m": 0.10573109504162793,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 1.39,
+      "start_mps": 1.3986073766745877,
+      "brake": 0.0,
+      "min_native_acc": -0.6571172750981826,
+      "min_all_50ms_offsets": -0.6568357735943962,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 1.39,
+      "start_mps": 1.3986067813238445,
+      "brake": 0.0001,
+      "min_native_acc": -0.6728066686018856,
+      "min_all_50ms_offsets": -0.6724348236975931,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 1.39,
+      "start_mps": 1.3986068999714671,
+      "brake": 0.08,
+      "min_native_acc": -11.090984313304912,
+      "min_all_50ms_offsets": -2.618139649740723,
+      "time_to_0_1_s": 1.8799999579787254,
+      "distance_to_0_1_m": 1.3404645177933077,
+      "collisions": []
+    },
+    {
+      "config": "10ms1",
+      "target": 1.39,
+      "start_mps": 1.3986058251464915,
+      "brake": 1.0,
+      "min_native_acc": -18.814398302870877,
+      "min_all_50ms_offsets": -7.6058851125700935,
+      "time_to_0_1_s": 0.3299999926239252,
+      "distance_to_0_1_m": 0.29654045454154254,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 0.7,
+      "start_mps": 0.7052146683161876,
+      "brake": 0.0,
+      "min_native_acc": -0.39798150911225083,
+      "min_all_50ms_offsets": -0.3977264887132524,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 0.7,
+      "start_mps": 0.7033883019190214,
+      "brake": 0.0001,
+      "min_native_acc": -0.36086769804308405,
+      "min_all_50ms_offsets": -0.3606019417406392,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 0.7,
+      "start_mps": 0.7033878237480344,
+      "brake": 0.08,
+      "min_native_acc": -6.440385644396372,
+      "min_all_50ms_offsets": -1.647419453129655,
+      "time_to_0_1_s": 1.219999972730875,
+      "distance_to_0_1_m": 0.5173187276112612,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 0.7,
+      "start_mps": 0.7033888293856851,
+      "brake": 1.0,
+      "min_native_acc": -14.707231137825655,
+      "min_all_50ms_offsets": -7.0003416104269025,
+      "time_to_0_1_s": 0.20999999530613422,
+      "distance_to_0_1_m": 0.10778046086342992,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 1.39,
+      "start_mps": 1.399493558742931,
+      "brake": 0.0,
+      "min_native_acc": -0.6575463682770143,
+      "min_all_50ms_offsets": -0.6573817845635104,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 1.39,
+      "start_mps": 1.3994923611548191,
+      "brake": 0.0001,
+      "min_native_acc": -0.6736295816820612,
+      "min_all_50ms_offsets": -0.6730595558456306,
+      "time_to_0_1_s": null,
+      "distance_to_0_1_m": null,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 1.39,
+      "start_mps": 1.3994930769640106,
+      "brake": 0.08,
+      "min_native_acc": -6.234588999501356,
+      "min_all_50ms_offsets": -1.6086197916024536,
+      "time_to_0_1_s": 1.9299999568611383,
+      "distance_to_0_1_m": 1.3495814021899353,
+      "collisions": []
+    },
+    {
+      "config": "10ms625",
+      "target": 1.39,
+      "start_mps": 1.39949307671708,
+      "brake": 1.0,
+      "min_native_acc": -13.63389601387682,
+      "min_all_50ms_offsets": -6.672762852763473,
+      "time_to_0_1_s": 0.3399999924004078,
+      "distance_to_0_1_m": 0.2991242071706437,
+      "collisions": []
+    }
+  ]
+}

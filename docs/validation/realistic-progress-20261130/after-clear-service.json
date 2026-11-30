@@ -1,0 +1,426 @@
+{
+  "run_completed": false,
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 769.5500114670001,
+      "distance_m": 830.7645292367893,
+      "average_kmh": 3.8863650973783286
+    },
+    "urban_moving": {
+      "seconds": 469.55000699600146,
+      "distance_m": 829.6219498342834,
+      "average_kmh": 6.360640985846804
+    },
+    "urban_stopped": {
+      "seconds": 300.00000447099865,
+      "distance_m": 1.1425794025058167,
+      "average_kmh": 0.013710952625730966
+    },
+    "urban_service": {
+      "seconds": 15.350000228999761,
+      "distance_m": 0.06080080855281267,
+      "average_kmh": 0.014259472802912688
+    },
+    "ring_all": {
+      "seconds": 208.15000310200003,
+      "distance_m": 836.2487690738426,
+      "average_kmh": 14.463106047567996
+    }
+  },
+  "traffic_zone_audit": {
+    "audited_samples": 3662,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 1,
+    "ring_direction_mismatch_samples": 1
+  },
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_violations": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1824.400027185,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": -0.2846685587784036,
+      "lateral_error_m": -0.11727200090742028,
+      "speed_mps": 9.870694565379271e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 2092.750031184,
+      "hold_sim_s": 5.000000075000116,
+      "longitudinal_error_m": -0.4137217866041233,
+      "lateral_error_m": -0.07446916750485273,
+      "speed_mps": 3.148452367198326e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 2555.55003808,
+      "hold_sim_s": 5.0500000749998435,
+      "longitudinal_error_m": -0.25306663869688645,
+      "lateral_error_m": -0.06449394553804652,
+      "speed_mps": 1.1634848645152816e-06,
+      "road": 29,
+      "lane": -2
+    }
+  ],
+  "source_sha256": "8dc972619f21bc5c3564fa22ffdd669b784a2d8ae7b20c14bd9b1c866da6f6f5",
+  "minimum_traffic_count": 40,
+  "progress_m": 1678.0836774613,
+  "travelled_m": 1676.9338941204492,
+  "elapsed_sim_s": 977.7000145690001,
+  "error": "RuntimeError('Stale input: trajectory')",
+  "pedestrian_collisions": [],
+  "emergency_messages": [
+    {
+      "time": 1932.400028795,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1933.000028803,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1933.100028805,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1934.000028818,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1934.10002882,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1935.000028833,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1935.100028835,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1937.000028863,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1937.100028865,
+      "progress_m": 178.89799642654017,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1940.100028909,
+      "progress_m": 181.0292710567094,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2130.10003174,
+      "progress_m": 434.5217602963133,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2131.000031754,
+      "progress_m": 440.6649789356979,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2131.100031755,
+      "progress_m": 440.6796229577479,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2486.200037047,
+      "progress_m": 1414.3275465013755,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 2486.500037051,
+      "progress_m": 1415.2507329445248,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 2489.900037102,
+      "progress_m": 1418.220527903532,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2490.000037103,
+      "progress_m": 1418.220527903532,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2490.100037105,
+      "progress_m": 1418.3125837877105,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2700.650040242,
+      "progress_m": 1670.8604064789254,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 2710.600040391,
+      "progress_m": 1677.8627545648983,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 2711.000040397,
+      "progress_m": 1678.081498279741,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 2712.900040425,
+      "progress_m": 1678.0836774613,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Error"
+      ]
+    },
+    {
+      "time": 2713.000040426,
+      "progress_m": 1678.0836774613,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Error",
+        "planning_validator: trajectory_validation_finite validated.",
+        "planning_validator: trajectory_validation_interval validated.",
+        "planning_validator: trajectory_validation_curvature validated.",
+        "planning_validator: trajectory_validation_relative_angle validated.",
+        "planning_validator: trajectory_validation_lateral_acceleration validated.",
+        "planning_validator: trajectory_validation_acceleration validated.",
+        "planning_validator: trajectory_validation_deceleration validated.",
+        "planning_validator: trajectory_validation_steering validated.",
+        "planning_validator: trajectory_validation_steering_rate validated.",
+        "planning_validator: trajectory_validation_velocity_deviation validated.",
+        "planning_validator: trajectory_validation_trajectory_shift validated."
+      ]
+    },
+    {
+      "time": 2713.100040428,
+      "progress_m": 1678.0836774613,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Error"
+      ]
+    }
+  ],
+  "signal_entries": {
+    "Green": 10,
+    "Yellow": 1
+  },
+  "native": {
+    "frames": 19553,
+    "expected": 19553,
+    "min_acc": -18.99669377739724,
+    "frames_under_minus_3": 73,
+    "jerk_windows": 13562,
+    "min_jerk": -17.467423376089688,
+    "max_jerk": 28.515178623573092,
+    "flagged_jerk_windows": 511
+  },
+  "seed": 20261124,
+  "bell_seed": 197,
+  "runtime": "selfcar-2026-carla:town05-city40-segment-test-20261130",
+  "gt": true,
+  "crosswalk_yield": [
+    {
+      "crosswalk": 46,
+      "actor": 747,
+      "cycle": 0,
+      "frames": 278,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.70608109420545,
+      "first_subsequent_bus_entry_s": 6690.544779069198,
+      "started": 6581.7447774479515,
+      "finished": 6595.594777654333,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 94.95000141486526
+    },
+    {
+      "crosswalk": 55,
+      "actor": 748,
+      "cycle": 0,
+      "frames": 261,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 3.5724588487930204,
+      "first_subsequent_bus_entry_s": 6893.194782088918,
+      "started": 6873.6447817976,
+      "finished": 6886.6447819913155,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 6.550000097602606
+    },
+    {
+      "crosswalk": 61,
+      "actor": 749,
+      "cycle": 0,
+      "frames": 324,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 39.808796667525954,
+      "first_subsequent_bus_entry_s": 7359.744789041055,
+      "started": 7313.144788346661,
+      "finished": 7329.2947885873145,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 30.45000045374036
+    },
+    {
+      "crosswalk": 61,
+      "actor": 750,
+      "cycle": 0,
+      "frames": 331,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 30.552002002371225,
+      "first_subsequent_bus_entry_s": 7359.744789041055,
+      "started": 7320.594788457674,
+      "finished": 7337.094788703544,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 22.6500003375113
+    },
+    {
+      "crosswalk": 61,
+      "actor": 751,
+      "cycle": 0,
+      "frames": 332,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 18.683762098892636,
+      "first_subsequent_bus_entry_s": 7359.744789041055,
+      "started": 7328.144788570178,
+      "finished": 7344.694788816792,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 15.050000224262476
+    }
+  ],
+  "ring_direction": {
+    "ring_ids": [
+      676,
+      684,
+      694,
+      698,
+      700,
+      702,
+      704,
+      710,
+      718,
+      722
+    ],
+    "observations": 36620,
+    "motions_over_25cm": 32058,
+    "travel_m": {
+      "676": 5384.945897157829,
+      "684": 5556.81996030097,
+      "694": 5480.885644471987,
+      "698": 5472.075087824362,
+      "700": 5409.238697988248,
+      "702": 5531.7124953764205,
+      "704": 5445.8783063720475,
+      "710": 5590.916564849109,
+      "718": 5684.437494157952,
+      "722": 5585.985502693534
+    },
+    "max_heading_difference_deg": 1.811717399578031,
+    "max_displacement_difference_deg": 1.7336614286223546,
+    "anomalies": [],
+    "raw_lane_projection_mismatches": [
+      {
+        "time": 1961.950029235,
+        "actor": 718,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_ring_center_m": 0.0015856497164879314,
+        "heading_difference_deg": 0.019413498990550733,
+        "displacement_difference_deg": 0.02044083997193012
+      }
+    ],
+    "scope": "Sampled actor origins, headings and displacements on directed ring lanes. Short displacements use heading only. This does not audit NPC body clearance.",
+    "map": "Carla/Maps/Town05_Opt",
+    "opendrive_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+    "service_sha256": "8dc972619f21bc5c3564fa22ffdd669b784a2d8ae7b20c14bd9b1c866da6f6f5"
+  },
+  "scope": "Trial rejected at 1678.08 m due to stale final trajectory. Three service stops, all five pedestrian crossings and sidewalk exits. No terminal or S09 service reached.",
+  "running_inputs": "b86bb3286cc49a1841671b5d675a0428a83c0f95",
+  "diagnosis": {
+    "input": "intersection factors continued at intervals of 0.2 simulated seconds or less across the incident",
+    "output": "path optimizer and dynamic obstacle outputs had gaps of 1.8 s, repeated QP failures, fixed-state infeasibility followed by slow solves. Scenario selector rejected delayed output. Original trajectory freshness check preserved.",
+    "raw": "log/optimizer-stop-recovery-20261130/after-clear-{rosbag,service}.tar.zst; after-clear-native.jsonl",
+    "time_window_sim_s": [
+      2704,
+      2716
+    ]
+  }
+}
