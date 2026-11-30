@@ -13,6 +13,9 @@
 // limitations under the License.
 
 #include "autoware/path_optimizer/mpt_optimizer.hpp"
+#ifdef CARLA_BUS_USE_PIQP
+#include "autoware/path_optimizer/utils/interior_qp.hpp"
+#endif
 #include "autoware/path_optimizer/utils/osqp_sparsity.hpp"
 #include "autoware/path_optimizer/utils/exact_redundancy.hpp"
 
@@ -2648,6 +2651,17 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     }
   }
   time_keeper_->end_track("checkFixedConstraints");
+
+#ifdef CARLA_BUS_USE_PIQP
+  {
+    autoware_utils::ScopedTimeTrack interior_track("solveFullInteriorQP", *time_keeper_);
+    auto solved = solve_full_interior_qp(
+      H, updated_obj_mat.gradient, A, updated_const_mat.lower_bound, updated_const_mat.upper_bound,
+      mpt_param_.solver_max_iterations);
+    if (solved && u0) *solved += *u0;
+    return solved;
+  }
+#endif
 
   // Opt-in offline experiment. Default production path retains every row.
   const bool exact_presolve = std::getenv("CARLA_MPT_EXACT_REDUNDANCY") != nullptr;

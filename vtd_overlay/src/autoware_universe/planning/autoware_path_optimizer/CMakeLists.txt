@@ -69,12 +69,26 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${EIGEN3_INCLUDE_DIR})
 target_link_libraries(${PROJECT_NAME} acados_interface)
 
+set(CARLA_BUS_PIQP_INCLUDE_DIR "" CACHE PATH "PIQP 0.8.0 headers for the Town05 bus optimizer")
+if(CARLA_BUS_PIQP_INCLUDE_DIR)
+  if(NOT EXISTS "${CARLA_BUS_PIQP_INCLUDE_DIR}/piqp/piqp.hpp")
+    message(FATAL_ERROR "PIQP headers missing from ${CARLA_BUS_PIQP_INCLUDE_DIR}")
+  endif()
+  target_sources(${PROJECT_NAME} PRIVATE src/interior_qp.cpp)
+  target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE "${CARLA_BUS_PIQP_INCLUDE_DIR}")
+  target_compile_definitions(${PROJECT_NAME} PRIVATE CARLA_BUS_USE_PIQP)
+endif()
+
 rclcpp_components_register_node(${PROJECT_NAME}
   PLUGIN "autoware::path_optimizer::PathOptimizer"
   EXECUTABLE path_optimizer_node
 )
 
 if(BUILD_TESTING)
+  if(CARLA_BUS_PIQP_INCLUDE_DIR)
+    ament_add_gtest(test_interior_qp test/test_interior_qp.cpp)
+    target_link_libraries(test_interior_qp ${PROJECT_NAME})
+  endif()
   ament_add_gtest(test_footprint_constraint test/test_footprint_constraint.cpp)
   target_link_libraries(test_footprint_constraint ${PROJECT_NAME})
   ament_add_gtest(test_osqp_sparsity test/test_osqp_sparsity.cpp)

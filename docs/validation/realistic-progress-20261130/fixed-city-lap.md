@@ -87,3 +87,13 @@ S05→R02 빈 도로 시험을 같은 설정으로 재실행하고 평활 경로
 시내 평균 4.19km/h, 움직이는 동안 평균 6.72km/h, 순환로 평균 14.60km/h였다. 물리 프레임 48,357개에 누락이 없었고 급감속 39구간, 저크 기준 초과 99구간을 기록했다. 급감속 37구간은 최대 감속 창에 들어갈 때 3km/h 미만이었다. 최저 가속도는 −8.33m/s²였다. 비상 진단 갱신 18건을 묶으면 궤적 발행 빈도 2구간과 종방향 제어기 2구간이다. 네 구간 모두 전후 제어 명령이 −6m/s²에 이르렀다. 첫 발행 지연 때 경로 최적화기 최장 처리 시간은 815ms였다. 승차감·시내 속도·불필요한 비상제동에 대한 최종 합격은 보류한다.
 
 기존 실행 명령으로 동일한 교통·보행 시나리오를 재현할 수 있다. 이번 전체 원본은 로컬 `log/optimizer-stop-recovery-20261130/curb-admission-one-lap.tar.zst`에 있다. SHA-256은 `0df1e058674e0eea30c7310eff42176e412d409928ac1acdbd222c9201fcb0d6`이다. 빈 디렉터리에서 `tar --zstd -xf /home/a/carla_pp/log/optimizer-stop-recovery-20261130/curb-admission-one-lap.tar.zst`로 기록, 입력, ROS bag과 차량 원시 프레임을 함께 복원할 수 있다.
+
+### 궤적 발행 지연 수정과 복원
+
+차체·조향·경계 제약식과 목적함수를 그대로 두고, 경로 최적화기의 희소 이차계획 문제를 PIQP로 푸는 선택적 빌드를 추가했다. 해가 수렴하고 원래의 모든 제약식에 대한 최대 절대 위반이 1e-7 이하일 때만 결과를 사용한다. 반복 횟수 상한과 기존 차체 검사도 적용한다. 7개 테스트 묶음의 44개 테스트를 통과했다. 기존 빌드는 OSQP를 사용한다.
+
+실측 입력 80개를 순서대로 재생한 구간에서 최대 처리 시간은 490.5ms에서 51.9ms로 줄었다. 완주 기록의 다른 지연 구간 두 곳에서 100개와 60개의 입력을 재생했고 각각 97.6→39.6ms, 391.6→60.7ms였다. 세 구간 모두 모든 입력에서 출력을 냈고 정지 사유 메시지 수는 동일했다. 첫 구간의 실차 시뮬레이션 최대 815ms는 짧은 재생에서 그대로 재현되지 않았다. [구간별 시간과 정지 목표](sparse-interior-replay.json)
+
+재빌드에는 PIQP v0.8.0의 커밋 `846fe8faaafb2e94349651db04a7f744006f80e4`를 사용했다. 기존 Autoware 빌드 환경에서 `autoware_path_optimizer` 패키지의 CMake에 `-DCARLA_BUS_PIQP_INCLUDE_DIR=/절대경로/piqp/include`를 전달한다. 이 인자를 빈 값으로 설정하면 기존 백엔드로 빌드한다. [PIQP 원본 소스](https://github.com/PREDICT-EPFL/piqp/tree/846fe8faaafb2e94349651db04a7f744006f80e4)
+
+이번 완주를 재현할 때에는 로컬 `log/optimizer-stop-recovery-20261130/interior-optimizer-snapshot-20261201-004337/original/libautoware_path_optimizer.so`를 사용한다. SHA-256은 `bdce1abb842c30b16fcac3b3a2dfd6c4dd5062d75291fc11b8c2a8f8e9e65211`이다. 후속 시험용 바이너리는 같은 디렉터리의 `candidate`에 있고 SHA-256은 `1fdd417ff4dcd362b02f6e741a8251c5f8512d8556b0ad2627dfcd64968d32e0`이다. 컨테이너 안의 경로는 `/opt/carla_overlay/lib/libautoware_path_optimizer.so`이다. 운행 종료 후 스택을 정지하고 해당 라이브러리를 복원한 뒤 다시 시작한다.

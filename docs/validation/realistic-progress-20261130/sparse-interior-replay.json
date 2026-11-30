@@ -1,0 +1,83 @@
+{
+  "piqp_commit": "846fe8faaafb2e94349651db04a7f744006f80e4",
+  "version": "0.8.0",
+  "tests": {
+    "suites": 7,
+    "passed": 44
+  },
+  "cases": [
+    {
+      "fixture": "qp-stall-sequence",
+      "count": 80,
+      "stock": {
+        "outputs": 80,
+        "timings": 79,
+        "median_ms": 5.932000160217285,
+        "p95_ms": 435.1809997558594,
+        "maximum_ms": 490.4809875488281,
+        "stop_factor_messages": 39,
+        "near_zero_target_frames": [
+          62,
+          66
+        ]
+      },
+      "candidate": {
+        "outputs": 80,
+        "timings": 79,
+        "median_ms": 5.9120001792907715,
+        "p95_ms": 40.92300033569336,
+        "maximum_ms": 51.858001708984375,
+        "stop_factor_messages": 39,
+        "near_zero_target_frames": [
+          62,
+          66
+        ]
+      }
+    },
+    {
+      "fixture": "curb-lap-delay1",
+      "count": 100,
+      "stock": {
+        "outputs": 100,
+        "timings": 100,
+        "median_ms": 5.083499908447266,
+        "p95_ms": 34.96500015258789,
+        "maximum_ms": 97.572998046875,
+        "stop_factor_messages": 0,
+        "near_zero_target_frames": []
+      },
+      "candidate": {
+        "outputs": 100,
+        "timings": 100,
+        "median_ms": 4.744999885559082,
+        "p95_ms": 28.283000946044922,
+        "maximum_ms": 39.63100051879883,
+        "stop_factor_messages": 0,
+        "near_zero_target_frames": []
+      }
+    },
+    {
+      "fixture": "curb-lap-delay2",
+      "count": 60,
+      "stock": {
+        "outputs": 60,
+        "timings": 60,
+        "median_ms": 29.145499229431152,
+        "p95_ms": 185.30299377441406,
+        "maximum_ms": 391.6369934082031,
+        "stop_factor_messages": 25,
+        "near_zero_target_frames": []
+      },
+      "candidate": {
+        "outputs": 60,
+        "timings": 60,
+        "median_ms": 16.201000213623047,
+        "p95_ms": 57.7599983215332,
+        "maximum_ms": 60.70600128173828,
+        "stop_factor_messages": 25,
+        "near_zero_target_frames": []
+      }
+    }
+  ],
+  "scope": "Lockstep frozen planner inputs in isolated ROS domain. 1540-1550 replay starts with fresh planner history and did not reproduce the live 815 ms maximum. On-road validation measured separately."
+}
