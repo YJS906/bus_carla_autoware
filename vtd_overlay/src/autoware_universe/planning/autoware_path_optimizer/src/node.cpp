@@ -245,6 +245,7 @@ void PathOptimizer::initializePlanning()
   boundary_clearance_confirmation_.reset();
   boundary_confirmation_hold_pose_.reset();
   boundary_reset_request_.reset();
+  stationary_recovery_reference_.reset();
   RCLCPP_DEBUG(get_logger(), "Initialize planning");
 
   mpt_optimizer_ptr_->initialize(enable_debug_info_, traj_param_);
@@ -515,8 +516,29 @@ std::vector<TrajectoryPoint> PathOptimizer::generateOptimizedTrajectory(
       RCLCPP_INFO(get_logger(), "Boundary-stop recovery: optimize replacement from current pose");
     }
   }
-  auto optimized_traj_points =
-    optimizeTrajectory(planner_data, reset_for_replacement || reset_previous);
+  const bool cold_retry = reset_for_replacement || reset_previous;
+  const bool stationary = std::isfinite(planner_data.ego_vel) && std::abs(planner_data.ego_vel) <= 0.05;
+  if (!stationary) {
+    stationary_recovery_reference_.reset();
+  } else if (cold_retry) {
+    if (auto previous = mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints()) {
+      // A cold solve discards its numerical history. A failed attempt must still hold
+      // the stopped controller on its existing geometry, even when the raw input is offset.
+      stationary_recovery_reference_ = std::move(previous);
+      for (auto & point : *stationary_recovery_reference_) {
+        point.longitudinal_velocity_mps = 0.0;
+        point.acceleration_mps2 = 0.0;
+      }
+    }
+  }
+  auto optimized_traj_points = optimizeTrajectory(planner_data, cold_retry);
+  if (stationary_recovery_reference_) {
+    if (mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints()) {
+      stationary_recovery_reference_.reset();
+    } else {
+      optimized_traj_points = *stationary_recovery_reference_;
+    }
+  }
   const auto outside = findFirstOutsideDrivableArea(planner_data, optimized_traj_points);
 
   // 2. insert zero velocity when trajectory is over drivable area
@@ -539,7 +561,8 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
   const bool is_replan_required = [&]() {
     const bool reset_prev_optimization = replan_checker_ptr_->isResetRequired(planner_data);
     if (reset_previous || enable_reset_prev_optimization_ || reset_prev_optimization) {
-      // NOTE: always replan when resetting previous optimization
+      // A normal path reset can start a different route.
+      if (!reset_previous) stationary_recovery_reference_.reset();
       resetPreviousData();
       return true;
     }
@@ -1010,7 +1033,8 @@ std::vector<TrajectoryPoint> PathOptimizer::extendTrajectory(
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
 
-  if (mpt_optimizer_ptr_->getSolvedInputStopPose()) {
+  if (stationary_recovery_reference_ || mpt_optimizer_ptr_->getSolvedInputStopPose()) {
+    // A stationary recovery reference remains zero along its entire length.
     // The upstream stop is the end of the solved, executable trajectory.
     // Appending an unoptimized reference beyond it can alter the terminal
     // footprint during interpolation. A released stop requires a new solve.

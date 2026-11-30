@@ -1,0 +1,129 @@
+{
+  "inputs": 120,
+  "scope": "Frozen input and odometry. Signed geometric offset change measured between consecutive planner outputs at a common ego position. The validator separately reported 0.557\u20130.559 m in the driving baseline.",
+  "before_max_m": 0.7925459372926849,
+  "after_max_m": 0.2346543375834814,
+  "changed_stop_target_presence": 0,
+  "window": [
+    {
+      "before": {
+        "index": 91,
+        "t": 394.100005872,
+        "o": -0.2352870545853104,
+        "jump": 0.0,
+        "ego_mps": 0.0018680982757359743,
+        "target_mps": 0.0,
+        "all_zero": false
+      },
+      "after": {
+        "index": 91,
+        "t": 394.100005872,
+        "o": -0.2352870545853104,
+        "jump": 0.0,
+        "ego_mps": 0.0018680982757359743,
+        "target_mps": 0.0,
+        "all_zero": false
+      }
+    },
+    {
+      "before": {
+        "index": 92,
+        "t": 394.225005874,
+        "o": -0.7981602589475226,
+        "jump": 0.5624913207770259,
+        "ego_mps": 0.0016245180740952492,
+        "target_mps": 0.0,
+        "all_zero": true
+      },
+      "after": {
+        "index": 92,
+        "t": 394.225005874,
+        "o": -0.2356754560246282,
+        "jump": 6.5178541314714344e-06,
+        "ego_mps": 0.0016245180740952492,
+        "target_mps": 0.0,
+        "all_zero": true
+      }
+    },
+    {
+      "before": {
+        "index": 93,
+        "t": 394.300005875,
+        "o": -0.7984234555150557,
+        "jump": 5.02948304403894e-06,
+        "ego_mps": 0.0012164880754426122,
+        "target_mps": 0.0,
+        "all_zero": true
+      },
+      "after": {
+        "index": 93,
+        "t": 394.300005875,
+        "o": -0.2359335102982278,
+        "jump": 0.0,
+        "ego_mps": 0.0012164880754426122,
+        "target_mps": 0.0,
+        "all_zero": true
+      }
+    },
+    {
+      "before": {
+        "index": 94,
+        "t": 394.425005877,
+        "o": -0.7986946555992163,
+        "jump": 4.789506482416606e-06,
+        "ego_mps": 0.00043230800656601787,
+        "target_mps": 0.0,
+        "all_zero": true
+      },
+      "after": {
+        "index": 94,
+        "t": 394.425005877,
+        "o": -0.24080616850164072,
+        "jump": 0.0046126231925048555,
+        "ego_mps": 0.00043230800656601787,
+        "target_mps": 0.0,
+        "all_zero": true
+      }
+    },
+    {
+      "before": {
+        "index": 95,
+        "t": 394.500005878,
+        "o": -0.006267077886129612,
+        "jump": 0.7925459372926849,
+        "ego_mps": 2.6674419132177718e-05,
+        "target_mps": 0.0,
+        "all_zero": false
+      },
+      "after": {
+        "index": 95,
+        "t": 394.500005878,
+        "o": -0.006267077886129612,
+        "jump": 0.2346543375834814,
+        "ego_mps": 2.6674419132177718e-05,
+        "target_mps": 0.0,
+        "all_zero": false
+      }
+    },
+    {
+      "before": {
+        "index": 96,
+        "t": 394.600005879,
+        "o": -0.006423720260505502,
+        "jump": 0.0,
+        "ego_mps": -0.0003468609065748751,
+        "target_mps": 0.0,
+        "all_zero": false
+      },
+      "after": {
+        "index": 96,
+        "t": 394.600005879,
+        "o": -0.006423720260505502,
+        "jump": 0.0,
+        "ego_mps": -0.0003468609065748751,
+        "target_mps": 0.0,
+        "all_zero": false
+      }
+    }
+  ]
+}
