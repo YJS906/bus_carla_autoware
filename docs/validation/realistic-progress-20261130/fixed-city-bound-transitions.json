@@ -1,0 +1,204 @@
+{
+  "source": "Successful 2.010 km fixed city lap, commit fce30a612123, simulation time in seconds.",
+  "near_first_stop": [
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 998.900014884,
+      "odometry_delta_s": -0.024999999999977263,
+      "body_outside_m2": 0.0,
+      "previous_stamp_s": 998.800014883,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 999.000014886,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "previous_stamp_s": 998.900014884,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 999.100014887,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 3.78153171813626,
+      "previous_stamp_s": 999.000014886,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 999.200014889,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 3.549731642246047,
+      "previous_stamp_s": 999.100014887,
+      "same_body_outside_previous_m2": 3.5497316059601873
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 999.30001489,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "previous_stamp_s": 999.200014889,
+      "same_body_outside_previous_m2": 3.3106041558111885
+    }
+  ],
+  "stage_areas": [
+    {
+      "file": "stages-999-175014888.csv",
+      "object_overlap": 2.328456674968572,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 3.6083221106936225
+    },
+    {
+      "file": "stages-999-675014896.csv",
+      "object_overlap": 1.8894418857565254,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.05554499321255126
+    },
+    {
+      "file": "stages-999-75014887.csv",
+      "object_overlap": 3.111427584490407,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 3.838332189860059
+    },
+    {
+      "file": "stages-999-775014897.csv",
+      "object_overlap": 1.506983616621939,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.0568789412717155
+    },
+    {
+      "file": "stages-999-875014899.csv",
+      "object_overlap": 1.280872133964512,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.07142179141448127
+    },
+    {
+      "file": "stages-1315-475019602.csv",
+      "object_overlap": 6.322920208647918,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.37106546464133194
+    },
+    {
+      "file": "stages-1315-575019603.csv",
+      "object_overlap": 5.154792703636694,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.19933718109865287
+    },
+    {
+      "file": "stages-1315-775019606.csv",
+      "object_overlap": 2.899132738566287,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.012475029157268502
+    },
+    {
+      "file": "stages-1315-875019608.csv",
+      "object_overlap": 3.5100324223488912,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.9414790892913364
+    },
+    {
+      "file": "stages-1315-975019609.csv",
+      "object_overlap": 6.2696480863336195,
+      "closest_m": 0.0,
+      "C": 0.0,
+      "F": 0.8019833710974713
+    }
+  ],
+  "native_contact_note": "C is the road-only ceiling, F is the published corridor. Object overlap is area of intersection of the measured bus footprint with the union of buffered current and predicted object footprints. It is not physical contact. Values are in square metres. These files are sampled only when the module elects to trace.",
+  "replay": {
+    "file": "stages-999-75014887.csv",
+    "original_rejection_stage": 9,
+    "components": 1,
+    "holes": 1,
+    "valid_polygon": true,
+    "same_result_with_current_pose_only": true
+  },
+  "nearest_vehicle": {
+    "actor_id": 1657,
+    "actual_track_carla_xy": [
+      {
+        "t": 999.075014887,
+        "xy": [
+          42.50355529785156,
+          85.00914764404297
+        ]
+      },
+      {
+        "t": 999.675014896,
+        "xy": [
+          40.938175201416016,
+          85.0120620727539
+        ]
+      },
+      {
+        "t": 1000.225014904,
+        "xy": [
+          38.81657028198242,
+          85.00444793701172
+        ]
+      },
+      {
+        "t": 1000.850014913,
+        "xy": [
+          36.4159049987793,
+          84.98067474365234
+        ]
+      },
+      {
+        "t": 1001.575014924,
+        "xy": [
+          33.21415328979492,
+          84.89896392822266
+        ]
+      },
+      {
+        "t": 1002.150014933,
+        "xy": [
+          30.18307876586914,
+          84.81715393066406
+        ]
+      },
+      {
+        "t": 1002.725014941,
+        "xy": [
+          27.01436424255371,
+          84.73274230957031
+        ]
+      },
+      {
+        "t": 1003.32501495,
+        "xy": [
+          23.840871810913086,
+          84.68010711669922
+        ]
+      }
+    ],
+    "native_projection_at_first_sample": [
+      2165,
+      1
+    ],
+    "native_projection_next_10m_xy": [
+      36.1,
+      81.2
+    ],
+    "overlapping_branches": "One predicted branch turns toward the bus rear, another remains straight. The actor subsequently went straight. Native road projection at the overlapping entrance itself selected the turning connector. Hindsight does not rule out the turn at prediction time."
+  },
+  "short_section": {
+    "start": "R06",
+    "goal": "S06",
+    "traffic_vehicles": 40,
+    "result": "Did not leave starting pose, watchdog expired at 120 s. Cannot reproduce the moving stop using this diagnostic run.",
+    "archive": "log/optimizer-stop-recovery-20261130/r06-s06-corridor.tar.zst"
+  },
+  "command": "python3 tools/audit_bus_drivable_bounds.py BAG config/carla/vehicle_profiles/fusorosa/vehicle_info.param.yaml 998.6 1000 bounds.json (in a ROS environment with Shapely)"
+}
