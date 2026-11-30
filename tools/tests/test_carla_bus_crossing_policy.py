@@ -57,6 +57,14 @@ class CrossingPolicyTest(unittest.TestCase):
         self.assertFalse(safe_to_enter([VehicleApproach(0,5,False)]))
         self.assertFalse(safe_to_enter([VehicleApproach(0,0,False)]))
 
+    def test_active_group_waits_for_the_rear_of_the_bus_to_clear(self):
+        # Negative rear-axle route gap alone cannot permit a crossing:
+        # the bus or another vehicle may still occupy the painted area.
+        self.assertTrue(release_due('group', -1., 20., 1, group_started=True))
+        self.assertFalse(safe_to_enter([VehicleApproach(0., 2., approaching=False)]))
+        self.assertFalse(safe_to_enter([VehicleApproach(4., 2.)]))
+        self.assertTrue(safe_to_enter([VehicleApproach(6., 2., approaching=False)]))
+
     def test_scenarios_and_stagger(self):
         self.assertTrue(release_due('before_arrival',70))
         self.assertFalse(release_due('approaching',70))
@@ -64,6 +72,9 @@ class CrossingPolicyTest(unittest.TestCase):
         self.assertFalse(release_due('group',20,3,2))
         self.assertTrue(release_due('group',20,4,2))
         self.assertFalse(release_due('group',-1,10,2))
+        self.assertTrue(release_due('group',-10,20,2,group_started=True))
+        self.assertFalse(release_due('group',-10,20,0,group_started=True))
+        self.assertFalse(release_due('approaching',-10,20,1,group_started=True))
         self.assertFalse(release_due('before_arrival',70,1.9,1))
         self.assertTrue(release_due('before_arrival',70,2.,1))
         self.assertFalse(release_due('before_arrival',70,3.9,2))

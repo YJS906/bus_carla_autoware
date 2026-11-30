@@ -1,0 +1,208 @@
+{
+  "run_completed": false,
+  "completed_laps": 1,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1044.450015563,
+      "distance_m": 1163.650960970882,
+      "average_kmh": 4.0108606415569446
+    },
+    "urban_moving": {
+      "seconds": 616.8500091929992,
+      "distance_m": 1162.1283795661293,
+      "average_kmh": 6.7823005659210205
+    },
+    "urban_stopped": {
+      "seconds": 427.6000063700008,
+      "distance_m": 1.5225814047526,
+      "average_kmh": 0.012818739418741768
+    },
+    "urban_service": {
+      "seconds": 20.700000308999876,
+      "distance_m": 0.07312902969260904,
+      "average_kmh": 0.012718091930604044
+    },
+    "ring_all": {
+      "seconds": 208.90000311300003,
+      "distance_m": 837.2945430450864,
+      "average_kmh": 14.429202058612756
+    }
+  },
+  "traffic_zone_audit": {
+    "audited_samples": 4637,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 2,
+    "ring_direction_mismatch_samples": 2
+  },
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_violations": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 182.350002717,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.26588503633830113,
+      "lateral_error_m": -0.12123106506363267,
+      "speed_mps": 1.1968781334305783e-06,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 449.350006695,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.4045481130293968,
+      "lateral_error_m": -0.07518771920884448,
+      "speed_mps": 1.4496041260580309e-06,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 910.550013568,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": -0.2383040404193379,
+      "lateral_error_m": -0.06519793443606453,
+      "speed_mps": 3.528737060678322e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1232.200018361,
+      "hold_sim_s": 5.300000079000029,
+      "longitudinal_error_m": -0.3038133565215793,
+      "lateral_error_m": -0.06601008787405317,
+      "speed_mps": 8.443686867136856e-07,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "source_sha256": "960d1cd44611f0189aeca358408f275f98228d7f32dd0e05546b61a9d4391224",
+  "minimum_traffic_count": 40,
+  "progress_m": 2010.4768125197368,
+  "travelled_m": 2010.9063364702324,
+  "elapsed_sim_s": 1253.350018676,
+  "error": "RuntimeError('Pedestrian scenario incomplete: crossings=[(642, 0), (643, 0)], exits=[(642, 0), (643, 0)]')",
+  "pedestrian_collisions": [],
+  "emergency_messages": [
+    {
+      "time": 468.300006978,
+      "progress_m": 403.8787850846666,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 497.600007414,
+      "progress_m": 434.5665021776364,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 498.00000742,
+      "progress_m": 439.88380469223847,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 498.100007422,
+      "progress_m": 440.34547932355287,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 585.400008723,
+      "progress_m": 519.0094394564798,
+      "faults": [
+        "controller_node_exe: control_state emergency occurred due to "
+      ]
+    },
+    {
+      "time": 845.300012595,
+      "progress_m": 1415.0671595540352,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 846.000012606,
+      "progress_m": 1416.1970696896726,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 846.100012607,
+      "progress_m": 1416.1978326350873,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1056.400015741,
+      "progress_m": 1678.9410598539346,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1057.00001575,
+      "progress_m": 1679.008930663326,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    },
+    {
+      "time": 1057.100015752,
+      "progress_m": 1679.008930663326,
+      "faults": [
+        "topic_state_monitor_scenario_planning_trajectory: planning_topic_status Warn"
+      ]
+    }
+  ],
+  "signal_entries": {
+    "Green": 14
+  },
+  "native": {
+    "frames": 25066,
+    "expected": 25066,
+    "min_acc": -19.857097565446345,
+    "frames_under_minus_3": 120,
+    "jerk_windows": 16643
+  },
+  "seed": 20261124,
+  "bell_seed": 197,
+  "runtime": "selfcar-2026-carla:town05-city40-segment-test-20261130",
+  "gt": true,
+  "runtime_image_id": "sha256:e99ffe9bff7679d4319fa7142d5fe81e45b1f92b871e9e4c0c0c2aaba97c6000",
+  "scope": "Terminal reached and 4 services completed; group pedestrians 642 and 643 remained on sidewalk. Whole trial rejected."
+}

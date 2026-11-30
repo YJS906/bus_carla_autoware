@@ -67,7 +67,7 @@ class CrossingWalkersTest(unittest.TestCase):
         for i,offset in enumerate((0.,.7,-.7)):
             actor=Actor(carla.Location(-2,offset));actor.id=100+i
             walkers.rows.append(dict(actor=actor,crossing=crossing,cycle=0,ordinal=i,
-                count=3,mode='group',motion=Motion(),started=None,
+                count=3,speed=1.3,mode='group',motion=Motion(),started=None,
                 path=[carla.Location(0,offset),carla.Location(20,offset)]))
         snapshot.find=lambda actor_id: next(SimpleNamespace(get_transform=r["actor"].get_transform)
             for r in walkers.rows if r["actor"].id==actor_id)

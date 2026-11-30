@@ -40,7 +40,7 @@ right of way or successful yielding.
     return True
 
 
-def release_due(mode, route_gap_m, elapsed_since_first_s=0., ordinal=0):
+def release_due(mode, route_gap_m, elapsed_since_first_s=0., ordinal=0, *, group_started=False):
     """Three explicit coverage cases; signed route gap prevents repeat after passing."""
     if mode not in ('before_arrival','approaching','group'):
         raise ValueError('Unknown crossing case')
@@ -50,7 +50,10 @@ def release_due(mode, route_gap_m, elapsed_since_first_s=0., ordinal=0):
     # Multiple walkers keep the same stagger even in an isolated before-arrival
     # locomotion bench. A single walker (ordinal zero) is unchanged.
     if ordinal > 0:
-        return route_gap_m > 0 and elapsed_since_first_s >= ordinal*2.
+        # Once a group starts, a member who yielded to passing traffic may
+        # finish in the next safe gap. Never start a new group after the bus.
+        eligible = route_gap_m > 0 or (mode == 'group' and group_started)
+        return eligible and math.isfinite(elapsed_since_first_s) and elapsed_since_first_s >= ordinal*2.
     return lower <= route_gap_m <= upper
 
 

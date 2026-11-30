@@ -259,18 +259,20 @@ class CrossingWalkers:
                 motion.start_approach(now)
                 self.event('sidewalk_approach_started',id=actor.id,crosswalk=c['native_index'],cycle=cycle)
             if (motion.state=='ready' and not motion.active and predecessor is not None and
-                    predecessor['started'] is not None):
+                    predecessor['started'] is not None and motion.approach_target.distance(row['path'][0]) > 1e-6):
                 self.survey_segment(location,row['path'][0]-(row['path'][1]-row['path'][0])*(.5/motion.length))
                 motion.start_curb_approach(now)
                 self.event('sidewalk_queue_advance_started',id=actor.id,crosswalk=c['native_index'],cycle=cycle)
             previous=motion.state
             first=self.first.get(key)
-            due=release_due(row['mode'],gap,now-first if first is not None else -math.inf,rank)
+            due=release_due(row['mode'],gap,now-first if first is not None else -math.inf,rank,
+                            group_started=first is not None)
             if row['mode'] in ('approaching','group') and rank == 0:
                 area=Polygon([(p[0],p[1]) for p in c['polygon']])
                 due=0 < gap <= 80 and moving_approach_window(
                     footprint(self.node.ego).distance(area), self.node.ego.get_velocity().length(),
-                    release_lead_s=2.*(row['count']-1) if row['mode']=='group' else 0.)
+                    release_lead_s=(row['count']-1)*motion.length/(2.*row['speed'])
+                    if row['mode']=='group' else 0.)
             if due and predecessor is not None:
                 due = self.predecessor_has_space(predecessor, snapshot)
             release_eligible = motion.state in ('preparing','ready')
