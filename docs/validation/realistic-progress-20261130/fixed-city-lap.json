@@ -1,0 +1,706 @@
+{
+  "run_completed": true,
+  "result": "demand_service_validation_completed",
+  "completed_laps": 1,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 980.47501461,
+      "distance_m": 1165.6479557800408,
+      "average_kmh": 4.279897578499036
+    },
+    "urban_moving": {
+      "seconds": 615.8500091740002,
+      "distance_m": 1164.9264423652785,
+      "average_kmh": 6.809669773553772
+    },
+    "urban_stopped": {
+      "seconds": 364.6250054359998,
+      "distance_m": 0.7215134147622848,
+      "average_kmh": 0.007123615370367511
+    },
+    "urban_service": {
+      "seconds": 20.50000030600023,
+      "distance_m": 0.024107701819502836,
+      "average_kmh": 0.00423354757340213
+    },
+    "ring_all": {
+      "seconds": 208.3750031049999,
+      "distance_m": 844.4522898677383,
+      "average_kmh": 14.589217507975231
+    }
+  },
+  "traffic_seed": 20261124,
+  "minimum_traffic_count": 40,
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 14,
+  "signal_violations": [],
+  "peak_kmh": 29.92093654500379,
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 342.000005096,
+      "hold_sim_s": 5.02500007499998,
+      "longitudinal_error_m": 0.07340175134888216,
+      "lateral_error_m": -0.1212878997505718,
+      "speed_mps": 5.8414303492864494e-08,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 598.250008914,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": 0.08053336263433748,
+      "lateral_error_m": -0.06352526905697674,
+      "speed_mps": 2.5034678545654785e-08,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 1013.700015105,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": 0.07408630758326132,
+      "lateral_error_m": -0.07236851432512066,
+      "speed_mps": 5.139318936936429e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1338.87501995,
+      "hold_sim_s": 5.075000074999934,
+      "longitudinal_error_m": 0.05472561524300127,
+      "lateral_error_m": -0.06341440241219251,
+      "speed_mps": 1.5976991311571212e-07,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "source_sha256": "54e75c57df2f8c5feeb30808542c6ec2970fa0da051db3f36fe8ab9bc343c8f6",
+  "strict_goal_proven": false,
+  "duration_s": 1188.850017715,
+  "configuration": {
+    "city": 30,
+    "through_preference": 20,
+    "ring_same_direction": 10,
+    "bell_seed": 197,
+    "physics_step_s": 0.025,
+    "physics_substep_s": 0.0015625,
+    "gt_objects_hz": 20,
+    "input": "GT objects, localization and signals. Autoware planning and control.",
+    "runtime_library_sha256": "8a6635761635841502ddd4c4632d511e82205a9fb08c1a39819db093a00a5106",
+    "image": "selfcar-2026-carla:city40-underbody-refit-20261130",
+    "source_commit": "fce30a6121235d06827fdf539e752616a1d0ea53"
+  },
+  "ring": {
+    "ring_ids": 10,
+    "observations": 40240,
+    "motions_over_25cm": 35364,
+    "anomalies": 0,
+    "raw_lane_projection_mismatches": 7,
+    "max_heading_difference_deg": 1.8432725753592876
+  },
+  "crosswalks": [
+    {
+      "crosswalk": 46,
+      "actor": 1678,
+      "cycle": 0,
+      "frames": 555,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.37760299057669,
+      "first_subsequent_bus_entry_s": 13043.254860678164,
+      "started": 12939.779859136266,
+      "finished": 12953.629859342647,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 89.62500133551657
+    },
+    {
+      "crosswalk": 55,
+      "actor": 1679,
+      "cycle": 0,
+      "frames": 521,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 1.2525301594630556,
+      "first_subsequent_bus_entry_s": 13247.704863724706,
+      "started": 13234.029863520933,
+      "finished": 13247.029863714648,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 0.6750000100582838
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1680,
+      "cycle": 0,
+      "frames": 674,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 39.49301345297202,
+      "first_subsequent_bus_entry_s": 13658.779869850201,
+      "started": 13612.20486915618,
+      "finished": 13629.029869406892,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 29.750000443309546
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1681,
+      "cycle": 0,
+      "frames": 721,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 28.20811417689168,
+      "first_subsequent_bus_entry_s": 13658.779869850201,
+      "started": 13619.929869271291,
+      "finished": 13637.929869539512,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 20.85000031068921
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1682,
+      "cycle": 0,
+      "frames": 751,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 12.888630836731247,
+      "first_subsequent_bus_entry_s": 13658.779869850201,
+      "started": 13627.9298693905,
+      "finished": 13646.679869669897,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 12.10000018030405
+    }
+  ],
+  "comfort": {
+    "acceleration_mps2": {
+      "windows": 32680,
+      "flagged": 233,
+      "minimum": -8.38635452021554,
+      "maximum": 8.473026136993514,
+      "episode_count": 50
+    },
+    "jerk_mps3": {
+      "windows": 33490,
+      "flagged": 1169,
+      "minimum": -16.219685707724622,
+      "maximum": 19.74541803564371,
+      "episode_count": 112
+    }
+  },
+  "mesh_rays": {
+    "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+    "map": "Carla/Maps/Town05_Opt",
+    "frames": 1932,
+    "step_m": 1.0,
+    "labels": {
+      "Roads": 55668,
+      "RoadLines": 2292
+    },
+    "exceptions": []
+  },
+  "native_driving_area": {
+    "samples": 47555,
+    "audited_samples": 47555,
+    "samples_with_any_outside_area": 45035,
+    "maximum_outside_native_area_m2": 6.809623438463925,
+    "frame_gaps": [],
+    "acceptance_proven": false
+  },
+  "hazard_messages": [
+    {
+      "time": 769.200011461,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "4.80 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "769.10 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "769.00 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 770.000011473,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "4.56 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "769.90 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "769.85 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 770.100011475,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "4.93 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "770.00 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "769.98 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 793.000011816,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "4.80 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "792.90 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "792.85 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 793.100011818,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "4.80 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "793.00 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "792.85 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 957.70001427,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "3.91 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "957.60 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "957.55 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 958.000014275,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "3.64 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "957.90 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "957.85 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 958.100014276,
+      "diagnostics": [
+        {
+          "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+          "message": "Warn",
+          "values": [
+            {
+              "key": "topic",
+              "value": "/planning/trajectory"
+            },
+            {
+              "key": "status",
+              "value": "WarnRate"
+            },
+            {
+              "key": "warn_rate",
+              "value": "5.00 [Hz]"
+            },
+            {
+              "key": "error_rate",
+              "value": "1.00 [Hz]"
+            },
+            {
+              "key": "timeout",
+              "value": "1.00 [s]"
+            },
+            {
+              "key": "measured_rate",
+              "value": "3.64 [Hz]"
+            },
+            {
+              "key": "now",
+              "value": "958.00 [s]"
+            },
+            {
+              "key": "last_message_time",
+              "value": "957.85 [s]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 999.900014899,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 1000.000014901,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 1000.100014902,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 1315.900019608,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 1316.000019609,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "time": 1316.100019611,
+      "diagnostics": [
+        {
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "controller_stop_examples": [
+    {
+      "sim_s": 999.825,
+      "ego_kmh": 8.07,
+      "behavior_path_first_stop_m": 15.86,
+      "optimizer_first_stop_m": -1.46,
+      "final_first_stop_m": -1.45
+    },
+    {
+      "sim_s": 1315.825,
+      "ego_kmh": 5.22,
+      "behavior_path_first_stop_m": 19.01,
+      "optimizer_first_stop_m": -1.0,
+      "final_first_stop_m": -1.56
+    }
+  ],
+  "signal_entry_states": {
+    "Green": 14
+  },
+  "candidate_open_road_windows": {
+    "windows": [
+      {
+        "start_m": 1705.4793948541983,
+        "time_s": 0.6500000099999852,
+        "distance_m": 1.570550262928009,
+        "minimum_kmh": 9.705727610334765,
+        "maximum_kmh": 9.952103210178068,
+        "end_m": 1707.0434292211125,
+        "mean_kmh": 8.698432091625602
+      }
+    ],
+    "total_time_s": 0.6500000099999852,
+    "total_distance_m": 1.570550262928009
+  },
+  "archive": "log/optimizer-stop-recovery-20261130/underbody-fixed-city-lap.tar.zst",
+  "fixed_seed_does_not_guarantee_identical_dynamics": true
+}
