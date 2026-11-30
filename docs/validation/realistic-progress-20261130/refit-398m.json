@@ -166,5 +166,39 @@
   "recording": "The running shell launcher was edited during the trip and failed to copy results after the watchdog had already recorded the driving failure. Original report, stop snapshots and traffic manager log were recovered directly from the container. Offline metrics and archive integrity verified.",
   "archive": "log/optimizer-stop-recovery-20261130/refit-first-traffic-trial.tar.zst",
   "baseline_restore_image": "selfcar-2026-carla:city40-stationary-merge-refit-20261130",
-  "local_old_optimizer_csv": "Earlier diagnostic stages CSVs in container /tmp/drivable-boundary-evidence are preserved in historical-stages-before-2139.tar.gz. Restore with tar xzf from that directory."
+  "local_old_optimizer_csv": "Earlier diagnostic stages CSVs in container /tmp/drivable-boundary-evidence are preserved in historical-stages-before-2139.tar.gz. Restore with tar xzf from that directory.",
+  "retest": {
+    "case": "S05 to R02, same 40-vehicle configuration, separate geographically matching section. Original moving actors were not replayed frame by frame.",
+    "result": "section_completed",
+    "distance_m": 210.46501714235183,
+    "goal_error_m": 0.25438037514686584,
+    "duration_s": 128.45000191399998,
+    "peak_kmh": 20.215457967758425,
+    "signal_crossings": [
+      [
+        36153,
+        "Green"
+      ],
+      [
+        36599,
+        "Green"
+      ],
+      [
+        36473,
+        "Green"
+      ]
+    ],
+    "bus_collisions": [],
+    "hazard_events": [],
+    "zones": {
+      "urban": 30,
+      "ring": 10
+    },
+    "sampled_wheel_centres": 0,
+    "full_lap": false,
+    "failed_diagnostic": "S05 to R01 could not be routed; Autoware returned an empty route. Both section records archived.",
+    "archive": "log/optimizer-stop-recovery-20261130/refit-snapshot-20261130-215350/station-ring-section.tar.zst",
+    "runtime_image": "selfcar-2026-carla:city40-underbody-refit-20261130",
+    "command": "scripts/carla/run_bus_lap /dev/shm/city40-rear-body-s05-r02 --start-anchor S05 --end-anchor R02 --with-traffic --traffic-count 40 --ring-traffic-count 10 --distributed-city-routes --city-through-traffic --traffic-seed 20261124 --speed-kmh 20"
+  }
 }
