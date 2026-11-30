@@ -438,7 +438,10 @@ TEST(PlanningModuleInterfaceTest, FutureBlockedCorridorKeepsFreshStoppingPath)
     "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
     test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
     package + "/config/path_optimizer.param.yaml"});
-  options.parameter_overrides({{"mpt.use_acados", false}, {"mpt.option.optimize_up_to_input_stop", true}, {"replan.max_delta_time_sec", 0.3},
+  options.parameter_overrides({{"option.debug.enable_debug_info", true},
+    {"mpt.collision_free_constraints.vehicle_circles.method", "fitting_uniform_circle"},
+    {"mpt.collision_free_constraints.vehicle_circles.fitting_uniform_circle.num", 10},
+    {"mpt.use_acados", false}, {"mpt.option.optimize_up_to_input_stop", true}, {"replan.max_delta_time_sec", 0.3},
     {"mpt.option.refine_until_footprint_valid", true},
     {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
     {"option.enable_drivable_area_recovery", false},
@@ -490,6 +493,28 @@ TEST(PlanningModuleInterfaceTest, FutureBlockedCorridorKeepsFreshStoppingPath)
     }
     EXPECT_TRUE(output);
   };
+  // A newly assigned route has no previous optimized path. It must still
+  // solve an approach ending before a distant occupied corridor, while
+  // preserving the same full-body constraints and stop margin.
+  for (auto & point : path.left_bound) if (point.x >= 30.0) point.y = 0.1;
+  for (auto & point : path.right_bound) if (point.x >= 30.0) point.y = -0.1;
+  publish();
+  ASSERT_TRUE(output);
+  bool cold_forward = false;
+  bool cold_stop = false;
+  for (const auto & point : output->points) {
+    if (point.pose.position.x >= 0.0 && point.pose.position.x <= 5.0) {
+      EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 2.0);
+      cold_forward = true;
+    }
+    if (point.longitudinal_velocity_mps == 0.0 && point.pose.position.x >= 10.0 &&
+        point.pose.position.x < 30.0) cold_stop = true;
+  }
+  EXPECT_TRUE(cold_forward);
+  EXPECT_TRUE(cold_stop);
+  for (auto & point : path.left_bound) point.y = 10.0;
+  for (auto & point : path.right_bound) point.y = -10.0;
+  std::this_thread::sleep_for(std::chrono::milliseconds(350));
   publish();
   ASSERT_TRUE(output);
   for (const auto & point : output->points) {
@@ -542,5 +567,78 @@ TEST(PlanningModuleInterfaceTest, FutureBlockedCorridorKeepsFreshStoppingPath)
   }
   executor.remove_node(target);
   executor.remove_node(io);
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, TerminalGoalKeepsRequestedHeadingAcrossRefinements)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  options.parameter_overrides({{"mpt.use_acados", false},
+    {"mpt.option.refinement_iterations", 3},
+    {"mpt.option.refine_until_footprint_valid", false},
+    {"mpt.weight.goal_lat_error_weight", 10000.0},
+    {"mpt.weight.goal_yaw_error_weight", 10000.0},
+    {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  auto io = std::make_shared<rclcpp::Node>("terminal_goal_reference_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  autoware_planning_msgs::msg::Trajectory::ConstSharedPtr output;
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1,
+    [&](autoware_planning_msgs::msg::Trajectory::ConstSharedPtr message) { output = message; });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -20; x <= 30; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.position.y = x > 20 ? 0.05 * (x - 20) : 0.0;
+    // The service pose is horizontal, although the sampled approach has a
+    // nonzero terminal tangent. Resampling must not replace that requested yaw.
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = x == 30 ? 0.0 : 2.0;
+    path.points.push_back(point);
+  }
+  for (int x = -30; x <= 50; ++x) {
+    geometry_msgs::msg::Point bound;
+    bound.x = x;
+    bound.y = 10.0;
+    path.left_bound.push_back(bound);
+    bound.y = -10.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+  while (!output && std::chrono::steady_clock::now() < deadline) {
+    path.header.stamp = io->now();
+    odom.header.stamp = path.header.stamp;
+    odom_pub->publish(odom);
+    executor.spin_some();
+    path_pub->publish(path);
+    executor.spin_some();
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  ASSERT_TRUE(output);
+  ASSERT_FALSE(output->points.empty());
+  const auto & goal = output->points.back();
+  EXPECT_NEAR(goal.pose.position.x, 30.0, 0.1);
+  EXPECT_NEAR(goal.pose.position.y, 0.5, 0.1);
+  EXPECT_NEAR(goal.pose.orientation.z, 0.0, 0.005);
+  EXPECT_FLOAT_EQ(goal.longitudinal_velocity_mps, 0.0);
   rclcpp::shutdown();
 }

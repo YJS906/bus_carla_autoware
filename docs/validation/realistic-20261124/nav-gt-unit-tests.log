@@ -1,0 +1,16 @@
+[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000002
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+.
+----------------------------------------------------------------------
+Ran 10 tests in 0.084s
+
+OK

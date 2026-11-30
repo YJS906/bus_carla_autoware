@@ -1,0 +1,18 @@
+# Checked source plus decision provenance. Current driving runtime is not mutated.
+FROM selfcar-2026-carla:realistic-20261124-evidence3 AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/motion_velocity_planner/autoware_motion_velocity_dynamic_obstacle_stop_module /opt/realistic-dynamic/src/autoware_motion_velocity_dynamic_obstacle_stop_module
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/realistic-dynamic/log build \
+      --base-paths /opt/realistic-dynamic/src --packages-select autoware_motion_velocity_dynamic_obstacle_stop_module \
+      --executor sequential --merge-install --install-base /opt/realistic-dynamic/install \
+      --build-base /opt/realistic-dynamic/build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
+    source /opt/realistic-dynamic/install/setup.bash && ROS_DOMAIN_ID=212 \
+      ctest --test-dir /opt/realistic-dynamic/build/autoware_motion_velocity_dynamic_obstacle_stop_module \
+        -R '^test_autoware_motion_velocity_dynamic_obstacle_stop_module$' --output-on-failure && \
+    find /opt/realistic-dynamic/src -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/dynamic-stop-source-manifest.sha256
+FROM selfcar-2026-carla:realistic-20261124-evidence3
+COPY --from=build /opt/realistic-dynamic/install/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so /opt/selfcar_overlay/lib/
+COPY --from=build /tmp/dynamic-stop-source-manifest.sha256 /opt/realistic-validation/

@@ -25,6 +25,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <set>
 
 #include <boost/geometry/strategies/transform/matrix_transformers.hpp>
@@ -48,6 +49,104 @@ Polygon2d create_footprint(const geometry_msgs::msg::Pose & pose, const Polygon2
 
 namespace
 {
+using HeightInterval = std::pair<double, double>;
+
+std::optional<double> rotated_z(
+  const geometry_msgs::msg::Pose & pose, const double x, const double y, const double z)
+{
+  const auto & q = pose.orientation;
+  const double n = q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w;
+  if (!std::isfinite(n) || n < 1e-12) return std::nullopt;
+  const double value = pose.position.z +
+    2.0*(q.x*q.z-q.w*q.y)/n*x + 2.0*(q.y*q.z+q.w*q.x)/n*y +
+    (1.0-2.0*(q.x*q.x+q.y*q.y)/n)*z;
+  return std::isfinite(value) ? std::optional<double>{value} : std::nullopt;
+}
+
+bool vertically_separated(
+  const autoware_perception_msgs::msg::PredictedObject & object,
+  const DrivableAreaExpansionParameters & params, const geometry_msgs::msg::Pose & ego,
+  const std::vector<geometry_msgs::msg::Pose> & path,
+  const std::array<double, 36> & covariance)
+{
+  const auto & v = params.vehicle_info;
+  if (path.empty() || !std::isfinite(covariance[14]) || covariance[14] < 0.0 ||
+      !(v.vehicle_length_m > 0.0) || !(v.vehicle_width_m > 0.0) ||
+      !(v.vehicle_height_m > 0.0)) return false;
+  const double cx = (v.min_longitudinal_offset_m + v.max_longitudinal_offset_m)/2.0;
+  const double cy = (v.min_lateral_offset_m + v.max_lateral_offset_m)/2.0;
+  const double cz = (v.min_height_offset_m + v.max_height_offset_m)/2.0;
+  // The sphere encloses the complete physical body at the supplied attitude.
+  // Use the entire path's vertical range, not just the current road level.
+  const double radius = 0.5*std::hypot(v.vehicle_length_m,v.vehicle_width_m,v.vehicle_height_m);
+  const double padding = 3.0*std::sqrt(covariance[14]);
+  if (!std::isfinite(radius) || !std::isfinite(padding)) return false;
+  HeightInterval ego_range{std::numeric_limits<double>::infinity(),
+    -std::numeric_limits<double>::infinity()};
+  const auto include_ego = [&](const auto & pose) {
+    const auto z = rotated_z(pose,cx,cy,cz);
+    if (!z) return false;
+    ego_range.first = std::min(ego_range.first,*z-radius-padding);
+    ego_range.second = std::max(ego_range.second,*z+radius+padding);
+    return true;
+  };
+  if (!include_ego(ego)) return false;
+  for (const auto & pose : path) if (!include_ego(pose)) return false;
+
+  const auto & k = object.kinematics;
+  const auto & size = object.shape.dimensions;
+  if (!(size.x > 0.0) || !(size.y > 0.0) || !(size.z > 0.0)) return false;
+  for (const auto i : {14,21,28,35}) {
+    if (!std::isfinite(k.initial_pose_with_covariance.covariance[i]) ||
+        k.initial_pose_with_covariance.covariance[i] < 0.0) return false;
+  }
+  const double velocity_variance = k.initial_twist_with_covariance.covariance[14];
+  if (!std::isfinite(velocity_variance) || velocity_variance < 0.0) return false;
+  const auto & velocity = k.initial_twist_with_covariance.twist.linear;
+  const double speed = std::hypot(velocity.x,velocity.y,velocity.z);
+  using Classification = autoware_perception_msgs::msg::ObjectClassification;
+  const bool near_term_class = std::any_of(
+    object.classification.begin(), object.classification.end(), [](const auto & c) {
+      return c.probability > 0.5 && (c.label == Classification::CAR ||
+        c.label == Classification::TRUCK || c.label == Classification::BUS ||
+        c.label == Classification::TRAILER || c.label == Classification::PEDESTRIAN);
+    });
+  // Match the existing XY geometry horizon exactly; other collision modules
+  // still receive every original prediction. Every consumed branch counts,
+  // without confidence pruning. A possible ramp connection retains exclusion.
+  double horizon = 3.0;
+  for (const auto & prediction : k.predicted_paths) {
+    const double dt = prediction.time_step.sec + prediction.time_step.nanosec*1e-9;
+    if (!(dt > 0.0) || prediction.path.empty()) return false;
+    if (!near_term_class) horizon = std::max(horizon,dt*(prediction.path.size()-1));
+  }
+  const auto & c = k.initial_pose_with_covariance.covariance;
+  const double uncertainty = 3.0*std::sqrt(c[14]) +
+    3.0*speed*horizon*std::sqrt(c[21]+c[28]+c[35]) +
+    3.0*horizon*std::sqrt(velocity_variance);
+  const double object_radius = 0.5*std::hypot(size.x,size.y,size.z) + uncertainty;
+  if (!std::isfinite(object_radius)) return false;
+  HeightInterval object_range{std::numeric_limits<double>::infinity(),
+    -std::numeric_limits<double>::infinity()};
+  const auto include_object = [&](const double z) {
+    if (!std::isfinite(z)) return false;
+    object_range.first = std::min(object_range.first,z-object_radius);
+    object_range.second = std::max(object_range.second,z+object_radius);
+    return true;
+  };
+  const auto & initial = k.initial_pose_with_covariance.pose;
+  const auto projected = rotated_z(initial,horizon*velocity.x,horizon*velocity.y,horizon*velocity.z);
+  if (!projected || !include_object(initial.position.z) || !include_object(*projected)) return false;
+  for (const auto & prediction : k.predicted_paths) {
+    const double dt = prediction.time_step.sec + prediction.time_step.nanosec*1e-9;
+    for (size_t i = 0; i < prediction.path.size(); ++i) {
+      if (near_term_class && i*dt > horizon) break;
+      if (!include_object(prediction.path[i].position.z)) return false;
+    }
+  }
+  return object_range.second < ego_range.first || ego_range.second < object_range.first;
+}
+
 struct PathProjection
 {
   double arc{};
@@ -98,7 +197,8 @@ bool is_separated_follower(
 MultiPolygon2d create_object_footprints_impl(
   const autoware_perception_msgs::msg::PredictedObjects & objects,
   const DrivableAreaExpansionParameters & params, const geometry_msgs::msg::Pose * ego_pose,
-  const std::vector<geometry_msgs::msg::Pose> & path_poses)
+  const std::vector<geometry_msgs::msg::Pose> & path_poses,
+  const std::array<double, 36> * ego_covariance = nullptr)
 
 {
   using behavior_path_planner::utils::path_safety_checker::filter::velocity_filter;
@@ -121,6 +221,8 @@ MultiPolygon2d create_object_footprints_impl(
   };
 
   for (const auto & object : objects.objects) {
+    if (ego_pose && ego_covariance &&
+        vertically_separated(object,params,*ego_pose,path_poses,*ego_covariance)) continue;
     const auto base_footprint = get_base_footprint(object);
     // Prediction branches often share identical poses (especially a stationary
     // vehicle or the common prefix before a junction). The geometric exclusion
@@ -145,6 +247,10 @@ MultiPolygon2d create_object_footprints_impl(
             c.label == Classification::TRUCK || c.label == Classification::BUS ||
             c.label == Classification::TRAILER);
         });
+      const bool pedestrian = std::any_of(
+        object.classification.begin(), object.classification.end(), [](const auto & c) {
+          return c.probability > 0.5 && c.label == Classification::PEDESTRIAN;
+        });
       if (ego_pose) {
         const auto & pose = object.kinematics.initial_pose_with_covariance.pose;
         const auto current = create_footprint(pose, base_footprint);
@@ -156,6 +262,33 @@ MultiPolygon2d create_object_footprints_impl(
           continue;
         }
         append_footprint(pose);  // includes the full existing safety margins
+        const auto & velocity = object.kinematics.initial_twist_with_covariance.twist.linear;
+        const bool stationary_hypothesis = pedestrian &&
+          velocity.x == 0.0 && velocity.y == 0.0 && velocity.z == 0.0 &&
+          std::any_of(object.kinematics.predicted_paths.begin(),
+            object.kinematics.predicted_paths.end(), [&](const auto & prediction) {
+              return prediction.path.size() >= 2 && prediction.confidence > 0.0 &&
+                std::all_of(prediction.path.begin(), prediction.path.end(),
+                  [&](const auto & predicted) { return predicted.position == pose.position; });
+            });
+        if (stationary_hypothesis) {
+          for (const auto & prediction : object.kinematics.predicted_paths) {
+            for (const auto & predicted : prediction.path) {
+              // Preserve rotations at the occupied location too; quaternion
+              // normalization in prediction can differ at machine precision.
+              if (predicted.position == pose.position) append_footprint(predicted);
+            }
+          }
+          // A measured stationary pedestrian with a stationary hypothesis can
+          // also have alternative walking branches. Those future alternatives
+          // are not simultaneous fixed road obstructions: carving their union
+          // can make a physically clear corridor narrower than the bus forever.
+          // Preserve the complete current body and margins here. The original
+          // message, including every walking hypothesis, remains unchanged for
+          // crosswalk yielding and temporal collision checks. Moving objects or
+          // predictions without a stationary hypothesis retain their envelope.
+          continue;
+        }
       }
       for (const auto & path : object.kinematics.predicted_paths) {
         const double step = path.time_step.sec + path.time_step.nanosec * 1e-9;
@@ -163,9 +296,13 @@ MultiPolygon2d create_object_footprints_impl(
           // Road geometry is a near-term envelope, not the union of every
           // possible junction branch over the full prediction horizon.
           // Temporal collision/RSS modules still receive the original message.
-          // Pedestrians, unknown objects and invalid time steps stay conservative.
+          // A pedestrian's distant alternative route must not carve a timeless
+          // obstacle through ego's current footprint either. Current geometry
+          // and all near-term poses retain their full margins. Crosswalk and
+          // collision modules still receive every original future branch.
+          // Unknown classes and invalid time steps stay conservative.
           constexpr double geometry_prediction_horizon = 3.0;
-          if (ego_pose && road_vehicle && step > 0.0 &&
+          if (ego_pose && (road_vehicle || pedestrian) && step > 0.0 &&
               i * step > geometry_prediction_horizon) break;
           append_footprint(path.path[i]);
         }
@@ -199,5 +336,14 @@ MultiPolygon2d create_object_footprints(
   const std::vector<geometry_msgs::msg::Pose> & path_poses)
 {
   return create_object_footprints_impl(objects, params, &ego_pose, path_poses);
+}
+
+MultiPolygon2d create_object_footprints(
+  const autoware_perception_msgs::msg::PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params, const geometry_msgs::msg::Pose & ego_pose,
+  const std::vector<geometry_msgs::msg::Pose> & path_poses,
+  const std::array<double, 36> & ego_covariance)
+{
+  return create_object_footprints_impl(objects, params, &ego_pose, path_poses, &ego_covariance);
 }
 }  // namespace autoware::behavior_path_planner::drivable_area_expansion

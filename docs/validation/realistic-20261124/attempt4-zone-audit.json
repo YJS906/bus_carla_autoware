@@ -1,0 +1,12 @@
+{
+  "samples": 232,
+  "duration_sim_s": 62.000000924000005,
+  "min_total": 40,
+  "actual_counts_min": {
+    "urban": 30,
+    "ring": 10
+  },
+  "zone_mismatch_samples": 0,
+  "ring_wrong_direction_samples": 0,
+  "mismatched_actors": {}
+}

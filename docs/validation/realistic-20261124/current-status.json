@@ -1,0 +1,25 @@
+{
+  "goal_status": "incomplete",
+  "last_trial": "log/realistic-20261125-traffic40-physical46",
+  "last_trial_result": "Failedatfirstphysicalcrossing46: discontinuityguard; no collisions; fullreportandbagarchived.",
+  "new_change": "PairwalkerpositionandtimefromsameWorldSnapshot, retainscontinuitylimit andfullbodysidewalkchecks.",
+  "isolated_evidence": "log/realistic-20261125-traffic40-physical46/coherent-snapshot-full-manager-two-cycles.json",
+  "new_trial": "log/realistic-20261125-traffic40-coherent1",
+  "runtime_image": "selfcar-2026-carla:realistic-20261125-intersectiontrace2",
+  "prediction": "Baseline retained; enabled acceleration candidates rejected for braking/turning regressions.",
+  "next": [
+    "Waitandinspectprobe81300 JSONsuccess,notjustexitcode.",
+    "If locomotion passes,restart40NPC integration withcoherentsnapshotcode andbeginning-nativewheeltelemetry.",
+    "Investigatelow-speedcollapse0.667->0.026m/sin0.05s atbrake0.0825,gearDrive,nohandbrake usingengine/wheelforces.",
+    "Continuepostpassintersectiondiagnosisoncebusreachesmergingsegment."
+  ],
+  "remaining_final_requirements": [
+    "3seedsx2laps",
+    "comfortthresholdsfrozenbeforefinal",
+    "safevehicle/pedestrianinteractions",
+    "fullbodyroadcontainment",
+    "cityspeedandfreeflowanalysis",
+    "no unexplainedemergency/deadlock"
+  ],
+  "new_trial_status": "Running coherent1: driver94031,recorder75092,nativewheelprobe34438,runtimelog26420; checkauthoritativehandles."
+}

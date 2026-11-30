@@ -1,0 +1,437 @@
+[
+  {
+    "sample_index": 1916,
+    "t": 540.350008051,
+    "vehicle": {
+      "id": 275,
+      "xyz": [
+        19.325801849365234,
+        -200.53372192382812,
+        0.0035137557424604893
+      ],
+      "speed_kmh": 19.5393930191665,
+      "road": 2052,
+      "lane": 1,
+      "distance_to_bus_m": 74.3684310913086,
+      "desired_speed_kmh": 20.0,
+      "following_ceiling_kmh": 20.0,
+      "recovery_ceiling_kmh": 20.0,
+      "nominal_speed_kmh": 20.0,
+      "assigned_zone": "ring",
+      "actual_zone": "urban",
+      "zone_matches": false,
+      "ring_direction_matches": false,
+      "throttle": 0.2762569487094879,
+      "brake": 0.0,
+      "steer": 0.0,
+      "yaw_deg": 179.7589111328125,
+      "following_brake_hold": false
+    },
+    "before": [
+      {
+        "t": 539.750008042,
+        "vehicle": {
+          "id": 275,
+          "xyz": [
+            22.581268310546875,
+            -200.54779052734375,
+            0.0018980788299813867
+          ],
+          "speed_kmh": 19.54164894080731,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 72.82772827148438,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.27409493923187256,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7589111328125,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 540.050008047,
+        "vehicle": {
+          "id": 275,
+          "xyz": [
+            21.224849700927734,
+            -200.54193115234375,
+            0.0025048828683793545
+          ],
+          "speed_kmh": 19.54072710472089,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 73.46824645996094,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.27620700001716614,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7589111328125,
+          "following_brake_hold": false
+        }
+      }
+    ],
+    "after": [
+      {
+        "t": 540.600008055,
+        "vehicle": {
+          "id": 275,
+          "xyz": [
+            17.96955108642578,
+            -200.52786254882812,
+            0.004805221222341061
+          ],
+          "speed_kmh": 19.540904060781955,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 75.01590728759766,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.2756475508213043,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7589111328125,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 540.850008059,
+        "vehicle": {
+          "id": 275,
+          "xyz": [
+            16.613269805908203,
+            -200.52200317382812,
+            0.00605022395029664
+          ],
+          "speed_kmh": 19.54005355796577,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 75.26679229736328,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.27605846524238586,
+          "brake": 0.0,
+          "steer": -0.00017573311924934387,
+          "yaw_deg": 179.76150512695312,
+          "following_brake_hold": false
+        }
+      }
+    ]
+  },
+  {
+    "sample_index": 3208,
+    "t": 907.600013524,
+    "vehicle": {
+      "id": 309,
+      "xyz": [
+        19.433990478515625,
+        -200.53326416015625,
+        0.00340518937446177
+      ],
+      "speed_kmh": 19.62364881993251,
+      "road": 2052,
+      "lane": 1,
+      "distance_to_bus_m": 205.65530395507812,
+      "desired_speed_kmh": 20.0,
+      "following_ceiling_kmh": 20.0,
+      "recovery_ceiling_kmh": 20.0,
+      "nominal_speed_kmh": 20.0,
+      "assigned_zone": "ring",
+      "actual_zone": "urban",
+      "zone_matches": false,
+      "ring_direction_matches": false,
+      "throttle": 0.23219652473926544,
+      "brake": 0.0,
+      "steer": 0.0,
+      "yaw_deg": 179.7706298828125,
+      "following_brake_hold": false
+    },
+    "before": [
+      {
+        "t": 907.000013515,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            22.699357986450195,
+            -200.54702758789062,
+            0.0018387603340670466
+          ],
+          "speed_kmh": 19.529558581939696,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 206.4823760986328,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.41775837540626526,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7681427001953,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 907.400013521,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            20.250322341918945,
+            -200.53677368164062,
+            0.0029415893368422985
+          ],
+          "speed_kmh": 19.485160232250237,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 205.85757446289062,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.35048311948776245,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7706298828125,
+          "following_brake_hold": false
+        }
+      }
+    ],
+    "after": [
+      {
+        "t": 907.900013528,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            17.533615112304688,
+            -200.52505493164062,
+            0.005209846422076225
+          ],
+          "speed_kmh": 19.53258932251477,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 205.19615173339844,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.293747216463089,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7706298828125,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 908.250013533,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            15.632139205932617,
+            -200.516845703125,
+            0.006937446538358927
+          ],
+          "speed_kmh": 19.526824574677864,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 204.7533721923828,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.28135719895362854,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7706298828125,
+          "following_brake_hold": false
+        }
+      }
+    ]
+  },
+  {
+    "sample_index": 4141,
+    "t": 1177.900017552,
+    "vehicle": {
+      "id": 309,
+      "xyz": [
+        19.38424301147461,
+        -200.5331573486328,
+        0.0034502027556300163
+      ],
+      "speed_kmh": 19.603683871169267,
+      "road": 2052,
+      "lane": 1,
+      "distance_to_bus_m": 320.5269775390625,
+      "desired_speed_kmh": 20.0,
+      "following_ceiling_kmh": 20.0,
+      "recovery_ceiling_kmh": 20.0,
+      "nominal_speed_kmh": 20.0,
+      "assigned_zone": "ring",
+      "actual_zone": "urban",
+      "zone_matches": false,
+      "ring_direction_matches": false,
+      "throttle": 0.22380730509757996,
+      "brake": 0.0,
+      "steer": 0.0,
+      "yaw_deg": 179.7600555419922,
+      "following_brake_hold": false
+    },
+    "before": [
+      {
+        "t": 1177.400017544,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            21.82270050048828,
+            -200.5437469482422,
+            0.002197341760620475
+          ],
+          "speed_kmh": 19.657999218534442,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 321.08953857421875,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.13549165427684784,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.75498962402344,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 1177.600017547,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            21.011493682861328,
+            -200.5402374267578,
+            0.0026149749755859375
+          ],
+          "speed_kmh": 19.381405421265907,
+          "road": 2035,
+          "lane": -1,
+          "distance_to_bus_m": 320.8966979980469,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.35125696659088135,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.75498962402344,
+          "following_brake_hold": false
+        }
+      }
+    ],
+    "after": [
+      {
+        "t": 1178.350017558,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            16.67209815979004,
+            -200.521728515625,
+            0.005993613973259926
+          ],
+          "speed_kmh": 19.555017944764966,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 319.9023742675781,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.2615121603012085,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7660675048828,
+          "following_brake_hold": false
+        }
+      },
+      {
+        "t": 1178.650017563,
+        "vehicle": {
+          "id": 309,
+          "xyz": [
+            15.316263198852539,
+            -200.515869140625,
+            0.007221374195069075
+          ],
+          "speed_kmh": 19.533572003823643,
+          "road": 36,
+          "lane": -1,
+          "distance_to_bus_m": 319.7298583984375,
+          "desired_speed_kmh": 20.0,
+          "following_ceiling_kmh": 20.0,
+          "recovery_ceiling_kmh": 20.0,
+          "nominal_speed_kmh": 20.0,
+          "assigned_zone": "ring",
+          "actual_zone": "ring",
+          "zone_matches": true,
+          "ring_direction_matches": true,
+          "throttle": 0.28332018852233887,
+          "brake": 0.0,
+          "steer": 0.0,
+          "yaw_deg": 179.7660675048828,
+          "following_brake_hold": false
+        }
+      }
+    ]
+  }
+]

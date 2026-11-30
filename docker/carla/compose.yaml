@@ -44,6 +44,7 @@ services:
         simulator_type:=carla
         carla_perception_mode:=${CARLA_PERCEPTION_MODE:-sensor}
         planning_module_preset:=carla_city
+        rviz:=${CARLA_RVIZ_ENABLED:-true}
         localization:=${CARLA_AUTOWARE_LOCALIZATION:-true}
         use_carla_direct_localization:=${CARLA_DIRECT_LOCALIZATION:-false}
         use_light_weight_sensor_mapping:=${CARLA_LIGHTWEIGHT_SENSORS:-True}

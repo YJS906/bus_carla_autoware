@@ -1,0 +1,2 @@
+[entrypoint] WARN: failed: ip link set lo multicast on (need --privileged or --cap-add=NET_ADMIN)
+{"exit_code": 0, "rows": 137, "populated": 97, "cleared": 40, "clock": "simulated", "domain": 187}

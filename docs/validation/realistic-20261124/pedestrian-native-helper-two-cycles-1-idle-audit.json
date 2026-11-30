@@ -1,0 +1,26 @@
+[
+  {
+    "ordinal": 0,
+    "cycle": 1,
+    "observed_idle_s": 7.250000108033419,
+    "max_drift_m": 0.0
+  },
+  {
+    "ordinal": 1,
+    "cycle": 0,
+    "observed_idle_s": 4.150000061839819,
+    "max_drift_m": 0.0
+  },
+  {
+    "ordinal": 1,
+    "cycle": 1,
+    "observed_idle_s": 5.250000078231096,
+    "max_drift_m": 0.0
+  },
+  {
+    "ordinal": 2,
+    "cycle": 0,
+    "observed_idle_s": 5.900000087916851,
+    "max_drift_m": 0.0
+  }
+]

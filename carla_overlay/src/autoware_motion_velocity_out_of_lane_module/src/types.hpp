@@ -140,7 +140,9 @@ struct CollisionTime
   // Overload needed to store the struct in std::set
   bool operator<(const CollisionTime & other) const
   {
-    return collision_time < other.collision_time;
+    if (collision_time != other.collision_time) return collision_time < other.collision_time;
+    if (object_uuid.uuid != other.object_uuid.uuid) return object_uuid.uuid < other.object_uuid.uuid;
+    return object_path_id < other.object_path_id;
   }
 };
 

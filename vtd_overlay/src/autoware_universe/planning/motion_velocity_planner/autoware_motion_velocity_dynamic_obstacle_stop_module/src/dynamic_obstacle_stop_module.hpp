@@ -61,6 +61,8 @@ private:
   dynamic_obstacle_stop::ObjectStopDecisionMap rear_object_map_;
 
   // Debug
+  rclcpp::Publisher<autoware_planning_msgs::msg::Trajectory>::SharedPtr raw_input_publisher_;
+  rclcpp::Publisher<autoware_planning_msgs::msg::Trajectory>::SharedPtr smoothed_input_publisher_;
   mutable dynamic_obstacle_stop::DebugData debug_data_;
 };
 }  // namespace autoware::motion_velocity_planner

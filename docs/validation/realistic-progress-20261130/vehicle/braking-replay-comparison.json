@@ -1,0 +1,85 @@
+{
+  "baseline": {
+    "samples": [
+      {
+        "input_time": 537.500008009,
+        "recorded_odometry_time": 537.500008009,
+        "recorded_actual_speed_mps": 4.7314629554748535,
+        "nearest_ego_planned_speed_mps": 4.7657976150512695,
+        "nearest_ego_planned_acceleration_mps2": -0.11997947096824646
+      },
+      {
+        "input_time": 538.000008016,
+        "recorded_odometry_time": 538.000008016,
+        "recorded_actual_speed_mps": 4.7077813148498535,
+        "nearest_ego_planned_speed_mps": 1.8641279935836792,
+        "nearest_ego_planned_acceleration_mps2": 0.8483800292015076
+      },
+      {
+        "input_time": 539.000008031,
+        "recorded_odometry_time": 539.000008031,
+        "recorded_actual_speed_mps": 4.911372184753418,
+        "nearest_ego_planned_speed_mps": 2.034933090209961,
+        "nearest_ego_planned_acceleration_mps2": 0.9355116486549377
+      },
+      {
+        "input_time": 539.500008039,
+        "recorded_odometry_time": 539.500008039,
+        "recorded_actual_speed_mps": 5.0981597900390625,
+        "nearest_ego_planned_speed_mps": 2.974334478378296,
+        "nearest_ego_planned_acceleration_mps2": 0.7407379746437073
+      },
+      {
+        "input_time": 540.000008046,
+        "recorded_odometry_time": 540.000008046,
+        "recorded_actual_speed_mps": 5.043036937713623,
+        "nearest_ego_planned_speed_mps": 1.77218759059906,
+        "nearest_ego_planned_acceleration_mps2": -1.184281587600708
+      }
+    ],
+    "inputs": 507,
+    "missing_stages": 0
+  },
+  "candidate": {
+    "samples": [
+      {
+        "input_time": 537.500008009,
+        "recorded_odometry_time": 537.500008009,
+        "recorded_actual_speed_mps": 4.7314629554748535,
+        "nearest_ego_planned_speed_mps": 4.987794876098633,
+        "nearest_ego_planned_acceleration_mps2": 0.5456934571266174
+      },
+      {
+        "input_time": 538.000008016,
+        "recorded_odometry_time": 538.000008016,
+        "recorded_actual_speed_mps": 4.7077813148498535,
+        "nearest_ego_planned_speed_mps": 4.998929023742676,
+        "nearest_ego_planned_acceleration_mps2": -0.9609798192977905
+      },
+      {
+        "input_time": 539.000008031,
+        "recorded_odometry_time": 539.000008031,
+        "recorded_actual_speed_mps": 4.911372184753418,
+        "nearest_ego_planned_speed_mps": 4.008711338043213,
+        "nearest_ego_planned_acceleration_mps2": -0.8527406454086304
+      },
+      {
+        "input_time": 539.500008039,
+        "recorded_odometry_time": 539.500008039,
+        "recorded_actual_speed_mps": 5.0981597900390625,
+        "nearest_ego_planned_speed_mps": 3.61377215385437,
+        "nearest_ego_planned_acceleration_mps2": -0.31309178471565247
+      },
+      {
+        "input_time": 540.000008046,
+        "recorded_odometry_time": 540.000008046,
+        "recorded_actual_speed_mps": 5.043036937713623,
+        "nearest_ego_planned_speed_mps": 3.0574066638946533,
+        "nearest_ego_planned_acceleration_mps2": -1.715702772140503
+      }
+    ],
+    "inputs": 507,
+    "missing_stages": 0
+  },
+  "scope": "Identical recorded history, nearest-point plan comparison only. Candidate speed history evolves independently while recorded odometry stays fixed; not closed-loop stopping or a controller-command replay."
+}

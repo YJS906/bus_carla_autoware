@@ -1,0 +1,312 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bus-realistic-boundary-trace
+#1 transferring dockerfile: 1.64kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/selfcar-2026-carla:realistic-20261124-clearhold1
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 286B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 97.30kB done
+#4 DONE 0.0s
+
+#5 [build 1/3] FROM docker.io/library/selfcar-2026-carla:realistic-20261124-clearhold1@sha256:171c652e9f0ac9a792d82cbefa0a2c9ae43e2a9d5ca185f780d895ffb0770a76
+#5 resolve docker.io/library/selfcar-2026-carla:realistic-20261124-clearhold1@sha256:171c652e9f0ac9a792d82cbefa0a2c9ae43e2a9d5ca185f780d895ffb0770a76 0.0s done
+#5 CACHED
+
+#6 [build 2/3] COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+#6 DONE 0.1s
+
+#7 [build 3/3] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:/opt/acados/lib:/usr/local/cuda/lib64       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion &&     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+#7 1.539 -- Found autoware_cmake: 1.4.0 (/opt/autoware/autoware_cmake/share/autoware_cmake/cmake)
+#7 1.945 -- Found rosidl_generator_c: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_c/cmake)
+#7 1.951 -- Found rosidl_generator_cpp: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_cpp/cmake)
+#7 1.993 -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+#7 2.033 -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+#7 2.429 -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+#7 2.461 -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+#7 2.522 -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+#7 2.622 -- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)
+#7 2.623 -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+#7 2.738 -- Found mrt_cmake_modules: 1.0.11 (/opt/ros/jazzy/share/mrt_cmake_modules/cmake)
+#7 2.773 -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+#7 2.773 -- Found OpenMP: TRUE (found version "4.5")  
+#7 2.835 CMake Deprecation Warning at /opt/ros/jazzy/share/tl_expected/cmake/tl_expectedConfig.cmake:37 (message):
+#7 2.835   Package 'tl_expected' is deprecated (This package will be removed in ROS 2
+#7 2.835   Lyrical Luth.
+#7 2.835 
+#7 2.835         Use tl/expected.hpp from libexpected-dev,
+#7 2.835         or rcpputils/tl_expected/expected.hpp if the system header is not available)
+#7 2.835 Call Stack (most recent call first):
+#7 2.835   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 2.835   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/autoware_trajectoryConfig.cmake:41 (include)
+#7 2.835   /opt/autoware/autoware_deprecated_boundary_departure_checker/share/autoware_deprecated_boundary_departure_checker/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 2.835   /opt/autoware/autoware_deprecated_boundary_departure_checker/share/autoware_deprecated_boundary_departure_checker/cmake/autoware_deprecated_boundary_departure_checkerConfig.cmake:41 (include)
+#7 2.835   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#7 2.835   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#7 2.835   CMakeLists.txt:5 (autoware_package)
+#7 2.835 
+#7 2.835 
+#7 3.009 -- Found TinyXML2 via Config file: /usr/lib/x86_64-linux-gnu/cmake/tinyxml2
+#7 3.017 -- Setting yaml-cpp_DIR to: '/opt/ros/jazzy/share/yaml_cpp_vendor/cmake/../../../opt/yaml_cpp_vendor/share/cmake/yaml-cpp'
+#7 3.195 CMake Warning at /opt/ros/jazzy/share/osqp_vendor/cmake/ament_cmake_export_libraries-extras.cmake:116 (message):
+#7 3.195   Package 'osqp_vendor' exports library 'osqp' which couldn't be found
+#7 3.195 Call Stack (most recent call first):
+#7 3.195   /opt/ros/jazzy/share/osqp_vendor/cmake/osqp_vendorConfig.cmake:41 (include)
+#7 3.195   /opt/autoware/autoware_osqp_interface/share/autoware_osqp_interface/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.195   /opt/autoware/autoware_osqp_interface/share/autoware_osqp_interface/cmake/autoware_osqp_interfaceConfig.cmake:41 (include)
+#7 3.195   /opt/autoware/autoware_velocity_smoother/share/autoware_velocity_smoother/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.195   /opt/autoware/autoware_velocity_smoother/share/autoware_velocity_smoother/cmake/autoware_velocity_smootherConfig.cmake:41 (include)
+#7 3.195   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.195   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#7 3.195   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.195   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#7 3.195   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.195   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/selfcar_trajectory_safetyConfig.cmake:41 (include)
+#7 3.195   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#7 3.195   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#7 3.195   CMakeLists.txt:5 (autoware_package)
+#7 3.195 
+#7 3.195 
+#7 3.501 CMake Warning (dev) at /opt/ros/jazzy/share/mrt_cmake_modules/cmake/Modules/FindFLANN.cmake:45 (find_package):
+#7 3.501   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+#7 3.501   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+#7 3.501   cmake_policy command to set the policy and suppress this warning.
+#7 3.501 
+#7 3.501   CMake variable FLANN_ROOT is set to:
+#7 3.501 
+#7 3.501     /usr
+#7 3.501 
+#7 3.501   For compatibility, find_package is ignoring the variable, but code in a
+#7 3.501   .cmake module might still use it.
+#7 3.501 Call Stack (most recent call first):
+#7 3.501   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+#7 3.501   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+#7 3.501   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+#7 3.501   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.501   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+#7 3.501   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.501   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#7 3.501   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.501   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#7 3.501   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 3.501   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/selfcar_trajectory_safetyConfig.cmake:41 (include)
+#7 3.501   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#7 3.501   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#7 3.501   CMakeLists.txt:5 (autoware_package)
+#7 3.501 This warning is for project developers.  Use -Wno-dev to suppress it.
+#7 3.501 
+#7 3.505 -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+#7 3.505 -- Found OpenMP: TRUE (found version "4.5") found components: CXX 
+#7 4.622 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#7 4.630 -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+#7 5.764 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#7 5.774 -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+#7 6.858 -- Found Qhull version 8.0.2
+#7 7.961 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#7 9.473 -- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)
+#7 19.39 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 19.39 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 19.89 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 19.89 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 20.42 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 20.42 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 20.93 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 20.93 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 21.44 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 21.44 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 21.96 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 21.96 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 22.45 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#7 22.45 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#7 22.45 In this package, headers install destination is set to `include` by ament_auto_package. It is recommended to install `include/autoware_behavior_path_planner_common` instead and will be the default behavior of ament_auto_package from ROS 2 Kilted Kaiju. On distributions before Kilted, ament_auto_package behaves the same way when you use USE_SCOPED_HEADER_INSTALL_DIR option.
+#7 22.46 -- Added test 'copyright' to check source files copyright and LICENSE
+#7 22.47 -- Added test 'cppcheck' to perform static code analysis on C / C++ code
+#7 22.47 -- Configured cppcheck include dirs: /opt/carla-bus-build/src/autoware_behavior_path_planner_common/include
+#7 22.47 -- Configured cppcheck exclude dirs and/or files: 
+#7 22.48 -- Added test 'lint_cmake' to check CMake code style
+#7 22.48 -- Added test 'xmllint' to check XML markup files
+#7 22.49 -- Configuring done (21.0s)
+#7 23.25 -- Generating done (0.7s)
+#7 23.29 -- Build files have been written to: /opt/carla-bus-build/build/autoware_behavior_path_planner_common
+#7 23.46 [  6%] Built target gmock_main
+#7 23.52 [ 16%] Built target gmock
+#7 23.63 [ 19%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/reference_envelope.cpp.o
+#7 23.63 [ 22%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/drivable_area_expansion.cpp.o
+#7 52.84 [ 25%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/map_utils.cpp.o
+#7 62.03 [ 29%] Linking CXX shared library libautoware_behavior_path_planner_common.so
+#7 62.88 [ 83%] Built target autoware_behavior_path_planner_common
+#7 62.98 [ 87%] Building CXX object CMakeFiles/test_autoware_behavior_path_planner_common_drivable_area_expansion.dir/test/test_drivable_area_expansion.cpp.o
+#7 62.98 [ 90%] Building CXX object CMakeFiles/test_autoware_behavior_path_planner_common_drivable_area_expansion.dir/test/test_reference_envelope.cpp.o
+#7 89.69 [ 93%] Linking CXX executable test_autoware_behavior_path_planner_common_drivable_area_expansion
+#7 90.77 [100%] Built target test_autoware_behavior_path_planner_common_drivable_area_expansion
+#7 90.96 Running main() from gmock_main.cc
+#7 90.96 [==========] Running 49 tests from 6 test suites.
+#7 90.96 [----------] Global test environment set-up.
+#7 90.96 [----------] 23 tests from DrivableAreaExpansion
+#7 90.96 [ RUN      ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks
+#7 90.96 [       OK ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks (4 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns
+#7 90.96 [       OK ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit
+#7 90.96 [       OK ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint
+#7 90.96 [       OK ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex
+#7 90.96 [       OK ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest
+#7 90.96 [       OK ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance
+#7 90.96 [       OK ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest
+#7 90.96 [       OK ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset
+#7 90.96 [       OK ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch
+#7 90.96 [       OK ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded
+#7 90.96 [       OK ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.BoundOnPathRemainsFinite
+#7 90.96 [       OK ] DrivableAreaExpansion.BoundOnPathRemainsFinite (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth
+#7 90.96 [       OK ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide
+#7 90.96 [       OK ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane
+#7 90.96 /opt/carla-bus-build/src/autoware_behavior_path_planner_common/test/test_drivable_area_expansion.cpp:782: Failure
+#7 90.96 Expected equality of these values:
+#7 90.96   expanded.size()
+#7 90.96     Which is: 6
+#7 90.96   original.size()
+#7 90.96     Which is: 2
+#7 90.96 
+#7 90.96 [  FAILED  ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang
+#7 90.96 [       OK ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang (0 ms)
+#7 90.96 [ RUN      ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs
+#7 90.97 [       OK ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs (0 ms)
+#7 90.97 [ RUN      ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal
+#7 90.97 [       OK ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal (0 ms)
+#7 90.97 [ RUN      ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint
+#7 90.97 [       OK ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint (0 ms)
+#7 90.97 [ RUN      ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor
+#7 90.97 [       OK ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor (4 ms)
+#7 90.97 [ RUN      ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip
+#7 90.97 [       OK ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip (3 ms)
+#7 90.97 [ RUN      ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation
+#7 90.98 [       OK ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation (6 ms)
+#7 90.98 [ RUN      ] DrivableAreaExpansion.RecordedRingCapBacktracksDoNotCancelDistantShoulder
+#7 90.99 [       OK ] DrivableAreaExpansion.RecordedRingCapBacktracksDoNotCancelDistantShoulder (7 ms)
+#7 90.99 [----------] 23 tests from DrivableAreaExpansion (28 ms total)
+#7 90.99 
+#7 90.99 [----------] 5 tests from DrivableAreaExpansionProjection
+#7 90.99 [ RUN      ] DrivableAreaExpansionProjection.PointToSegment
+#7 90.99 [       OK ] DrivableAreaExpansionProjection.PointToSegment (0 ms)
+#7 90.99 [ RUN      ] DrivableAreaExpansionProjection.PointToLinestring
+#7 90.99 [       OK ] DrivableAreaExpansionProjection.PointToLinestring (0 ms)
+#7 90.99 [ RUN      ] DrivableAreaExpansionProjection.LinestringToPoint
+#7 90.99 [       OK ] DrivableAreaExpansionProjection.LinestringToPoint (0 ms)
+#7 90.99 [ RUN      ] DrivableAreaExpansionProjection.InverseProjection
+#7 90.99 [       OK ] DrivableAreaExpansionProjection.InverseProjection (0 ms)
+#7 90.99 [ RUN      ] DrivableAreaExpansionProjection.expand_drivable_area
+#7 90.99 [WARN] [1795520122.121843740] [route_handler]: setMap() for invalid version map: 
+#7 90.99 [       OK ] DrivableAreaExpansionProjection.expand_drivable_area (0 ms)
+#7 90.99 [----------] 5 tests from DrivableAreaExpansionProjection (0 ms total)
+#7 90.99 
+#7 90.99 [----------] 4 tests from VerifiedStraightMargin
+#7 90.99 [ RUN      ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected
+#7 90.99 [       OK ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected (0 ms)
+#7 90.99 [ RUN      ] VerifiedStraightMargin.PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute
+#7 90.99 [       OK ] VerifiedStraightMargin.PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute (0 ms)
+#7 90.99 [ RUN      ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference
+#7 90.99 [       OK ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference (0 ms)
+#7 90.99 [ RUN      ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement
+#7 90.99 [WARN] [1795520122.122227013] [route_handler]: setMap() for invalid version map: 
+#7 90.99 [       OK ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement (0 ms)
+#7 90.99 [----------] 4 tests from VerifiedStraightMargin (0 ms total)
+#7 90.99 
+#7 90.99 [----------] 6 tests from FootprintTest
+#7 90.99 [ RUN      ] FootprintTest.translate_polygon
+#7 90.99 [       OK ] FootprintTest.translate_polygon (0 ms)
+#7 90.99 [ RUN      ] FootprintTest.create_footprint
+#7 90.99 [       OK ] FootprintTest.create_footprint (0 ms)
+#7 90.99 [ RUN      ] FootprintTest.create_object_footprints
+#7 90.99 [       OK ] FootprintTest.create_object_footprints (0 ms)
+#7 90.99 [ RUN      ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor
+#7 90.99 [       OK ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor (0 ms)
+#7 90.99 [ RUN      ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions
+#7 90.99 [       OK ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions (0 ms)
+#7 90.99 [ RUN      ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin
+#7 90.99 [       OK ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin (0 ms)
+#7 90.99 [----------] 6 tests from FootprintTest (0 ms total)
+#7 90.99 
+#7 90.99 [----------] 6 tests from StaticDrivableArea
+#7 90.99 [ RUN      ] StaticDrivableArea.getOverlappedLaneletId
+#7 90.99 [       OK ] StaticDrivableArea.getOverlappedLaneletId (0 ms)
+#7 90.99 [ RUN      ] StaticDrivableArea.cutOverlappedLanes
+#7 90.99 [       OK ] StaticDrivableArea.cutOverlappedLanes (0 ms)
+#7 90.99 [ RUN      ] StaticDrivableArea.generateDrivableLanes
+#7 90.99 [       OK ] StaticDrivableArea.generateDrivableLanes (0 ms)
+#7 90.99 [ RUN      ] StaticDrivableArea.generateDrivableArea_subfunction
+#7 90.99 [       OK ] StaticDrivableArea.generateDrivableArea_subfunction (0 ms)
+#7 90.99 [ RUN      ] StaticDrivableArea.getBoundWithIntersectionAreas
+#7 91.03 [       OK ] StaticDrivableArea.getBoundWithIntersectionAreas (35 ms)
+#7 91.03 [ RUN      ] StaticDrivableArea.combineDrivableAreaInfo
+#7 91.03 [       OK ] StaticDrivableArea.combineDrivableAreaInfo (0 ms)
+#7 91.03 [----------] 6 tests from StaticDrivableArea (35 ms total)
+#7 91.03 
+#7 91.03 [----------] 5 tests from ReferenceEnvelope
+#7 91.03 [ RUN      ] ReferenceEnvelope.PreservesRoadCeiling
+#7 91.03 [       OK ] ReferenceEnvelope.PreservesRoadCeiling (0 ms)
+#7 91.03 [ RUN      ] ReferenceEnvelope.NeverFillsExcludedObstacleHole
+#7 91.03 [       OK ] ReferenceEnvelope.NeverFillsExcludedObstacleHole (0 ms)
+#7 91.03 [ RUN      ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad
+#7 91.03 [       OK ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad (0 ms)
+#7 91.03 [ RUN      ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary
+#7 91.03 [       OK ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary (0 ms)
+#7 91.03 [ RUN      ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody
+#7 91.03 [       OK ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody (4 ms)
+#7 91.03 [----------] 5 tests from ReferenceEnvelope (5 ms total)
+#7 91.03 
+#7 91.03 [----------] Global test environment tear-down
+#7 91.03 [==========] 49 tests from 6 test suites ran. (71 ms total)
+#7 91.03 [  PASSED  ] 48 tests.
+#7 91.03 [  FAILED  ] 1 test, listed below:
+#7 91.03 [  FAILED  ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane
+#7 91.03 
+#7 91.03  1 FAILED TEST
+#7 91.03   YOU HAVE 1 DISABLED TEST
+#7 91.03 
+#7 ERROR: process "/bin/bash -o pipefail -c source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH}       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion &&     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256" did not complete successfully: exit code: 1
+------
+ > [build 3/3] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:/opt/acados/lib:/usr/local/cuda/lib64       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion &&     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256:
+91.03 
+91.03 [----------] Global test environment tear-down
+91.03 [==========] 49 tests from 6 test suites ran. (71 ms total)
+91.03 [  PASSED  ] 48 tests.
+91.03 [  FAILED  ] 1 test, listed below:
+91.03 [  FAILED  ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane
+91.03 
+91.03  1 FAILED TEST
+91.03   YOU HAVE 1 DISABLED TEST
+91.03 
+------
+Dockerfile.bus-realistic-boundary-trace:7
+--------------------
+   6 |     COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+   7 | >>> RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+   8 | >>>     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+   9 | >>>     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common \
+  10 | >>>       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 && \
+  11 | >>>     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH} \
+  12 | >>>       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion && \
+  13 | >>>     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 | \
+  14 | >>>       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+  15 |     FROM selfcar-2026-carla:realistic-20261124-clearhold1
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/bash -o pipefail -c source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH}       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion &&     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256" did not complete successfully: exit code: 1

@@ -1,0 +1,233 @@
+{
+  "scope": "Diagnostic only; no mass or maps adopted. The 3520 kg reference is brochure short Rosa curb mass, not confirmation of CARLA variant.",
+  "runs": {
+    "1500": {
+      "complete": true,
+      "mass": 1500.0,
+      "cleanup": {
+        "actors_destroyed": true,
+        "original_world_settings_restored": true
+      },
+      "cases": [
+        {
+          "target": 1.39,
+          "brake": 0.0,
+          "mean_a": -0.4022923284041993,
+          "minimum_a": -0.8318529120005405,
+          "worst_transition": {
+            "from_speed_mps": 1.606725049230547,
+            "to_speed_mps": 1.5651324030107412,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -0.8318529120005405
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.02,
+          "mean_a": -0.6844789679511352,
+          "minimum_a": -15.196346988391847,
+          "worst_transition": {
+            "from_speed_mps": 1.2282347431354492,
+            "to_speed_mps": 0.46841738239369607,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -15.196346988391847
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.08,
+          "mean_a": -0.9564189348714234,
+          "minimum_a": -18.882403188785712,
+          "worst_transition": {
+            "from_speed_mps": 1.3268163385702556,
+            "to_speed_mps": 0.3826961650624833,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -18.882403188785712
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.2,
+          "mean_a": -1.5275818958036467,
+          "minimum_a": -23.485975100930897,
+          "worst_transition": {
+            "from_speed_mps": 1.2201454813149426,
+            "to_speed_mps": 0.04584670876998265,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -23.485975100930897
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.0,
+          "mean_a": -1.0760631127188407,
+          "minimum_a": -1.3719884574898817,
+          "worst_transition": {
+            "from_speed_mps": 2.6773398407320435,
+            "to_speed_mps": 2.6087404168353383,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -1.3719884574898817
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.02,
+          "mean_a": -1.261759154540172,
+          "minimum_a": -2.735110599774425,
+          "worst_transition": {
+            "from_speed_mps": 1.8781022878538973,
+            "to_speed_mps": 1.7413467558273599,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -2.735110599774425
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.08,
+          "mean_a": -1.509469004455145,
+          "minimum_a": -3.0305715996787623,
+          "worst_transition": {
+            "from_speed_mps": 1.8054805761399138,
+            "to_speed_mps": 1.6539519938980238,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -3.0305715996787623
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.2,
+          "mean_a": -2.006725047698972,
+          "minimum_a": -20.636965612817576,
+          "worst_transition": {
+            "from_speed_mps": 1.2419334440923369,
+            "to_speed_mps": 0.21008514807572048,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -20.636965612817576
+          },
+          "collisions": []
+        }
+      ]
+    },
+    "3520": {
+      "complete": true,
+      "mass": 3520.0,
+      "cleanup": {
+        "actors_destroyed": true,
+        "original_world_settings_restored": true
+      },
+      "cases": [
+        {
+          "target": 1.39,
+          "brake": 0.0,
+          "mean_a": -0.02306824997869849,
+          "minimum_a": -0.39044011249762256,
+          "worst_transition": {
+            "from_speed_mps": 1.55283504493586,
+            "to_speed_mps": 1.5333130390200784,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -0.39044011249762256
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.02,
+          "mean_a": null,
+          "minimum_a": -14.153341401376691,
+          "worst_transition": {
+            "from_speed_mps": 1.4276356402593828,
+            "to_speed_mps": 0.7199685596454872,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -14.153341401376691
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.08,
+          "mean_a": null,
+          "minimum_a": -14.99952175018102,
+          "worst_transition": {
+            "from_speed_mps": 0.7832438354186644,
+            "to_speed_mps": 0.03326773673409887,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -14.99952175018102
+          },
+          "collisions": []
+        },
+        {
+          "target": 1.39,
+          "brake": 0.2,
+          "mean_a": null,
+          "minimum_a": -16.2054880258574,
+          "worst_transition": {
+            "from_speed_mps": 1.3960750101418369,
+            "to_speed_mps": 0.5858005967749376,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -16.2054880258574
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.0,
+          "mean_a": -0.44062366157185207,
+          "minimum_a": -0.68222477265947,
+          "worst_transition": {
+            "from_speed_mps": 2.6128215558870562,
+            "to_speed_mps": 2.5787103167457857,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -0.68222477265947
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.02,
+          "mean_a": -0.6501707077466484,
+          "minimum_a": -1.3927432182518429,
+          "worst_transition": {
+            "from_speed_mps": 2.2492685455742514,
+            "to_speed_mps": 2.1796313836239847,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -1.3927432182518429
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.08,
+          "mean_a": -0.7962079259510725,
+          "minimum_a": -1.5598210090246276,
+          "worst_transition": {
+            "from_speed_mps": 2.1832198378856926,
+            "to_speed_mps": 2.105228786272304,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -1.5598210090246276
+          },
+          "collisions": []
+        },
+        {
+          "target": 2.78,
+          "brake": 0.2,
+          "mean_a": -1.09328933520783,
+          "minimum_a": -3.3038606369715198,
+          "worst_transition": {
+            "from_speed_mps": 1.8653609606507962,
+            "to_speed_mps": 1.7001679263406522,
+            "dt_s": 0.05000000074505806,
+            "acceleration_mps2": -3.3038606369715198
+          },
+          "collisions": []
+        }
+      ]
+    }
+  }
+}

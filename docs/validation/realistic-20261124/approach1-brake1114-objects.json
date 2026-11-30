@@ -1,0 +1,150 @@
+{
+  "source": "/tmp/carla-analysis-output/approach1-brake1114.json",
+  "note": "All padded road-vehicle forecasts <=3s, without historical-follower exemption; candidate evidence only, not exact runtime footprints.",
+  "objects": [
+    {
+      "uuid": "680fddf5c3b159939c2d246c4dc24e4b",
+      "position": {
+        "x": -127.52899902237863,
+        "y": -72.1258612862754,
+        "z": 0.772169414414983
+      },
+      "velocity": {
+        "x": 2.8872267634530413,
+        "y": 0.09169364718326566,
+        "z": -0.014519944463304308
+      },
+      "current_distance_m": 7.980920258249922,
+      "minimum_predicted_distance_m": 0.0,
+      "at_seconds": 3.0,
+      "branch": 4,
+      "overlap_m2": 1.912885305938142
+    },
+    {
+      "uuid": "2730c57d721a55168548dfa6f08ec16d",
+      "position": {
+        "x": -146.61179891168598,
+        "y": -94.89877894158693,
+        "z": 0.7376735898551556
+      },
+      "velocity": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "current_distance_m": 13.143664827271417,
+      "minimum_predicted_distance_m": 13.143664827271417,
+      "at_seconds": 0.0,
+      "branch": null,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "0e8305172aad558681ee95e338de9ac9",
+      "position": {
+        "x": -154.68875122070312,
+        "y": -79.90470123291016,
+        "z": 1.107399582862854
+      },
+      "velocity": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "current_distance_m": 21.957057348845854,
+      "minimum_predicted_distance_m": 21.957057348845854,
+      "at_seconds": 0.0,
+      "branch": null,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "fe210249c12352b596c116e2a7365b02",
+      "position": {
+        "x": -160.88873291015625,
+        "y": -79.8976058959961,
+        "z": 1.107399821281433
+      },
+      "velocity": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "current_distance_m": 28.13950359950436,
+      "minimum_predicted_distance_m": 28.13950359950436,
+      "at_seconds": 0.0,
+      "branch": null,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "a95b946f02665926af267900e2f446d3",
+      "position": {
+        "x": -54.312922747925676,
+        "y": -73.22597959949564,
+        "z": 0.7929887161635427
+      },
+      "velocity": {
+        "x": 2.0046390937639784,
+        "y": 0.0029330611638356176,
+        "z": -0.0009547823452959578
+      },
+      "current_distance_m": 65.7564207667361,
+      "minimum_predicted_distance_m": 63.66082031644481,
+      "at_seconds": 3.0,
+      "branch": 3,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "e27dd628d4eb5111a12973f2b34eaab0",
+      "position": {
+        "x": -28.67011022789565,
+        "y": -88.035017539445,
+        "z": 0.7376872511865055
+      },
+      "velocity": {
+        "x": 4.640731828649042,
+        "y": 2.7738971923911524e-06,
+        "z": 0.00032642871778025263
+      },
+      "current_distance_m": 89.82411179744663,
+      "minimum_predicted_distance_m": 75.53353677101627,
+      "at_seconds": 3.0,
+      "branch": 0,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "b73181acd8455d15a4f2d3c0f533189d",
+      "position": {
+        "x": -128.43986870335812,
+        "y": 36.16180082755258,
+        "z": 0.7376888487254725
+      },
+      "velocity": {
+        "x": 5.428080358307213,
+        "y": 0.00023711004006302992,
+        "z": -7.232214486746519e-06
+      },
+      "current_distance_m": 115.776097121515,
+      "minimum_predicted_distance_m": 99.1429503678757,
+      "at_seconds": 3.0,
+      "branch": 0,
+      "overlap_m2": 0.0
+    },
+    {
+      "uuid": "a724ab5ff3bb58e9bf15f4752ccd26bc",
+      "position": {
+        "x": -209.19654072486873,
+        "y": -3.0576270383536523,
+        "z": 0.7376658355225639
+      },
+      "velocity": {
+        "x": -2.547461945313971e-07,
+        "y": -5.564310415083446e-07,
+        "z": 2.4986730612131905e-06
+      },
+      "current_distance_m": 107.52961695440342,
+      "minimum_predicted_distance_m": 107.52961695440342,
+      "at_seconds": 0.0,
+      "branch": null,
+      "overlap_m2": 0.0
+    }
+  ]
+}

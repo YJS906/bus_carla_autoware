@@ -31,6 +31,9 @@ c.set_timeout(3.0)
 for _ in range(120):
     try:
         world = c.get_world()
+        # Populate this client's actor registry from an actual episode tick.
+        # get_world/get_actors alone can remain empty after a fresh connection.
+        world.wait_for_tick(3.0)
         ego = [a for a in world.get_actors().filter("vehicle.*")
                if a.attributes.get("role_name") == "ego_vehicle"]
         if ego:

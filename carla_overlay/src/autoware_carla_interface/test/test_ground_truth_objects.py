@@ -79,7 +79,7 @@ class GroundTruthTest(unittest.TestCase):
 
     def test_fresh_list_stable_id_and_no_stale_objects(self):
         states = {1: state(0, 0), 2: state(10, 0), 3: state(200, 0), 4: state(20, 0)}
-        snapshot = NS(find=states.get)
+        snapshot = NS(find=states.get, timestamp=NS(elapsed_seconds=1.0))
         actors = [actor(1), actor(2), actor(3), actor(4, "sensor.lidar.ray_cast")]
         first = self.converter.build(actors, snapshot, 1, self.header)
         second = self.converter.build(actors, snapshot, 1, self.header)
@@ -100,6 +100,122 @@ class GroundTruthTest(unittest.TestCase):
         for value in (0, -1, float('inf'), float('nan')):
             with self.assertRaises(ValueError):
                 m.GroundTruthObjects(value)
+
+    def nav_frame(self, seconds, walker_state, controller=True, present=True):
+        walker = actor(2, "walker.pedestrian.0044")
+        actors = [actor(1), walker]
+        if controller:
+            actors.append(NS(id=3, type_id="controller.ai.walker", parent=walker))
+        states = {1: state(0, 0)}
+        if present:
+            states[2] = walker_state
+        snapshot = NS(find=states.get, timestamp=NS(elapsed_seconds=seconds))
+        return self.converter.build(actors, snapshot, 1, self.header).objects
+
+    def test_native_ai_zero_velocity_corrected_from_past_poses(self):
+        initial = self.nav_frame(1, state(x=0, y=0))[0].kinematics
+        self.assertFalse(initial.is_stationary)
+        self.assertEqual(initial.twist_with_covariance.covariance[0], 100)
+        moving = self.nav_frame(1.1, state(x=.1, y=.2))[0].kinematics
+        np.testing.assert_allclose(m.vector(moving.twist_with_covariance.twist.linear), [1, -2, 0], atol=1e-6)
+        self.assertFalse(moving.is_stationary)
+        duplicate = self.nav_frame(1.1, state(x=.1, y=.2))[0].kinematics
+        self.assertEqual(moving, duplicate)
+        stopped = self.nav_frame(1.2, state(x=.1, y=.2))[0].kinematics
+        self.assertTrue(stopped.is_stationary)
+
+    def test_nav_reset_gap_and_disappearance_never_reuse_stale_motion(self):
+        self.nav_frame(1, state(x=0))
+        self.nav_frame(1.1, state(x=.1))
+        for seconds in (0.1, 2.0):
+            obj = self.nav_frame(seconds, state(x=3))[0].kinematics
+            self.assertFalse(obj.is_stationary)
+            self.assertEqual(obj.twist_with_covariance.covariance[0], 100)
+        self.assertEqual(self.nav_frame(2.1, state(), present=False), [])
+        self.assertEqual(self.converter._walker_history, {})
+        obj = self.nav_frame(2.2, state(x=30))[0].kinematics
+        self.assertEqual(obj.twist_with_covariance.covariance[0], 100)
+
+    def test_manual_walker_native_velocity_is_unchanged(self):
+        obj = self.nav_frame(1, state(velocity=(2, 0, 0)), controller=False)[0]
+        self.assertAlmostEqual(obj.kinematics.twist_with_covariance.twist.linear.x, 2)
+        self.assertEqual(self.converter._walker_history, {})
+
+    def test_nav_angular_shortest_arc_and_box_centre(self):
+        walker = actor(2, "walker.pedestrian.0044", offset=(1, 0, 0))
+        first = state(x=0, y=0, yaw=179)
+        second = state(x=0, y=0, yaw=-179)
+        self.converter.walker_motion(walker, first, 1)
+        motion = self.converter.walker_motion(walker, second, 1.1)
+        self.assertAlmostEqual(motion[1][2], -math.radians(20), places=5)
+        np.testing.assert_allclose(motion[0], [0, 2 * math.sin(math.radians(1)) / .1, 0], atol=1e-6)
+        obj = self.converter.actor_message(walker, second, motion)
+        q = obj.kinematics.pose_with_covariance.pose.orientation
+        rotation = quat2mat([q.w, q.x, q.y, q.z])
+        np.testing.assert_allclose(rotation @ m.vector(obj.kinematics.twist_with_covariance.twist.linear), motion[0], atol=1e-6)
+
+
+    def test_vehicle_estimator_opt_in_and_frame_rotation(self):
+        converter = m.GroundTruthObjects(150, estimate_vehicle_acceleration=True)
+        for t in np.arange(0, .51, .05):
+            observation = state(yaw=90, velocity=(0, 2*t, 0))
+            result = converter.actor_message(actor(), observation, stamp=float(t))
+        acceleration = result.kinematics.acceleration_with_covariance
+        np.testing.assert_allclose(m.vector(acceleration.accel.linear), [2, 0, 0], atol=1e-6)
+        unchanged = self.converter.actor_message(actor(), observation, stamp=.5)
+        np.testing.assert_array_equal(m.vector(unchanged.kinematics.acceleration_with_covariance.accel.linear), [0, 0, 0])
+        self.assertEqual(self.converter._vehicle_acceleration.history, {})
+        unknown = converter.actor_message(actor(), observation)
+        self.assertEqual(unknown.kinematics.acceleration_with_covariance.covariance[0], 100)
+
+    def test_vehicle_history_removed_with_actor_or_ego(self):
+        converter = m.GroundTruthObjects(150, estimate_vehicle_acceleration=True)
+        states = {1: state(0, 0), 2: state(10, 0)}
+        snapshot = NS(find=states.get, timestamp=NS(elapsed_seconds=1.0))
+        converter.build([actor(1), actor(2)], snapshot, 1, self.header)
+        self.assertIn(2, converter._vehicle_acceleration.history)
+        converter.build([actor(1)], snapshot, 1, self.header)
+        self.assertEqual(converter._vehicle_acceleration.history, {})
+        converter.build([actor(1), actor(2)], snapshot, 1, self.header)
+        del states[1]
+        converter.build([actor(1), actor(2)], snapshot, 1, self.header)
+        self.assertEqual(converter._vehicle_acceleration.history, {})
+
+
+class WorldAccelerationTest(unittest.TestCase):
+    def test_constant_acceleration_and_duplicate_frame(self):
+        estimator = m.WorldVelocityAcceleration()
+        for t in np.arange(0, .81, .05):
+            result = estimator.update(7, float(t), [1+2*t, 3-t, .5*t])
+        np.testing.assert_allclose(result[0], [2, -1, .5], atol=1e-10)
+        self.assertTrue(result[1])
+        self.assertIs(result, estimator.update(7, float(t), [999, 999, 999]))
+        self.assertFalse(estimator.update(8, float(t), [1, 2, 3])[1])
+
+    def test_gap_time_reset_and_nonfinite_clear_history(self):
+        estimator = m.WorldVelocityAcceleration()
+        for t in [0, .1, .2, .3]:
+            result = estimator.update(1, t, [t, 0, 0])
+        self.assertTrue(result[1])
+        for t in [.1, 2.0]:
+            result = estimator.update(1, t, [t, 0, 0])
+            self.assertFalse(result[1])
+            self.assertEqual(result[2], 100)
+        estimator.update(1, float('nan'), [0, 0, 0])
+        self.assertNotIn(1, estimator.history)
+        estimator.update(1, 3, [float('inf'), 0, 0])
+        self.assertNotIn(1, estimator.history)
+
+    def test_world_frame_retains_turn_acceleration(self):
+        estimator = m.WorldVelocityAcceleration()
+        speed, omega = 4., .2
+        for t in np.arange(0, .51, .05):
+            result = estimator.update(1, float(t), [speed*math.cos(omega*t), speed*math.sin(omega*t), 0])
+        # Regression estimates the interval-centre acceleration, including its
+        # centripetal component despite constant scalar speed.
+        expected = [-speed*omega*math.sin(omega*.25), speed*omega*math.cos(omega*.25), 0]
+        np.testing.assert_allclose(result[0], expected, atol=.001)
+        self.assertTrue(result[1])
 
 
 if __name__ == "__main__":

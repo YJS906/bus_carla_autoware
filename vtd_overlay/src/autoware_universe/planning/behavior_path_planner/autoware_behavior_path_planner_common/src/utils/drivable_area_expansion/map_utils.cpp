@@ -80,7 +80,7 @@ bool has_types(
 
 void apply_verified_straight_margins(
   std::vector<Point> & bound, const lanelet::LaneletMap & map,
-  const std::vector<Polygon2d> & objects, const std::vector<Pose> & path_poses)
+  const std::vector<Polygon2d> & objects, [[maybe_unused]] const std::vector<Pose> & path_poses)
 {
   if (bound.empty()) return;
   double min_x = bound.front().x, max_x = min_x;
@@ -108,18 +108,16 @@ void apply_verified_straight_margins(
       ls.attributeOr("subtype", std::string{}) == "solid";
     const bool measured_road_edge = source == "carla_paved_body_margin_v3" &&
       painted_line && kind == "road_edge";
-    const bool painted_divider = painted_line && (
-      (source == "carla_paved_body_margin_v3" && kind == "painted_divider") ||
-      (source == "carla_paved_straight_v2" &&
-       ls.attributeOr("carla:bus_boundary_source", std::string{}) == "native_nonjunction_edges_v1"));
     const bool legacy_shoulder = type == "road_border" &&
       (source == "carla_paved_straight_v1" || source == "carla_paved_straight_v2");
-    // These strips provide swept-body clearance only. The route reference and
-    // routing permissions remain in the original lane; object exclusions apply.
-    if (!(measured_road_edge || painted_divider || legacy_shoulder)) continue;
+    // A paved strip beyond a solid divider is still a different traffic lane.
+    // Legacy margin annotations cannot authorize crossing that divider, even
+    // when no current object occupies it. Only measured outside road-edge or
+    // shoulder strips may enlarge the envelope here.
+    if (!(measured_road_edge || legacy_shoulder)) continue;
     const double sign = ls.attributeOr("bus:outward_sign", 0.0);
-    if (painted_divider ? sign != 0.0 : std::abs(sign) != 1.0) continue;
-    const double maximum = measured_road_edge ? 1.2 : (painted_divider ? 0.5 : 0.65);
+    if (std::abs(sign) != 1.0) continue;
+    const double maximum = measured_road_edge ? 1.2 : 0.65;
     const auto key = "bus:margin:" + std::to_string(ls.id());
     for (size_t i = 1; i < ls.size(); ++i) {
       const auto & a = ls[i - 1]; const auto & b = ls[i];
@@ -139,41 +137,7 @@ void apply_verified_straight_margins(
           std::hypot(p.x - v.ax - t * v.dx, p.y - v.ay - t * v.dy) > 0.12 ||
           std::abs(p.z - v.az - t * (v.bz - v.az)) > 0.1) continue;
       const double margin = v.ma + t * (v.mb - v.ma);
-      double sign = v.sign;
-      if (sign == 0.0) {
-        // A shared painted divider has no intrinsic outward side. Select the
-        // side away from this route's nearby reference, never the other route.
-        const Pose * nearest = nullptr;
-        double distance = std::numeric_limits<double>::max();
-        for (const auto & pose : path_poses) {
-          const double d = std::hypot(pose.position.x-p.x, pose.position.y-p.y);
-          if (d < distance) { distance = d; nearest = &pose; }
-        }
-        if (!nearest) break;
-        auto reference = nearest->position;
-        if (distance > 5.0 && path_poses.size() > 1 &&
-            (nearest == &path_poses.front() || nearest == &path_poses.back())) {
-          // A bound extends beyond the route endpoint by the bus overhang.
-          // Use that endpoint's tangent for the lateral association, otherwise
-          // the measured strip abruptly disappears under the front/rear body.
-          const auto & neighbour = nearest == &path_poses.front()
-            ? path_poses[1].position : path_poses[path_poses.size()-2].position;
-          const double dx = reference.x-neighbour.x, dy = reference.y-neighbour.y;
-          const double length = std::hypot(dx,dy);
-          if (length > 1e-6) {
-            const double along = ((p.x-reference.x)*dx+(p.y-reference.y)*dy)/length;
-            if (along > 0.0) {
-              reference.x += along*dx/length;
-              reference.y += along*dy/length;
-              distance = std::hypot(p.x-reference.x,p.y-reference.y);
-            }
-          }
-        }
-        if (distance > 5.0) break;
-        const double side = v.dx*(reference.y-v.ay) - v.dy*(reference.x-v.ax);
-        if (std::abs(side) < 1e-6) break;
-        sign = side > 0.0 ? -1.0 : 1.0;
-      }
+      const double sign = v.sign;
       Point target = p;
       target.x -= sign * v.dy / v.length * margin;
       target.y += sign * v.dx / v.length * margin;

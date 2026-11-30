@@ -1,0 +1,155 @@
+{
+  "run_completed": false,
+  "result": "error",
+  "error": "RuntimeError('Demand service validation timed out')",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 481.30000717200005,
+      "distance_m": 533.7957535587084,
+      "average_kmh": 3.99265465234995
+    },
+    "urban_moving": {
+      "seconds": 279.2000041610004,
+      "distance_m": 533.3030899502337,
+      "average_kmh": 6.876400770802777
+    },
+    "urban_stopped": {
+      "seconds": 202.10000301099967,
+      "distance_m": 0.49266360847468604,
+      "average_kmh": 0.008775798931642464
+    },
+    "urban_service": {
+      "seconds": 5.200000077000141,
+      "distance_m": 0.021519534365324944,
+      "average_kmh": 0.014898138955386733
+    },
+    "ring_all": {
+      "seconds": 117.8000017559998,
+      "distance_m": 537.4064237638377,
+      "average_kmh": 16.423286050174266
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 29.69660914735915,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 1046.150015588,
+      "seconds": 1.5000000229999841
+    }
+  ],
+  "native_acceleration_mps2": {
+    "count": 3777,
+    "min": -15.511368464203763,
+    "p05": -1.050289013460334,
+    "median": 1.3826157568758219e-08,
+    "p95": 0.9644222324258291,
+    "max": 5.584049139371294
+  },
+  "native_jerk_mps3": {
+    "count": 3775,
+    "min": -94.71491159898005,
+    "p05": -1.737262488689051,
+    "median": 4.934452069406863e-08,
+    "p95": 1.1523095862317498,
+    "max": 153.92045657796442
+  },
+  "minimum_traffic_count": 40,
+  "traffic_seed": 20261124,
+  "traffic_zone_audit": {
+    "audited_samples": 2231,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 1,
+    "ring_direction_mismatch_samples": 1
+  },
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 7,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1045.850015584,
+      "hold_sim_s": 5.000000074999889,
+      "longitudinal_error_m": -0.3132986812038538,
+      "lateral_error_m": -0.12951155657340055,
+      "speed_mps": 1.50759677028335e-06,
+      "road": 5,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "2bd85709b8b270dd6dcfaf6a7bc496db59861e1bef2b75a58919297ef12d200c"
+}

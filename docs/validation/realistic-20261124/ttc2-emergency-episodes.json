@@ -1,0 +1,125 @@
+{
+  "grouping_note": "start events within1s grouped for inspection only; no safety acceptance threshold",
+  "episodes": [
+    {
+      "start_sim_s": 363.10000541,
+      "last_start_sim_s": 363.10000541,
+      "raw_event_count": 1,
+      "progress_m": 331.7052747696089,
+      "road": 1575,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 4.561533788029603,
+      "minimum_native_acceleration_mps2": -13.611771875790165,
+      "peak_abs_native_jerk_mps3": 89.87529406297278,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "path_optimizer",
+        "traffic_light"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 436.400006502,
+      "last_start_sim_s": 437.100006513,
+      "raw_event_count": 3,
+      "progress_m": 425.6966109316244,
+      "road": 1419,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 14.00843843322143,
+      "minimum_native_acceleration_mps2": -4.757145550195225,
+      "peak_abs_native_jerk_mps3": 27.869700244560445,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "path_optimizer",
+        "traffic_light"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 609.700009085,
+      "last_start_sim_s": 610.100009091,
+      "raw_event_count": 3,
+      "progress_m": 868.3512274249256,
+      "road": 37,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 11.17639072925374,
+      "minimum_native_acceleration_mps2": -4.85137598683444,
+      "peak_abs_native_jerk_mps3": 27.656483579522373,
+      "nearby_stop_modules": [
+        "path_optimizer"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 847.300012625,
+      "last_start_sim_s": 847.300012625,
+      "raw_event_count": 1,
+      "progress_m": 1479.8861834661489,
+      "road": 28,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 5.254244641436833,
+      "minimum_native_acceleration_mps2": -3.5576885434334664,
+      "peak_abs_native_jerk_mps3": 22.442231457243253,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "intersection"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 859.200012803,
+      "last_start_sim_s": 859.200012803,
+      "raw_event_count": 1,
+      "progress_m": 1491.2966585658503,
+      "road": 2231,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 0.0958000664926855,
+      "minimum_native_acceleration_mps2": -1.6500682010406005,
+      "peak_abs_native_jerk_mps3": 10.130826778383222,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "intersection",
+        "obstacle_stop",
+        "path_optimizer"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 999.800014898,
+      "last_start_sim_s": 1000.100014902,
+      "raw_event_count": 3,
+      "progress_m": 1641.4364213202202,
+      "road": 0,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 9.50970789500498,
+      "minimum_native_acceleration_mps2": -4.729011859442249,
+      "peak_abs_native_jerk_mps3": 26.80041093151418,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "obstacle_slow_down",
+        "obstacle_stop",
+        "path_optimizer",
+        "traffic_light"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    },
+    {
+      "start_sim_s": 1101.95001642,
+      "last_start_sim_s": 1102.100016422,
+      "raw_event_count": 3,
+      "progress_m": 1648.105835763227,
+      "road": 0,
+      "phase": "DRIVING",
+      "speed_at_nearest_sample_kmh": 1.7457188592303803,
+      "minimum_native_acceleration_mps2": -6.5169346827820185,
+      "peak_abs_native_jerk_mps3": 42.6890019327881,
+      "nearby_stop_modules": [
+        "dynamic_obstacle_stop",
+        "intersection",
+        "obstacle_slow_down",
+        "obstacle_stop"
+      ],
+      "cause_classification": "unclassified; temporal proximity of stop modules is not causation"
+    }
+  ]
+}

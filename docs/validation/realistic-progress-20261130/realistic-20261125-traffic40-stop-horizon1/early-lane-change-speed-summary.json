@@ -1,0 +1,208 @@
+{
+  "samples": [
+    {
+      "sim_time": 165.000002458,
+      "actual_mps": -1.0661769245245978e-08,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 1.0,
+        "/planning/trajectory": 0.2500416338443756
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  | Normal : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Current lanes: 1260, 22954 | Target lanes: 1313, 22970, 25352, 489, 33922, 224, 24357, 6523, 3547, 26197, 3345, 3290",
+            " | can't return | Normal : SafeToLaneChange",
+            "             lat_accel[m/s2]  | lon_accel[m/s2]  |  velocity[m/s]  |  duration[s]  |   length[m]   |  max_length_th[m]  |  path_index   \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nprep_metrics:      0.000           0.667           1.000         1.500          0.750          27.431             -       \nlc_metrics:         \n                 0.600           0.000           1.000        16.000         16.000          43.681             0       \n",
+            "vel: 1.000[m/s] | lon_acc: 0.667[m/s2] | t: 1.500[s] | L: 0.750[m]",
+            "type: ConstantJerk | vel: 1.000[m/s] | lon_acc: 0.000[m/s2] | lat_acc: 0.600[m/s2] | t: 16.000[s] | L: 16.000[m]"
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 170.000002533,
+      "actual_mps": 1.1643987894058228,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 1.0,
+        "/planning/trajectory": 1.0000195503234863
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  | Normal : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Current lanes: 1260, 22954 | Target lanes: 1313, 22970, 25352, 489, 33922, 224, 24357, 6523, 3547, 26197, 3345, 3290",
+            " | can't return | Warning : TooLateToAbort",
+            "             lat_accel[m/s2]  | lon_accel[m/s2]  |  velocity[m/s]  |  duration[s]  |   length[m]   |  max_length_th[m]  |  path_index   \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nprep_metrics:      0.000           0.667           1.000         1.500          0.750          27.431             -       \nlc_metrics:         \n                 0.600           0.000           1.000        16.000         16.000          43.681             0       \n",
+            "vel: 1.000[m/s] | lon_acc: 0.667[m/s2] | t: 1.500[s] | L: 0.750[m]",
+            "type: ConstantJerk | vel: 1.000[m/s] | lon_acc: 0.000[m/s2] | lat_acc: 0.600[m/s2] | t: 16.000[s] | L: 16.000[m]"
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 175.000002607,
+      "actual_mps": 1.1219571828842163,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 1.0,
+        "/planning/trajectory": 1.0000221729278564
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  | Normal : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Current lanes: 1260, 22954 | Target lanes: 1313, 22970, 25352, 489, 33922, 224, 24357, 6523, 3547, 26197, 3345, 3290",
+            " | can't return | Normal : SafeToLaneChange",
+            "             lat_accel[m/s2]  | lon_accel[m/s2]  |  velocity[m/s]  |  duration[s]  |   length[m]   |  max_length_th[m]  |  path_index   \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nprep_metrics:      0.000           0.667           1.000         1.500          0.750          27.431             -       \nlc_metrics:         \n                 0.600           0.000           1.000        16.000         16.000          43.681             0       \n",
+            "vel: 1.000[m/s] | lon_acc: 0.667[m/s2] | t: 1.500[s] | L: 0.750[m]",
+            "type: ConstantJerk | vel: 1.000[m/s] | lon_acc: 0.000[m/s2] | lat_acc: 0.600[m/s2] | t: 16.000[s] | L: 16.000[m]"
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 180.000002682,
+      "actual_mps": 1.0813558101654053,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 1.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 1.0,
+        "/planning/trajectory": 1.0000211000442505
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  | Normal : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.05000000100000079,
+          "text": [
+            "Current lanes: 1260, 22954 | Target lanes: 1313, 22970, 25352, 489, 33922, 224, 24357, 6523, 3547, 26197, 3345, 3290",
+            " | can't return | Warning : TooLateToAbort",
+            "             lat_accel[m/s2]  | lon_accel[m/s2]  |  velocity[m/s]  |  duration[s]  |   length[m]   |  max_length_th[m]  |  path_index   \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nprep_metrics:      0.000           0.667           1.000         1.500          0.750          27.431             -       \nlc_metrics:         \n                 0.600           0.000           1.000        16.000         16.000          43.681             0       \n",
+            "vel: 1.000[m/s] | lon_acc: 0.667[m/s2] | t: 1.500[s] | L: 0.750[m]",
+            "type: ConstantJerk | vel: 1.000[m/s] | lon_acc: 0.000[m/s2] | lat_acc: 0.600[m/s2] | t: 16.000[s] | L: 16.000[m]"
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 185.000002756,
+      "actual_mps": 1.1936287879943848,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 8.333333015441895,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 5.55555534362793,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 5.55555534362793,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 5.55555534362793,
+        "/planning/trajectory": 1.2166228294372559
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.10000000099998374,
+          "text": [
+            "Ego is far from target lane start.",
+            " |  |  : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.10000000099998374,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  |  : "
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 190.000002831,
+      "actual_mps": 1.147002100944519,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 8.333333015441895,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 5.55555534362793,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 5.55555534362793,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 5.55555534362793,
+        "/planning/trajectory": 1.0981334447860718
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.10000000200000159,
+          "text": [
+            "Ego is far from target lane start.",
+            " |  |  : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.10000000200000159,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  |  : "
+          ]
+        }
+      }
+    },
+    {
+      "sim_time": 194.00000289,
+      "actual_mps": 1.0361965894699097,
+      "stage_nearest_mps": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/path": 8.333333015441895,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 5.55555534362793,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 2.3526930809020996,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 1.0,
+        "/planning/trajectory": 1.000103235244751
+      },
+      "lane_change": {
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_right": {
+          "age_s": 0.10000000099998374,
+          "text": [
+            "Ego is close to regulatory element.",
+            " |  |  : "
+          ]
+        },
+        "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/lane_change_left": {
+          "age_s": 0.10000000099998374,
+          "text": [
+            "Insufficient data for lane change decision.",
+            " |  |  : "
+          ]
+        }
+      }
+    }
+  ],
+  "finding": "At165..180 upstream BPP path and selected ConstantJerk lane change are1m/s, shift16m/16s, prepare1.5s acceleration.667m/s2. Downstream filters retain1m/s. At185+ lanechangeended; upcomingredsignal andspeedfilters requireseparateclassification. Not evidence allsegments arefreeoftraffic.",
+  "source_followup": "scene.cpp needs_acceleration_fallback treats onlyminimum-speedstartup aspreferred; get_prepare_metrics sortsobstacle-limitedcandidatesbylength, firstvalidselected. Need counterfactual fullycheckedfastercandidatebefore changingranking/limits. No speedparameterschanged.",
+  "parser": "305frames extractedEXIT0; liveMCAPnoindex fallsbackfileorder; marker receiptagesrecorded"
+}

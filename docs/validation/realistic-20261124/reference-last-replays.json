@@ -1,0 +1,86 @@
+[
+  {
+    "file": "/captures/stages-354-250005278.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-354-600005283.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-355-150005292.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-355-850005302.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-356-5304.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-356-650005314.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=340 output_points=340\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-367-350005473.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=341 output_points=341\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-371-550005536.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=339 output_points=339\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-371-650005538.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=339 output_points=339\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-371-750005539.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=339 output_points=341\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-371-850005540.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=339 output_points=342\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-74-750001113.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=118 output_points=116\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-74-850001115.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=118 output_points=116\n",
+    "stderr": ""
+  },
+  {
+    "file": "/captures/stages-77-550001155.csv",
+    "exit": 0,
+    "stdout": "success=1 input_points=117 output_points=118\n",
+    "stderr": ""
+  }
+]

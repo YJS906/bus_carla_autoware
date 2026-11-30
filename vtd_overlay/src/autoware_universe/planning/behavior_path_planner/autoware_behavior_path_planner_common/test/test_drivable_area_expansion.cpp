@@ -444,7 +444,7 @@ TEST(VerifiedStraightMargin, RequiresProofAndKeepsObjectsOtherLevelsAndGapsProte
   EXPECT_DOUBLE_EQ(check({}), -1.75);  // No interpolation across unverified gaps.
 }
 
-TEST(VerifiedStraightMargin, PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute)
+TEST(VerifiedStraightMargin, SolidDividerCannotBecomeBodyRoomForEitherTrafficDirection)
 {
   using namespace autoware::behavior_path_planner::drivable_area_expansion;
   lanelet::LaneletMap map;
@@ -463,11 +463,11 @@ TEST(VerifiedStraightMargin, PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRou
   Pose pose; pose.position.x = 10.0; pose.position.y = -1.75;
   std::vector<Point> right_side{p};
   apply_verified_straight_margins(right_side, map, {}, {pose});
-  EXPECT_DOUBLE_EQ(right_side.front().y, 0.5);
+  EXPECT_DOUBLE_EQ(right_side.front().y, 0.0);
   pose.position.y = 1.75;
   std::vector<Point> left_side{p};
   apply_verified_straight_margins(left_side, map, {}, {pose});
-  EXPECT_DOUBLE_EQ(left_side.front().y, -0.5);
+  EXPECT_DOUBLE_EQ(left_side.front().y, 0.0);
   Polygon2d approaching_vehicle;
   approaching_vehicle.outer() = {{9.,-0.6},{9.,-0.2},{11.,-0.2},{11.,-0.6},{9.,-0.6}};
   std::vector<Point> blocked{p};
@@ -480,7 +480,7 @@ TEST(VerifiedStraightMargin, PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRou
   short_route[0].position.x = 0.0; short_route[1].position.x = 2.0;
   std::vector<Point> beyond_goal{p};
   apply_verified_straight_margins(beyond_goal, map, {}, short_route);
-  EXPECT_DOUBLE_EQ(beyond_goal.front().y, -0.5);
+  EXPECT_DOUBLE_EQ(beyond_goal.front().y, 0.0);
   std::vector<Point> blocked_overhang{p};
   apply_verified_straight_margins(blocked_overhang, map, {approaching_vehicle}, short_route);
   EXPECT_DOUBLE_EQ(blocked_overhang.front().y, 0.0);
@@ -489,6 +489,16 @@ TEST(VerifiedStraightMargin, PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRou
   apply_verified_straight_margins(unrelated_lane, map, {}, short_route);
   EXPECT_DOUBLE_EQ(unrelated_lane.front().y, 0.0);
   EXPECT_EQ(edge.attributeOr("lane_change", std::string{}), "no");
+  // Current v3 annotations must obey the same solid-line rule. A claimed
+  // outward sign must not turn a painted divider into a measured road edge.
+  edge.attributes()["bus:margin_source"] = "carla_paved_body_margin_v3";
+  edge.attributes()["bus:paved_boundary_kind"] = "painted_divider";
+  for (const auto & sign : {"0", "1", "-1"}) {
+    edge.attributes()["bus:outward_sign"] = sign;
+    std::vector<Point> current_annotation{p};
+    apply_verified_straight_margins(current_annotation, map, {}, {pose});
+    EXPECT_DOUBLE_EQ(current_annotation.front().y, 0.0);
+  }
   edge.attributes()["type"] = "curbstone";
   std::vector<Point> physical_divider{p};
   apply_verified_straight_margins(physical_divider, map, {}, {pose});
@@ -1624,5 +1634,56 @@ TEST(DrivableAreaExpansion, SharedEndpointUsesExactPublishedCoordinateBeforeVali
     std::vector<Polygon2d> unproven;
     boost::geometry::difference(p, expanded_area, unproven);
     EXPECT_LT(area_sum(unproven), numeric_area_tolerance);
+  }
+}
+
+TEST(DrivableAreaExpansion, RecordedRingCapBacktracksDoNotCancelDistantShoulder)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  for (const auto * filename : {"ring_start_cap_backtrack.csv", "ring_end_cap_backtrack.csv"}) {
+    SCOPED_TRACE(filename);
+    const auto file = std::filesystem::path(__FILE__).parent_path().parent_path() /
+      "test_data" / filename;
+    std::ifstream stream(file);
+    ASSERT_TRUE(stream.good());
+    std::vector<Point> original, expanded;
+    std::vector<Pose> poses;
+    std::string line;
+    while (std::getline(stream, line)) {
+      if (line.empty() || line.front() == '#') continue;
+      std::replace(line.begin(), line.end(), ',', ' ');
+      std::istringstream row(line);
+      char kind; Point p;
+      row >> kind >> p.x >> p.y >> p.z;
+      ASSERT_FALSE(row.fail());
+      if (kind == 'O') original.push_back(p);
+      else if (kind == 'E') expanded.push_back(p);
+      else if (kind == 'P') { Pose pose; pose.position = p; poses.push_back(pose); }
+    }
+    const auto lateral_at = [](const std::vector<Point> & bound, double y) {
+      for (size_t i=1; i<bound.size(); ++i) {
+        const auto & a=bound[i-1]; const auto & b=bound[i];
+        if ((a.y-y)*(b.y-y) <= 0.0 && a.y != b.y)
+          return a.x + (b.x-a.x)*(y-a.y)/(b.y-a.y);
+      }
+      return std::numeric_limits<double>::quiet_NaN();
+    };
+    const double proposed = lateral_at(expanded, 100.0);
+    ASSERT_GT(proposed-lateral_at(original,100.0),1.19);
+    preserve_lane_envelope(expanded, original, poses);
+    EXPECT_NEAR(lateral_at(expanded,100.0),proposed,1e-6);
+    const auto half = [&](const std::vector<Point> & bound) {
+      Polygon2d p;
+      for (const auto & q : bound) p.outer().emplace_back(q.x,q.y);
+      for (auto it=poses.rbegin();it!=poses.rend();++it)
+        p.outer().emplace_back(it->position.x,it->position.y);
+      boost::geometry::correct(p); return p;
+    };
+    const auto result=half(expanded), before=half(original);
+    ASSERT_TRUE(boost::geometry::is_valid(result));
+    std::vector<Polygon2d> lost;
+    boost::geometry::difference(before,result,lost);
+    double loss=0.; for (const auto & p : lost) loss += std::abs(boost::geometry::area(p));
+    EXPECT_LT(loss,1e-6);
   }
 }

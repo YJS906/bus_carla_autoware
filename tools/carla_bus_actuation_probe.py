@@ -14,7 +14,8 @@ import statistics
 import carla
 
 
-def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False):
+def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
+        mass_kg=None, brake_pedals=None, throttle_pedals=None):
     client=carla.Client('127.0.0.1',2000);client.set_timeout(10)
     world=client.get_world()
     if world.get_map().name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
@@ -26,15 +27,34 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False):
     if original.synchronous_mode:
         raise RuntimeError('Existing synchronous tick owner; refusing calibration')
     bus=sensor=None;collisions=[];active=[False]
-    result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[]}
+    result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[],
+            'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
     try:
         settings=world.get_settings();settings.synchronous_mode=True;settings.fixed_delta_seconds=.05
         world.apply_settings(settings)
+        result['world_settings']={'fixed_delta_seconds':settings.fixed_delta_seconds,
+            'substepping':settings.substepping,
+            'max_substep_delta_time':settings.max_substep_delta_time,
+            'max_substeps':settings.max_substeps}
         native=world.get_map();wp=native.get_waypoint_xodr(37,-2,330)
         origin=wp.transform;origin.location.z+=.4
         bp=world.get_blueprint_library().find('vehicle.mitsubishi.fusorosa')
         bp.set_attribute('role_name','bus_actuation_probe')
         bus=world.spawn_actor(bp,origin)
+        physics=bus.get_physics_control()
+        result['original_mass_kg']=physics.mass
+        if mass_kg is not None:
+            physics.mass=mass_kg
+            bus.apply_physics_control(physics)
+            # Applying physics is asynchronous. Verify the completed simulator
+            # frame rather than immediately reading the old physics state.
+            world.tick()
+        measured=bus.get_physics_control()
+        if mass_kg is not None and abs(measured.mass-mass_kg)>.01:
+            raise RuntimeError('Requested diagnostic mass was not applied')
+        result['measured_mass_kg']=measured.mass
+        result['wheel_physics']=[{'radius_cm':w.radius,'tire_friction':w.tire_friction,
+            'max_brake_torque':w.max_brake_torque} for w in measured.wheels]
         sensor=world.spawn_actor(world.get_blueprint_library().find('sensor.other.collision'),carla.Transform(),attach_to=bus)
         sensor.listen(lambda e:collisions.append({'frame':e.frame,'actor':e.other_actor.type_id}) if active[0] else None)
         forward=wp.transform.get_forward_vector()
@@ -45,7 +65,9 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False):
         def tick(pedal,brake=0):
             bus.apply_control(carla.VehicleControl(throttle=pedal,brake=brake))
             world.tick()
-        controls=[('brake',x) for x in (0,.005,.01,.02,.04,.06,.1,.2,.4,.8)]+[('throttle',x) for x in (.1,.2,.3,.4,.5,.6)]
+        controls=[('brake',x) for x in ((0,.005,.01,.02,.04,.06,.1,.2,.4,.8)
+            if brake_pedals is None else brake_pedals)]+[('throttle',x) for x in (
+            (.1,.2,.3,.4,.5,.6) if throttle_pedals is None else throttle_pedals)]
         if extended: controls += [('throttle',x) for x in (.7,.8,.9,1.)]
         for target in speeds:
             for kind,pedal in controls:
@@ -78,6 +100,15 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False):
                 record={'kind':kind,'pedal':pedal,'target_speed_mps':target,
                         'mean_acceleration_mps2':statistics.mean(values) if values else None,
                         'samples':samples,'collisions':collisions[before:]}
+                # Include terminal low-speed behaviour in the diagnostic report;
+                # the moving-only fit above intentionally cannot describe it.
+                transitions=[{'from_speed_mps':a['speed_mps'],'to_speed_mps':b['speed_mps'],
+                    'dt_s':b['t']-a['t'],
+                    'acceleration_mps2':(b['speed_mps']-a['speed_mps'])/(b['t']-a['t'])}
+                    for a,b in zip(samples,samples[1:])]
+                record['minimum_sampled_acceleration_mps2']=min(
+                    row['acceleration_mps2'] for row in transitions)
+                record['worst_braking_transition']=min(transitions,key=lambda x:x['acceleration_mps2'])
                 result['cases'].append(record)
                 output.write_text(json.dumps(result,indent=2)+'\n')
                 print(kind,pedal,'speed',target,'accel',record['mean_acceleration_mps2'],flush=True)
@@ -98,8 +129,20 @@ if __name__=='__main__':
     parser.add_argument('--speeds',type=float,nargs='+',default=[2.78,5.56])
     parser.add_argument('--acceleration-pedal',type=float,default=.65)
     parser.add_argument('--extended',action='store_true')
+    parser.add_argument('--mass-kg',type=float,
+                        help='Diagnostic override on the owned probe only; never changes an ego or saved profile')
+    parser.add_argument('--brake-pedals',type=float,nargs='*')
+    parser.add_argument('--throttle-pedals',type=float,nargs='*')
     args=parser.parse_args();args.output.parent.mkdir(parents=True,exist_ok=True)
     if any(not math.isfinite(v) or not 0<v<=14 for v in args.speeds):
         parser.error('Calibration speeds must be in (0,14] m/s')
     if not 0<args.acceleration_pedal<=1:parser.error('Invalid acceleration pedal')
-    run(args.output,args.speeds,args.acceleration_pedal,args.extended)
+    if args.mass_kg is not None and (not math.isfinite(args.mass_kg) or not 1000<=args.mass_kg<=20000):
+        parser.error('Diagnostic mass must be finite and in [1000,20000] kg')
+    for pedals in (args.brake_pedals,args.throttle_pedals):
+        if pedals is not None and any(not math.isfinite(x) or not 0<=x<=1 for x in pedals):
+            parser.error('Pedals must be finite and in [0,1]')
+    if args.brake_pedals==[] and args.throttle_pedals==[] and not args.extended:
+        parser.error('At least one control case is required')
+    run(args.output,args.speeds,args.acceleration_pedal,args.extended,
+        args.mass_kg,args.brake_pedals,args.throttle_pedals)

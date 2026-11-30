@@ -1,0 +1,37 @@
+[
+  {
+    "local_directory": "log/realistic-20261125-traffic40-stop-horizon1",
+    "file_count": 1370,
+    "bytes": 3098483344,
+    "included_in_git": false,
+    "reason": "Raw rosbag/native telemetry/replay data and machine-specific runtime backups remain on the original workstation. Selected small evidence is included under this document directory."
+  },
+  {
+    "local_directory": "log/realistic-20261125-traffic40-mpc-local3",
+    "file_count": 398,
+    "bytes": 2177758830,
+    "included_in_git": false,
+    "reason": "Raw rosbag/native telemetry/replay data and machine-specific runtime backups remain on the original workstation. Selected small evidence is included under this document directory."
+  },
+  {
+    "local_directory": "log/realistic-20261125-traffic40-mpc-origin1",
+    "file_count": 2392,
+    "bytes": 6259419387,
+    "included_in_git": false,
+    "reason": "Raw rosbag/native telemetry/replay data and machine-specific runtime backups remain on the original workstation. Selected small evidence is included under this document directory."
+  },
+  {
+    "local_directory": "log/demo-20261126-current",
+    "file_count": 49,
+    "bytes": 148793310,
+    "included_in_git": false,
+    "reason": "Raw rosbag/native telemetry/replay data and machine-specific runtime backups remain on the original workstation. Selected small evidence is included under this document directory."
+  },
+  {
+    "local_directory": "log/vehicle-normalization-20261130",
+    "file_count": 115,
+    "bytes": 40252157,
+    "included_in_git": false,
+    "reason": "Raw rosbag/native telemetry/replay data and machine-specific runtime backups remain on the original workstation. Selected small evidence is included under this document directory."
+  }
+]

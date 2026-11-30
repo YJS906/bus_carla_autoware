@@ -138,6 +138,7 @@ private:
   {
     bool enable_lateral_acc_limit;
     bool enable_steering_rate_limit;
+    bool forward_reference_curvature_only;
 
     double max_velocity;                              // max velocity [m/s]
     double margin_to_insert_external_velocity_limit;  // for external velocity limit [m]

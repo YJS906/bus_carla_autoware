@@ -23,6 +23,8 @@
 #include <autoware_perception_msgs/msg/predicted_objects.hpp>
 #include <geometry_msgs/msg/pose.hpp>
 
+#include <array>
+
 namespace autoware::behavior_path_planner::drivable_area_expansion
 {
 /// @brief translate a polygon by some (x,y) vector
@@ -52,5 +54,12 @@ MultiPolygon2d create_object_footprints(
   const autoware_perception_msgs::msg::PredictedObjects & objects,
   const DrivableAreaExpansionParameters & params, const geometry_msgs::msg::Pose & ego_pose,
   const std::vector<geometry_msgs::msg::Pose> & path_poses);
+// The legacy overload retains every height. A supplied localization covariance
+// permits excluding only provably disjoint vertical body envelopes.
+MultiPolygon2d create_object_footprints(
+  const autoware_perception_msgs::msg::PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params, const geometry_msgs::msg::Pose & ego_pose,
+  const std::vector<geometry_msgs::msg::Pose> & path_poses,
+  const std::array<double, 36> & ego_covariance);
 }  // namespace autoware::behavior_path_planner::drivable_area_expansion
 #endif  // AUTOWARE__BEHAVIOR_PATH_PLANNER_COMMON__UTILS__DRIVABLE_AREA_EXPANSION__FOOTPRINTS_HPP_

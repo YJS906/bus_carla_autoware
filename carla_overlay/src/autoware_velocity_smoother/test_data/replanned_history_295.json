@@ -1,0 +1,14 @@
+{
+  "source_file": "log/realistic-20261125-traffic40-coherent1/straight-low-speed-295.json",
+  "source_sha256": "cd33909e0fc152a9d740ffd36e35b3106287f41be6e72453be6859015d5d2f7f",
+  "topic": "/planning/scenario_planning/scenario_selector/trajectory",
+  "header": {
+    "stamp": {
+      "sec": 294,
+      "nanosec": 800004392
+    },
+    "frame_id": "map"
+  },
+  "origin_input_index": 39,
+  "note": "Unmodified recorded points; test applies recorded external speed cap 20 km/h before filters."
+}

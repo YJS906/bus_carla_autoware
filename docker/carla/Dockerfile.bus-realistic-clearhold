@@ -1,0 +1,4 @@
+FROM selfcar-2026-carla:realistic-20261124-crosswalk1-debug2
+USER root
+COPY config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/dynamic_obstacle_stop.param.yaml /opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/dynamic_obstacle_stop.param.yaml
+COPY config/carla/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/dynamic_obstacle_stop.param.yaml /opt/carla-config/vehicle_profiles/fusorosa/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/dynamic_obstacle_stop.param.yaml

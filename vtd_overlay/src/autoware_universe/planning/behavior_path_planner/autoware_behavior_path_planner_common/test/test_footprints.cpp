@@ -222,6 +222,9 @@ TEST(FootprintTest, RoadGeometryKeepsCurrentAndNearTermCrossingPredictions)
   EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 4U);
   EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 7U);
   objects.objects.front().classification.front().label = classification.PEDESTRIAN;
+  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 4U);
+  EXPECT_EQ(create_object_footprints(objects, params).size(), 7U);
+  objects.objects.front().classification.front().label = classification.UNKNOWN;
   EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 7U);
   objects.objects.front().classification.front().label = classification.CAR;
   objects.objects.front().kinematics.predicted_paths.front().time_step.sec = 0;
@@ -274,4 +277,168 @@ TEST(FootprintTest, DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin)
   EXPECT_DOUBLE_EQ(different_objects[3].outer().front().y(), 2.75);
   EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.size(), 3U);
   EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 5U);
+}
+
+
+TEST(FootprintTest, StationaryPedestrianDistantBranchDoesNotOccupyCurrentRoad)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  DrivableAreaExpansionParameters params;
+  params.object_exclusion.exclude_dynamic = true;
+  params.object_exclusion.front_offset = 0.75;
+  params.object_exclusion.rear_offset = 0.75;
+  params.object_exclusion.left_offset = 0.75;
+  params.object_exclusion.right_offset = 0.75;
+  const auto ego = createPose(0., 0., 0., 0., 0., 0.);
+  const std::vector<geometry_msgs::msg::Pose> lane{ego, createPose(30., 0., 0., 0., 0., 0.)};
+  autoware_perception_msgs::msg::PredictedObjects objects;
+  autoware_perception_msgs::msg::PredictedObject object;
+  autoware_perception_msgs::msg::ObjectClassification classification;
+  classification.label = classification.PEDESTRIAN;
+  classification.probability = 1.;
+  object.classification = {classification};
+  object.shape.dimensions.x = 0.375;
+  object.shape.dimensions.y = 0.375;
+  const auto set_branch = [&](double start) {
+    object.kinematics.initial_pose_with_covariance.pose = createPose(start, 0., 0., 0., 0., 0.);
+    autoware_perception_msgs::msg::PredictedPath prediction;
+    prediction.time_step.nanosec = 500000000;
+    for (int i = 0; i <= 20; ++i) {
+      prediction.path.push_back(createPose(start - 0.7*i, 0., 0., 0., 0., 0.));
+    }
+    object.kinematics.predicted_paths = {prediction};
+    objects.objects = {object};
+  };
+  const auto covers_origin = [](const auto & footprints) {
+    return std::any_of(footprints.begin(), footprints.end(), [](const auto & footprint) {
+      // The fixture rectangles are axis aligned; inspect their actual protected
+      // extents independently of the geometry operation being exercised.
+      const auto & points = footprint.outer();
+      const auto xs = std::minmax_element(points.begin(), points.end(),
+        [](const auto & a, const auto & b) { return a.x() < b.x(); });
+      const auto ys = std::minmax_element(points.begin(), points.end(),
+        [](const auto & a, const auto & b) { return a.y() < b.y(); });
+      return xs.first->x() <= 0. && xs.second->x() >= 0. &&
+        ys.first->y() <= 0. && ys.second->y() >= 0.;
+    });
+  };
+  // Reproduces a stopped pedestrian's alternative 9.5--10 s walking branch
+  // intersecting the current bus, even though its physical body is 13 m away.
+  set_branch(13.);
+  EXPECT_TRUE(covers_origin(create_object_footprints(objects, params)));
+  const auto near_term = create_object_footprints(objects, params, ego, lane);
+  EXPECT_EQ(near_term.size(), 7U);
+  EXPECT_FALSE(covers_origin(near_term));
+  EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 21U);
+  EXPECT_DOUBLE_EQ(near_term.front().outer().front().x(), 13.9375);
+  // A pedestrian that can reach the current lane within the horizon remains
+  // protected even if its measured instantaneous velocity is zero.
+  set_branch(2.);
+  EXPECT_TRUE(covers_origin(create_object_footprints(objects, params, ego, lane)));
+  EXPECT_EQ(objects.objects.front().kinematics.predicted_paths.front().path.size(), 21U);
+}
+
+TEST(FootprintTest, AlternativeWalkingHypothesisIsNotStationaryRoadGeometry)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  DrivableAreaExpansionParameters params;
+  params.object_exclusion.exclude_dynamic = true;
+  params.object_exclusion.front_offset = params.object_exclusion.rear_offset = 0.75;
+  params.object_exclusion.left_offset = params.object_exclusion.right_offset = 0.75;
+  autoware_perception_msgs::msg::PredictedObjects objects;
+  autoware_perception_msgs::msg::PredictedObject object;
+  autoware_perception_msgs::msg::ObjectClassification cls;
+  cls.label = cls.PEDESTRIAN; cls.probability = 1.; object.classification = {cls};
+  object.shape.dimensions.x = object.shape.dimensions.y = 0.375;
+  const auto pose = createPose(18.86, -9.86, 0., 0., 0., 0.);
+  object.kinematics.initial_pose_with_covariance.pose = pose;
+  autoware_perception_msgs::msg::PredictedPath stationary, walking;
+  stationary.time_step.nanosec = walking.time_step.nanosec = 500000000;
+  stationary.confidence = walking.confidence = 0.333333;
+  for (int i = 0; i <= 20; ++i) {
+    stationary.path.push_back(pose);
+    walking.path.push_back(createPose(18.86, -9.86 + 0.695*i, 0., 0., 0., 0.));
+  }
+  object.kinematics.predicted_paths = {stationary, walking}; objects.objects = {object};
+  const auto original = objects;
+  const auto ego = createPose(9.7, -2.84, 0., 0., 0., 0.);
+  const std::vector<geometry_msgs::msg::Pose> lane{ego, createPose(30., -2.84, 0., 0., 0., 0.)};
+  const auto footprints = create_object_footprints(objects, params, ego, lane);
+  ASSERT_EQ(footprints.size(), 1U);
+  EXPECT_DOUBLE_EQ(footprints.front().outer().front().x(), 18.86 + 0.9375);
+  EXPECT_DOUBLE_EQ(footprints.front().outer().front().y(), -9.86 + 0.9375);
+  EXPECT_EQ(objects, original);  // temporal safety consumers retain both full branches
+  // A turning-in-place hypothesis still protects every orientation at its
+  // current position. Position equality must not discard an occupied body.
+  objects.objects.front().kinematics.predicted_paths.front().path.back().orientation =
+    createPose(0., 0., 0., 0., 0., 0.5).orientation;
+  EXPECT_EQ(create_object_footprints(objects, params, ego, lane).size(), 2U);
+  objects = original;
+  EXPECT_GT(create_object_footprints(objects, params).size(), 1U);
+  objects.objects.front().kinematics.initial_twist_with_covariance.twist.linear.y = 1.39;
+  EXPECT_GT(create_object_footprints(objects, params, ego, lane).size(), 1U);
+  objects = original;
+  objects.objects.front().kinematics.predicted_paths.erase(
+    objects.objects.front().kinematics.predicted_paths.begin());
+  EXPECT_GT(create_object_footprints(objects, params, ego, lane).size(), 1U);
+}
+
+TEST(FootprintTest, VerticalSeparationRequiresKnownDisjointPhysicalEnvelopes)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  DrivableAreaExpansionParameters params;
+  params.vehicle_info = autoware::vehicle_info_utils::createVehicleInfo(
+    0.63,0.3,5.6301,2.61668,1.67606,2.96652,0.78461,0.63896,4.25285,1.033);
+  params.object_exclusion.exclude_dynamic = true;
+  params.object_exclusion.front_offset = params.object_exclusion.rear_offset = 0.75;
+  params.object_exclusion.left_offset = params.object_exclusion.right_offset = 0.75;
+  auto ego = createPose(0.,0.,10.,0.,0.,0.);
+  std::vector<geometry_msgs::msg::Pose> lane{ego,createPose(30.,0.,9.15,0.,0.,0.)};
+  std::array<double,36> covariance{};
+  covariance[14] = 0.01;
+  autoware_perception_msgs::msg::PredictedObjects objects;
+  objects.objects.resize(1);
+  auto & object = objects.objects.front();
+  autoware_perception_msgs::msg::ObjectClassification classification;
+  classification.label = classification.CAR;
+  classification.probability = 1.0;
+  object.classification = {classification};
+  object.shape.dimensions.x = 4.792;
+  object.shape.dimensions.y = 2.163;
+  object.shape.dimensions.z = 1.488;
+  object.kinematics.initial_pose_with_covariance.pose = createPose(0.,0.,0.75,0.,0.,1.57);
+  for (const auto i : {14,21,28,35})
+    object.kinematics.initial_pose_with_covariance.covariance[i] = 0.0001;
+  object.kinematics.initial_twist_with_covariance.covariance[14] = 0.0001;
+  object.kinematics.initial_twist_with_covariance.twist.linear.x = 5.43;
+  autoware_perception_msgs::msg::PredictedPath prediction;
+  prediction.time_step.sec = 1;
+  prediction.confidence = 1.;
+  prediction.path.assign(4,object.kinematics.initial_pose_with_covariance.pose);
+  object.kinematics.predicted_paths = {prediction};
+  const auto footprints = [&]() {
+    return create_object_footprints(objects,params,ego,lane,covariance);
+  };
+  EXPECT_TRUE(footprints().empty());
+  EXPECT_FALSE(create_object_footprints(objects,params,ego,lane).empty());
+  // A same-level vehicle and a possible ramp intersection retain all XY guards.
+  object.kinematics.predicted_paths[0].path.back().position.z = 10.;
+  EXPECT_FALSE(footprints().empty());
+  object.kinematics.predicted_paths[0].path.back().position.z = 0.75;
+  object.kinematics.initial_pose_with_covariance.pose.position.z = 10.;
+  EXPECT_FALSE(footprints().empty());
+  object.kinematics.initial_pose_with_covariance.pose.position.z = 0.75;
+  lane.back().position.z = 0.;
+  EXPECT_FALSE(footprints().empty());
+  lane.back().position.z = 9.15;
+  covariance[14] = 100.;
+  EXPECT_FALSE(footprints().empty());
+  covariance[14] = 0.01;
+  object.shape.dimensions.z = 30.;
+  EXPECT_FALSE(footprints().empty());
+  object.shape.dimensions.z = 0.;
+  EXPECT_FALSE(footprints().empty());
+  object.shape.dimensions.z = 1.488;
+  object.kinematics.initial_pose_with_covariance.covariance[14] = -1.;
+  EXPECT_FALSE(footprints().empty());
 }

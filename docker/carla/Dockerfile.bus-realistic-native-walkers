@@ -1,0 +1,12 @@
+# Causal kinematic walker truth; native vehicle/manual walker truth is unchanged.
+FROM selfcar-2026-carla:realistic-20261124-dynamictrace2
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/ground_truth_objects.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py
+COPY carla_overlay/src/autoware_carla_interface/test/test_ground_truth_objects.py /opt/realistic-nav-test/test/test_ground_truth_objects.py
+RUN mkdir -p /opt/realistic-nav-test/src/autoware_carla_interface/modules && \
+    ln -s /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py /opt/realistic-nav-test/src/autoware_carla_interface/modules/ground_truth_objects.py && \
+    source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    PYTHONPYCACHEPREFIX=/tmp/nav-gt-pycache python3 /opt/realistic-nav-test/test/test_ground_truth_objects.py && \
+    sha256sum /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py > /opt/realistic-validation/ground-truth-source.sha256

@@ -40,6 +40,7 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <stack>
 #include <unordered_set>
 #include <vector>
@@ -254,17 +255,36 @@ void calculate_min_max_arrival_times(
     min_time = std::min(t.collision_time, min_time);
     max_time = std::max(t.collision_time, max_time);
   }
+  out_of_lane_point.min_object_arrival_time.reset();
+  out_of_lane_point.max_object_arrival_time.reset();
+  out_of_lane_point.ttc.reset();
   if (min_time <= max_time) {
     out_of_lane_point.min_object_arrival_time = min_time;
     out_of_lane_point.max_object_arrival_time = max_time;
     const auto & ego_time =
       rclcpp::Duration(trajectory[out_of_lane_point.trajectory_index].time_from_start).seconds();
-    if (ego_time >= min_time && ego_time <= max_time) {
-      out_of_lane_point.ttc = 0.0;
-    } else {
-      out_of_lane_point.ttc =
-        std::min(std::abs(ego_time - min_time), std::abs(ego_time - max_time));
+    // Alternative predictions and different vehicles do not occupy the gap
+    // between their arrival windows. Keep each path's conservative first/last
+    // interval, then take the nearest interval, rather than filling all gaps.
+    using PathKey = std::pair<decltype(unique_identifier_msgs::msg::UUID().uuid), size_t>;
+    std::map<PathKey, std::pair<double, double>> windows;
+    for (const auto & collision : out_of_lane_point.collision_times) {
+      const PathKey key{collision.object_uuid.uuid, collision.object_path_id};
+      const auto [it, inserted] = windows.try_emplace(
+        key, collision.collision_time, collision.collision_time);
+      if (!inserted) {
+        it->second.first = std::min(it->second.first, collision.collision_time);
+        it->second.second = std::max(it->second.second, collision.collision_time);
+      }
     }
+    double nearest = std::numeric_limits<double>::infinity();
+    for (const auto & entry : windows) {
+      const auto [first, last] = entry.second;
+      const double separation = ego_time < first ? first - ego_time :
+        (ego_time > last ? ego_time - last : 0.0);
+      nearest = std::min(nearest, separation);
+    }
+    out_of_lane_point.ttc = nearest;
   }
 }
 

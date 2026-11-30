@@ -1,0 +1,649 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bus-realistic
+#1 transferring dockerfile: 3.84kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/selfcar-2026-carla:good-20261105-bell30
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 286B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 1.74MB 0.0s done
+#4 DONE 0.0s
+
+#5 [build 1/7] FROM docker.io/library/selfcar-2026-carla:good-20261105-bell30@sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995
+#5 resolve docker.io/library/selfcar-2026-carla:good-20261105-bell30@sha256:4ec401383575086561c693455ae4d957c8b5ce7fb747e4d6b66507290ca1f995 0.0s done
+#5 CACHED
+
+#6 [build 2/7] COPY carla_overlay/src/autoware_velocity_smoother /opt/carla-bus-build/src/autoware_velocity_smoother
+#6 DONE 0.0s
+
+#7 [build 3/7] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_velocity_smoother -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_velocity_smoother:/opt/acados/lib:/usr/local/cuda/lib64       ROS_DOMAIN_ID=213 ctest --test-dir /opt/carla-bus-build/build/autoware_velocity_smoother       --output-on-failure -R 'test_' &&     find /opt/carla-bus-build/src/autoware_velocity_smoother -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/smoother-source-manifest.sha256
+#7 1.578 [  6%] Built target velocity_smoother_node
+#7 1.611 [  9%] Building CXX object CMakeFiles/smoother.dir/src/smoother/jerk_filtered_smoother.cpp.o
+#7 1.644 [ 15%] Built target gtest_main
+#7 1.713 [ 21%] Built target gtest
+#7 1.777 [ 27%] Built target gmock_main
+#7 1.839 [ 36%] Built target gmock
+#7 7.170 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#7 7.170                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#7 7.170                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#7 7.170                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#7 7.170                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+#7 7.170                  from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/trajectory_utils.hpp:19,
+#7 7.170                  from /opt/carla-bus-build/src/autoware_velocity_smoother/src/smoother/jerk_filtered_smoother.cpp:18:
+#7 7.170 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#7 7.170    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#7 7.170       |                                                                                                                                                                       ^
+#7 7.206 [ 39%] Linking CXX shared library libsmoother.so
+#7 7.483 [ 60%] Built target smoother
+#7 7.558 [ 63%] Building CXX object CMakeFiles/autoware_velocity_smoother_node.dir/src/node.cpp.o
+#7 7.560 [ 66%] Building CXX object CMakeFiles/test_jerk_reference.dir/test/test_jerk_reference.cpp.o
+#7 13.50 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#7 13.50                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#7 13.50                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#7 13.50                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#7 13.50                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+#7 13.50                  from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/trajectory_utils.hpp:19,
+#7 13.50                  from /opt/carla-bus-build/src/autoware_velocity_smoother/test/test_jerk_reference.cpp:17:
+#7 13.50 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#7 13.50    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#7 13.50       |                                                                                                                                                                       ^
+#7 13.54 [ 69%] Linking CXX executable test_jerk_reference
+#7 13.82 [ 69%] Built target test_jerk_reference
+#7 13.90 [ 72%] Linking CXX executable test_smoother_functions
+#7 14.18 [ 78%] Built target test_smoother_functions
+#7 14.26 [ 81%] Linking CXX executable test_trajectory_utils
+#7 14.53 [ 84%] Built target test_trajectory_utils
+#7 30.57 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#7 30.57                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#7 30.57                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#7 30.57                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#7 30.57                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+#7 30.57                  from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/smoother/analytical_jerk_constrained_smoother/velocity_planning_utils.hpp:19,
+#7 30.57                  from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/smoother/analytical_jerk_constrained_smoother/analytical_jerk_constrained_smoother.hpp:19,
+#7 30.57                  from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/node.hpp:22,
+#7 30.57                  from /opt/carla-bus-build/src/autoware_velocity_smoother/src/node.cpp:15:
+#7 30.57 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#7 30.57    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#7 30.57       |                                                                                                                                                                       ^
+#7 30.60 [ 87%] Linking CXX shared library libautoware_velocity_smoother_node.so
+#7 31.22 [ 87%] Built target autoware_velocity_smoother_node
+#7 31.29 [ 90%] Linking CXX executable test_autoware_velocity_smoother
+#7 31.30 [ 93%] Linking CXX executable test_smoother_base_functions
+#7 31.56 [ 96%] Built target test_smoother_base_functions
+#7 31.79 [100%] Built target test_autoware_velocity_smoother
+#7 31.84 Internal ctest changing into directory: /opt/carla-bus-build/build/autoware_velocity_smoother
+#7 31.84 Test project /opt/carla-bus-build/build/autoware_velocity_smoother
+#7 31.84     Start 1: test_jerk_reference
+#7 32.04 1/5 Test #1: test_jerk_reference ...............   Passed    0.19 sec
+#7 32.04     Start 2: test_smoother_base_functions
+#7 32.18 2/5 Test #2: test_smoother_base_functions ......   Passed    0.14 sec
+#7 32.18     Start 3: test_smoother_functions
+#7 32.28 3/5 Test #3: test_smoother_functions ...........   Passed    0.10 sec
+#7 32.28     Start 4: test_trajectory_utils
+#7 32.40 4/5 Test #4: test_trajectory_utils .............   Passed    0.12 sec
+#7 32.40     Start 5: test_autoware_velocity_smoother
+#7 39.50 5/5 Test #5: test_autoware_velocity_smoother ...   Passed    7.10 sec
+#7 39.50 
+#7 39.50 100% tests passed, 0 tests failed out of 5
+#7 39.50 
+#7 39.50 Label Time Summary:
+#7 39.50 gmock    =   0.24 sec*proc (2 tests)
+#7 39.50 gtest    =   7.41 sec*proc (3 tests)
+#7 39.50 
+#7 39.50 Total Test time (real) =   7.66 sec
+#7 DONE 39.6s
+
+#8 [build 4/7] COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+#8 DONE 0.0s
+
+#9 [build 5/7] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common       --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 &&     LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:/opt/acados/lib:/usr/local/cuda/lib64       /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion &&     find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+#9 1.399 -- Found autoware_cmake: 1.4.0 (/opt/autoware/autoware_cmake/share/autoware_cmake/cmake)
+#9 1.754 -- Found rosidl_generator_c: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_c/cmake)
+#9 1.760 -- Found rosidl_generator_cpp: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_cpp/cmake)
+#9 1.798 -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+#9 1.835 -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+#9 2.180 -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+#9 2.210 -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+#9 2.261 -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+#9 2.346 -- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)
+#9 2.347 -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+#9 2.449 -- Found mrt_cmake_modules: 1.0.11 (/opt/ros/jazzy/share/mrt_cmake_modules/cmake)
+#9 2.473 -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+#9 2.474 -- Found OpenMP: TRUE (found version "4.5")  
+#9 2.533 CMake Deprecation Warning at /opt/ros/jazzy/share/tl_expected/cmake/tl_expectedConfig.cmake:37 (message):
+#9 2.533   Package 'tl_expected' is deprecated (This package will be removed in ROS 2
+#9 2.533   Lyrical Luth.
+#9 2.533 
+#9 2.533         Use tl/expected.hpp from libexpected-dev,
+#9 2.533         or rcpputils/tl_expected/expected.hpp if the system header is not available)
+#9 2.533 Call Stack (most recent call first):
+#9 2.533   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.533   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/autoware_trajectoryConfig.cmake:41 (include)
+#9 2.533   /opt/autoware/autoware_deprecated_boundary_departure_checker/share/autoware_deprecated_boundary_departure_checker/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.533   /opt/autoware/autoware_deprecated_boundary_departure_checker/share/autoware_deprecated_boundary_departure_checker/cmake/autoware_deprecated_boundary_departure_checkerConfig.cmake:41 (include)
+#9 2.533   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#9 2.533   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#9 2.533   CMakeLists.txt:5 (autoware_package)
+#9 2.533 
+#9 2.533 
+#9 2.663 -- Found TinyXML2 via Config file: /usr/lib/x86_64-linux-gnu/cmake/tinyxml2
+#9 2.667 -- Setting yaml-cpp_DIR to: '/opt/ros/jazzy/share/yaml_cpp_vendor/cmake/../../../opt/yaml_cpp_vendor/share/cmake/yaml-cpp'
+#9 2.835 CMake Warning at /opt/ros/jazzy/share/osqp_vendor/cmake/ament_cmake_export_libraries-extras.cmake:116 (message):
+#9 2.835   Package 'osqp_vendor' exports library 'osqp' which couldn't be found
+#9 2.835 Call Stack (most recent call first):
+#9 2.835   /opt/ros/jazzy/share/osqp_vendor/cmake/osqp_vendorConfig.cmake:41 (include)
+#9 2.835   /opt/autoware/autoware_osqp_interface/share/autoware_osqp_interface/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.835   /opt/autoware/autoware_osqp_interface/share/autoware_osqp_interface/cmake/autoware_osqp_interfaceConfig.cmake:41 (include)
+#9 2.835   /opt/autoware/autoware_velocity_smoother/share/autoware_velocity_smoother/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.835   /opt/autoware/autoware_velocity_smoother/share/autoware_velocity_smoother/cmake/autoware_velocity_smootherConfig.cmake:41 (include)
+#9 2.835   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.835   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#9 2.835   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.835   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#9 2.835   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 2.835   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/selfcar_trajectory_safetyConfig.cmake:41 (include)
+#9 2.835   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#9 2.835   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#9 2.835   CMakeLists.txt:5 (autoware_package)
+#9 2.835 
+#9 2.835 
+#9 3.097 CMake Warning (dev) at /opt/ros/jazzy/share/mrt_cmake_modules/cmake/Modules/FindFLANN.cmake:45 (find_package):
+#9 3.097   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+#9 3.097   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+#9 3.097   cmake_policy command to set the policy and suppress this warning.
+#9 3.097 
+#9 3.097   CMake variable FLANN_ROOT is set to:
+#9 3.097 
+#9 3.097     /usr
+#9 3.097 
+#9 3.097   For compatibility, find_package is ignoring the variable, but code in a
+#9 3.097   .cmake module might still use it.
+#9 3.097 Call Stack (most recent call first):
+#9 3.097   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+#9 3.097   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+#9 3.097   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+#9 3.097   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 3.097   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+#9 3.097   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 3.097   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#9 3.097   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 3.097   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#9 3.097   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#9 3.097   /opt/selfcar_overlay/share/selfcar_trajectory_safety/cmake/selfcar_trajectory_safetyConfig.cmake:41 (include)
+#9 3.097   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#9 3.097   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#9 3.097   CMakeLists.txt:5 (autoware_package)
+#9 3.097 This warning is for project developers.  Use -Wno-dev to suppress it.
+#9 3.097 
+#9 3.099 -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+#9 3.099 -- Found OpenMP: TRUE (found version "4.5") found components: CXX 
+#9 4.068 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#9 4.074 -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+#9 5.072 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#9 5.078 -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+#9 6.025 -- Found Qhull version 8.0.2
+#9 6.986 -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+#9 8.330 -- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)
+#9 17.05 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 17.05 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 17.54 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 17.54 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 18.03 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 18.03 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 18.53 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 18.53 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 19.02 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 19.02 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 19.52 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 19.52 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 20.01 -- Found gmock sources under '/opt/ros/jazzy/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+#9 20.02 -- Found gtest sources under '/opt/ros/jazzy/src/gtest_vendor': C++ tests using 'Google Test' will be built
+#9 20.02 In this package, headers install destination is set to `include` by ament_auto_package. It is recommended to install `include/autoware_behavior_path_planner_common` instead and will be the default behavior of ament_auto_package from ROS 2 Kilted Kaiju. On distributions before Kilted, ament_auto_package behaves the same way when you use USE_SCOPED_HEADER_INSTALL_DIR option.
+#9 20.02 -- Added test 'copyright' to check source files copyright and LICENSE
+#9 20.03 -- Added test 'cppcheck' to perform static code analysis on C / C++ code
+#9 20.03 -- Configured cppcheck include dirs: /opt/carla-bus-build/src/autoware_behavior_path_planner_common/include
+#9 20.03 -- Configured cppcheck exclude dirs and/or files: 
+#9 20.03 -- Added test 'lint_cmake' to check CMake code style
+#9 20.03 -- Added test 'xmllint' to check XML markup files
+#9 20.04 -- Configuring done (18.6s)
+#9 20.76 -- Generating done (0.7s)
+#9 20.79 -- Build files have been written to: /opt/carla-bus-build/build/autoware_behavior_path_planner_common
+#9 20.94 [  6%] Built target gmock_main
+#9 21.01 [ 16%] Built target gmock
+#9 21.10 [ 22%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/reference_envelope.cpp.o
+#9 21.10 [ 22%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/drivable_area_expansion.cpp.o
+#9 48.35 [ 25%] Building CXX object CMakeFiles/autoware_behavior_path_planner_common.dir/src/utils/drivable_area_expansion/map_utils.cpp.o
+#9 56.81 [ 29%] Linking CXX shared library libautoware_behavior_path_planner_common.so
+#9 57.58 [ 83%] Built target autoware_behavior_path_planner_common
+#9 57.69 [ 87%] Building CXX object CMakeFiles/test_autoware_behavior_path_planner_common_drivable_area_expansion.dir/test/test_drivable_area_expansion.cpp.o
+#9 57.69 [ 90%] Building CXX object CMakeFiles/test_autoware_behavior_path_planner_common_drivable_area_expansion.dir/test/test_reference_envelope.cpp.o
+#9 82.44 [ 93%] Linking CXX executable test_autoware_behavior_path_planner_common_drivable_area_expansion
+#9 83.42 [100%] Built target test_autoware_behavior_path_planner_common_drivable_area_expansion
+#9 83.58 Running main() from gmock_main.cc
+#9 83.58 [==========] Running 48 tests from 6 test suites.
+#9 83.58 [----------] Global test environment set-up.
+#9 83.58 [----------] 22 tests from DrivableAreaExpansion
+#9 83.58 [ RUN      ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks
+#9 83.58 [       OK ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks (3 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns
+#9 83.58 [       OK ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit
+#9 83.58 [       OK ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint
+#9 83.58 [       OK ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex
+#9 83.58 [       OK ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest
+#9 83.58 [       OK ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance
+#9 83.58 [       OK ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest
+#9 83.58 [       OK ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset
+#9 83.58 [       OK ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch
+#9 83.58 [       OK ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded
+#9 83.58 [       OK ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.BoundOnPathRemainsFinite
+#9 83.58 [       OK ] DrivableAreaExpansion.BoundOnPathRemainsFinite (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth
+#9 83.58 [       OK ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide
+#9 83.58 [       OK ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane
+#9 83.58 [       OK ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang
+#9 83.58 [       OK ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs
+#9 83.58 [       OK ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal
+#9 83.58 [       OK ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint
+#9 83.58 [       OK ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint (0 ms)
+#9 83.58 [ RUN      ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor
+#9 83.59 [       OK ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor (4 ms)
+#9 83.59 [ RUN      ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip
+#9 83.59 [       OK ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip (3 ms)
+#9 83.59 [ RUN      ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation
+#9 83.60 [       OK ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation (5 ms)
+#9 83.60 [----------] 22 tests from DrivableAreaExpansion (19 ms total)
+#9 83.60 
+#9 83.60 [----------] 5 tests from DrivableAreaExpansionProjection
+#9 83.60 [ RUN      ] DrivableAreaExpansionProjection.PointToSegment
+#9 83.60 [       OK ] DrivableAreaExpansionProjection.PointToSegment (0 ms)
+#9 83.60 [ RUN      ] DrivableAreaExpansionProjection.PointToLinestring
+#9 83.60 [       OK ] DrivableAreaExpansionProjection.PointToLinestring (0 ms)
+#9 83.60 [ RUN      ] DrivableAreaExpansionProjection.LinestringToPoint
+#9 83.60 [       OK ] DrivableAreaExpansionProjection.LinestringToPoint (0 ms)
+#9 83.60 [ RUN      ] DrivableAreaExpansionProjection.InverseProjection
+#9 83.60 [       OK ] DrivableAreaExpansionProjection.InverseProjection (0 ms)
+#9 83.60 [ RUN      ] DrivableAreaExpansionProjection.expand_drivable_area
+#9 83.60 [WARN] [1795515296.116716836] [route_handler]: setMap() for invalid version map: 
+#9 83.60 [       OK ] DrivableAreaExpansionProjection.expand_drivable_area (0 ms)
+#9 83.60 [----------] 5 tests from DrivableAreaExpansionProjection (0 ms total)
+#9 83.60 
+#9 83.60 [----------] 4 tests from VerifiedStraightMargin
+#9 83.60 [ RUN      ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected
+#9 83.60 [       OK ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected (0 ms)
+#9 83.60 [ RUN      ] VerifiedStraightMargin.PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute
+#9 83.60 [       OK ] VerifiedStraightMargin.PaintedDividerAllowsOnlyMeasuredBodyRoomAwayFromRoute (0 ms)
+#9 83.60 [ RUN      ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference
+#9 83.60 [       OK ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference (0 ms)
+#9 83.60 [ RUN      ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement
+#9 83.60 [WARN] [1795515296.117070604] [route_handler]: setMap() for invalid version map: 
+#9 83.60 [       OK ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement (0 ms)
+#9 83.60 [----------] 4 tests from VerifiedStraightMargin (0 ms total)
+#9 83.60 
+#9 83.60 [----------] 6 tests from FootprintTest
+#9 83.60 [ RUN      ] FootprintTest.translate_polygon
+#9 83.60 [       OK ] FootprintTest.translate_polygon (0 ms)
+#9 83.60 [ RUN      ] FootprintTest.create_footprint
+#9 83.60 [       OK ] FootprintTest.create_footprint (0 ms)
+#9 83.60 [ RUN      ] FootprintTest.create_object_footprints
+#9 83.60 [       OK ] FootprintTest.create_object_footprints (0 ms)
+#9 83.60 [ RUN      ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor
+#9 83.60 [       OK ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor (0 ms)
+#9 83.60 [ RUN      ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions
+#9 83.60 [       OK ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions (0 ms)
+#9 83.60 [ RUN      ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin
+#9 83.60 [       OK ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin (0 ms)
+#9 83.60 [----------] 6 tests from FootprintTest (0 ms total)
+#9 83.60 
+#9 83.60 [----------] 6 tests from StaticDrivableArea
+#9 83.60 [ RUN      ] StaticDrivableArea.getOverlappedLaneletId
+#9 83.60 [       OK ] StaticDrivableArea.getOverlappedLaneletId (0 ms)
+#9 83.60 [ RUN      ] StaticDrivableArea.cutOverlappedLanes
+#9 83.60 [       OK ] StaticDrivableArea.cutOverlappedLanes (0 ms)
+#9 83.60 [ RUN      ] StaticDrivableArea.generateDrivableLanes
+#9 83.60 [       OK ] StaticDrivableArea.generateDrivableLanes (0 ms)
+#9 83.60 [ RUN      ] StaticDrivableArea.generateDrivableArea_subfunction
+#9 83.60 [       OK ] StaticDrivableArea.generateDrivableArea_subfunction (0 ms)
+#9 83.60 [ RUN      ] StaticDrivableArea.getBoundWithIntersectionAreas
+#9 83.63 [       OK ] StaticDrivableArea.getBoundWithIntersectionAreas (35 ms)
+#9 83.63 [ RUN      ] StaticDrivableArea.combineDrivableAreaInfo
+#9 83.63 [       OK ] StaticDrivableArea.combineDrivableAreaInfo (0 ms)
+#9 83.63 [----------] 6 tests from StaticDrivableArea (35 ms total)
+#9 83.63 
+#9 83.63 [----------] 5 tests from ReferenceEnvelope
+#9 83.63 [ RUN      ] ReferenceEnvelope.PreservesRoadCeiling
+#9 83.63 [       OK ] ReferenceEnvelope.PreservesRoadCeiling (0 ms)
+#9 83.63 [ RUN      ] ReferenceEnvelope.NeverFillsExcludedObstacleHole
+#9 83.63 [       OK ] ReferenceEnvelope.NeverFillsExcludedObstacleHole (0 ms)
+#9 83.63 [ RUN      ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad
+#9 83.63 [       OK ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad (0 ms)
+#9 83.63 [ RUN      ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary
+#9 83.63 [       OK ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary (0 ms)
+#9 83.63 [ RUN      ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody
+#9 83.64 [       OK ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody (4 ms)
+#9 83.64 [----------] 5 tests from ReferenceEnvelope (5 ms total)
+#9 83.64 
+#9 83.64 [----------] Global test environment tear-down
+#9 83.64 [==========] 48 tests from 6 test suites ran. (60 ms total)
+#9 83.64 [  PASSED  ] 48 tests.
+#9 83.64 
+#9 83.64   YOU HAVE 1 DISABLED TEST
+#9 83.64 
+#9 DONE 83.7s
+
+#10 [build 6/7] COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_crosswalk_module /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module
+#10 DONE 0.0s
+
+#11 [build 7/7] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/crosswalk-build/log build       --base-paths /opt/crosswalk-build/src --packages-select autoware_behavior_velocity_crosswalk_module       --executor sequential --merge-install --install-base /opt/crosswalk-build/install       --build-base /opt/crosswalk-build/build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON &&     ROS_DOMAIN_ID=213 ctest --test-dir /opt/crosswalk-build/build/autoware_behavior_velocity_crosswalk_module       --output-on-failure -R 'test_' &&     find /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module -type f -print0 |       sort -z | xargs -0 sha256sum > /tmp/crosswalk-source-manifest.sha256
+#11 1.569 Starting >>> autoware_behavior_velocity_crosswalk_module
+#11 148.5 Finished <<< autoware_behavior_velocity_crosswalk_module [2min 27s]
+#11 148.5 --- stderr: autoware_behavior_velocity_crosswalk_module
+#11 148.5 CMake Deprecation Warning at /opt/ros/jazzy/share/tl_expected/cmake/tl_expectedConfig.cmake:37 (message):
+#11 148.5   Package 'tl_expected' is deprecated (This package will be removed in ROS 2
+#11 148.5   Lyrical Luth.
+#11 148.5 
+#11 148.5         Use tl/expected.hpp from libexpected-dev,
+#11 148.5         or rcpputils/tl_expected/expected.hpp if the system header is not available)
+#11 148.5 Call Stack (most recent call first):
+#11 148.5   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/autoware_trajectoryConfig.cmake:41 (include)
+#11 148.5   /opt/autoware/autoware_route_handler/share/autoware_route_handler/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_route_handler/share/autoware_route_handler/cmake/autoware_route_handlerConfig.cmake:41 (include)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner/share/autoware_behavior_velocity_planner/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner/share/autoware_behavior_velocity_planner/cmake/autoware_behavior_velocity_plannerConfig.cmake:41 (include)
+#11 148.5   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#11 148.5   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#11 148.5   CMakeLists.txt:5 (autoware_package)
+#11 148.5 
+#11 148.5 
+#11 148.5 CMake Warning (dev) at /opt/ros/jazzy/share/mrt_cmake_modules/cmake/Modules/FindFLANN.cmake:45 (find_package):
+#11 148.5   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+#11 148.5   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+#11 148.5   cmake_policy command to set the policy and suppress this warning.
+#11 148.5 
+#11 148.5   CMake variable FLANN_ROOT is set to:
+#11 148.5 
+#11 148.5     /usr
+#11 148.5 
+#11 148.5   For compatibility, find_package is ignoring the variable, but code in a
+#11 148.5   .cmake module might still use it.
+#11 148.5 Call Stack (most recent call first):
+#11 148.5   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+#11 148.5   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+#11 148.5   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+#11 148.5   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner/share/autoware_behavior_velocity_planner/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#11 148.5   /opt/autoware/autoware_behavior_velocity_planner/share/autoware_behavior_velocity_planner/cmake/autoware_behavior_velocity_plannerConfig.cmake:41 (include)
+#11 148.5   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#11 148.5   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#11 148.5   CMakeLists.txt:5 (autoware_package)
+#11 148.5 This warning is for project developers.  Use -Wno-dev to suppress it.
+#11 148.5 
+#11 148.5 In this package, headers install destination is set to `include` by ament_auto_package. It is recommended to install `include/autoware_behavior_velocity_crosswalk_module` instead and will be the default behavior of ament_auto_package from ROS 2 Kilted Kaiju. On distributions before Kilted, ament_auto_package behaves the same way when you use USE_SCOPED_HEADER_INSTALL_DIR option.
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/debug.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/manager.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/manager.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/occluded_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/occluded_crosswalk.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/manager.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/manager.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/scene_crosswalk.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/temporal_trajectory.hpp:21,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/utils/crossed.hpp:21,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/experimental/scene_crosswalk.cpp:25:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/occluded_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/occluded_crosswalk.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/parked_vehicles_stop.cpp:17:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/util.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/temporal_trajectory.hpp:21,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/utils/crossed.hpp:21,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/util.cpp:20:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/src/scene_crosswalk.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/include/autoware/behavior_velocity_crosswalk_module/util.hpp:37,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/../src/scene_crosswalk.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_crosswalk.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/plugin_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/planner_manager.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/node.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/test_utils.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_node_interface.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_trajectory/include/autoware/trajectory/path_point_with_lane_id.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/utilization/util.hpp:19,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/planner_data.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner_common/include/autoware/behavior_velocity_planner_common/plugin_interface.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/planner_manager.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/node.hpp:18,
+#11 148.5                  from /opt/autoware/autoware_behavior_velocity_planner/include/autoware/behavior_velocity_planner/test_utils.hpp:18,
+#11 148.5                  from /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_planning_factor.cpp:15:
+#11 148.5 /opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+#11 148.5    18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+#11 148.5       |                                                                                                                                                                       ^
+#11 148.5 ---
+#11 148.5 
+#11 148.5 Summary: 1 package finished [2min 27s]
+#11 148.5   1 package had stderr output: autoware_behavior_velocity_crosswalk_module
+#11 148.6 Internal ctest changing into directory: /opt/crosswalk-build/build/autoware_behavior_velocity_crosswalk_module
+#11 148.6 Test project /opt/crosswalk-build/build/autoware_behavior_velocity_crosswalk_module
+#11 148.6     Start 1: test_autoware_behavior_velocity_crosswalk_module
+#11 163.1 1/1 Test #1: test_autoware_behavior_velocity_crosswalk_module ...   Passed   14.52 sec
+#11 163.1 
+#11 163.1 100% tests passed, 0 tests failed out of 1
+#11 163.1 
+#11 163.1 Label Time Summary:
+#11 163.1 gtest    =  14.52 sec*proc (1 test)
+#11 163.1 
+#11 163.1 Total Test time (real) =  14.53 sec
+#11 DONE 163.4s
+
+#12 [stage-1 2/8] COPY --from=build /opt/carla-bus-build/build/autoware_behavior_path_planner_common/libautoware_behavior_path_planner_common.so /opt/carla_overlay/lib/
+#12 CACHED
+
+#13 [stage-1 3/8] COPY --from=build /opt/carla-bus-build/build/autoware_velocity_smoother/libsmoother.so /opt/carla_overlay/lib/
+#13 CACHED
+
+#14 [stage-1 4/8] COPY --from=build /opt/crosswalk-build/install/lib/libautoware_behavior_velocity_crosswalk_module.so /opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/
+#14 DONE 0.0s
+
+#15 [stage-1 5/8] COPY --from=build /tmp/crosswalk-source-manifest.sha256 /opt/realistic-validation/
+#15 DONE 0.0s
+
+#16 [stage-1 6/8] COPY --from=build /tmp/boundary-source-manifest.sha256 /opt/realistic-validation/
+#16 DONE 0.0s
+
+#17 [stage-1 7/8] COPY --from=build /tmp/smoother-source-manifest.sha256 /opt/realistic-validation/
+#17 DONE 0.0s
+
+#18 [stage-1 8/8] RUN env -u PIP_CONSTRAINT python3 -m pip install --no-cache-dir --break-system-packages --no-deps shapely==2.1.1
+#18 0.330 WARNING: Skipping /usr/lib/python3/dist-packages/pytest_repeat.egg-info due to invalid metadata entry 'name'
+#18 0.355 WARNING: Skipping /usr/lib/python3/dist-packages/pytest_repeat.egg-info due to invalid metadata entry 'name'
+#18 0.484 Collecting shapely==2.1.1
+#18 2.050   Downloading shapely-2.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.7 kB)
+#18 2.058 Downloading shapely-2.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.1 MB)
+#18 2.328    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.1/3.1 MB 11.6 MB/s eta 0:00:00
+#18 2.333 Installing collected packages: shapely
+#18 2.508 Successfully installed shapely-2.1.1
+#18 2.508 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#18 DONE 2.6s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 0.4s done
+#19 exporting manifest sha256:46934c47e6d4a0caf5d2375b03f8884b0c897fc5682802ff02a9ae028a5a9037 done
+#19 exporting config sha256:626c53ea38b1bfb7f482028b1346ce77a68acf258e928077d9cb2c41e5ef7521 done
+#19 exporting attestation manifest sha256:1f878955c653159964a5e50330b6ce53555d777cfb47e4b8cce587de7ff312f9 done
+#19 exporting manifest list sha256:9874f8c56a6621090326647c1cabdd8863e1a2e97a21ff252f48538ed8cc930a done
+#19 naming to docker.io/library/selfcar-2026-carla:realistic-20261124-crosswalk1 done
+#19 unpacking to docker.io/library/selfcar-2026-carla:realistic-20261124-crosswalk1 0.1s done
+#19 DONE 0.5s

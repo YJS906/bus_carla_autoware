@@ -1,0 +1,16 @@
+Source: autowarefoundation/autoware_universe
+Pinned commit: 6e477c645efec33f7909095eea684474e97f5e3d
+Package: planning/behavior_velocity_planner/autoware_behavior_velocity_crosswalk_module
+Upstream package version: 0.52.0. Original licenses retained.
+
+Local change: retire obstruction-prevention stop decisions only after the full
+current vehicle footprint (including configured lateral clearance) is geometrically
+disjoint from the crossing and every corner projects beyond the crossing exit.
+Forward/stationary motion only. Invalid geometry/projection retains the check.
+Applies to classic and experimental implementations. Pedestrian-yield logic,
+object classifications, margins and deceleration parameters are unchanged.
+
+Motivation: traffic40-validspeed1 stopped at 51 m with a stopped vehicle about
+13 m behind being selected by obstruction prevention after the bus cleared the
+crossing. See docs/validation/realistic-20261124/validspeed1-crosswalk-stop.json
+and passed-crosswalk-geometry.json. Runtime closed-loop validation pending.

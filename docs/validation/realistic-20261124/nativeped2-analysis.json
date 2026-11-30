@@ -1,0 +1,93 @@
+{
+  "run_completed": false,
+  "result": "error",
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 315.450004701,
+      "distance_m": 175.13837281991482,
+      "average_kmh": 1.9987260508977087
+    },
+    "urban_moving": {
+      "seconds": 115.300001718,
+      "distance_m": 174.94444603379816,
+      "average_kmh": 5.462272301279181
+    },
+    "urban_stopped": {
+      "seconds": 200.15000298299998,
+      "distance_m": 0.1939267861166627,
+      "average_kmh": 0.0034880660485390193
+    },
+    "urban_service": {
+      "seconds": 5.250000077999999,
+      "distance_m": 0.01948761095354712,
+      "average_kmh": 0.01336293302675445
+    },
+    "ring_all": {
+      "seconds": 0.0,
+      "distance_m": 0.0,
+      "average_kmh": null
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 9.465122157357733,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 149.650002229,
+      "seconds": 1.400000021000011
+    }
+  ],
+  "native_acceleration_mps2": {
+    "count": 2786,
+    "min": -8.400867871708718,
+    "p05": -0.321198721403992,
+    "median": -2.613212489964999e-08,
+    "p95": 0.41075587177646716,
+    "max": 9.727953489580305
+  },
+  "native_jerk_mps3": {
+    "count": 2784,
+    "min": -74.21361186401344,
+    "p05": -1.1527211182751391,
+    "median": -3.5896033845390345e-08,
+    "p95": 0.8212276456733841,
+    "max": 64.85302599183687
+  },
+  "minimum_traffic_count": null,
+  "traffic_seed": null,
+  "traffic_zone_audit": null,
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 2,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 149.400002226,
+      "hold_sim_s": 5.100000075999986,
+      "longitudinal_error_m": -0.2759636078602704,
+      "lateral_error_m": -0.12454936979271243,
+      "speed_mps": 8.063948846741591e-07,
+      "road": 5,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "b369b7ed10a87b8808cf24c053d1c05853e29e6412adb39f068bae15daae47fc"
+}

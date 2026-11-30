@@ -1,0 +1,28 @@
+# Candidate causal vehicle acceleration and per-time prediction integration.
+# Acceleration remains opt-in; this image alone does not enable the experiment.
+FROM selfcar-2026-carla:realistic-20261125-pedgeometry2 AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY carla_overlay/src/autoware_map_based_prediction /opt/prediction-candidate/src/autoware_map_based_prediction
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    cd /opt/prediction-candidate && MAKEFLAGS=-j1 colcon build \
+      --base-paths src --packages-select autoware_map_based_prediction \
+      --merge-install --install-base /opt/prediction-overlay \
+      --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
+    source /opt/prediction-overlay/setup.bash && \
+    ROS_DOMAIN_ID=211 build/autoware_map_based_prediction/test_map_based_prediction && \
+    find src -type f -print0 | sort -z | xargs -0 sha256sum > /opt/prediction-overlay/source-manifest.sha256
+FROM selfcar-2026-carla:realistic-20261125-pedgeometry2
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY --from=build /opt/prediction-overlay /opt/prediction-overlay
+COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/ground_truth_objects.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py
+COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_ros.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/carla_ros.py
+COPY carla_overlay/src/autoware_carla_interface/test/test_ground_truth_objects.py /opt/realistic-nav-test/test/test_ground_truth_objects.py
+COPY config/carla/launch/autoware_carla_interface.launch.xml /opt/carla_overlay/share/autoware_carla_interface/launch/autoware_carla_interface.launch.xml
+COPY config/carla/launch/e2e_simulator.launch.xml /opt/autoware/autoware_launch/share/autoware_launch/launch/e2e_simulator.launch.xml
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    PYTHONPYCACHEPREFIX=/tmp/nav-gt-pycache python3 /opt/realistic-nav-test/test/test_ground_truth_objects.py && \
+    sha256sum /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py \
+      /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/carla_ros.py > /opt/realistic-validation/prediction-bridge-source.sha256

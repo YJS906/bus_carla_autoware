@@ -180,6 +180,7 @@ rcl_interfaces::msg::SetParametersResult VelocitySmootherNode::onParameter(
     auto & p = node_param_;
     update_param_bool("enable_lateral_acc_limit", p.enable_lateral_acc_limit);
     update_param_bool("enable_steering_rate_limit", p.enable_steering_rate_limit);
+    update_param_bool("forward_reference_curvature_only", p.forward_reference_curvature_only);
 
     update_param("max_vel", p.max_velocity);
     update_param(
@@ -285,6 +286,8 @@ void VelocitySmootherNode::initCommonParam()
   auto & p = node_param_;
   p.enable_lateral_acc_limit = declare_parameter<bool>("enable_lateral_acc_limit");
   p.enable_steering_rate_limit = declare_parameter<bool>("enable_steering_rate_limit");
+  p.forward_reference_curvature_only =
+    declare_parameter<bool>("forward_reference_curvature_only", false);
 
   p.max_velocity = declare_parameter<double>("max_vel");
   p.margin_to_insert_external_velocity_limit =
@@ -626,19 +629,33 @@ bool VelocitySmootherNode::smoothVelocity(
   // Lateral acceleration limit
   constexpr bool enable_smooth_limit = true;
   constexpr bool use_resampling = true;
+  // A coarse input point can lie ahead of the rear axle. Using that point as
+  // the origin leaves the actual nearest dense sample in the historical side
+  // of the filter. Use the same measured pose as subsequent nearest-point
+  // selection; neither the trajectory coordinates nor its constraints change.
+  const auto * curvature_origin = node_param_.forward_reference_curvature_only && !is_reverse_
+    ? &current_odometry_ptr_->pose.pose.position : nullptr;
   const auto traj_lateral_acc_filtered =
     node_param_.enable_lateral_acc_limit
-      ? smoother_->applyLateralAccelerationFilter(
-          input, initial_motion.vel, initial_motion.acc, enable_smooth_limit, use_resampling)
+      ? (curvature_origin
+          ? smoother_->applyLateralAccelerationFilterWithCurvatureOrigin(
+              input, initial_motion.vel, initial_motion.acc, enable_smooth_limit, use_resampling,
+              1.0, curvature_origin)
+          : smoother_->applyLateralAccelerationFilter(
+              input, initial_motion.vel, initial_motion.acc, enable_smooth_limit, use_resampling))
       : input;
 
   // Reuse the lateral filter's actual sample spacing. If it is disabled,
   // resample here before calculating curvature and steering rate.
   const auto traj_steering_rate_limited =
     node_param_.enable_steering_rate_limit
-      ? smoother_->applySteeringRateLimit(
-          traj_lateral_acc_filtered, !node_param_.enable_lateral_acc_limit,
-          smoother_->getBaseParam().sample_ds)
+      ? (curvature_origin
+          ? smoother_->applySteeringRateLimitWithCurvatureOrigin(
+              traj_lateral_acc_filtered, !node_param_.enable_lateral_acc_limit,
+              smoother_->getBaseParam().sample_ds, curvature_origin)
+          : smoother_->applySteeringRateLimit(
+              traj_lateral_acc_filtered, !node_param_.enable_lateral_acc_limit,
+              smoother_->getBaseParam().sample_ds))
       : traj_lateral_acc_filtered;
 
   // Resample trajectory with ego-velocity based interval distance

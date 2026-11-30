@@ -1,0 +1,46 @@
+# Scoped boundary rebuild; preserve the baseline's controller and safety settings.
+ARG BASE_IMAGE=selfcar-2026-carla:good-20261105-bell30
+FROM ${BASE_IMAGE} AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY carla_overlay/src/autoware_velocity_smoother /opt/carla-bus-build/src/autoware_velocity_smoother
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_velocity_smoother -j2 && \
+    LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_velocity_smoother:${LD_LIBRARY_PATH} \
+      ROS_DOMAIN_ID=213 ctest --test-dir /opt/carla-bus-build/build/autoware_velocity_smoother \
+      --output-on-failure -R 'test_' && \
+    find /opt/carla-bus-build/src/autoware_velocity_smoother -type f -print0 | \
+      sort -z | xargs -0 sha256sum > /tmp/smoother-source-manifest.sha256
+COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common \
+      --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 && \
+    LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH} \
+      /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion && \
+    find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 | \
+      sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+
+
+COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_crosswalk_module /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/crosswalk-build/log build \
+      --base-paths /opt/crosswalk-build/src --packages-select autoware_behavior_velocity_crosswalk_module \
+      --executor sequential --merge-install --install-base /opt/crosswalk-build/install \
+      --build-base /opt/crosswalk-build/build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
+    ROS_DOMAIN_ID=213 ctest --test-dir /opt/crosswalk-build/build/autoware_behavior_velocity_crosswalk_module \
+      --output-on-failure -R 'test_' && \
+    find /opt/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module -type f -print0 | \
+      sort -z | xargs -0 sha256sum > /tmp/crosswalk-source-manifest.sha256
+
+FROM ${BASE_IMAGE}
+USER root
+COPY --from=build /opt/carla-bus-build/build/autoware_behavior_path_planner_common/libautoware_behavior_path_planner_common.so /opt/carla_overlay/lib/
+COPY --from=build /opt/carla-bus-build/build/autoware_velocity_smoother/libsmoother.so /opt/carla_overlay/lib/
+COPY --from=build /opt/crosswalk-build/install/lib/libautoware_behavior_velocity_crosswalk_module.so /opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/
+COPY --from=build /tmp/crosswalk-source-manifest.sha256 /opt/realistic-validation/
+COPY --from=build /tmp/boundary-source-manifest.sha256 /opt/realistic-validation/
+COPY --from=build /tmp/smoother-source-manifest.sha256 /opt/realistic-validation/
+RUN env -u PIP_CONSTRAINT python3 -m pip install --no-cache-dir --break-system-packages --no-deps shapely==2.1.1

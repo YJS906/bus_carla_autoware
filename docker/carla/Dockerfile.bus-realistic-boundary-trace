@@ -1,0 +1,20 @@
+# Scoped corridor-geometry rebuild with opt-in evidence capture.
+# Planner parameters and downstream safety checks are retained.
+FROM selfcar-2026-carla:realistic-20261124-clearhold1 AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common \
+      --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 && \
+    LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH} \
+      /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion && \
+    find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 | \
+      sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+FROM selfcar-2026-carla:realistic-20261124-clearhold1
+COPY --from=build /opt/carla-bus-build/build/autoware_behavior_path_planner_common/libautoware_behavior_path_planner_common.so /opt/carla_overlay/lib/
+COPY --from=build /tmp/boundary-source-manifest.sha256 /opt/realistic-validation/
+ENV CARLA_DRIVABLE_DEBUG_DIR=/tmp/drivable-boundary-evidence
+ENV CARLA_DRIVABLE_CAPTURE_OUTSIDE=1
+ENV CARLA_DRIVABLE_CAPTURE_LIMIT=5000

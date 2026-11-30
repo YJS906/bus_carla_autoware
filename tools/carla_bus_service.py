@@ -210,6 +210,31 @@ class BusService(BusLap):
                    road=wp.road_id, lane=wp.lane_id, distance_m=self.travel_m,
                    progress_m=self.progress_m, phase=self.phase,
                    mode=self.last['mode'].mode, matches=[])
+        snapshot=self.world.get_snapshot()
+        actor_snapshot=snapshot.find(self.ego.id)
+        if actor_snapshot is None:
+            raise RuntimeError('Ego missing from comfort measurement snapshot')
+        acceleration=actor_snapshot.get_acceleration()
+        transform=actor_snapshot.get_transform()
+        forward=transform.get_forward_vector()
+        snapshot_velocity=actor_snapshot.get_velocity()
+        longitudinal_acceleration=(acceleration.x*forward.x+acceleration.y*forward.y+
+                                   acceleration.z*forward.z)
+        row.update(native_frame=snapshot.frame,native_sim_time=snapshot.timestamp.elapsed_seconds,
+                   native_snapshot_speed_mps=snapshot_velocity.length(),
+                   native_snapshot_longitudinal_speed_mps=(snapshot_velocity.x*forward.x+
+                       snapshot_velocity.y*forward.y+snapshot_velocity.z*forward.z),
+                   native_snapshot_actor_xyz=xyz(transform.location),
+                   longitudinal_acceleration_mps2=longitudinal_acceleration,
+                   throttle=control.throttle,brake=control.brake,steer=control.steer,
+                   active_stop_modules=[name for name,message in self.latest_factors.items()
+                                        if message.factors])
+        previous=getattr(self,'previous_comfort_sample',None)
+        dt=snapshot.timestamp.elapsed_seconds-previous[0] if previous else 0.
+        row['longitudinal_jerk_mps3']=(longitudinal_acceleration-previous[1])/dt if 0<dt<=.5 else None
+        row['comfort_sample_gap_s']=dt if previous else None
+        if previous is None or dt>0:
+            self.previous_comfort_sample=(snapshot.timestamp.elapsed_seconds,longitudinal_acceleration)
         self.result['samples'].append(row)
         if now-self.last_print >= 10:
             self.event('service_progress', **row)
@@ -329,6 +354,7 @@ class BusService(BusLap):
                 data[topic] = message_to_ordereddict(self.last[key])
         data.update(sim_time=sim, phase=self.phase, elapsed_wall_s=elapsed,
                     factors=active, progress_m=self.progress_m,
+                    recent_signal_crossings=self.result.get('signal_crossings', [])[-8:],
                     hazard=message_to_ordereddict(self.latest_hazard_status)
                            if self.latest_hazard_status is not None else None,
                     operation_mode=message_to_ordereddict(self.last['mode']),
@@ -681,6 +707,10 @@ def main():
     parser.add_argument('--traffic-layout', choices=['course', 'following', 'opposing'], default='course')
     parser.add_argument('--traffic-count', type=int,
                         help='Requested vehicles near the bus route (1..160), with --with-traffic')
+    parser.add_argument('--traffic-seed', type=int, default=20261103,
+                        help='Seed for traffic placement and Traffic Manager decisions')
+    parser.add_argument('--ring-traffic-count', type=int,
+                        help='Reserve this many same-direction continuous ring vehicles; remainder urban')
     parser.add_argument('--traffic-green-seconds', type=float,
                         help='Fixed mapped-signal green duration for this owned scenario; restored on cleanup')
     parser.add_argument('--manual-engage', action='store_true',
@@ -689,6 +719,8 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--crossing-walkers', action='store_true',
+                        help='Surveyed unsignalized crossing pedestrians; requires demand service')
     parser.add_argument('--demo-signal-timing', action='store_true',
                         help='Demo: route green25/yellow3/red8, other directions red; restore on exit')
     parser.add_argument('--service-stops', type=Path)
@@ -708,6 +740,13 @@ def main():
                         help='Station approach/pass ceiling; requested stops still require full stop (max20)')
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
+    if args.ring_traffic_count is not None and (not args.with_traffic or
+            args.traffic_count is None or not 0 <= args.ring_traffic_count <= args.traffic_count):
+        parser.error('--ring-traffic-count requires traffic-count and must lie within it')
+    if args.crossing_walkers and (not args.demand_service or args.demo_signal_timing):
+        parser.error('--crossing-walkers requires demand service without demo signals')
+    if not 0 <= args.traffic_seed <= 4294967295:
+        parser.error('--traffic-seed must be in [0,4294967295]')
     if args.demo_signal_timing and (not args.demand_service or args.traffic_green_seconds is not None):
         parser.error('--demo-signal-timing requires --demand-service without fixed green override')
     for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.),

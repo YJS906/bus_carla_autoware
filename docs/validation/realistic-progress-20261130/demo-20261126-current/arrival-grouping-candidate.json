@@ -1,0 +1,26 @@
+{
+  "status": "All9unit tests passed; not deployed",
+  "session": 37192,
+  "runtime_deployed": false,
+  "base_image": "selfcar-2026-carla:realistic-20261125-stop-horizon-refresh1",
+  "change": "Compare TTC with per-object/path first-last arrivalwindow; retainall same-timeobject/pathrecords; originalthresholds, bodyfootprints, perceptionpaths remain. Eachpathfirst-last conservativeintervalretained.",
+  "observed_episode_proven": false,
+  "source_sha256": {
+    "carla_overlay/src/autoware_motion_velocity_out_of_lane_module/src/out_of_lane_collisions.cpp": "e156c22befa49495f980be3df99535fdd97517058f9022de33518106c4e0a3ed",
+    "carla_overlay/src/autoware_motion_velocity_out_of_lane_module/src/types.hpp": "72252fd434e72f8350749dee83551323f8400cf508c1940aab3c51ef3a6b45fa",
+    "carla_overlay/src/autoware_motion_velocity_out_of_lane_module/test/test_arrival_windows.cpp": "dde9774b256e89194829365293db4f7cec224bdc074c1264c148978a67d41bfa",
+    "carla_overlay/src/autoware_motion_velocity_out_of_lane_module/CMakeLists.txt": "223968d5a3f52e440aa68850dafad20a2a4691c2f52a5781773a042ac06f9292"
+  },
+  "known_other_work": "braking continuity candidate1 buildfailed; hostcandidate2 untested, previous red541 unresolved. GUI demonstrationrunning separatelywithpreviousimage; do not replace without completingvalidation.",
+  "build_container": "selfcar-arrival-grouping-tests-20261126",
+  "previous_build": {
+    "session": 69217,
+    "exit": 2
+  },
+  "unit_result": {
+    "session": 37192,
+    "exit": 0,
+    "tests": 9,
+    "log": "arrival-grouping-tests-retry.log"
+  }
+}

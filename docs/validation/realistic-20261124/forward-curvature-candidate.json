@@ -1,0 +1,19 @@
+{
+  "status": "offline_regressions_passed; live_closed_loop_running",
+  "image": "selfcar-2026-carla:realistic-20261125-forwardcurvature1",
+  "image_id": "sha256:c50d4fd8a346477b6d5fc5466758c9127e2b3d871844a509079fb190d1ce74e1",
+  "ctest_suites": 5,
+  "ctest_failed": 0,
+  "recorded_regression_tests": 9,
+  "default_parameter": false,
+  "straight_comparison": "log/realistic-20261125-traffic40-coherent1/forward-curvature-replay-comparison.json",
+  "turn_replays_running": [],
+  "native_probe_next_trial": "Current trial records actual native bounding box and world vertices",
+  "turn_fixture_comparison": "log/realistic-20261125-traffic40-coherent1/forward-turn-replay-comparison.json",
+  "turn_fixture_inputs_per_mode": 400,
+  "turn_filter_messages_compared": 800,
+  "turn_geometry_mismatch": 0,
+  "turn_baseline_zero_constraints_lost": 0,
+  "previous_live_image": "selfcar-2026-carla:realistic-20261125-intersectiontrace2",
+  "live_trial": "log/realistic-20261125-traffic40-forwardcurve1"
+}

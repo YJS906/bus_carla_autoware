@@ -1,0 +1,101 @@
+{
+  "run_completed": false,
+  "result": "interrupted",
+  "error": "RuntimeError('Lap interrupted')",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 474.200007067,
+      "distance_m": 534.0855934469837,
+      "average_kmh": 4.054635402267046
+    },
+    "urban_moving": {
+      "seconds": 279.0500041589999,
+      "distance_m": 533.6493277135305,
+      "average_kmh": 6.884563881511591
+    },
+    "urban_stopped": {
+      "seconds": 195.1500029080001,
+      "distance_m": 0.4362657334531832,
+      "average_kmh": 0.00804794577006422
+    },
+    "urban_service": {
+      "seconds": 5.100000076000001,
+      "distance_m": 0.021870702161322697,
+      "average_kmh": 0.015438142472051546
+    },
+    "ring_all": {
+      "seconds": 14.500000216000046,
+      "distance_m": 24.642064549028873,
+      "average_kmh": 6.118029727931672
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 27.409928830168578,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 124.050001848,
+      "seconds": 1.4500000220000118
+    }
+  ],
+  "native_acceleration_mps2": {
+    "count": 3257,
+    "min": -12.763868509020858,
+    "p05": -0.9933643056310576,
+    "median": 9.941208516667979e-09,
+    "p95": 0.8790283426873005,
+    "max": 9.58133211906319
+  },
+  "native_jerk_mps3": {
+    "count": 3255,
+    "min": -92.41558863725471,
+    "p05": -1.7549101104569156,
+    "median": 9.750315933174717e-08,
+    "p95": 1.093565051300505,
+    "max": 84.53436137181868
+  },
+  "minimum_traffic_count": 40,
+  "traffic_seed": 20261124,
+  "traffic_zone_audit": {
+    "audited_samples": 1879,
+    "minimum_actual_count": {
+      "urban": 25,
+      "ring": 10
+    },
+    "assignment_mismatch_samples": 4689,
+    "ring_direction_mismatch_samples": 1
+  },
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 7,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 123.800001844,
+      "hold_sim_s": 5.000000073999999,
+      "longitudinal_error_m": -0.32803444595718545,
+      "lateral_error_m": -0.12884575300244233,
+      "speed_mps": 1.0733762829588789e-06,
+      "road": 5,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "353fe2c926fc00fe8a6900aeab7c1f35703754d2c5d28c873c0ec9745b392110"
+}

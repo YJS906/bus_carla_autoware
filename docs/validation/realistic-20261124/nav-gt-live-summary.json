@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "samples": 315,
+  "moving_samples": 314,
+  "maximum_speed_error_mps": 4.240446926928598e-08,
+  "moving_native_zero_samples": 314,
+  "moving_incorrect_stationary_samples": 0,
+  "cleanup_errors": [],
+  "errors": []
+}

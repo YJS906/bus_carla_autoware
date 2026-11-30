@@ -1,0 +1,44 @@
+[ 13%] Built target gtest_main
+[ 20%] Building CXX object CMakeFiles/smoother.dir/src/smoother/jerk_filtered_smoother.cpp.o
+[ 33%] Built target gtest
+In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/trajectory_utils.hpp:19,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/src/smoother/jerk_filtered_smoother.cpp:18:
+/opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+   18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+      |                                                                                                                                                                       ^
+[ 40%] Linking CXX shared library libsmoother.so
+[ 86%] Built target smoother
+[ 93%] Linking CXX executable test_jerk_reference
+[100%] Built target test_jerk_reference
+Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from RecordedJerkReference
+[ RUN      ] RecordedJerkReference.PositiveLimitDipDoesNotCreateAnInteriorStop
+[       OK ] RecordedJerkReference.PositiveLimitDipDoesNotCreateAnInteriorStop (17 ms)
+[ RUN      ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+/opt/carla-bus-build/src/autoware_velocity_smoother/test/test_jerk_reference.cpp:702: Failure
+Expected: (output[i].longitudinal_velocity_mps) > (.05f), actual: 0 vs 0.05
+2.8006758045918074
+
+[  FAILED  ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop (37 ms)
+[ RUN      ] RecordedJerkReference.MandatoryStopIsRetained
+[       OK ] RecordedJerkReference.MandatoryStopIsRetained (7 ms)
+[ RUN      ] RecordedJerkReference.StationaryBrakingCannotCreateForwardMotion
+[       OK ] RecordedJerkReference.StationaryBrakingCannotCreateForwardMotion (8 ms)
+[ RUN      ] RecordedJerkReference.SteeringRateUsesResampledSpacing
+[       OK ] RecordedJerkReference.SteeringRateUsesResampledSpacing (5 ms)
+[----------] 5 tests from RecordedJerkReference (75 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (75 ms total)
+[  PASSED  ] 4 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+
+ 1 FAILED TEST

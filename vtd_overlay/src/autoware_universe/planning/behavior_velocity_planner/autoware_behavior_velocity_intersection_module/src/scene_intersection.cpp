@@ -33,6 +33,7 @@
 #include <lanelet2_core/primitives/Lanelet.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <limits>
 #include <memory>
 #include <set>
@@ -319,11 +320,37 @@ DecisionResult IntersectionModule::modifyPathVelocityDetail(PathWithLaneId * pat
   const std::string occlusion_diag = formatOcclusionType(occlusion_status);
 
   if (is_permanent_go_) {
+    const bool stop_feasible =
+      has_collision_with_margin && can_smoothly_stop_at(*path, closest_idx, collision_stopline_idx);
+    static const bool trace_stop = [] {
+      const char * value = std::getenv("CARLA_INTERSECTION_STOP_TRACE");
+      return value && std::string(value) == "1";
+    }();
+    if (trace_stop && has_collision_with_margin) {
+      const auto & stop = path->points.at(collision_stopline_idx).point.pose.position;
+      const auto & attention =
+        path->points.at(intersection_stoplines.first_attention_stopline).point.pose.position;
+      RCLCPP_INFO(
+        logger_,
+        "CARLA_INTERSECTION_STOP t=%.9f lane=%ld speed=%.6f accel=%.6f closest=%zu "
+        "stop=%zu stop_dist=%.6f stop_xy=(%.6f,%.6f) attention=%zu "
+        "attention_dist=%.6f attention_xy=(%.6f,%.6f) feasible=%d previous=%d",
+        clock_->now().seconds(), static_cast<long>(lane_id_),
+        planner_data_->current_velocity->twist.linear.x,
+        planner_data_->current_acceleration->accel.accel.linear.x, closest_idx,
+        collision_stopline_idx,
+        motion_utils::calcSignedArcLength(path->points, closest_idx, collision_stopline_idx),
+        stop.x, stop.y, intersection_stoplines.first_attention_stopline,
+        motion_utils::calcSignedArcLength(
+          path->points, closest_idx, intersection_stoplines.first_attention_stopline),
+        attention.x, attention.y, static_cast<int>(stop_feasible),
+        static_cast<int>(previous_stop_pose_.collision_stopline_pose.has_value()));
+    }
     // Collision checking above also runs after commitment. Honor its STOP state, including
     // the existing clear-time hold, regardless of traffic-light presence or merging geometry.
     return makePostPassJudgeDecision(
       has_collision_with_margin,
-      has_collision_with_margin && can_smoothly_stop_at(*path, closest_idx, collision_stopline_idx),
+      stop_feasible,
       closest_idx, collision_stopline_idx, occlusion_stopline_idx, occlusion_diag);
   }
 

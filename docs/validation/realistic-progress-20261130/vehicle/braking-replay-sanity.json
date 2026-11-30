@@ -1,0 +1,50 @@
+{
+  "inputs": 507,
+  "missing_stage_messages": [],
+  "output_messages": 3042,
+  "stages": {
+    "debug/trajectory_external_velocity_limited": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 0,
+      "minimum_velocity_mps": 0.0
+    },
+    "output/trajectory": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 0,
+      "minimum_velocity_mps": 0.0
+    },
+    "debug/trajectory_lateral_acc_filtered": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 0,
+      "minimum_velocity_mps": 0.0
+    },
+    "debug/trajectory_steering_rate_limited": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 0,
+      "minimum_velocity_mps": 0.0
+    },
+    "debug/trajectory_time_resampled": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 0,
+      "minimum_velocity_mps": 0.0
+    },
+    "debug/merged_filtered_trajectory": {
+      "frames": 507,
+      "nonfinite": 0,
+      "negative_velocity_points": 0,
+      "nonzero_after_first_stop": 3,
+      "minimum_velocity_mps": 0.0
+    }
+  },
+  "scope": "Recorded-input replay sanity only. Not closed-loop stop compliance or a physical acceleration/jerk measurement."
+}

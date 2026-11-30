@@ -1,0 +1,24 @@
+{
+  "failure": "nativeped3 progress312.2275m, MPT infeasible",
+  "cause_evidence": "log/realistic-20261125-nativeped3/stationary-prediction-boundary-correlation.json",
+  "change": "For identified pedestrians with exactly zero measured linear velocity and a positive-confidence stationary-position hypothesis, keep current occupied geometry (including in-place predicted rotations) instead of unioning alternative future walking branches into a timeless drivable corridor. Original prediction messages unchanged.",
+  "safety_preserved": [
+    "Current body and all configured object margins",
+    "All future branches in original message",
+    "Moving-pedestrian envelope",
+    "Pedestrian without stationary hypothesis envelope",
+    "Crosswalk yield, RSS, collision/AEB and full-bus road checks"
+  ],
+  "verification_pending": [
+    "Actual native pedestrian complete route and automatic restart",
+    "Integrated city30/ring10 traffic",
+    "Final 3 seeds x2 laps and comfort/speed acceptance"
+  ],
+  "input_type": "GT detections/tracking/signals and Autoware map-based predictions; not sensor recognition validation",
+  "verification_completed": {
+    "unit_tests": "53 tests from 6 suites passed; final image built",
+    "runtime": "nativeped4 started with ego620, initial position(-184.5836,-41.5857), stationary; image verified",
+    "recorder_handle": 16180,
+    "driver_handle": 18934
+  }
+}

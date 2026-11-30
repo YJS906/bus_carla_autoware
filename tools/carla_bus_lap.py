@@ -26,6 +26,7 @@ from autoware_system_msgs.msg import HazardStatusStamped
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ChangeOperationMode, ClearRoute, SetRoutePoints
 from autoware_internal_planning_msgs.msg import PlanningFactorArray, VelocityLimit
+from autoware_internal_debug_msgs.msg import Float64MultiArrayStamped
 from rosidl_runtime_py.convert import message_to_ordereddict
 
 from carla_bus_control_validation import BusValidation
@@ -72,6 +73,16 @@ class BusLap(BusValidation):
             topic='/planning/planning_factors/'+module
             self.subs.append(self.create_subscription(PlanningFactorArray,topic,
                 lambda message,key=topic:self.diagnostic_paths.update({key:message}),self.stream))
+        # Preserve the actual ego/object timing tables when a stop snapshot is
+        # captured. A factor labelled "collision stop" may outlive the current
+        # unsafe-object list because of the existing release hold.
+        for name in ('ego_ttc', 'object_ttc'):
+            topic=('/planning/scenario_planning/lane_driving/behavior_planning/'
+                   'behavior_velocity_planner/debug/intersection/'+name)
+            self.subs.append(self.create_subscription(Float64MultiArrayStamped,topic,
+                lambda data,key=topic:self.diagnostic_paths.update(
+                    {key:DeferredRosMessage(data, Float64MultiArrayStamped)}),
+                self.stream,raw=True))
         for module in ('lane_change_left','lane_change_right'):
             topic='/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/debug/'+module
             self.subs.append(self.create_subscription(MarkerArray,topic,
@@ -121,6 +132,9 @@ class BusLap(BusValidation):
             raise RuntimeError("Lap interrupted")
         if getattr(self, 'traffic_sampling_enabled', False):
             self.course_traffic.sample()
+        crossing = getattr(self, 'crossing_walkers', None)
+        if crossing:
+            crossing.sample()
 
     def prefer_station_lanes(self, anchors):
         route = self.last['route']
@@ -324,6 +338,10 @@ class BusLap(BusValidation):
         if status.level < 2 and not status.emergency:
             key = (0, False, ())
             if key != self.last_hazard_key:
+                if self.last_hazard_key is not None:
+                    self.result.setdefault('hazard_recoveries', []).append(dict(
+                        message_sim_time=message.stamp.sec+message.stamp.nanosec*1e-9,
+                        observed_sim_time=self.get_clock().now().nanoseconds/1e9))
                 self.event('hazard_status', level=0, emergency=False, faults=[])
                 self.last_hazard_key = key
             return
@@ -335,7 +353,9 @@ class BusLap(BusValidation):
         if key != self.last_hazard_key:
             faults = json.loads(json.dumps([message_to_ordereddict(item) for item in messages],
                 default=lambda value: int.from_bytes(value, 'little') if isinstance(value, bytes) else list(value)))
-            row = dict(level=status.level, emergency=status.emergency, faults=faults)
+            row = dict(level=status.level, emergency=status.emergency, faults=faults,
+                       message_sim_time=message.stamp.sec+message.stamp.nanosec*1e-9,
+                       observed_sim_time=self.get_clock().now().nanoseconds/1e9)
             self.result['hazard_events'].append(row)
             self.event('hazard_status', **row)
             self.last_hazard_key = key

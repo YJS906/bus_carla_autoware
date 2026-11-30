@@ -22,8 +22,11 @@
 #include <tf2_ros/transform_broadcaster.h>
 
 #include <cmath>
+#include <cstdint>
+#include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -40,6 +43,8 @@ public:
     child_frame_id_ = this->declare_parameter<std::string>("child_frame_id", "base_link");
     publish_tf_ = this->declare_parameter<bool>("publish_tf", true);
     max_time_diff_sec_ = this->declare_parameter<double>("max_time_diff_sec", 0.2);
+    require_matching_timestamps_ =
+      this->declare_parameter<bool>("require_matching_timestamps", false);
 
     pose_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
       "~/input/pose_with_covariance", rclcpp::QoS(10),
@@ -47,6 +52,9 @@ public:
         {
           std::lock_guard<std::mutex> lock(mutex_);
           latest_pose_ = msg;
+          if (require_matching_timestamps_) {
+            poses_[rclcpp::Time(msg->header.stamp).nanoseconds()] = msg;
+          }
         }
         publish_odometry_if_ready();
       });
@@ -57,6 +65,9 @@ public:
         {
           std::lock_guard<std::mutex> lock(mutex_);
           latest_twist_ = msg;
+          if (require_matching_timestamps_) {
+            twists_[rclcpp::Time(msg->header.stamp).nanoseconds()] = msg;
+          }
         }
         publish_odometry_if_ready();
       });
@@ -84,8 +95,34 @@ private:
 
     {
       std::lock_guard<std::mutex> lock(mutex_);
-      pose = latest_pose_;
-      twist = latest_twist_;
+      if (require_matching_timestamps_) {
+        // CARLA ground-truth pose and velocity carry the same simulator tick.
+        // Subscriber arrival order is independent: cache both streams instead
+        // of attaching a new velocity to the previous pose's timestamp.
+        constexpr std::size_t max_pending_samples = 50;
+        while (poses_.size() > max_pending_samples) {
+          poses_.erase(poses_.begin());
+        }
+        while (twists_.size() > max_pending_samples) {
+          twists_.erase(twists_.begin());
+        }
+        for (const auto & [stamp, candidate] : poses_) {
+          if (last_published_stamp_ && stamp <= *last_published_stamp_) continue;
+          const auto it = twists_.find(stamp);
+          if (it == twists_.end()) continue;
+          pose = candidate;
+          twist = it->second;
+          last_published_stamp_ = stamp;
+          break;
+        }
+        if (last_published_stamp_) {
+          poses_.erase(poses_.begin(), poses_.upper_bound(*last_published_stamp_));
+          twists_.erase(twists_.begin(), twists_.upper_bound(*last_published_stamp_));
+        }
+      } else {
+        pose = latest_pose_;
+        twist = latest_twist_;
+      }
     }
 
     if (!pose || !twist) {
@@ -129,6 +166,7 @@ private:
   std::string child_frame_id_;
   bool publish_tf_{true};
   double max_time_diff_sec_{0.2};
+  bool require_matching_timestamps_{false};
 
   rclcpp::Subscription<PoseMsg>::SharedPtr pose_sub_;
   rclcpp::Subscription<TwistMsg>::SharedPtr twist_sub_;
@@ -138,6 +176,9 @@ private:
   std::mutex mutex_;
   PoseMsg::ConstSharedPtr latest_pose_{nullptr};
   TwistMsg::ConstSharedPtr latest_twist_{nullptr};
+  std::map<int64_t, PoseMsg::ConstSharedPtr> poses_;
+  std::map<int64_t, TwistMsg::ConstSharedPtr> twists_;
+  std::optional<int64_t> last_published_stamp_;
 };
 
 }  // namespace autoware::carla_interface

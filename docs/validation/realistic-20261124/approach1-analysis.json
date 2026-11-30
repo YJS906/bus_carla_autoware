@@ -1,0 +1,601 @@
+{
+  "run_completed": true,
+  "result": "demand_service_validation_completed",
+  "error": null,
+  "completed_laps": 1,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 999.550014894,
+      "distance_m": 1161.3240871275955,
+      "average_kmh": 4.182648843342476
+    },
+    "urban_moving": {
+      "seconds": 578.950008628,
+      "distance_m": 1160.1746341162361,
+      "average_kmh": 7.2141439167023345
+    },
+    "urban_stopped": {
+      "seconds": 420.60000626600004,
+      "distance_m": 1.1494530113593555,
+      "average_kmh": 0.009838399380043435
+    },
+    "urban_service": {
+      "seconds": 15.750000234999959,
+      "distance_m": 0.05288861164899572,
+      "average_kmh": 0.012088825339397532
+    },
+    "ring_all": {
+      "seconds": 207.000003085,
+      "distance_m": 842.1971055678282,
+      "average_kmh": 14.646905965499887
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 29.862084646655873,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 135.700002022,
+      "seconds": 1.4000000199999931
+    },
+    {
+      "start": 161.700002409,
+      "seconds": 0.5500000079999836
+    },
+    {
+      "start": 810.750012081,
+      "seconds": 1.2500000179999233
+    },
+    {
+      "start": 882.850013155,
+      "seconds": 0.5500000079999836
+    },
+    {
+      "start": 924.300013773,
+      "seconds": 0.500000006999926
+    },
+    {
+      "start": 978.700014583,
+      "seconds": 0.7500000109999974
+    },
+    {
+      "start": 984.800014674,
+      "seconds": 0.800000012000055
+    },
+    {
+      "start": 985.600014686,
+      "seconds": 0.6500000099999852
+    },
+    {
+      "start": 994.150014813,
+      "seconds": 0.6000000090000412
+    },
+    {
+      "start": 1001.95001493,
+      "seconds": 0.6500000089999958
+    },
+    {
+      "start": 1005.550014983,
+      "seconds": 0.6500000099999852
+    },
+    {
+      "start": 1026.15001529,
+      "seconds": 0.5000000079999154
+    },
+    {
+      "start": 1040.750015508,
+      "seconds": 0.5000000070001533
+    },
+    {
+      "start": 1118.400016665,
+      "seconds": 0.500000006999926
+    },
+    {
+      "start": 1138.90001697,
+      "seconds": 1.2000000180000825
+    }
+  ],
+  "native_acceleration_mps2": {
+    "count": 7325,
+    "min": -18.843667307726836,
+    "p05": -1.032513153183493,
+    "median": 1.9098965362268894e-08,
+    "p95": 0.954099385701128,
+    "max": 6.066067402662043
+  },
+  "native_jerk_mps3": {
+    "count": 7307,
+    "min": -87.62590666674404,
+    "p05": -1.8469895529487899,
+    "median": 1.304129263494642e-07,
+    "p95": 1.1780782704836208,
+    "max": 124.62282839015536
+  },
+  "minimum_traffic_count": 40,
+  "traffic_seed": 20261124,
+  "traffic_zone_audit": {
+    "audited_samples": 4365,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 4,
+    "ring_direction_mismatch_samples": 4
+  },
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 14,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/debug/tools",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/system/service_log_checker",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0003",
+          "name": "service_log_checker: response_status",
+          "message": "OK",
+          "hardware_id": "service_log_checker",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/debug/tools",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/system/service_log_checker",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0003",
+          "name": "service_log_checker: response_status",
+          "message": "OK",
+          "hardware_id": "service_log_checker",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 135.450002018,
+      "hold_sim_s": 5.100000075999986,
+      "longitudinal_error_m": -0.32795788102126455,
+      "lateral_error_m": -0.12825117209038547,
+      "speed_mps": 7.725287691492593e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 810.350012075,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.23063589517687996,
+      "lateral_error_m": -0.07323475176605458,
+      "speed_mps": 1.5164034596255812e-06,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1138.550016965,
+      "hold_sim_s": 5.0500000749998435,
+      "longitudinal_error_m": -0.33069630089593954,
+      "lateral_error_m": -0.09000430319577331,
+      "speed_mps": 1.4734279215693115e-06,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "ff38fcbd8638689eacb948bd536fb4c6a2ac80b55707ebf1516ff3c236eaac77"
+}

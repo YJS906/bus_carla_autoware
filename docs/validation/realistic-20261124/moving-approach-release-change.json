@@ -1,0 +1,10 @@
+{
+  "status": "implemented and unit-tested, not active in nativeped5; applies next launch",
+  "motivation": "Fixed50m release overlaps bus stop/red waiting, reducing actual pedestrian-yield coverage.",
+  "policy": "First approaching/group pedestrian waits for ego motion>=0.5m/s and physical distance in comfortable-stop-range+2m .. max(stop-range+4m,6s-speed+5m). All traffic safe_to_enter checks unchanged; ego planned turn included even if heading ray misses crossing. Before-arrival case unchanged.",
+  "validation": "18 tests pass including cross-traffic veto and turning-bus risk",
+  "source_sha256": {
+    "tools/carla_bus_crossing_walkers.py": "43f14c1b988841f2a7ac7ab5fe34d9cb2f0449d7848074ed3616d33b62d9645b",
+    "tools/carla_bus_crossing_policy.py": "4f5d38f953caceec997d7f8acdfc7b37e8f9841d8f1bc51a3211e5eba641818c"
+  }
+}

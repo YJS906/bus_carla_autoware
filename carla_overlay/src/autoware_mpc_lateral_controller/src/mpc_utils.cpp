@@ -20,6 +20,8 @@
 #include "autoware_utils/geometry/geometry.hpp"
 #include "autoware_utils/math/normalization.hpp"
 
+#include <Eigen/QR>
+
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -269,7 +271,69 @@ std::vector<double> calcForwardTrajectoryCurvature(
   for (size_t i = start_index; i < traj.size(); ++i) {
     forward.push_back(traj.at(i));
   }
-  const auto forward_curvature = calcTrajectoryCurvature(curvature_smoothing_num, forward);
+  auto forward_curvature = calcTrajectoryCurvature(curvature_smoothing_num, forward);
+  const size_t span = std::min(
+    static_cast<size_t>(std::max(0, curvature_smoothing_num)), (forward.size() - 1) / 2);
+  // Estimate at the sample itself from a local forward polynomial. Long
+  // circle-fit extrapolation crosses later curvature transitions and can
+  // reverse the current turn. Historical points remain excluded.
+  const size_t window = (span + 1) / 2;
+  if (window >= 3) {
+    for (size_t i = 0; i < span; ++i) {
+      std::vector<double> arc(window + 1, 0.0);
+      for (size_t j = 1; j <= window; ++j) {
+        arc[j] = arc[j-1] + std::hypot(
+          forward.x[i+j]-forward.x[i+j-1], forward.y[i+j]-forward.y[i+j-1]);
+      }
+      const double length = arc.back();
+      if (!std::isfinite(length) || length < 1e-6) continue;
+      Eigen::MatrixXd design(window, 3), position(window, 2);
+      bool valid = true;
+      for (size_t j = 1; j <= window; ++j) {
+        const double t = arc[j] / length;
+        design.row(j-1) << t, t*t, t*t*t;
+        position.row(j-1) << forward.x[i+j]-forward.x[i], forward.y[i+j]-forward.y[i];
+        valid = valid && arc[j] > arc[j-1];
+      }
+      if (!valid || !position.allFinite()) continue;
+      const auto qr = design.colPivHouseholderQr();
+      if (qr.rank() != 3) continue;
+      const Eigen::MatrixXd coefficients = qr.solve(position);
+      const Eigen::Vector2d velocity = coefficients.row(0).transpose();
+      const Eigen::Vector2d acceleration = 2.0 * coefficients.row(1).transpose();
+      const double norm = velocity.norm();
+      if (norm < 1e-6) continue;
+      double estimate = (velocity.x()*acceleration.y()-velocity.y()*acceleration.x()) /
+        (norm*norm*norm);
+      // Preserve exactly circular geometry and do not invent opposite turning
+      // when every local three-point turn has the same sign. These checks
+      // concern numerical geometry only, never road/obstacle clearance.
+      double low = std::numeric_limits<double>::infinity();
+      double high = -std::numeric_limits<double>::infinity();
+      double first = 0., second = 0.;
+      for (size_t j = 1; j < window; ++j) {
+        geometry_msgs::msg::Point a, b, c;
+        a.x=forward.x[i+j-1]; a.y=forward.y[i+j-1];
+        b.x=forward.x[i+j]; b.y=forward.y[i+j];
+        c.x=forward.x[i+j+1]; c.y=forward.y[i+j+1];
+        try {
+          const double k = autoware_utils::calc_curvature(a,b,c);
+          if (j == 1) first = k;
+          if (j == 2) second = k;
+          low = std::min(low,k); high = std::max(high,k);
+        } catch (...) { valid = false; break; }
+      }
+      if (!valid || !std::isfinite(estimate)) continue;
+      // An endpoint polynomial can overshoot a small local inflection. Bound
+      // it by observed local curvature and a one-sample origin extrapolation.
+      // The latter retains linear-curvature transitions at their true origin.
+      const double origin = first - arc[1] * (second-first)/(arc[2]-arc[1]);
+      estimate = std::clamp(estimate, std::min(low,origin), std::max(high,origin));
+      if (high-low < 1e-8 || (low >= 0. && estimate < 0.) ||
+          (high <= 0. && estimate > 0.)) estimate = first;
+      forward_curvature[i] = estimate;
+    }
+  }
   std::copy(forward_curvature.begin(), forward_curvature.end(), curvature.begin() + start_index);
   return curvature;
 }

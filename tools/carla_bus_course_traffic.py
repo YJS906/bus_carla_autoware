@@ -16,6 +16,7 @@ from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, 
 from carla_bus_following import (
     FollowingSpeedRecovery, planning_footprint_local_corners, predictive_following_speed_limit)
 from carla_bus_signal_timing import SignalTimingProfile
+from carla_bus_traffic_zones import RING_ROADS, lane_key, zone_lane_sets
 
 
 # (road, same-direction lane/s, opposite-direction lane/s). Native legal lanes.
@@ -26,11 +27,13 @@ PLACEMENTS = (
     (40, -2, 10., 1, 30.), (37, -3, 350., 2, 450.),
 )
 
-
 class CourseTraffic:
     def __init__(self, node):
         self.node = node
         self.actors = []
+        self.actor_zones = {}
+        self.zone_lanes = (zone_lane_sets(node.wmap)
+                           if getattr(node.args,'ring_traffic_count',None) is not None else {})
         self.caps = {}
         self.sensors = []
         self.last_sample = -math.inf
@@ -76,6 +79,14 @@ class CourseTraffic:
             self.start_owned_traffic_manager(helper)
         else:
             self.tm = node.carla.get_trafficmanager(self.tm_port)
+        # Set before registering any actors. CARLA also resets signal phases here;
+        # this must never run during an active trial.
+        self.seed = getattr(node.args, 'traffic_seed', 20261103)
+        initial_seed = self.report.get('traffic_manager', {}).get('seed')
+        if initial_seed != self.seed:
+            self.tm.set_random_device_seed(self.seed)
+        self.report['scenario_seed'] = self.seed
+        self.report['seed_initial_light_reset'] = initial_seed != self.seed
 
     def start_owned_traffic_manager(self, helper):
         """Use an isolated, patched TM; never take over another TM process."""
@@ -302,21 +313,47 @@ class CourseTraffic:
                 aligned(actions[1][1], route['anchor']) and
                 actions[1][1].transform.location.distance(route['anchor'].transform.location) < 2.0)
 
-    def refresh_route(self, actor, resume_anchor_distance=None):
+    def refresh_route(self, actor, resume_anchor_distance=None, initial_waypoint=None):
         """Use native lane successors, preferring branches close to the bus course."""
-        wp = self.node.wmap.get_waypoint(actor.get_location())
-        if wp.is_junction and resume_anchor_distance is None:
+        wp = initial_waypoint or self.node.wmap.get_waypoint(actor.get_location())
+        junction_ahead = (initial_waypoint is None and resume_anchor_distance is None and
+                          not wp.is_junction and any(
+                              candidate.is_junction for distance in range(2, 21, 2)
+                              for candidate in wp.next(float(distance))))
+        if (wp.is_junction or junction_ahead) and resume_anchor_distance is None:
             # An overlapping junction connector can be nearer than the lane
             # actually being followed. Keep TM's existing connected route until
             # the actor has left the junction; do not replace it from that
             # ambiguous spatial projection. This never changes traffic priority
             # or removes a stopped vehicle.
+            # TM also caches the selected turn before the native waypoint is
+            # inside the junction. Replacing a right-turn route with a straight
+            # route 2 m before entry produced an incompatible retained buffer
+            # in connected2. Retain the existing 300 m route through this 20 m
+            # approach window. Initial placement still supplies a route, and
+            # explicit legacy re-registration uses its separate verification.
             self.report.setdefault('route_refresh_deferred', []).append(dict(
                 actor_id=actor.id, sim_time=self.node.get_clock().now().nanoseconds/1e9,
-                reason='inside_junction', road=wp.road_id, lane=wp.lane_id,
+                reason='inside_junction' if wp.is_junction else 'junction_approach',
+                road=wp.road_id, lane=wp.lane_id,
                 xyz=xyz(actor.get_location())))
             return None
         origin = wp
+        zone=getattr(self,'actor_zones',{}).get(actor.id)
+        allowed=getattr(self,'zone_lanes',{}).get(zone)
+        def legal_choices(choices):
+            if allowed is None:return choices
+            result=[choice for choice in choices if lane_key(choice) in allowed]
+            if not result:
+                raise RuntimeError(
+                    f'No continuing {zone} route for actor {actor.id}: '
+                    f'origin={lane_key(origin)}, candidates={[lane_key(c) for c in choices]}; '
+                    'preserve actor and fail trial')
+            return result
+        def preference(choice):
+            in_ring=choice.road_id in RING_ROADS
+            wrong_zone=(zone=='ring' and (not in_ring or choice.lane_id>=0)) or (zone=='urban' and in_ring)
+            return (wrong_zone,self.route_distance(choice.transform.location))
         anchor = wp
         points = []
         reseed = resume_anchor_distance is not None and wp.is_junction
@@ -324,14 +361,15 @@ class CourseTraffic:
             choices = wp.next(resume_anchor_distance)
             if not choices:
                 raise RuntimeError('No native continuation for traffic handoff')
-            anchor = min(choices, key=lambda choice: self.route_distance(choice.transform.location))
+            anchor = min(legal_choices(choices), key=preference)
             points.append(anchor.transform.location)
         for _ in range(30):
             choices = wp.next(10.)
             if not choices:
                 break
+            choices=legal_choices(choices)
             wp = choices[0] if len(choices) == 1 else min(
-                choices, key=lambda choice: self.route_distance(choice.transform.location))
+                choices, key=preference)
             # TM maps imported locations to its coarse waypoint cache. Inside a
             # junction, a nearby crossing/turning branch can be nearer than the
             # intended straight branch and introduce a disconnected steering
@@ -350,18 +388,31 @@ class CourseTraffic:
     def spawn_dense(self, target):
         """Add only owned vehicles near the course, without moving existing actors."""
         n = self.node
+        ring_target=getattr(n.args,'ring_traffic_count',None)
         if self.dense_candidates is None:
             roads = {p['road_id'] for p in self.route_points}
             self.dense_candidates = [wp for wp in n.wmap.generate_waypoints(18.)
-                if not wp.is_junction and wp.road_id in roads
-                and self.route_distance(wp.transform.location) < 18.
+                if not wp.is_junction
+                and ((wp.road_id in roads and self.route_distance(wp.transform.location)<18.)
+                     or (ring_target is not None and wp.road_id not in RING_ROADS
+                         and self.route_distance(wp.transform.location)<65.
+                         and wp.transform.location.z<3.))
                 and all(not q.is_junction for q in wp.next(10.) + wp.previous(10.))]
             self.dense_candidates.sort(key=lambda wp: (wp.road_id, wp.lane_id, wp.s))
-            random.Random(20261103).shuffle(self.dense_candidates)
+            random.Random(self.seed).shuffle(self.dense_candidates)
         occupied = [a.get_location() for a in n.world.get_actors().filter('vehicle.*')]
         library = n.world.get_blueprint_library()
+        zone_counts={'urban':0,'ring':0}
         while self.dense_candidates and len(self.actors) < target:
             wp = self.dense_candidates.pop()
+            zone='ring' if wp.road_id in RING_ROADS else 'urban'
+            if ring_target is not None:
+                if lane_key(wp) not in self.zone_lanes[zone]:
+                    continue
+                if zone=='ring' and (wp.lane_id>=0 or zone_counts['ring']>=ring_target):
+                    continue
+                if zone=='urban' and zone_counts['urban']>=target-ring_target:
+                    continue
             t = wp.transform
             if (t.location.distance(n.ego.get_location()) < 35. or
                     any(t.location.distance(p) < 14. for p in occupied)):
@@ -381,6 +432,9 @@ class CourseTraffic:
                                                   native_s=wp.s, reason='occupied_dense_spawn'))
                 continue
             self.actors.append(actor)
+            if ring_target is not None:
+                self.actor_zones[actor.id]=zone
+                zone_counts[zone]+=1
             occupied.append(t.location)
             sensor = n.world.spawn_actor(library.find('sensor.other.collision'),
                                          carla.Transform(), attach_to=actor)
@@ -399,10 +453,21 @@ class CourseTraffic:
             self.tm.set_desired_speed(actor, cap)
             self.caps[actor.id] = cap
             actor.set_autopilot(True, self.tm_port)
+            if ring_target is not None:
+                # Install the zone route immediately; otherwise later actors
+                # can follow TM's random junction choice before the sample loop
+                # reaches its bounded batch of route refreshes.
+                self.refresh_route(actor, initial_waypoint=wp)
+                self.next_route_refresh[actor.id]=n.get_clock().now().nanoseconds/1e9+30.
             self.report['spawned'].append(dict(id=actor.id, type=actor.type_id,
                 initial_direction=direction, road=wp.road_id, lane=wp.lane_id, native_s=wp.s,
                 initial_xyz=xyz(t.location)))
         self.report['requested_count'] = target
+        if ring_target is not None:
+            self.report['zone_assignment']=dict(self.actor_zones)
+            self.report['initial_zone_counts']=zone_counts
+            if zone_counts!={'urban':target-ring_target,'ring':ring_target}:
+                raise RuntimeError(f'Could not populate required traffic zones: {zone_counts}')
         n.event('course_traffic_density', requested=target, live=len(self.actors),
                 remaining_candidates=len(self.dense_candidates))
 
@@ -567,6 +632,12 @@ class CourseTraffic:
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,
                        desired_speed_kmh=applied_cap, following_ceiling_kmh=cap,
                        recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
+            assigned=getattr(self,'actor_zones',{}).get(actor.id)
+            if assigned:
+                row['assigned_zone']=assigned
+                row['actual_zone']='ring' if wp.road_id in RING_ROADS else 'urban'
+                row['zone_matches']=row['actual_zone']==assigned
+                row['ring_direction_matches']=assigned!='ring' or wp.lane_id<0
             control = actor.get_control()
             if (actor.id in self.following_hold_started and
                     now - self.following_hold_started[actor.id] > .3 and

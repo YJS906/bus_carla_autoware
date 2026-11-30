@@ -1,0 +1,36 @@
+[ 13%] Built target gtest_main
+[ 73%] Built target smoother
+[ 86%] Built target gtest
+[ 93%] Building CXX object CMakeFiles/test_jerk_reference.dir/test/test_jerk_reference.cpp.o
+In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/trajectory_utils.hpp:19,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/test/test_jerk_reference.cpp:17:
+/opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+   18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+      |                                                                                                                                                                       ^
+[100%] Linking CXX executable test_jerk_reference
+[100%] Built target test_jerk_reference
+Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+Note: Google Test filter = RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RecordedJerkReference
+[ RUN      ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+/opt/carla-bus-build/src/autoware_velocity_smoother/test/test_jerk_reference.cpp:702: Failure
+Expected: (output[i].longitudinal_velocity_mps) > (.05f), actual: 0 vs 0.05
+2.8006758045918074
+
+[  FAILED  ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop (40 ms)
+[----------] 1 test from RecordedJerkReference (40 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (40 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+
+ 1 FAILED TEST

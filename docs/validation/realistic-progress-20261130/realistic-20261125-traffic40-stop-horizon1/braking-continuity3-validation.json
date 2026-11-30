@@ -1,0 +1,14 @@
+{
+  "image": "selfcar-2026-carla:realistic-20261126-braking-continuity3",
+  "build_session": 88474,
+  "build_exit": 0,
+  "unit_test_targets": 5,
+  "unit_test_targets_passed": 5,
+  "source_sha256": "9e6f555f9ebccae19e55edbe6bfc6b6de0acc7f5e753ce80285ad2d185c9c2c4",
+  "changes": [
+    "Overspeedstatebridgescombinedforward/backwardenvelopeusingunchangedjerk/decel, withoutinstantclip",
+    "FirstmandatoryQPstopoutputexactzero; nodealreadypreservesinputstops"
+  ],
+  "replay_session": 72200,
+  "scope": "Unitvalidationpassed; recordedhistoryreplayrunning, physicalclosedloop notvalidated."
+}

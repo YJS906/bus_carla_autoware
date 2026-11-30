@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "snapshot": "003-1.json",
+      "sim_time": 122.300001822,
+      "progress_m": 37.12269104175479,
+      "uuid": "6cd93fd9553c5d1f9d85b33dbe2e879b",
+      "current_center_distance_m": 86.47437920253446,
+      "predicted_paths": 19,
+      "scope": "Object namedby recordedout_of_lane safetyfactor; distancealone doesnot provefalsepositive."
+    },
+    {
+      "snapshot": "004-1.json",
+      "sim_time": 135.800002023,
+      "progress_m": 42.81891954023724,
+      "uuid": "2ce33ca1a7b059b48a64649c396c0dab",
+      "current_center_distance_m": 86.52967595820917,
+      "predicted_paths": 19,
+      "scope": "Object namedby recordedout_of_lane safetyfactor; distancealone doesnot provefalsepositive."
+    },
+    {
+      "snapshot": "004-1.json",
+      "sim_time": 135.800002023,
+      "progress_m": 42.81891954023724,
+      "uuid": "6cd93fd9553c5d1f9d85b33dbe2e879b",
+      "current_center_distance_m": 31.012632040692854,
+      "predicted_paths": 19,
+      "scope": "Object namedby recordedout_of_lane safetyfactor; distancealone doesnot provefalsepositive."
+    },
+    {
+      "snapshot": "005-1.json",
+      "sim_time": 142.050002116,
+      "progress_m": 43.1040709614246,
+      "uuid": "2ce33ca1a7b059b48a64649c396c0dab",
+      "current_center_distance_m": 61.50030178682422,
+      "predicted_paths": 19,
+      "scope": "Object namedby recordedout_of_lane safetyfactor; distancealone doesnot provefalsepositive."
+    }
+  ],
+  "code_finding": "Globalminmaxarrivalintervalcanfillgapsbetweenobjectsorpaths. CandidategroupsbyUUIDandpathwithoutchangingTTCthresholds. Samepathintervalkeptconservative. Doesnotyetproveobservedstoprootcause.",
+  "runtime": "Visible demo unchanged, no alwayspriority or2-3m-only brakingrule applied."
+}

@@ -1,0 +1,111 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bus-realistic-dynamic-trace
+#1 transferring dockerfile: 1.75kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/selfcar-2026-carla:realistic-20261124-evidence3
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 286B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [build 1/3] FROM docker.io/library/selfcar-2026-carla:realistic-20261124-evidence3@sha256:d9a4062f45de294ff958992a83a3260d307fbfbaafece76f217b72e8f06bf2d6
+#5 resolve docker.io/library/selfcar-2026-carla:realistic-20261124-evidence3@sha256:d9a4062f45de294ff958992a83a3260d307fbfbaafece76f217b72e8f06bf2d6 0.0s done
+#5 CACHED
+
+#4 [internal] load build context
+#4 transferring context: 32.34kB done
+#4 DONE 0.0s
+
+#6 [build 2/3] COPY vtd_overlay/src/autoware_universe/planning/motion_velocity_planner/autoware_motion_velocity_dynamic_obstacle_stop_module /opt/realistic-dynamic/src/autoware_motion_velocity_dynamic_obstacle_stop_module
+#6 DONE 0.1s
+
+#7 [build 3/3] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2 colcon --log-base /opt/realistic-dynamic/log build       --base-paths /opt/realistic-dynamic/src --packages-select autoware_motion_velocity_dynamic_obstacle_stop_module       --executor sequential --merge-install --install-base /opt/realistic-dynamic/install       --build-base /opt/realistic-dynamic/build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON &&     source /opt/realistic-dynamic/install/setup.bash && ROS_DOMAIN_ID=212       ctest --test-dir /opt/realistic-dynamic/build/autoware_motion_velocity_dynamic_obstacle_stop_module         -R '^test_autoware_motion_velocity_dynamic_obstacle_stop_module$' --output-on-failure &&     find /opt/realistic-dynamic/src -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/dynamic-stop-source-manifest.sha256
+#7 1.818 Starting >>> autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.23 --- stderr: autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.23 CMake Deprecation Warning at /opt/ros/jazzy/share/tl_expected/cmake/tl_expectedConfig.cmake:37 (message):
+#7 94.23   Package 'tl_expected' is deprecated (This package will be removed in ROS 2
+#7 94.23   Lyrical Luth.
+#7 94.23 
+#7 94.23         Use tl/expected.hpp from libexpected-dev,
+#7 94.23         or rcpputils/tl_expected/expected.hpp if the system header is not available)
+#7 94.23 Call Stack (most recent call first):
+#7 94.23   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_trajectory/share/autoware_trajectory/cmake/autoware_trajectoryConfig.cmake:41 (include)
+#7 94.23   /opt/autoware/autoware_route_handler/share/autoware_route_handler/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_route_handler/share/autoware_route_handler/cmake/autoware_route_handlerConfig.cmake:41 (include)
+#7 94.23   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#7 94.23   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#7 94.23   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#7 94.23   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#7 94.23   CMakeLists.txt:5 (autoware_package)
+#7 94.23 
+#7 94.23 
+#7 94.23 CMake Warning (dev) at /opt/ros/jazzy/share/mrt_cmake_modules/cmake/Modules/FindFLANN.cmake:45 (find_package):
+#7 94.23   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+#7 94.23   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+#7 94.23   cmake_policy command to set the policy and suppress this warning.
+#7 94.23 
+#7 94.23   CMake variable FLANN_ROOT is set to:
+#7 94.23 
+#7 94.23     /usr
+#7 94.23 
+#7 94.23   For compatibility, find_package is ignoring the variable, but code in a
+#7 94.23   .cmake module might still use it.
+#7 94.23 Call Stack (most recent call first):
+#7 94.23   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+#7 94.23   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+#7 94.23   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+#7 94.23   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+#7 94.23   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_behavior_velocity_planner_common/share/autoware_behavior_velocity_planner_common/cmake/autoware_behavior_velocity_planner_commonConfig.cmake:41 (include)
+#7 94.23   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+#7 94.23   /opt/autoware/autoware_motion_velocity_planner_common/share/autoware_motion_velocity_planner_common/cmake/autoware_motion_velocity_planner_commonConfig.cmake:41 (include)
+#7 94.23   /opt/ros/jazzy/share/ament_cmake_auto/cmake/ament_auto_find_build_dependencies.cmake:67 (find_package)
+#7 94.23   /opt/autoware/autoware_cmake/share/autoware_cmake/cmake/autoware_package.cmake:63 (ament_auto_find_build_dependencies)
+#7 94.23   CMakeLists.txt:5 (autoware_package)
+#7 94.23 This warning is for project developers.  Use -Wno-dev to suppress it.
+#7 94.23 
+#7 94.23 ---
+#7 94.23 Finished <<< autoware_motion_velocity_dynamic_obstacle_stop_module [1min 32s]
+#7 94.29 
+#7 94.29 Summary: 1 package finished [1min 33s]
+#7 94.29   1 package had stderr output: autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.73 Internal ctest changing into directory: /opt/realistic-dynamic/build/autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.74 Test project /opt/realistic-dynamic/build/autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.74     Start 1: test_autoware_motion_velocity_dynamic_obstacle_stop_module
+#7 94.91 1/1 Test #1: test_autoware_motion_velocity_dynamic_obstacle_stop_module ...   Passed    0.17 sec
+#7 94.91 
+#7 94.91 100% tests passed, 0 tests failed out of 1
+#7 94.91 
+#7 94.91 Label Time Summary:
+#7 94.91 gtest    =   0.17 sec*proc (1 test)
+#7 94.91 
+#7 94.91 Total Test time (real) =   0.17 sec
+#7 DONE 95.1s
+
+#8 [stage-1 2/3] COPY --from=build /opt/realistic-dynamic/install/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so /opt/selfcar_overlay/lib/
+#8 DONE 0.1s
+
+#9 [stage-1 3/3] COPY --from=build /tmp/dynamic-stop-source-manifest.sha256 /opt/realistic-validation/
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:a094796128f0d030516e3210d48c672f5629b080163178bc20ea54034b796947 0.0s done
+#10 exporting config sha256:0f578fc62569d8e8919744844b36c316704d8c5dfd17317ebba81b44291e3578 0.0s done
+#10 exporting attestation manifest sha256:81cbd693d2bbe99f649001ee0437a31149e8afae1d3d7274db2999a67a7cc40a 0.0s done
+#10 exporting manifest list sha256:003cbfa984e0006fdc79189f2fed2a598fcadb27fc3112677a8365295d5b1dff 0.0s done
+#10 naming to docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2
+#10 naming to docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2 done
+#10 unpacking to docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2 0.1s done
+#10 DONE 0.4s

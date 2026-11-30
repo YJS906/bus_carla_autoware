@@ -1,0 +1,5 @@
+{
+  "purpose": "isolated pedestrian setup only; no bus driving",
+  "error": "RuntimeError('Crossing pedestrian spawn rejected: 61/1')",
+  "success": false
+}

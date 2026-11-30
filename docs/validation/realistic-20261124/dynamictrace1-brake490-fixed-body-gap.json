@@ -1,0 +1,26 @@
+{
+  "note": "Fixed bus only, not moving-bus safety; retain branch confidence to avoid treating zero-confidence paths as credible threats.",
+  "current_gap_m": 10.195815130786128,
+  "predictions": [
+    {
+      "confidence": 0.2307661473751068,
+      "minimum_gap_m": 4.792758109724514,
+      "minimum_at_s": 2.5
+    },
+    {
+      "confidence": 0.7692204713821411,
+      "minimum_gap_m": 2.9780414000737196,
+      "minimum_at_s": 3.0
+    },
+    {
+      "confidence": 6.69758401272702e-06,
+      "minimum_gap_m": 0.0,
+      "minimum_at_s": 5.5
+    },
+    {
+      "confidence": 6.69758401272702e-06,
+      "minimum_gap_m": 0.0,
+      "minimum_at_s": 5.5
+    }
+  ]
+}

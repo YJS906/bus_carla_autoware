@@ -1,0 +1,249 @@
+{
+  "frame": 36143,
+  "counts": {
+    "urban": 30,
+    "ring": 10
+  },
+  "actors": [
+    {
+      "id": 381,
+      "road": 23,
+      "lane": 2,
+      "zone": "urban"
+    },
+    {
+      "id": 383,
+      "road": 42,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 385,
+      "road": 52,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 387,
+      "road": 6,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 389,
+      "road": 16,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 391,
+      "road": 45,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 395,
+      "road": 2,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 393,
+      "road": 9,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 379,
+      "road": 33,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 377,
+      "road": 37,
+      "lane": -3,
+      "zone": "ring"
+    },
+    {
+      "id": 375,
+      "road": 41,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 373,
+      "road": 37,
+      "lane": -1,
+      "zone": "ring"
+    },
+    {
+      "id": 371,
+      "road": 47,
+      "lane": 2,
+      "zone": "urban"
+    },
+    {
+      "id": 369,
+      "road": 29,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 367,
+      "road": 52,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 365,
+      "road": 37,
+      "lane": -1,
+      "zone": "ring"
+    },
+    {
+      "id": 363,
+      "road": 49,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 361,
+      "road": 24,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 359,
+      "road": 37,
+      "lane": -2,
+      "zone": "ring"
+    },
+    {
+      "id": 357,
+      "road": 37,
+      "lane": -2,
+      "zone": "ring"
+    },
+    {
+      "id": 355,
+      "road": 37,
+      "lane": -2,
+      "zone": "ring"
+    },
+    {
+      "id": 353,
+      "road": 37,
+      "lane": -3,
+      "zone": "ring"
+    },
+    {
+      "id": 351,
+      "road": 30,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 349,
+      "road": 37,
+      "lane": -2,
+      "zone": "ring"
+    },
+    {
+      "id": 347,
+      "road": 47,
+      "lane": -2,
+      "zone": "urban"
+    },
+    {
+      "id": 345,
+      "road": 51,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 343,
+      "road": 9,
+      "lane": 2,
+      "zone": "urban"
+    },
+    {
+      "id": 341,
+      "road": 3,
+      "lane": 2,
+      "zone": "urban"
+    },
+    {
+      "id": 339,
+      "road": 37,
+      "lane": -1,
+      "zone": "ring"
+    },
+    {
+      "id": 337,
+      "road": 24,
+      "lane": 2,
+      "zone": "urban"
+    },
+    {
+      "id": 335,
+      "road": 9,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 333,
+      "road": 14,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 331,
+      "road": 37,
+      "lane": -2,
+      "zone": "ring"
+    },
+    {
+      "id": 329,
+      "road": 30,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 327,
+      "road": 42,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 325,
+      "road": 18,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 323,
+      "road": 24,
+      "lane": 1,
+      "zone": "urban"
+    },
+    {
+      "id": 321,
+      "road": 7,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 319,
+      "road": 0,
+      "lane": -1,
+      "zone": "urban"
+    },
+    {
+      "id": 317,
+      "road": 30,
+      "lane": 2,
+      "zone": "urban"
+    }
+  ]
+}

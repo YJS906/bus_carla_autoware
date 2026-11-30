@@ -1,0 +1,1484 @@
+2026-11-24 진행 중 — 최종 완료 아님
+기준 HEAD 37b530a. Git bundle 및 Town05Bus 지도 복사:
+/home/a/carla-task-backups/realistic-20261124/ (manifest.json 참조)
+이미지는 기존 good-20261105-bell30, 기존 이미지 백업은 docs/very_good.txt 참조.
+기존 기록: 20261109 20대+15명 한 바퀴, 전용 신호·긴급진단2회로 최종 기준 미통과.
+현재 GT 객체·신호 및 direct localization 사용. 실제 센서 인식 검증 아님.
+CARLA offscreen 및 Autoware 기동. 서버 로그는 백업 디렉터리 server.log.
+첫 시도 log/realistic-20261124-traffic5: Town05 로딩 전 실행으로 실패.
+진행 중 log/realistic-20261124-traffic5-attempt2: 일반 신호(override 없음),
+차량5대, S03:2 S06:1 S09:2 대기 승객, 전 구간10km/h, 한 바퀴.
+명령: ./scripts/carla/run_bus_service log/realistic-20261124-traffic5-attempt2 --headless --auto-start --demand-service --laps 1 --with-traffic --traffic-count 5 --passenger-stops S03:2,S06:1,S09:2 --speed-kmh 10 --urban-speed-kmh 10 --ring-speed-kmh 10 --junction-approach-kmh 10 --junction-traversal-kmh 10 --station-slow-kmh 10 --duration 5400
+진행 중 프로세스를 중복 실행하지 말 것.
+확인: S02 무요청 통과, 약73m 지점 적색 신호 정지. 아직 완주 판정 없음.
+다음: 실행 결과와 stops 분석 → 소수 차량 실패 해결 → 횡단 보행자 구현/검증 → 통합.
+현재 dense 배치 seed는 tools/carla_bus_course_traffic.py의 20261103 고정.
+3개 시드 최종 시험 전 TM 시드와 배치 시드를 함께 매개변수화할 필요 있음.
+정량 기준은 아직 확정하지 않음. planning_common normal min_acc=-3, jerk=-2..1;
+실측 기준 주행 가속도/저크와 표본 간격 검토 후 최종 시험 전에 고정할 것.
+횡단보도 양보, 실제 차체 도로 경계 검증, 3시드x2바퀴 모두 미완료.
+
+추가 진행:
+- S03 2명 승차, 5.1초 정지, 재출발5m 확인. 첫 적색 대기 뒤 녹색 통과 확인.
+- 교차 방향 actor154 조우 기록. 약153m 두 번째 적색 대기 중.
+- --traffic-seed 추가: 배치 shuffle과 TM 의사결정 시드를 함께 설정, report에 기록.
+  기본값20261103은 기존 helper seed를 유지. 다른 seed 설정은 actor 등록 전만 수행.
+  CARLA seed API의 초기 신호 phase reset을 report에 명시. 주행 중 reset 없음.
+  현재 실행은 변경 전 스크립트로 계속되며 다음 시험부터 새 옵션 적용.
+- 별도 /tmp/realistic-tests 에서 교통 lifecycle unittest14개 통과.
+  --traffic-seed -1 입력은 실행 전에 argparse exit2로 거부 확인. 문법 검사 통과.
+- crosswalk-inventory.json: native 횡단보도342개 꼭짓점, 전용 pedestrian signal actor 없음.
+  도로/노선 교차관계와 횡단 허용 조건은 추가 검증 필요.
+
+횡단보도 조사 구현:
+- tools/carla_bus_crosswalk_inventory.py 추가. read-only native polygon 분리,
+  노선 교차 판정, 횡단축 양쪽 연장선에서 Sidewalks raycast 확인.
+- 실행: /home/a/CARLA/venv-0.9.16/bin/python tools/carla_bus_crosswalk_inventory.py --output docs/validation/realistic-20261124/route-crosswalks.json
+- 결과: 노선과 교차26곳, 양쪽 인도 확인26곳. 아직 횡단 우선권/실제 걷기/양보 성공 증거 아님.
+- polygon 분리·미완성 polygon 거부 unittest2개 통과.
+- 시험 sim303.45초 실제거리308.57m. 녹색 정지선3건, hazard 최초 정상 이후 전환 없음.
+- 다음 구현: route-crosswalks 중 시야/신호/인도 접근이 확인된 지점 선택,
+  출발 전 보행자 생성 후 대기→접근→횡단→인도로 이탈 상태기계와 충돌·양보 계측.
+  WaitingPassengers.spawn은 기존 walker가 있으면 거부하므로 대기승객 생성 후
+  횡단 보행자 생성 순서를 지킬 것. bridge 외 world.tick 호출 금지.
+
+사용자 추가 요구사항: 최종 주변 차량 최소40대.
+증가 단계: 5 → 10 → 20 → 30 → 40대. 최종3개 시드×연속2바퀴는 실제 생존 차량
+40대 이상을 끝까지 유지하고 횡단 보행자·승객 서비스를 함께 포함해야 한다.
+요청 수가40이어도 실제 배치/유지 수가 부족하면 최종 조건 미충족이다.
+
+보행자 시작 정책 초안:
+- 지도 crosswalk lanelet132개, traffic_light regulatory 연결0개 확인.
+  CARLA 전용 보행 신호 actor 없음과 함께 현재 인프라 제약으로 기록.
+- carla_bus_crossing_policy.py: before_arrival / approaching / group 시작 구간,
+  그룹2초 간격 및 차량 반응1.5초+감속1m/s²+5m 여유로 갑작스러운 진입 방지.
+  이 값은 시나리오 투입 조건이며 승차감 합격 임계값이 아니다.
+- 차량별 실제 차체 앞→횡단 충돌영역 거리 입력을 요구. 버스/교차차량 모두 검사 필요.
+  보행자 실제 이동·ROS 접속·주행평가 연결은 아직 안 됨. 단위시험6개 통과.
+
+횡단보행자 런타임 연결(아직 주행 검증 전):
+- --crossing-walkers 추가. demand-service 필요, demo signal과 동시 사용 거부.
+- 대기승객 생성 후 native46 접근중1명,55 사전횡단1명,61 순차3명 인도 생성.
+- 물리 WalkerControl로 횡단, 완료 후 인도 대기. 다음 바퀴는 반대 방향, 순간이동 없음.
+- spawn 전 실제 native polygon과 survey 좌표 정합·인도 raycast 검증.
+- 차량 실제 차체→횡단영역 거리로 진입 여유 확인. 차량/보행자 겹침 및60초 횡단 실패 기록.
+- 코드/launcher 문법 검사 완료. 다음 차량없는 보행자 주행으로 물리 이동과 양보를 검증해야 함.
+- 기존 차량5대 시험 sim534.5초 644m, 순환로 진입. 동방향 차량과17m 조우 기록.
+
+검증 보강:
+- 전원×바퀴별 실제 finished 이벤트 없으면 보행자 포함 시험 완료 거부.
+  crossing policy+coverage 테스트8개 통과.
+- observe에 native frame/time·종가속도·저크·페달·활성 정지모듈 계측 추가.
+  현재 진행 중 시험은 이전 코드이며 다음 실행부터 계측 적용.
+- 컨테이너에 shapely가 없어 runtime import 실패 발견. 버전2.1.1 --no-deps로
+  추가 설치(기존 패키지 변경 없음), Dockerfile.bus-realistic에 재현 명시.
+  다음 이미지 빌드 명령: docker build -f docker/carla/Dockerfile.bus-realistic -t selfcar-2026-carla:realistic-20261124 .
+- demand pytest를 unittest로 실행한 최초 시도는0 tests였으므로 통과 근거 아님.
+  pytest로 재실행하여 결과를 확인함.
+
+정류장 pytest37개 통과, Shapely 설치 후 runtime imports OK 확인.
+
+사용자 방향 변경: 단계적 증차 중단, 즉시40대 이상으로 시험하고 실패 지점부터 수정.
+시내 평균10km/h 희망. 정체 등 실제 교통 제약에 따른 서행은 허용하되 빈 도로의
+비정상 저속은 해결해야 함. 전체 평균과 원인별 대기·주행 평균을 함께 보고할 것.
+5대 시험은 사용자 변경에 따라 SIGINT 정상 정지·경로 정리·설정 복구 후 중단.
+약1320m까지 진행했으며 완주로 취급하지 않는다.
+진행 중 launcher 편집으로 중단 후 파일 복사 단계 셸 오프셋 오류 발생.
+런타임 정리는 완료됐고 service.json/stops/TM log를 docker cp로 수동 회수함.
+앞으로 실행 중 launcher 자체는 수정하지 말 것.
+40대 attempt1 시작: 일반신호, seed20261124, 일반30/교차로20/정류장20km/h,
+대기승객S03:2,S06:1,S09:2, 한바퀴. 보행자 횡단은 다음 독립 시험 후 통합.
+log/realistic-20261124-traffic40-attempt1. 현재 wrapper session3751.
+
+최신 사용자 배치 요구: 시내 집중, 순환로 동일방향 약10대 지속 순환.
+해석: 최종40대 이상 중 시내최소30+순환로10. --ring-traffic-count 10 옵션 추가.
+native topology 확인: 37→2344→38→12→34→35→2035→36→37 동일방향 음수차선 연결.
+초기 ring 후보는37 음수차선, 나머지 시내. quota 부족이면 시작 실패.
+actor별 zone으로 TM 경로 분기 선택, ring은 native 고리·urban은 ring 회피 우선.
+아직 새 zone 경로 실제 지속 유지 미검증. 다음 시험 CLI에 --ring-traffic-count 10 추가.
+현재40대 attempt1은 기존 혼합배치로 진행 중이며 도중 actor 삭제/교체 없음.
+
+40대 진행 중 추가 계측:
+- 약230m 현재 일반 적색 신호 대기. 이전 교차로는 실제 tracked collision risk 대기 후 녹색 통과.
+- carla_bus_speed_probe.py read-only ROS 경로단계 속도/제어명령120~180초 수집 추가.
+  현재 /tmp/traffic40-speed-probe.jsonl, session92121. 종료 후 log/traffic40...로 복사할 것.
+- analyze_carla_bus_realistic.py 추가: 실제 표본의 시간가중 속도, 신호/충돌/진단,
+  최소 실존 차량수, 측정 가속도·저크 요약. 부분 완주를 strict 성공으로 승격하지 않음.
+  분석 단위시험2개 통과. 기준5대 중단시험 시내전체4.13, 이동중6.22km/h(당시 상한10).
+- 다음 zoned trial에 actor별 assigned/actual zone과 ring 방향 일치 기록 추가.
+
+속도 첫 관측:
+- probe sim1063: upstream path30km/h, final trajectory3.60, control3.60, actual4.4.
+  이 표본의 저속은 제어기 추종 부족이 아니라 계획된 감속에 가깝다.
+- sim1073: final target19.98, actual19.2km/h. 직선에서 목표를 따라 가속 가능.
+- velocity_smoother profile lateral_acceleration_limits=[0.3]*4, min_curve_velocity1m/s.
+  급커브 저속의 후보 원인이나 차체 경계 검증 없이 임계값을 올리지 말 것.
+- 현재40대 ~309m, 적색신호 정지. 충돌/긴급 여부는 최종 보고서로 확인 필요.
+
+40대 attempt1 실패 분석 착수:
+- 약362m sim1158.9~1159.9 제어 emergency1초. 이후 회복했으나 strict 실패.
+- 약426m에서 SIGINT 정상 종료. cleanup stop_verified/route_cleared 확인 필요(보고서 존재).
+- service.json/stops/autoware.log/speed-probe.jsonl/TM로그 회수 완료.
+- 실존 차량 최소40, 시내전체평균3.91km/h, 이동중6.61km/h. 현재 목표 미충족.
+- 결정적 계측: sim1158.15 upstream path/mpt30km/h, final14.84km/h.
+  sim1159.15 upstream path/mpt는30 유지, final trajectory0, control0/-6m/s².
+  sim1160.15 final0.9로 재출발. traffic_light 외 활성 모듈 없음(이 시점 표본).
+- 다음 원인분석: motion_velocity_planner 출력과 velocity_smoother 입력/출력·solver
+  debug를 함께 기록하여 갑작스러운 zero trajectory 삽입 지점을 특정할 것.
+  docs/CARLA_OVERLAY 관련 velocity_smoother 기존 수정에 residual zero profile 이력 존재.
+- 다음 시험은 시내30+순환10 (--ring-traffic-count10), 안전 기능 변경 없이 재현.
+- zone 경로분기 runtime unittest2개 통과. 아직 실제 loop 유지 검증 아님.
+
+재현 시험:
+- zoned-attempt2: 시내20/순환10만 배치돼 출발 전 quota 실패.
+- 시내 후보만 노선65m 이내·z<3m로 확장. 교차로 제외·14m 차량간격·ego35m 유지.
+- zoned-attempt3 session69156 실행 중. live CARLA 독립 검사 시내30/순환10 확인.
+- ROS bag recorder session31716, /tmp/realistic40-zoned-bag, wall1200초 종료.
+  smoother 입력 scenario_selector/trajectory와 출력, 최종trajectory, odom/accel,
+  control/hazard, MVP stop/boundary/dynamic 단계 전체 메시지 수집.
+- debug_trajs는 시작 시에만 설정되므로 단순 param set 대신 상시 입출력 기록 사용.
+- 재발하면 정상 정지→bag SIGINT→host 회수→같은 시각 입력/출력 비교할 것.
+
+attempt3 실패: 첫 우회전38.08m에서 path_optimizer outside_drivable_area 지속,
+입력 경계 기준 거리 -1.18m. 정상 SIGINT 정지 및 경로 정리 완료.
+/tmp/realistic-boundary-stop.json와 run stops/003-2.json에 경로/odom/actors 보존.
+ROS bag 기록 정상 종료하여 attempt3/bag로 회수.
+분리 ROS_DOMAIN_ID211 optimizer replay session33675 실행 중:
+--preserve-bounds true --refinements3 --debug, deployed collision weight100 확인.
+결과 /tmp/realistic-tests/boundary-replay.json(.log), host 회수 후 분석할 것.
+실제 차체 footprint와 captured path boundary 면적 비교도 필요.
+
+replay debug=true에서 vector out_of_range로 별도 node 실패. 주행 node에는 영향 없음. debug=false로 재실행 session 출력 확인 필요.
+
+경계 상세:
+- deployed는 uniform_circle. 첫 replay는 fitting이었으므로 uniform으로 재실행,
+  동일 outside_drivable_area(-1.181m) 재현. 결과 boundary-replay-uniform.json.
+- body-boundary.json: 실제pose+planning footprint의 입력경계 밖 면적0.029494㎡,
+  전체41.504㎡. 앞왼쪽 모서리 일부 이탈. 입력 polygon valid.
+- 밖으로 계산된 polygon4꼭짓점의 raycast 모두 Roads(z0.013), Sidewalks 없음.
+  포장면과 통행허용/장애물 여유는 다르므로 이것만으로 경계 확장 금지.
+- BPP와 smoother left_bound 동일. 근처 actor343(-190.07,-84.68), ego138(-183.73,-82.15).
+  지도 경계인지 객체 carving 경계인지 조사 필요.
+- tracking_clearance0.1, hard_footprint=true, anticipate_body=true.
+  추종 오차 여유 부족도 후보. 정지 전 odom을 이용한 분리 replay로 비교할 것.
+
+여유 비교:
+- 정지장면 경계 + 기록된 sim1370 odom으로 분리 replay .1/.2 tracking 비교.
+  둘 다 전방 경로를 생성했으나 코너58poses 최소 경계여유 .141m→.058m로 악화.
+  .2는 적용하지 않음. 고정된 미래경계 재생은 실제 동적 경계의 증거가 아님.
+- 다음 가설: 경계가 주행 중 변하거나 추종오차가 고정 여유를 소모.
+- attempt4 같은40배치/seed, 300초 짧은 재현. rosbag /tmp/realistic40-boundary-sequence:
+  BPP/path_smoother bounds, mpt trajectory, actual odom, predicted objects 동시 기록.
+- 기존 .1/.2 replay 결과 컨테이너 /tmp/realistic-tests/clearance010.json,clearance020.json.
+
+attempt4 동일38m boundary stop 재현, SIGINT 정상 종료. bag 회수.
+분석 tools/analyze_bus_boundary_bag.py 추가(ROS runtime 실행).
+결과 boundary-sequence-analysis.json: sim1830.6 실제경계여유0.847m/이탈0,
+1830.8 경계변화9.46㎡,1831.2 경계변화23.66㎡+실제이탈0.104㎡,
+기존계획도같은경계에0.244㎡이탈. 이후정지상태에서도 경계변화 최대59㎡.
+단순추종오차보다 동적경계 생성/객체예측 영향 증거가 강함.
+분석은 path 수신 당시 최신odom 사용, timestamp age 함께 기록(주요표본0초).
+원본sequence fixture: /tmp/realistic-tests/boundary-sequence-fixture.json.
+객체예측3초horizon과동일시각 비교 중(session82069 결과 확인).
+
+후속 수정 후보 boundary1:
+- 실제 ego pose envelope를 reference 후보에 추가. 기존 road-only ceiling 교집합,
+  모든 현재/예측 객체 margin 차집합, exact road/obstacle 증가 검사 그대로 유지.
+- offset ego가 도로 밖/객체 안을 합법화하지 않는 회귀 테스트 추가.
+- scoped C++ build 성공, 경계 관련48tests 통과(기존disabled1 별도).
+- Dockerfile.bus-realistic에 단일 BPP common rebuild+tests+manifest 추가.
+  이미지 selfcar-2026-carla:realistic-20261124-boundary1 빌드 session19874.
+- run_bus_service inputs.json에 실제 boundary .so hash 기록 추가.
+- 다음 동일40대(seed20261124, urban30/ring10), 정상신호 firstturn 재검증.
+  이 수정은 아직 실제 주행 결과 없고 최종 안전/성능 증명도 아님.
+
+boundary1 이미지 빌드 완료, 이미지 내48경계tests 통과. baseline image 그대로 보존.
+이전 attempt4 zone audit: 62 sim초,232표본 모든 시점40대,urban30/ring10,
+구역불일치0,ring방향위반0. 연속순환/전체노선 증명은 아직 아님.
+구 runtime /tmp/realistic-tests를 외부 backup 디렉터리로 회수 후 normal stop/start-bus.
+다음 시험 command: ./scripts/carla/run_bus_service log/realistic-20261124-traffic40-boundary1 --headless --auto-start --demand-service --laps 1 --with-traffic --traffic-count 40 --ring-traffic-count 10 --traffic-seed 20261124 --passenger-stops S03:2,S06:1,S09:2 --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20 --duration 600
+
+boundary1 실행 시작: wrapper75758, bag17147 (/tmp/realistic40-boundary1)。
+Loaded /proc maps 확인 /opt/carla_overlay/lib/libautoware_behavior_path_planner_common.so.
+image build log와48tests 보존. 실행명령 상기 그대로, duration600.
+시내평균 분석에서 ring connector road2344/38/12/34/35/2035도 ring으로 분류 보정,
+관련3개 tests 통과. 이전summary는 기존분류임을 유의.
+
+boundary1 종료: 약559m, sim522에서 수동 SIGINT(분석을 위한 시험 중단).
+cleanup stop_verified/route_cleared true,errors[]. bag /tmp/realistic40-boundary1 및 host run/bag 회수.
+첫 우회전38m 지속정지는 통과, S03승객2명/5초/재출발 성공.
+충돌/NPC충돌/적색위반/hazard_events 모두0, 전체완주0.
+시내전체4.0546km/h,이동6.8846km/h. 아직속도목표미달.
+긴구역검증 실패: min urban25/ring10, zone mismatch4689 vehicle-samples,
+ring_direction mismatch1. 처음62초 결과만으로 장기유지 주장 불가.
+실패원인: 10m앞 분기만 보니 비ring connector→ring 강제진입을 선택함.
+새 carla_bus_traffic_zones.py: native directed topology에서구역내 무한연결가능 lane 집합 계산,
+강제구역이탈 deadend/connector 재귀제외. spawn/경로선택에 적용, zonepath 즉시설정.
+unit2+analyzer3통과, 실제Town05 native1250시작점×300m 경로연결검증 failure0.
+수정후40대 실제 장시간검증은 아직 안함. 이탈actor제거/순간이동/재배치 없음.
+급감속: sim476.2부터 final trajectory에0삽입, upstream BPP/smootherpath/MPT/scenario_selector는
+25m앞까지8.33m/s 유지. sim477.5 nativeaccel-8.775,jerk-47.49,sim477.65 jerk57.82.
+control계획accel최소약-1.89, brake .15 부근에서 실제급감속차이도 분석필요.
+모든시점 active_stop_modules[] (해당구간). hazard0. 가짜정지의확정판정 전 원인추적필요.
+분석도구 tools/analyze_bus_speed_bag.py, 증거 boundary1-speed-event.json.
+현재 drive/recorder 모두종료. runtime selfcar-2026-carla:realistic-20261124-boundary1.
+다음: velocity_smoother 입력8.33→출력zero 원인 replay/코드분석,새zone경로 40대 장기검증.
+
+후속turn 진행: zonecore1 초기 차량경로 설정에서 출발전 실패(actor594 ring경로없음).
+생성직후 actor.get_location 대신 initial_waypoint 사용하도록수정, 오류에lane후보로그 추가.
+zonecore2 wrapper86165 40대/동일seed/600초 실행중. 현재약300m, 독립native확인 urban30/ring10.
+속도분리재생 tools/replay_bus_smoother.py 추가. ROS_DOMAIN_ID211강제.
+실제배포파라미터 deployed-smoother.yaml덤프. 이전bag sim470..480/100입력재생.
+external cap20/autonomousmode는이전bag미기록으로명시적가정.
+기존5refinements 재생에도 final0발생, lateral/steering/time_resampled단계는25m앞양수.
+정확한동시성비교는 rows.input_time 아닌 message.header.stamp사용(비동기callback).
+전체출력 log/realistic-20261124-traffic40-boundary1/replay/smoother5.json (260MB).
+수렴비교실험: runtime build소스에서 max_refinements5→20만변경, /tmp/smoother20/lib 별도빌드.
+실주행라이브러리/host소스 변경없음. 재생session(최신tool결과) 비교후효과판정할것.
+
+5vs20수렴비교: sim473..480 동일68출력 중25m앞0프로파일8개씩. 개선없어실주행미적용.
+링커검사 libsmoother.so→/tmp/smoother20/lib 확인. hostsolver소스는변경없음.
+재생도구비동기debug누락보완: 각입력headerstamp에6단계응답모두받은후다음입력.
+동기재생5회:100입력600출력 missing_stage_messages[].
+증거 log/realistic-20261124-traffic40-boundary1/replay/smoother5-synced.json.
+476.3 exactheader: 외부제한8.33, lateral최소2.06,steering1.0,time_resample1.0,
+merged_filter최소1.29(모두ego25m앞), 최종출력0.0. QP또는postprocessing로원인좁혀짐.
+다음 solver apply입력/v0/a0정확dump로 단일실패fixture 만들고 QP/postprocess 구분필요.
+zone spawn initial_waypoint regression 포함runtime3tests통과.
+zonecore2 현재약527m, 시내30/순환10독립확인 반복. 600초종료까지관찰중.
+
+동기재생100입력/600출력완전수집 결과missing없음. solver반복20은8zero로5와동일.
+zonecore2 시험은약990m까지진행(현재sim1536), 제한600초종료직전.
+ring직선약29.4km/h관측. 원인불명짧은정지/저속문제는여전히분석대상.
+현재5synced재생출력과20실험출력은host run/replay에보존.
+
+zonecore2 종료:600초timeout,1071m거리,전체완주0. cleanup모두정상.
+최소40대유지. city30대최소유지(기존25→개선),ring9로계산된표본1개:
+actor645 sim1140.300 xyz(19.344,-200.533),yaw179.768,speed19.54.
+전표본road2035/-1→1표본2052/+1→다음road36/-1,이웃yaw179.767/179.769.
+겹치는합류부nearest-lane모호성가능성있으나raw검증불일치기록보존,아직무위반단정금지.
+충돌/NPC충돌/적색위반0. hazard는sim1281.9~1282.0 control_state emergency1회,
+구간약334~343m 경계정지회복중. 운행완료아님.
+시내전체3.9927/이동6.8764,ring전체16.4233km/h. 속도목표미충족.
+service.json/stops/autoware.log 회수완료. 이번run bag는없고이전boundary1 bag있음.
+다음재개: 정밀smoother apply fixture(QP/후처리)→실패수정재생→40대+횡단보행자통합.
+현재drive/replay모두종료,normalbaseline runtime remains boundary1.
+
+정밀smoother 원인/수정:
+- CARLA_SMOOTHER_TRACE_DIR opt-in CSV진단추가(일반runtime미설정).
+- rawQP fixture60: v0=2.800703,a0=.017102,앞2.8007m envelope2.34624m/s,
+  b=-.02842→sqrt(max(b,0)) 때문에가짜정지. test_data/positive_limit_false_stop.csv 보존.
+- 새회귀테스트 baseline 실패. trapezoid/dense005/nonnegative/timeobjective 실험 실패,
+  호스트/배포소스에적용하지않음(실험로그보존).
+- 최종후보: positive envelope에서물리불가negativeb면 기존QP실패fallback(전후방jerkfilter)유지.
+  speedfloor없음,계획stop보존,기존안전제한/weights/vehicle/objects그대로.
+- regression5통과(실패입력초기v/a와동일geometry5m정지추가검증포함).
+- package전체ctest5suite통과. 100입력/600출력 재생missing0.
+  sim473..479.7 동일67output창25m앞zero: baseline8→수정0.
+  실제odom은기록값을계속공급하므로속도향상closedloop증명아님.
+- source docs CARLA_OVERLAY.md 갱신. 이미지validspeed1 빌드session29932 진행중.
+- 다음실주행:40대 city30/ring10/seed20261124 정상신호, duration3600 1lap.
+  새bag에는external max_velocity와operation_mode도기록할것.
+
+validspeed1이미지 빌드 완료: selfcar-2026-carla:realistic-20261124-validspeed1.
+기존 baseline/boundary1 보존. 정상 stop/start-bus 완료, 지도 변경 없음.
+/proc maps에서 /opt/carla_overlay/lib/libsmoother.so 로드 확인.
+주행 wrapper18180: log/realistic-20261124-traffic40-validspeed1, duration3600,1lap,
+40대 city30/ring10,seed20261124,passengersS03:2/S06:1/S09:2,30/20kmh.
+bag recorder19690: /tmp/realistic40-validspeed1,timeout4000.
+새 bag 포함: max_velocity,current_max_velocity,operation_mode,state,diagnostics,기존 속도/경계 topics.
+종료 후 bag SIGINT 및 host 회수. 실패 원본도 보존.
+
+validspeed1 현재진행중: 첫우회전통과뒤약51m에서 신호/crosswalk obstruction prevention정지관측.
+다음턴은새시험을시작하지말고 wrapper18180/bag19690현재핸들또는실프로세스확인후이어볼것.
+주행/BAG종료시 정상cleanup/보고서/영상아닌원본log·bag수집필요.
+
+validspeed1 ended: no-progress watchdog after ~51m and 120s without verified current
+traffic stop. No full lap; bag safely copied to log/...traffic40-validspeed1/bag.
+Snapshot obstruction-prevention selected CAR UUID b7fd6118... (actor714) ~13m
+behind ego. Pedestrian-yield failure not asserted. Current body +0.3m lateral
+margin disjoint from crosswalk36844/36896, smallest projected clearance0.09975m,
+geometric gap0.16821m. Geometry projection is polyline, runtime uses trajectory.
+Added pinned crosswalk0.52.0 source and full-body-cleared guard only in
+checkStopForObstructionPrevention, classic+experimental. First compile failed
+because edit movement accidentally moved getAttentionRange calculations;
+restored full original getAttentionRange and removed misplaced duplicate.
+Second build running /tmp/crosswalk-build-retry.log. No deployment yet.
+Runtime actual plugin path verified /opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/libautoware_behavior_velocity_crosswalk_module.so.
+
+Crosswalk scoped build completed; gtest suite9 tests all pass, including4 new full-body-clearance tests. XML/log and exact upstream diff preserved. Docker crosswalk1 image build in progress, no deployment/closed-loop result yet. run_bus_service now records actual crosswalk library sha256.
+
+Crosswalk1 image built: config626c53ea38b1bfb7f482028b1346ce77a68acf258e928077d9cb2c41e5ef7521.
+Build gates passed: smoother5suites, boundary48tests, crosswalk9tests.
+Old runtime cleanly stopped,5 leftover dynamic actors cleared between tests.
+Starting new runtime with crosswalk1; command and27 recorder topics preserved in docs.
+
+Crosswalk1 live trial running: wrapper23570, recorder71073, readonly speedprobe24290.
+Runtime plugin mapped correct base path, sha256 eab1c5b2c19a0bcbc5458437c17be21ef579f6267550e73b7d775219762b5027.
+Drive /tmp/crosswalk1-drive.log; output log/realistic-20261124-traffic40-crosswalk1.
+Bag in container /tmp/realistic40-crosswalk1; recorder27 topics all subscribed.
+Probe /tmp/crosswalk1-speed-probe.jsonl. Began sim20.5; sim50.8 progressed41m.
+First-turn boundary_clearance_confirmation caused ~6.26s stop then autonomous
+restart; must still investigate, not classify full success. No pedestrians yet.
+On termination: SIGINT unique recorder, copy bag/probe, preserve failure and analyze.
+
+Crosswalk1 diagnostic trial stopped via SIGINT after three green phases without
+progress at153.515m. Service wrapper23570exit1, recorder71073 cleanexit, probe24290
+interrupted. All bag+probe copied host log/realistic-20261124-traffic40-crosswalk1.
+No driving/recording active; runtime crosswalk1 remains running.
+Result interrupted,not success: distance153.649m, completed_laps0; cityall1.6603kmh,
+moving5.6225kmh, peak15.0204kmh. S03boarded2,dwell5s,restartverified. Collision/red/
+hazard arrays empty. 1280 traffic samples citymin30,ringmin10,assignmentmismatch0,
+ringdirectionmismatch0. Full target and body-road/pedestrian verification pending.
+Previous51m crosswalk deadlock did not recur. Firstturn boundaryconfirmation6.26s
+still needs investigation. New stop: at153m, nativegroup36025/opendrive2390 green
+at184.6,245.2,305.75 yet intersection collision stop. UUID d98b5559-b175-5361-af3a-
+738b36441da0, moving remote object ~69m away on parallel road x-191.585,y51.776,
+5.428m/s,15 predicted paths of61points/.5s/30s horizon. Hazard TTC17.4..24.3s.
+Actual relevant signal actor102: green10,yellow3,red2,group4,notfrozen.
+Initial native client reads returned incomplete actorcache; wait_for_tick before
+query required. These were read-only; no signal change made.
+Snapshot docs/.../crosswalk1-green-intersection-stop.json and full bag preserved.
+Hypothesis remains unproven: long-horizon path branches vs slow ego passing-time
+profile cause repeated blocked departure. Do not reduce30s prediction horizon:
+existing config documents measured22.4s buspassage requiring30s plus TTC margins.
+Next obtain intersection ego/object TTC debug arrays (currently intersection.debug.ttc=[0],
+publication requires laneid or[-1], manager reads once at construction, so enable
+logging-only config before runtime restart). Existing libsource in vtd_overlay/.../
+autoware_behavior_velocity_intersection_module, calcIntersectionPassingTime in
+src/scene_intersection_collision.cpp:728 and experimental equivalent. Native GT
+bypasses detection/tracking ONLY, uses Autoware map-based prediction. Do not call
+these15 paths GTfuture routes. Need compare predicted conflict with actualgeometry
+andegoTTC before any functional change.
+Debug config runtime path /opt/carla-config/vehicle_profiles/fusorosa/planning/
+scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml.
+Topics /planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/debug/intersection/{ego_ttc,object_ttc} exist but disabled by ttc[0].
+
+Previous goal turn classified progress: crosswalk scoped implementation, tests,
+closed-loop evidence51m resolved but new153m repeated-green failure found.
+TTC1 setup attempt failed beforedrive: started before ego ready. Also setting only
+/opt/carla-config profile did not affect actual launch config (node ttc remained[0]).
+Preserved empty drive failure and recorderbag at log/...traffic40-ttc1. No driving.
+New diagnostic Dockerfile copies updated ttc[-1] profile to actual /opt/autoware/
+autoware_launch/share/autoware_launch/config/planning/.../intersection.param.yaml.
+Built crosswalk1-debug2; stop81927 in progress. Must await completed startup and
+verify runtime parameter[-1] + nativeego ready before ttc2 trial.
+Read-only intersection probe new tools/carla_bus_intersection_probe.py; publishes
+nothing, writes ego/object arrays every0.5s perlane. TTCrecordtopics31 in docs.
+
+TTC2 live: startup55517 completed, native ego869 exactly1 afterwait_for_tick,
+node intersection.debug.ttc verified[-1]. Recorder32884 (/tmp/realistic40-ttc2),
+probe7619 (/tmp/ttc2-probe.jsonl), drive60478 (/tmp/ttc2-drive.log), output
+log/realistic-20261124-traffic40-ttc2. 40city30/ring10, seed20261124,30/20,1lap,
+duration1200. New read-only analyzer tools/analyze_bus_intersection_probe.py.
+By sim171 stopped153.41m on red; timing data714records, parsed0invalid. Current
+intersection lane25352 exit37.02m; next33922 exit113m; next24357 exit189m.
+Red ownintersection sim171 end3394s due upstreamstop .01m/s, expected hold model,
+not physical predicted traversal. Need GREEN profile and objectcollision records
+before diagnosis. No sourcecontrol change in debug2 beyond publishingarrays.
+
+TTC2 continued: unlike crosswalk1, green at~207 allowed autonomous departure;
+front crossedgroup36025at209.6onGreen. Lane25352 green TTC exit~23.3s over35m
+at210.45, dropping to13.43s over20.92m at220.75. Thus red3394s reflects the
+upstreamstop hold, NOT a measured drivingdelay; do not conflate.
+Current trajectory pass-time estimate is comparable to prior measured22.4s;
+no evidence yet to justify shortening prediction horizon. Diagnostic summaries
+saved ttc2-first-green-summary.json. Source config lateralacc0.3 and steering8.05
+limits explicitly documented historical bus tracking mitigation, so any future
+speed tuning must first verify tracking/full-body roadclearance.
+At~230m stoppedrealred,restarted, briefadditional intersection stop1.37s around
+235m. By sim323.85 reached310.389m stoppedatnextred. No finalresult yet; drive60478
+recorder32884/probe7619 remain live. Must inspecthandles before rerun/reset.
+
+TTC2 still running (60478drive/32884recorder/7619probe). Previous turn=progress:
+diagnostic image+runtimearraypublication+green restart evidence. This turn split
+recorder using /rosbag2_recorder/split_bagfile (no driving change), analyzed closed
+/tmp/realistic40-ttc2/realistic40-ttc2_0.mcap (~4GB) while recordingcontinued.
+332m event sim362..364: current/nearestplan body outside instantaneous planbounds
+max4.3043/3.7418m2 (NOT proof offroad); boundintruded into currentbus onright.
+Recorded odom/path delivery ages sometimesnegative~0.1s, disclosed in JSON.
+Culprit predictedobject UUID309492d9-0f57-597f-8fd3-f2090d96a7ad atx35.036,y-8.033,
+speed4.191m/s, adjacent straightnative1674lane2. Sixpredictionbranches:3 lane-change
+atconfidence.076923each go tox32.613,y4.560after3s;3straight .256410each tox34.937,
+y4.539. Native directed lane center at3s x34.931,y4.541. CARLA allowsLeft lanechange
+atthatpoint; therefore not an invalid-map branch, mustnotdelete to pass trial.
+SceneJSON, boundplot, speed/boundanalysis saveddocs. Plot uses symmetricbodyapprox;
+JSONboundanalysisusesexactasymmetricprofile. GTmeasurements verified actualbusbbox
+extentx5.136343,y1.972076 (wideasset), configuration mustnotshrink.
+Sequence at358near dynamicstop2.05m→359.5stopped→359.8nearstopremoved→360restart→
+362.2boundarytargetbehindego→363.2control-6m/s2 emergency. Runtime dynamic module
+remove_stop_duration_buffer=1.0s verified. Prepared candidate clearhold1 image using
+3.0s stable clearance (coversobserved2.4sclear-gap), onlyparamchangeassertedviaYAML.
+No liveparameterchange and no functionalgeometrychange made. CandidateNOTvalidated.
+Nexttrialmustuse>=3600s duration (currentdiagnostic1200 mayendbeforefullroute).
+TTC2 furtheremergency episode starts recorded363.1,436.4,437,609.7,610.1,847.3,
+859.2,999.8,1000; notcomfortsuccess evenifroutefinishes. Preserveallrecordsand
+analyzeforothercausesbeforefinal. Currentlatecityprogress~1645m bysim1033.
+
+Clearhold1 built successfully FROMcrosswalk1-debug2. Candidate adds only 3s remove
+stop duration (was1s). Configprofile and Dockerfile persisted; NOT deployed.
+TTC2sim1134progress1669.76m currentlynear-boundary/dynamicstop, drive60478live.
+Timer1200wallseconds eventuallyendsnormally; do notstartreplacementwhilelive.
+Recorder32884timeout1800s, probe7619timeout1800s; afterdriveendsSIGINTunique
+recorder/probe andcopy /tmp/realistic40-ttc2 (split0+1) and/tmp/ttc2-probe.jsonl.
+Temporarypatch /tmp/runtime-config-manifest.patch prepared for launcher AFTER
+currentlauncherexit; do not edit active shellscript (knownoffsetrisk). It adds
+staticactualruntimeconfigSHA fordynamicstop/intersection toinputs.json.
+Noactualfunctionalgeometrychange made despiteexploratoryanalysis; source
+footprints/allfuturepredictions intact. Candidatechangesonlyrestartconfirmation.
+
+TTC2terminal:60478exit1 duration1200 timeout, distance1708.24m incomplete. Recorder
+32884exit143 butlogexplicitRecording stopped/cacheflushed/metadatawritten;12GB
+split0+1 copiedhost withprobe. Cityall3.1422,moving6.1521kmh,ring14.6573; min40.
+Traffic4272samples citymin30/ringmin9,mismatch3samples; retainrawfailures (likely
+sameprojectionmerge ambiguity but not yetproven). Collision/red0, emergency>0.
+S03board2 andS06board1,dwell5.15s each,restartsverified. Goalnotmet.
+Newstop1679m: BVPpathfreshzeronearcurrentpose despiteclosestfactortrafficlight51.9m;
+unreportedupstreamstop suspected. Existing recorderhaspath_with_lane_id, can
+separate BPPvsBVP oncebaganalyzed. Neverclaimlackoffactor=unsafeabsenceofrisk.
+Launcher nowafterexit recordsdynamic/intersectionconfigSHA; extended observer
+all42deployedfactor modules tocoverstop_line/start_planner/goal_planneretc.
+Clearhold1 nextsame40/seed20261124, duration3600. Recorderauto-split300s for
+concurrentanalysis. Stop72417 currentlyinprogress; awaitexitthenstartclearhold1,
+awaitstartupfinish, verifydynamicremove3.0 andegoexactly1 beforedriving.
+
+Clearhold1 running: startup18843completed; ego960exact1; actualremovebuffer3.0verified.
+Drive47784 (/tmp/clearhold1-drive.log), recorder29480 (/tmp/realistic40-clearhold1,
+autosplit300s), probe10845 (/tmp/clearhold1-probe.jsonl). Outputlog/...traffic40-clearhold1,
+40city30/ring10/seed20261124,1lap,duration3600. Expanded42planningfactor sources.
+Current bysim304~247m; noverdict yet.
+TTC2latezero analyzedoffline: BPPpath_with_lane_idalready0 nearcurrentpose at1160..1170,
+notvelocitysmootherfault. Newfactorcoverage shouldfindmissingupstreamcause.
+TTC2emergency episodes grouped<=1s forinspection:7groups, notsafetycriteria.
+Saved ttc2-emergency-episodes.json; ring868m eventactualego z9.995, relevantcars
+alsoz10.74 (noevidenceheightseparationbug). Currentbodyinsideboundaryatevent609.7,
+followerspredictedoverlapcurrentbody butexistingfollowerexceptionmayexclude; do
+notassertcausation. Furtherisolatedboundaryanalysisrunning /tmp/ttc2-ring-boundary.log,
+output/tmp/carla-analysis-output/ttc2-ring-boundary*.json.
+Ringrawmismatchgeometryevidence saved: all3within0.142m ofnative ringcenter and
+headingerror<0.011deg, at2035→36and2344→38sharedjunctions; rawauditunchanged.
+New read-onlyextractor tools/extract_bus_bag_snapshot.py savesrequestedtime+
+last1s messages. Nofunctionalfootprints/heightchange made.
+
+Clearhold1by~sim370passed334m without recordedhazard_status emergency nearprevious
+332m failure, but5.28s stopthenanother0.62s stop remain; don'tclaimfixorcausalproof
+fromdifferenttrafficrealization. By397.6~397.844m currentredstop.
+Allcurrentrecording/drivehandlesunchanged47784/29480/10845.
+TTC2ringgeometryanalysis88253 stillrunningisolatedread-onlycontainer; do notrerun
+untilpollingterminal. Output/tmp/carla-analysis-output/ttc2-ring-boundary*.json.
+LateBPPzeroresult105rows in/tmp/carla-analysis-output/ttc2-late.json; sourceBPP
+already0, newobserver42topics nowshowslane_change_left/behavior_path_planner info.
+
+Ring609 emergency investigation correction (2026-11-24): inspecting only609.5
+misidentified smoother as source. Full609.1frame shows scenario_selector zero,
+path_optimizer factor outside_drivable_area at609.050009075 with stopdistance
+-1.2278m, while last MPT debug positive but0.4s OLD. By609.3upstreampositiveagain.
+Earlier boundary sampler0.15s can miss0.1sevent; actual/nearest body0outside does
+NOT exclude other trajectory point or transient boundary failure. No functional
+smoother/geometry change made for this event. Trigger window saved to
+ docs/validation/realistic-20261124/ttc2-ring-trigger-window.json.
+Replay tool corrected recorded mode+limit+constraints and message type from
+obsolete tier4 to actual autoware_internal_planning_msgs. Oldproxy ignored cap
+(type mismatch caused no subscriber) and is NOT a faithful reproduction.
+Corrected replay217inputs1302outputs no missing stages, captures upstreamzero;
+/out/ttc2-ring-smoother-recorded.json and /out/ring-solver-fixtures (host
+/tmp/carla-analysis-output). Solver173input alreadyzero, not QP-inventedstop.
+Read-only boundary analyzer now --sample-period 0 retains every path frame.
+Everyframe607..611analysis running session45954, log
+/tmp/ttc2-ring-boundary-every-frame.log; outputs sameprefix inanalysis-output.
+Liveclearhold1 still drive47784 recorder29480 probe10845. Latest959.3sim,
+1510.282m, stationary path_optimizer. Keep trial/recording intact until terminal.
+
+Clearhold1 TERMINAL exit1: service.json error No progress for120seconds without
+verified currenttrafficstop. Lastdistance1510.282m, completedlaps0. All recorder
+andprobe processes stopped, recorder cleanflush verified. Bag copiedhost
+log/realistic-20261124-traffic40-clearhold1/bag (copy66145exit0), probe copied.
+No live driving trial now; CARLA+Autoware containers remain available.
+clearhold1-analysis.json: cityall3.29016kmh,citymoving6.75504kmh,
+ring14.3507kmh; minimumtraffic40. NOT goalpass (cityspeed/deadlock/peds/laps).
+Everyframe ring608.900009073 now CONFIRMS transient boundary intrusion:
+actualfootprint2.6189m²outside, nearestoldMPT2.89669m²; region boundarychanged
+79.6416m²then77.2022m²back nextframe609.0. Prior0.15ssamplerMISSEDthisevent.
+Actualodomage -0.1s, MPTage0.35s => explicittiming caveat; path-onlyfootprint
+comparison not independentpavedroad verdict. Saved everyframejsondocs; fixtures
+/tmp/carla-analysis-output/ttc2-ring-boundary-every-frame-fixtures.json.
+Next: extract objects/path exact608.9 (+preceding608.8) to identify transient
+objectpredictedfootprint orroad-ceilingchange; inspect clearhold1 sustained1510m
+boundaryfailure with newlyrecordedall42planningfactors. Avoid further smoothing
+changes until upstreamboundary source understood; safetychecks stayenabled.
+
+2026-11-24 continuation: previous goal turn PROGRESS (failedtrial preserved,
+everyframe transient boundary source identified; not a smoother-origin failure).
+TTC2ring608.8→608.9→609.0 leftboundary moves inward EXACT1.2m andback,
+rightbound unchanged. E.g y95.5 x-237.85→-239.04→-237.85. This matches
+verifiedmargin magnitude; cause not yet proven. Snapshot609.05 no3sprediction
+currentbodyoverlap; pretrigger608.85 object3aa434ea at3.0s overlaps0.028m²,
+behindego; allothernearbyobjects nooverlap. Timing caveat retained.
+clearhold1snapshot940: actualbody outsidepath0.492125m² at rearleft bounds
+(32.3387,-76.4957)..(32.8361,-75.2180). Nearby stationary follower
+b658b044 at(36.761,-81.38) paddedbodygap1.245m; allnearby3spredictions no
+currentbodyoverlap. No independent pavedroad verdict. Snapshots host
+/tmp/carla-analysis-output; object summaries copieddocs.
+
+New diagnostic-only image realistic-20261124-boundary-trace1 FROMclearhold1,
+ENV CARLA_DRIVABLE_DEBUG_DIR=/tmp/drivable-boundary-evidence. Existing
+preserve_lane_envelope failure instrumentation captures exact O/E/P CSV (max500),
+no safety/config/geometry changes. Dockerfile.bus-realistic-boundary-trace.
+Restart awaited terminal, ego1051 exactly1, debugenv verified. ACTIVE trial:
+ drive49076 /tmp/boundary-trace1-drive.log
+ recorder93279 /tmp/boundary-trace1-recorder.log
+ probe82263 /tmp/boundary-trace1-probe.log
+ outputlog/realistic-20261124-traffic40-boundary-trace1
+ containerbag/tmp/realistic40-boundary-trace1, probe/tmp/boundary-trace1-probe.jsonl
+ command same40city30/ring10 seed20261124,30/20kmh,laps1,duration3600,
+ demand passengersS03:2,S06:1,S09:2. Recorder sameall42factor topics/max300ssplit,
+ /tmp/boundary-trace1-record-command.sh. Do NOTrestartwhiletriallive.
+Next inspect captured invalid-half/union CSV during trial; reproduce geometry
+functions with exact fixture. Onfailure/terminal flushrecorder+probe and copy
+bag AND /tmp/drivable-boundary-evidence BEFORE stoppingcontainer.
+
+Continuation progress: boundary-trace1 STILL LIVE, drive49076/recorder93279/
+probe82263. Latest298.1sim269.38m2.754mps. No invalid-half/union CSVs yet;
+old region-specific stages226.. captured. Do notrestart currenttrial.
+Diagnostic enhancement built NOT YET DEPLOYED:
+image realistic-20261124-boundary-trace2 sha config16dbb314d412f4de31ca8464...
+Dockerfile.bus-realistic-boundary-trace now scoped commonlib rebuild fromclearhold1.
+Existing48boundarytests PASS (buildlog copieddocs). Environment
+CARLA_DRIVABLE_CAPTURE_OUTSIDE=1 triggers stage files whenever finalcorridor
+invalid oractualcurrentbody notcovered; predicate only, no publishedgeometry
+changes. Existingdebugdir remains. Writes O/M/X/L/F left stages, o/f right,
+C/c independentlycomputedroadceilings, B indexedobjectpolygons, V indexed
+referencefootprints, Eexactegopose, Pfullpath/Rreusedpath. Limit500captures.
+This resolves previous instrumentation blindspot where functionreturnsnormal
+but finalcorridorstillcutsbody. Newtool tools/analyze_bus_boundary_stages.py
+reports stage containment/validity, roadceiling, referenceunion andobjectoverlap.
+Compiled, synthetic narrow/widecorridor containment check passed inisolatedimage;
+NOT livevalidation. Synthetic files in/tmp/carla-analysis-output only.
+Nextinspect currenttrace1 ringevent failureCSV; retain trial untilterminal.
+If currenttraces insufficient, next trial use trace2 (alreadybuilt) afterbag,
+probe AND debugCSV preservation. No planner fix claimed thisturn.
+
+2026-11-24 cap-loop root cause and candidatefix:
+Boundary-trace1 FIRST40vehiclefullcourse completed1lap exit0 atsim1364,
+~2003.84m. NOT strictpass: cityall3.74792kmh,moving6.87202,ring14.4150;
+hazardemergencies retained; no crossingpeds/bodyaudit/3seeds2laps. Bus/NPC
+collisionarrays empty, signalviolations empty. ServiceS03board2hold5,
+S06board1hold5.05,S09board2hold5.2. Nativezoneaudit4770samples minurban30,
+minring9/raw3mismatches (do notsilentlycountas10; sameprojection ambiguityneedsaudit).
+Recorder/probe stopped cleanly;13,719,338,959bytebag metadata+probe+allboundaryCSV
+copied log/realistic-20261124-traffic40-boundary-trace1. No live drivingtrial now.
+
+Captured4invalid_expanded_half CSVs,2unique geometries, attwall179551956817...
+and179551957595... First/end sampledpoint backtracks~1-2mm; artificialcap
+intersects neighborsegment, resetsENTIREleftbound including distant1.2mverified
+shoulder. Exactfixtures committedto worktree test_data/ring_start_cap_backtrack.csv
+and ring_end_cap_backtrack.csv. Original/E/P geometry, no synthetic hazard.
+Sourcesamples /tmp/boundary-trace1-evidence; matchingbagpath34messages in
+/tmp/carla-analysis-output/ring-cap-messages.json. Currentwholecorridor withEalso
+invalid atcap, so merelyskippinghalfvaliditywouldbeincorrect.
+Candidate preserve_lane_envelope fix clips endcaploop at exactintersection then
+uses existingvalidity+unionchecks toretainoriginalcorridor. Actualselfcrossing
+openboundmustfallback. Boost is_simple reportsfalse forbothrecordednormalopen
+lines evenwithlongdouble (GEOStrue); exactcpp_rational orientation withbbox
+rejection differentiates realcrossing withoutrelaxingepsilon.
+Firstbroadclip passednewcase butFAILED existingInvalidExpandedEnvelopeFallback;
+rejected,logpreserved. Boostis_simpleguard passedoldtests butfailednewcases;
+rejected,logpreserved. Exactguardcandidate now49tests PASS (recordedtwofixtures
+8ms,total~70ms). capclip1-build.log preserveddocs. No livefixclaim yet.
+Image selfcar-2026-carla:realistic-20261124-capclip1 built successfully. Includes
+outside-stage diagnostics fromtrace2; sourcechangesnotloadedoldtrial. Next
+restartinprogress stop74077 /tmp/capclip1-stop.log; awaitterminal thenstart-bus
+withcapclip1image, awaitterminal+1egoverification, recorder/probe+same40trial.
+Prepared /tmp/capclip1-record-command.sh, outputplanned
+log/realistic-20261124-traffic40-capclip1. Priorhandles49076/93279/82263terminal.
+Capclip1 restart completed terminal76692; verified exactly1ego1142,
+CARLA_DRIVABLE_CAPTURE_OUTSIDE=1. ACTIVE newtrial same40/city30ring10/seed20261124,
+30general20junction/stop,demandS03:2S06:1S09:2,laps1,duration3600:
+ drive55992 /tmp/capclip1-drive.log
+ recorder84632 /tmp/capclip1-recorder.log, container/tmp/realistic40-capclip1
+ probe26795 /tmp/capclip1-probe.log, container/tmp/capclip1-probe.jsonl
+ outputlog/realistic-20261124-traffic40-capclip1
+ DebugCSVs /tmp/drivable-boundary-evidence (stageformat nowEpose/Bobjects/Vrefs/
+ Ccroadbounds etc). Sourcebuild49PASS; fullfixbehaviorNOTvalidatedyet.
+Do not restart whileactive. Inspect newoutside-stageCSVs with
+ tools/analyze_bus_boundary_stages.py inROSimage, vehicleprofileactualparams.
+Onterminal stoprecorder/probe, awaitflush, preservebag/probe/debugdirbefore
+containerremoval. Previous completedtrial preserved13GBhost. Goalstillactive.
+
+2026-11-24 continued PROGRESS: capclip1 FAILED406.235m sim599.4 no-progress120s.
+Recorder84632/probe26795 stoppedflushed; drive55992terminalexit1. 5.9GBbag,
+probe,151outside-stageCSV preserved log/realistic-20261124-traffic40-capclip1.
+cityall2.6006,moving6.7787kmh; mintraffic40; notpass. Initialnativequerywithonlyego
+was AFTERcleanup, not evidence of missingtrafficduringtrial.
+New exactCSVdiagnostics show earlyframe74.75: bodyoutside0.615073m², roadceiling
+bodyoutside0,objectsintersectbody0. ExactC++replay rejectsreference atstage9.
+IndependentGEOS finds disconnectedproposedisland; union is validMultiPolygon.
+Source reference_envelope.cpp nowselects onlyuniquecomponent containingentire
+originalcorridor (emptydifference), discardsisolatedextras; doesNOTfillholes or
+change laterroad/object/exclusionchecks. Capturedreference_island_74.csv test
+restoresbodywithoutroad/obstacleincrease; synthetic disconnectedgap remainsempty.
+connected1image51testsPASS (notdeployed).
+
+Additionalfreebodyframes:14of100earlycapture; leftonlynative replay leaves9right
+sidecases untouched, restores74/74.85, stillrejects371.75/371.85stage9 and77.55
+stage13. Local-onlylastreference restoresall5leftcases butrear10microninset
+leaves5.86e-6/1.88e-6m²bodyoutside(77/371); newtests correctlyfailed.
+Caller nowretriescurrentpose-onlycandidate ifallreferencesfailed, SAMEroad/object
+checks. Currentcandidategetsconfiguredlongitudinalclearance(extra_front_overhang
+0.5m) atrear too; no precedingpathfootprint existsinlocalretry. Actualvehicle
+sizeunchanged; everyadditionstillclippedroad/allobjects. Newtests3capturedcases
+verifybody/originalcoverage,roadceilingandNOnewobjectoverlap. connected2image
+51testsPASS, buildlog docs/validation/realistic-20261124/connected2-build.log.
+Rejectedno-rearreserve logconnected2-rejected-local-inset.log retained.
+
+NewreadonlyC++CLI tools/replay_bus_reference_envelope.cpp readsstageCSV, writes
+replayedleftbound; --last-reference and --right diagnostic options. Rightuses
+FINALrightbound sincepre-restorationrightnotcaptured (not exactoriginalreplay).
+Buildhelper+flags /tmp/carla-analysis-output/build-reference-replay*.py,
+reference-replay-flags.make. BinaryLD_LIBRARY_PATH mustprepend/opt/carla_overlay/lib
+or loadsbaselinecommonlib missingnewfunction. Nativecasesrunin --network none.
+Objects/stages JSON /tmp/carla-analysis-output/capclip1-*; copiedselecteddocs.
+
+Frozen590path optimizer replay refutesstalecache-onlyhypothesis: coldQPcannot
+solve, fixedconstraintrow1868 value-0.439306875 upper-0.461696690. Uniformcircle
+20vsactual10 identicalconflict(newrow3288). NOcircleconfigurationchange made.
+Actualconstraintsource includes hardphysicalbodyrows independentofsoftcircles.
+Nextanalyzeactualbodypoint/longitudinalinterpolatedbound inMPT; donotrelaxmargin
+or skipfixedrow. Fixtures+replays /tmp/carla-analysis-output/capclip1-stuck590*.
+Actualruntime uniform_circle10/refinement3/preservebounds true matchedreplay.
+
+Next livecandidateconnected2 ready; stopinprogress session83203 /tmp/connected2-stop.log. Awaitstopthenstart-bus image
+selfcar-2026-carla:realistic-20261124-connected2. Preparedrecordercommand
+/tmp/connected2-record-command.sh. No live drivingtrial atthispoint.
+Connected2 deployment: stop83203terminal, start13668terminal, exactly1ego1233.
+ACTIVE same40vehiclecity30/ring10 seed20261124,30general20junction/stop,laps1,
+passengersS03:2S06:1S09:2,duration3600:
+ drive88297 /tmp/connected2-drive.log
+ recorder94364 /tmp/connected2-recorder.log container/tmp/realistic40-connected2
+ probe69868 /tmp/connected2-probe.log container/tmp/connected2-probe.jsonl
+ outputlog/realistic-20261124-traffic40-connected2
+ DebugCSV /tmp/drivable-boundary-evidence. Newimage51PASS, notyetliveverified.
+Do notrestartwhileactive. Copybag/probe/debugbeforecontainerremoval. Source
+reference_envelope.cpp connectedcomponent selection +localonlycaller fallback,
+currentreference rearproposalreserve sameconfiguredfrontclearance0.5. Allactual
+body/collisiongeometry andnativeplanchecks unchanged. No circleconfigchanges.
+Next: monitor trial+diagnosticCSVs. Investigate frozen590 optimizerfixedphysical
+footprint conflict (notcircleapproximation): hard_clearance_from_road0,
+physicalbody constraint sample uses footprint_bounds_on_constraints from
+interpolate_bounds(true) atunrotatedlongitudinaloffset; fixedyawlinearization
+alreadyexactatyawanchor. Hypothesis: querylongitudinalframe/interpolation vs
+actualrotatedcorner; NOT yetproven. Need capture row'sactualbodyoffset/refpose/
+fixedstate/bounds andindependentfullbodycheck beforechangingMPT. A20circletrial
+identicalconflictprovesnotsoftcirclecount. All relevantfrozenJSON+logs in
+/tmp/carla-analysis-output/capclip1-stuck590*. NoMPTmodificationmade.
+
+CORRECTION connected2 continuation: deployed release hard_clearance_from_road is
+0.12 m, NOT 0 m as stated in previous hypothesis. Actual deployed-path-optimizer.yaml
+is identical to config/carla/releases/good-20261105-bell30/path_optimizer.param.yaml.
+capclip1 frozen590 body clearance 0.0663235 m is insufficient for mandatory0.12 m.
+Do not classify optimizer hard-constraint rejection as a proven false positive.
+Opt-in CARLA_MPT_FIXED_TRACE diagnostic only in fixedtrace1; no constraint changed.
+Actual spline offset index upper-index behavior verified; minus-one correct.
+Nearest padded predicted object at frozen590 is1.6368m from physical body, so
+artificial corridor narrowing remains investigated; no optimizer relaxation.
+Connected2 passed previous406m failure, currently1099m/sim637.3. First483 captured
+frames show no case road-bodyoutside0 + no objectintersection + finaloutside>.01.
+This does not verify12cm reserve, all roadway containment, or final completion.
+
+Connected2 terminal FAIL sim887, distance1524.56m: NPC1255 on urban road14 lane1
+has no continuing allowed urban route. Actor was retained until failed-trial
+cleanup; not removed to obtain pass. Recorder flushed;8.2GB bag, probe,500stage
+CSVs andservice/stopreports saved under log/realistic-20261124-traffic40-connected2.
+Mintraffic40; cityavg3.7885,moving6.8882,ring14.6805kmh. ServicesS03board2hold5,
+S06board1hold5.05. Still emergency events and no pedestrian verification.
+New readonly traffic-circulation analyzer3testsPASS; baseline boundary-trace1
+all10ringactors have >=1 complete ordered36->37 entry-to-entry cycle, with
+raw mismatch cycles excluded. Connected2 minimum0 because shorter trial and
+raw ambiguities; no circulation completion claimed.
+Current focused NPC route diagnostic: helper8051, actor role route_import_diagnostic,
+/probe_tm_route.py driving ONLY owned NPC from frozen latestrefresh fixture; ego
+remains stopped. Running toolsession78749, output/tmp/connected2-route-drive-probe.log.
+Initial stationary probe actions empty (not interpretable route proof).
+Potential nativeTM ImportPath horizon truncates insidejunction;
+ExtendAndFindSafeSpace then follows first successor ignoring importedpath.
+Hypothesis only pending live reproduction. Runtime source fetched pinnedcommit
+294096eb1c38eabf246e4f3a9cdab704e33a7f4c, /tmp/LocalizationStage-0.9.16.cpp.
+run_bus_service now preserves deployedoptimizerYAML+hash to prevent generic
+profile vsactualrelease interpretation error; bash-nPASS, notyetnewrun.
+
+Focused reproduction confirms route replacement defect: same recorded approach
+pose, original right-turn route then replacementstraight route -> native sequence
+46,-1 ->6,+1 ->1339,+1 ->15,+1 ->14,+1 ->2306,+1. Freshstraight-only
+probe instead goesnorthcorrectly. Reportsconnected2-{fresh,replaced}-route-drive-probe.json.
+Both diagnosticNPC-only; no busdriving credit. Currentfixedprobe defersreplace
+using actualCourseTraffic.refresh_route. Tool23387 /tmp/connected2-route-deferred-probe.log;
+helper8051 ownsdiagnosticNPC; waitbeforemainrestart. Frozenfixtures+script saved.
+Fix: retainalreadyassigned300mroute whenwithin20mofnativejunction, asinsidejunction;
+initialspawns andlegacyre-registrationexempt.5zone-routeunittestsPASS. NoNPCremoved
+midtrial, nozonecriteriarelaxed. Mainfullrouteverificationpending.
+Evidenceimage3 buildsameconnected2geometry withoptionaldiagnosticcapturelimit
+5000(default500 unlessenv). Connected2cap500exhaustedbysim424; later495outside
+0.252m2 fromrecordedpath, causenotyetclassified. Buildsession7642/log/tmp/evidence3-build.log.
+
+Fixed focusedprobe23387PASS: actualapproachdeferred; native route46->6->1313
+->33 asassigned, ratherthanforbidden14->2306 afterreplacement. Nativejunction
+projectionjitterretainedinrawreport, notphysicalroadviolationclaim. Helperand
+diagnosticactorcleaned. Next mainapproach1 retains40city30/ring10,seed20261124,
+30general20junction/stops,laps1,passengersS03/S06/S09; no livecrossingpedestriansyet.
+
+ACTIVE approach1: imageevidence3(51commontestsPASS,diagnosticcap5000), ego1328.
+ drive79856 /tmp/approach1-drive.log
+ recorder93154 /tmp/approach1-recorder.log container/tmp/realistic40-approach1
+ probe61546 /tmp/approach1-probe.log container/tmp/approach1-probe.jsonl
+ outputlog/realistic-20261124-traffic40-approach1; samecommandsasconnected2exceptname.
+Do not restart active trial. Onterminalflushrecorder/probe andcopybag,probe,
+/tmp/drivable-boundary-evidence beforecontainerremoval. NomorediagnosticNPCs.
+Connected2 frozen495 exactbodyoutsidepath0.252m2; allpadded3spredictedobjects
+>=3.674maway (simplifiedwithoutfollowerexemption). Native774pointbodygrid
+630Driving144Shoulder0other. Thisisnotcontinuousroadcontainmentproof or
+proofwhatroadceilingallowed; stagecapturehadexhausted500bysim424. Newcapture
+limit shouldresolve futurecases. NoMPTsafetycriteriarelaxed.
+
+Approach1 remainsACTIVE. Thisturn progress: pedestrian sidewalk staging/approach/
+exitstates implemented (not deployedintoactivevehicle-onlytrial). Native readonly
+survey verifiesall10selectedsidewalkapproaches;8policytests+2newtransitiontestsPASS.
+No pedestrian liveyielding claim. Upcomingped-onlytrialneededaftercurrenttrial.
+Approach1 early113capturedframes7free-spacebodyoutsidecases, atsim241.75+
+xy(-75.33,-2.92). Wholecorridorvalid,roadceilingbodyclearance.2138m,objectsnone;
+currentbodyoutside.0353m2. Halfpolygonsinvalid atfarend(21.72,198.35),~220maway:
+pathends(30.89,194.80),boundscontinue~11mfarther; diagonalcapcrossesbound.
+Candidate reference_divider_with_caps extendsgeometry-only divider toboundcap
+midpoints, acceptsvalidhalvesonly iftheirunionexactlyequalsoriginalwholecorridor.
+Fallbackretainsallroad/object/originalcoveragechecks, neverchangesvehiclepath.
+Nativefixture reference_caps_241.csv andinvaliddividernegativecontrol added.
+Candidateimage divider1 build59513 /tmp/divider1-build.log, notyetverified/deployed.
+
+CORRECTION/withdrawal: all7earlybody-clear candidates have buffered-object
+clearance0.006..0.094m, below deployedoptimizerhardmargin0.12m. Thus cannot
+calltheirstopsfalsepositives. Far-endhalfpolygoncapissueexistsgeometricallybut
+notproventocauseunnecessaryhalts. Dividerprototypefailedstage13(7e-16m2overlap
+increase); exactrationalrecomputationalsoREJECTED. No numeric tolerance allowed.
+Prototypearchivedin rejected-divider-prototype/, removedfromworktree. Allfour
+commonplannerC++source/header/testfilessha256nowexactlymatchactiveevidence3
+51PASSmanifest. No newgeometrybehavior deployed. Analyzer nowrecordsminimum
+bufferedobjectclearanceandroadboundaryclearance, notjustbodycontainment.
+
+Approach1 COMPLETE1lap exit0 sim1251.25, travel~2003m, minNPC40/urbannative30.
+Rawringmin9/fourprojectionmismatches remain; all10assignedringactorshave>=1
+strictorderedfull36->37cycleexcludingmismatchcycles. Needgeometryaudit4samples.
+Bus/NPCcollisionreports0,redviolations0; S03board2hold5.1,S06board1hold5.0,
+S09board2hold5.05. Cityall4.18265,moving7.21414,ring14.64691kmh.7emergency
+records(not7episodes); causeclassificationstillneeded. NOTfinalpass.
+Drive79856,recorder93154,probe61546allterminal; recordercleanflushmetadata.
+Bag/probe/boundaryCSVs/reports preservedunderlog/...traffic40-approach1.
+Next: pedestrian-only10kmh fullroutewithnewsurveyedsidewalkapproach/exits;
+keepvehicletrialseparateanddonotclaim40trafficcoveragefromped-onlytest.
+
+Pedestrian1 preflightFAILEDbeforebusmoved: sequentialsurveywasinterferedwithby
+spawnedgroupwalker. Bag/probe/service.jsonpreserved; allhandles51334/55507/60885
+terminal. Fixsurveysallpathsbeforespawning; isolatedsetupthenexposednative
+spawncollision at0.65m adult0039/child0011 separation (eachalonepasses).
+Pairprobe .65FAIL,.8/.9/1.0PASS. Select.9mparallelcentrepaths, noactorgeometry
+changes. Setup3 physicallyspawnedall5andverifiedcleanup0remainingowned.
+Earlycleanupbug: freshlyspawnedactoris_alivefalseuntilsnapshot -> oldguard
+skippeddestruction. NowdestroyownedIDsviabatchRPCwithouttickingandrecorderrors.
+Ownedfailedsetup/probeleftovers1436/37/38/1440/41removedafterfailedtests, not
+duringanydrivingtrial. Cleanupregression+twocyclewalksequence+missingground
+tests3PASS; releasepolicy8PASS. No livepedestrianyieldingpassyet.
+
+ACTIVE pedestrian2 (NO surrounding vehicles, intendedisolated10kmhpedtest):
+ imageevidence3,ego1419 remainsinitialpose(firsttrialneverengaged), no leftover
+walkers beforestart. Seed20261124,1lap,allcaps10,passengersS03:2/S06:1/S09:2,
+--crossing-walkers --demand-service,duration3600.
+ drive1042 /tmp/pedestrian2-drive.log
+ recorder24523 /tmp/pedestrian2-recorder.log container/tmp/realistic-pedestrian2
+ probe95205 /tmp/pedestrian2-probe.log container/tmp/pedestrian2-probe.jsonl
+ outputlog/realistic-20261124-pedestrian2. Awaitterminalbeforecleanup/restart.
+Nativegeometryauditall4approach1ringrawmismatches: nearestsame-directionring
+centregrid<=.122m,lateralerror<=.0026m,headingerror<.01deg. Rawcountsretained;
+notfullbodyroadproof. Artifactapproach1-ring-geometry-evidence.json.
+
+Pedestrian2 terminal FAILED (exit1): crosswalk46 walker1466 did not reach
+opposite sidewalk within60s. Lastcurb distance~0.386m; no completedyield claim.
+Bag631MB/probe/service retained log/realistic-20261124-pedestrian2.
+Focused curbprobe aiming2m deeper alsofailed35s (remaining2.04m, lateraldrift).
+Evidence pedestrian2-curb-probe.json; no completionradius relaxation applied.
+Actor inventory afterwaitfortick verified onlyego1419 andfrontcamera1420,
+no crossing/probewalkers or diagnosticcamera left. Bus stoppedafterfailedtrial;
+next fullroute requiresrestart. No bus trial currently active.
+
+Physicaloffsetprobe reverse46 completed opposite sidewalk distance0.124m.
+Forward offset-0.8 interrupted by server disappearance (process absent, RPC
+timeout); no result/pass for that case, no errorreported as routefailure.
+Only completedreverse saved pedestrian2-offset-probe.json. Oldserverexit
+reason unavailable (oldexecsession52724 absent); no kernelOOM evidence.
+Saved Docker tail pedestrian2-server-disconnect.log. Stoppedcontainerscleanly
+11933 exit0, restartingserver32846 andsameevidence3 image, not changingphysics.
+
+Recovery start-bus33364 exit0; sameevidence3 image, newego138 initiallyparked.
+Physical46 tests: reversePASS0.124m; forwardoffset-0.8FAIL1.452mremaining,
++0.8FAIL2.561mremaining after30s; actor0044standardadult(no wheelchair).
+Differentmodel0011FAIL2.091m,0039FAIL2.051m, indicatingnot0044-only.
+No safety/physics/collider changes. Sources preserved curb-probe-sources/.
+Nativeheightgrid pedestrian2-south-curb-survey.json showsground0 to0.1524m
+curbtransition. Exactmovement/collision mechanism remainsunproven.
+OfficialCARLAWalkerAIController.cpp Start explicitlydisablesphysicsANDcollision;
+thereforenotusingAIcontrollerasworkaroundforphysicalcurbproblem.
+Othercrosswalk55/61 physicalprobe ACTIVE36257, no activebusroute.
+
+Approach1brake1226 snapshot recoveredfromsplit3 (split4empty); object candidate
+a95b... currentpaddedgap9.31m is SAME-DIRECTION FOLLOWER behindbus, future
+3sbranchreachescurrentbody. Notproofactualfuturecollision norprovenstopcause.
+Speedstage55rows1224..1229 archived: at1226.5 BPP/path_optimizer30kmh,
+finaltrajectory0, dynamic_obstacle_stophascurrentstop+5.409mstop. Need module
+objectUUID/rear-vs-forwardcollision attribution before changinglogic.
+Approach1brake1114candidate680f... iscrossingheading, currentgap7.98m,
+3spredictedoverlap1.913m2. Snapshotcandidategeometrynotexactruntimefilter.
+Objectcandidates savedapproach1-brake1114/1226-objects.json. No stopclassified
+false yet; no safetythreshold changes made from these snapshots.
+
+Othercrosswalkprobe36257 terminal0, BOTHphysicaltraversalsFAILED criterion:
+55remaining2.07655m;61remaining2.07534m after30s, rootz~0.9515roadheight.
+These are fixture/environment failures, not Autowareyielding verdicts.
+Native inventory at348.19854s verifiedno walker remaining; ego138parked.
+No bus driving active; server32846 andsameevidence3runtimeavailable.
+Next: investigate sharedphysicalcurb stepping/collision across46/55/61;
+not justchangechosenwalker/crosswalk or useAI disablingcollision.
+40vehicle city30+same-directionring10 retained; partial1lap, finalgoalstillopen.
+
+Assetinspection: 57CanCharacterStepUpOn=ECB_No overrides ALL belong to
+trafficlightBoxTrigger components; NOsidewalkoverride. Hypothesiswithdrawn.
+UAssetAPI05910ba8/.NET10 installedunder/tmp; read-onlyassetroundtripbyteequal
+forBP_Walker,T05_Layout,curbmesh. BP_WalkerCharMoveComp onlyMaxWalkSpeed200,
+MaxWalkSpeedCrouched10,bOrientRotationToMovementtrue; noMaxStepHeightoverride.
+Nativefailedsouthcurb46 isRoad_Curb_Town05_203 (meshTown05_RoadNode_562),
+adjacentRoad_Sidewalk_Town05_198. MeshcollisionCTF_UseComplexAsSimple,BlockAll.
+Prepareisolatedprobe explicitCanCharacterStepUpOn=ECB_Yes onONLYthese2
+components, no collider/material/geometry changes. Stagedcandidatefullasset
+roundtripPASS andall7128exportsotherwiseequalafteroffsetnormalization.
+Original/candidate preserved /home/a/carla-task-backups/realistic-20261124/
+curb-step-probe/. StillNOTapplied; runtimeabouttostopforisolatedexperiment.
+Ifineffective restoreoriginal; do not callthisprovenrootcause.
+
+Isolatedexplicitsteppermissionprobe33133 FAILEDsamecurbposition2.040m
+remainingafter35s. No efficacy; overrideNOTadopted. Restoredoriginalmapboth
+files SHA e17b0551...uexp /67eb02cc...umap verified. Candidateandlogsretained,
+no bus route ran with modifiedmap. Server30116stoppedexit130; originalserver
+23247nowlive; evidence3start-bus45659inprogress.
+Addedread-onlydynamic_obstacle_stop debugmarkerdiscovery tointersectionprobe:
+recordsforward/rearcollision namespaces,textUUIDprefixes,lastdetectionage,
+positionsandROSsimclock; emptyarraysrecordclearedmap. Nevercontrolpublisher.
+Analyzerhandlesnewrecords; compatibilitychecksPASS oldTTC+newempty/populated.
+Mustlive-testsubscriptionafterruntimeisready; originalbaglacksthese markers,
+so cannotattribute1226objectUUIDexactlyfromalreadyrecordeddebugdata.
+
+ACTIVE traffic40-diagnostics1: originalTown05mapSHAverified,ego138freshinitial
+pose, sameevidence3image. City30/ring10, seed20261124,laps1,duration3600,
+general30/junctionapproach20/traverse20/station20, passengersS03:2/S06:1/S09:2.
+No crossingwalkers inthisdiagnosticrun. DoNOTclaimcombinedpedestrianpass.
+ drive95714 /tmp/diagnostics1-drive.log; reports/tmp/bus-service-1129296.json
+ recorder61154 /tmp/realistic40-diagnostics1; commandcopiedinhostoutputdir
+ probe9713 /tmp/diagnostics1-probe.jsonl; nowincludesdynamicstopmarkers
+ outputlog/realistic-20261124-traffic40-diagnostics1
+Server23247live. Lastconfirmedprogress~1433m, stillDRIVING, no restartallowed
+untilterminal. Recorder/proberequireSIGINT/flush+hostcopyatend.
+IsolatedROSdomain187probeintegrationPASS137rows(97populated/40cleared),
+realruntime subscriptionalsoverified. NewanalyzerresolvesUUIDprefixesagainst
+recordedobjectsandkeepsallmatches/ages; noambiguousmatchesin336trace.
+
+Firstdiagnostics1hazard336.30..336.90: forwardcollisiondecision e23e82d0689359
+c6a0d22b68a1a7a110 retainedwhilecarstoppedat(-51.073,+18.391)ROS.
+At333.5firstdetectionv5.31;334.0stop14.6maheadbusv5.13;334.5stop12.11m;
+335.0stop3.83m;335.5stop1.09m;336.0carv.0022;337.5decisionexpires.
+Collisionpointfixed(-56.899,-3.638) butrequestedstopmovesback~5.92m
+(-64.7605at334.45 -> -70.681at334.9). Thisneedsplanner-source/replayaudit,
+notjustblindclearhold3->1 reduction. Full85rowstrace13MB remains
+/tmp/carla-analysis-output/diagnostics1-brake336-stages.json; compacttimeline
+saved diagnostics1-brake336-timeline.json. Snapshot336alsohost/tmp.
+
+Runtime dynamic-stop loaded from/proc maps /opt/selfcar_overlay/lib/
+libautoware_motion_velocity_dynamic_obstacle_stop_module.so SHA6cea4236c87a
+ff14f252e803cdbfe29c0d76cf67232fbc9db790668ac13b8d04. Storedsourceunder
+/opt/selfcar-build and/opt/carla-build src isSTALE(Sep8,no rearfunctions);
+binary DOESexportrear/swept-footprint/immediate-object functions. Do not
+misinterpretstoredsourcehash mismatchasproofbinarymismatch. Currenthost
+modulecppSHA9df24215... (Nov4) hasfeasiblelatchedanticipatorylogic. Need
+source/buildprovenanceorcontrolledrebuild/replaybeforeattributingstopshift
+toparticularcurrenthostline. No modulebehaviorchangedinthisturn.
+
+Pedestriannextoption(UNTESTED, notimplemented): nativeAIStart disables
+CharacterMovementANDcollision; PythonActor DOESoffer set_collisions(True),
+serverimplementsSetActorEnableCollision. Caninvestigatekinematicnavwalkers
+withcollisionreenabledBEFORErelease, butrequiresphysicalcollision/distance/
+crosswalkfidelitytests; noassumptiontheyarevalid. DoNOTspawnprobesduring
+active40vehicletrial. ManualwalkerStepPermissionexperimentfailedandfully
+restored; independentfullpedestrianpassstillmissing.
+
+Dynamictrace1 candidateimage built successfully83269 exit0, regression20/20
+PASS (XMLsummary preserved dynamictrace1-tests.json). Sourcehashmanifest
+embedded; libraryreplacesactualloaded /opt/selfcar_overlay/lib path. Image
+sha256:f5669df479664bc039304b48e218b8af76ae4a4864b81a89dc55b201f6f29e57.
+Buildstage separatelytagged ...dynamictrace1-build forreplay/evidence.
+Changes tocurrentcheckedhostsourceONLYdiagnostic: SafetyFactorArray.detail
+recordsforwardUUID/minstop/arc/selectedpose/currentcollision/age; factor.detail
+stableforward/anticipatory/rear(avoidperframesnapshotstorm). Publishesactual
+smoothedinputtrajectory onexistingdebugtopic ONLYwhen stoprequestexists.
+No collision thresholds/stopselection math edited. Runtimebinaryprovenance
+stillnotprovedidenticaltohostbaseline, so candidateisNOTyetdeployed and
+needscontrolledrerun,notassumptionofidenticalruntimebehavior.
+Current40diagnostics1stillrunning~1795m, no restart. Afterterminal: stop/flush
+recorder61154 andprobe9713, copybag/probe/boundaryevidence/service first.
+Pedestrian navcollisionprobe prepared /tmp/probe_walker_nav_collision.py
+(andarchivedsource), compiledonlyNOTRUN. Refuses>1vehicle/nonstationaryego/
+existingwalkers. AIcontrollerthenexplicitcollisionsTrue beforerelease; gates
+collisionrayvisible,continuousmotion,markedcrossingground,andoppositesidewalk.
+This iskinematicnav,notrigid-bodywalking. Additionalvehiclecollision tests
+wouldstillberequiredevenifthisbasicprobePASS. Neverrunwhile40trialactive.
+
+Diagnostics1 COMPLETE1lap exit0 (95714); 6emergencyrecords/4recoveries,
+NOTcomfortpass. Signalviolations0,bus/NPCcollisionreports0; minNPC40,urban30.
+Cityall3.97095,moving6.86188,ring14.30727kmh. S03board2hold5.10,
+S06board1hold5.05,S09board2hold5.00. All10ringactors>=2strictorderedcycles;
+rawringmin9 with2ambiguousprojectionlabels (neednativegeometryaudit).
+Recorder61154 andprobe9713 SIGINTcleanflushboth0. Copy26207terminal0,
+hostbag13GB/probe/boundaryCSVs/service/stops/inputs allpreserved.
+Analysisdiagnostics1-analysis.json anddiagnostics1-circulation.json.
+No bus trial active now; server23247,ego138parkedafterroute, imageevidence3.
+Nextfullroute MUSTrestartinitialpose. Dynamictrace1candidateNOTdeployed.
+
+NativeAIcollisionprobe1 failedself-occludedgroundray, nottraversalverdict.
+Probe2 auditedstaticground AFTERownedwalkerremoved: nooffcrosswalkroad
+points; actuallyreachedoppositeSidewalk,closestrequestedpoint1.0818m then
+nativeAIautomaticallychoseanothergoal andwalkedback. Exact0.15mstaging
+point criterion incompatiblewithnativegoalarrival; didnotcallprobe2PASS.
+Probe3 usesexplicitphysicalexitcriterion: beyondnativecurbbyactualbbox
+halfdiagonal+0.5m ANDall8arrivalbboxverticeshaveSidewalkground; oldmanual
+curbstuckpositionscannotpass. NativeAIstilltargetsoriginaldeepstagingpoint,
+setsmaxspeed0onphysicalexitbeforerandomnexttarget. Postcleanupstaticground
+auditalongwholetrajectory(noactorocclusion), nocollisiondisable. Probe3
+PASS,session52238terminal0: final(-113.2013,-8.3083,1.08844), fullySidewalk;
+collisionrayseesPedestrians. Reportpedestrian-nav-collision-probe3.json.
+This isONEisolatedkinematicnavtraversal only; notbusyielding orcollision
+responseverification. NativeAPI get_velocity is0 throughoutmovingnavactor!
+GTbridgecurrentlyusesstate.get_velocity => needsmeasuredkinematicscorrection
+beforeadoptingnavwalkers; donotclaimpredictiontestedwithcorrectvelocityyet.
+KnownexistingGroundTruthObjects buildgetsfullworldactors+snapshot, so can
+identifycontroller.ai.walker parents andderivecausalbbox-centre velocity
+fromsuccessivesnapshotposes(timestamp/frame safeguards, nofuturetruth).
+NeedvalidatevehicleGTunchanged,stationary/manualwalkers,repeatedframes,
+clockreset/disappearance, thennativevsrecordedposevelocitycomparison.
+NavprototypeNOTintegratedintoCrossingWalkers, noGTsourceeditsyet.
+Furthermandatorynavgates: actualvehiclecollisionsenabled,response/avoidance,
+bidirectional3crosswalksandgroup5spawn/release+exit.
+
+Native AI walker GT correction implemented on HOST ONLY, NOT deployed:
+carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/ground_truth_objects.py.
+Build identifies actual controller.ai.walker parent IDs; derives causal bbox-centre
+velocity + quaternion-log world angular rate from snapshot timestamps/poses.
+Native vehicles/manual walkers unchanged. Repeated timestamps reuse same result;
+first frame, reset, >0.5s gaps retain object with uncertain motion and do not
+assert stationary. Destroyed/missing controller histories removed. Acceleration
+only known after two velocity samples. No future trajectories/controls used.
+Finite-difference covariance explicit, candidate needs integrated prediction validation.
+10 tests PASS in isolated /tmp/nav-gt-test against real CARLA/ROS types, log
+nav-gt-unit-tests.log. Covers reflection/box offset/rotation, repeated frames,
+reset/gap/disappearance, unchanged manual walker/native vehicle handling.
+Live isolated crosswalk46 probe63631 terminal0: 315 samples,314 moving samples;
+all314 native velocities0, corrected moving stationary classifications0;
+max error vs measured displacement speed4.24045e-8 m/s. Entire arrival footprint
+Sidewalk, all static road samples within painted crossing. Actor collision query
+visible after explicit re-enable. Probe-owned walker/controller cleaned; inventory
+only stationary ego138, zero walkers/controllers. Full report pedestrian-nav-gt-live.json,
+summary nav-gt-live-summary.json, exact probe source in curb-probe-sources.
+This does NOT establish vehicle physical collision response or bus yielding.
+Runtime still evidence3, dynamictrace1 NOT deployed; no active tests/recorders.
+Ego remains END of route; restart required before next full route.
+run_bus_service now hashes dynamic-stop library at actual selfcar_overlay path
+and deployed GT Python module in inputs.json; bash -n PASS.
+Next: collision-enabled native nav vehicle-interaction/bidirectional/group gates;
+then adopt walker GT+scenario only if sound. Independent dynamictrace1 controlled
+40-car rerun still needed for backward stop target shift and city speed causes.
+User distribution unchanged: city>=30, ring10 same direction continuous. Goal
+NOT complete; no final combined 3seeds x2laps success or comfort criteria freeze.
+
+Controlled dynamictrace1 full40 trial STARTED. Previous turn progress confirmed:
+GT causal walker correction 10unit +315live samples, runtime not modified.
+Restart stop67065/start38627 bothterminal0. New ego247 initialposition verified
+stationary before engage. Loadedlib /proc/195/maps points selfcar_overlay,
+SHA0fa4facd45cdf2a6b4b2d07a3a73dbcd66b467e949d3ba80cc20113d8f037252.
+Image dynamictrace1 now DEPLOYED, source-manifest+maps/hash archived in
+log/realistic-20261124-traffic40-dynamictrace1. GT correction remains HOST ONLY.
+ACTIVE drive33149 /tmp/dynamictrace1-drive.log;
+recorder15531 /tmp/dynamictrace1-recorder.log /tmp/realistic40-dynamictrace1;
+probe23470 /tmp/dynamictrace1-probe.log /tmp/dynamictrace1-probe.jsonl.
+Commands archived record-command.sh and drive-command.sh. Native signals,
+city30+ring10, seed20261124, serviceS03:2/S06:1/S09:2,1lap,maxduration3600,
+speeds30/30/30 withjunction/station20. No crossingpedestrians yet.
+Do not run pedestrian probes/restart/edit active run_bus_service duringtrial.
+After drive terminal stoprecorder/probeSIGINT flush andcopyallartifacts before
+anyrestart. Added actual smoothed dynamicstop input trajectory tobag,
+planning safety detail now includesstop calculation+UUID+decisionage.
+At last poll drive33149 confirmed live ~sim94/progress65m; recorder15531 producing792MB and diagnostic input subscription verified; probe23470 writing TTC/markers. Native route waiting behind obstacle_stop with traffic_light, no result yet. Service report prefix /tmp/bus-service-1158881. Keep monitoring same handles; do not restart on observation timeout.
+
+Dynamictrace1 ongoing: drive33149 confirmed live; lastsim~483/progress512m,
+no emergency=true records so far (NOT final pass). Recorder15531 andprobe23470
+stillactive. Addedread-only decisionreader58655 /tmp/dynamic-decision-reader.log,
+container/tmp/dynamictrace1-decisions.jsonl. Must stop/flush/copy it afterdrive,
+alongwithrecorder/probe. Exactreader+summary/extractscripts archivedinrunoutput.
+Found diagnostic topic shared with base-class publish_debug_trajectory:
+PluginModuleInterface publishes module OUTPUT with headerstamp0 after module's
+stamped SMOOTHED INPUT. One publisher, two semantics! Do NOT treat latest
+message as smoothed input. Existing candidate validdata separable bystamp;
+analyze_bus_speed_bag now caches distinct /smoothed_input and /module_output.
+Validated closedbag0 extract12rows includes both. Session85773 terminal0,
+outputdocs dynamictrace1-speed-jump.json. Separatefullsnapshots preserved
+*-jump-before-separated.json and *-after-separated.json; older unseparated
+snapshots are MODULEOUTPUT (stamp0), not input. Future diagnosticbuild should
+use distinct topic/member, but do not change currentruntime midtrial.
+At286.85 forwardUUID8924fa7c81005d9db498210738ce5768 stopjump80.32m:
+from(32.8996,73.4726) to(7.76085,-2.81297), collisionfixed(35.16044,81.22105).
+Before actualsmoothed530points end(18.1952,200.5438); after125points
+end(7.760855,-2.812959). Selectionnone => bufferedcollisionbeyondcrop =>
+pathendpoint fallback asdesigned. Ego~(-59.97,-3.11),speed1.26m/s,
+remainingstop~68m; noemergency. This isNOT samecauseprovedforoldbrake336,
+norisitunsafejumpbyitself. Needcontinuecapturehazardandcomparegeometry.
+Host-only demandservice loggingfix: adjust_course_speed_cap no longeroverwrites
+reason withstation whenothercapalready<=stationcap. Limitvalues unchanged;
+py_compilePASS. Notcopiedintoactivecontainer. Avoidmisattributing10km/h cap
+tostation20. Baselineinputs preserve currentruntime sourcehash.
+Nextcontinue SAMEactivehandles; no restart/pedestrianprobe while40trialactive.
+
+Dynamictrace1 firstEMERGENCY490.100..490.300, controllercontrol_state3; no
+finalcomfortpass. Atlastinspection sim~950/progress1669m, stilldrive33149 live.
+Recorder15531/probe23470/decisionreader58655 ACTIVE; retainallflushcopyafterend.
+Rootnarrowing for490: intersection collisionstop appears488.7 atdistance0,
+behaviorpath andsmoother zeroscurrentpoint; finaltrajectoryzero488.8.
+Dynamicforwardstop first489.3 at1.52m, min_stop_distance1.52;
+pathoptimizeroutside onlyappears490.7 AFTERemergency, notinitialtrigger.
+Control at488.7v1.256 targetv1.17 acc+.546;489.1v1.522,target0,acc-.100;
+489.9v1.102,acc-1.706;490.3acc-6. EarliestrequestisINTERSECTION, notdynamic
+norboundaryinitially. Newhazard stillmustclassifyrisk/comfortwithfullgeometry.
+Closedbag1 extraction85424 terminal0; filesdocs dynamictrace1-brake490.json,
+dynamictrace1-snapshot4899.json, dynamictrace1-ttc490.json.
+TTC489.0 lane23587 target(48.42,200.66),v2.36, objectenter7.2/exit12.8,
+egointerval5.2..12.82. PriorTTClogsno objectrows: this DOESNOT proveobject
+missing; debug only emits whenpredictedpath passage interval calculated.
+Hostintersection source makePostPassJudgeDecision explicitlyreturnsclosest_idx
+when newcollisionaftercommitment andoldstoplineunreachable. Preservecollision
+rechecking; NEVER fix by restoring permanentGO/ignoringpostcommit hazards.
+TargetUUID7f09afa9693852b6bf7091aaeb0dd2dc wasstationaryat(51.25,200.67)
+480..486 thenaccelerated:488v1.31,490v3.17,492v5.31. GTaccel however-2.28
+at488/-1.76at490 despiteincreasingvelocity, likelyinstantaneousphysicsnoise;
+DO NOT blindlyenableuse_vehicle_acceleration. Existingprofilefalse,30shorizon.
+Need assesscausalfilteredmotion/predictions and earlier yielding beforecommitment.
+Exact80targetpredictions480..500 extraction62608terminal0 (slow~2min), preserved
+in dynamictrace1-target-prediction.json; scriptarchivedrunoutput. Firstcopyattempt
+beforeterminalfailed(noartifact); latercopiedverified80rows successfully.
+At489.9 actualplannedbusbodyvsobjectgap10.1958m. Fixedbus vsmajorpredictions
+confidence.230766 gap4.7928m,confidence.769220 gap2.9780m. Twotinyconfidence
+6.69758e-6 branchesoverlapfixedbus at5.5s; doNOTclaimcredibleimminentcollision
+basedonthese. Corrected confidence-aware reportdynamictrace1-brake490-fixed-body-gap.json.
+This calculationdoesNOTassessmovingbus sweptpath orproveemergencyfalse.
+Runtimeunchanged, no newthresholdrelaxation. Goal incomplete.
+Latesthazardstatus updates: [(38.500000573, False), (490.100007303, True), (490.300007306, False), (927.900013826, True), (928.000013828, False), (941.000014021, True), (941.100014023, False), (982.200014635, True), (983.000014647, True), (983.20001465, False)]. Lastsim1016.95/progress1731m;5 emergency=true records total, numberofepisodes must deriveclear transitions. Do not reportonly1hazardnow.
+
+Dynamictrace1 FULL1LAP terminal0 drive33149, endstop1299.95sim,cleanup1302.7.
+Recorder15531/probe23470/decisionreader58655 SIGINT allcleanterminal0;
+containerPIDs1218/1219/1463 verifiedbeforekill. Bagcopy89599+othercopy81380
+bothterminal0. Hostrunoutputcontainscleanbagmetadata,service/stops/probes/
+decisions/boundaryCSV/commands/source-manifest/librarymaps/controllerparams.
+No driving/recording/probes active. Ego247atEND; restartbeforeanyfullrun.
+Analysisdynamictrace1-analysis.json: minNPC40, cityavg3.9722/moving6.7161,
+ring14.5491kmh; buscollisions0, redviolations0 BUT NPC253 has4static.sidewalk
+collisioncallbacks(nativeframes92883..92886). Do notcallcollisionfree.
+S03board2hold5.10,S06board1hold5.05,S09board2hold5.05.
+All10ring>=1strictorderedcycle (dynamictrace1-circulation.json); rawlabels
+stillneedindependentgeometryaudit.4emergencyepisodes5trueevents.
+Lateeventextract37073terminal0: dynamictrace1-brake928-941.json,brake982.json.
+928: dynamicforwardfirst926.9 thenintersectioncurrent0/pathoutside927.8.
+941: boundaryoutsidealternates63m/currentnegative from939.6; rearstoplater.
+982: distinctunexplainedzeroappearsMOTIONVELOCITYmoduleoutput981.7 while
+behaviorpathhasstop24m ahead andMPTdebugstill8.33m/s atcurrentpoint/stop14m.
+No dynamicfactor orboundaryfactor nearby. Finaltrajectory becomeszero.
+This isNOT yetattributedtosignal/norjerksmoother; missingactualrawmoduleinput.
+Newdiagnostic2 source addsseparate raw_input andsmoothed_input publishers
+(always withsubscriber, evennostop); restores inheriteddebugtrajectoryto
+moduleoutputonly. Doesnotchangeplanning/controlmath. Build95416 ACTIVE,
+image selfcar-2026-carla:realistic-20261124-dynamictrace2,logdynamictrace2-build.log.
+Notdeployed. Existingruntime dynamictrace1unchanged; GTfixstillhostonly.
+IMPORTANT runtimeintersection min_predicted_path_confidence=0.0 (grepactual
+installedYAML). Tiny6.7e-6 branchesAREconsidered, do notassumemin.05/default.
+No confidence thresholdchanges authorizedby evidence; investigatepathvalidity.
+ROScontrollercorrectnode/control/trajectory_follower/controller_node_exe;
+liveparamdump savedrunoutput/controller-params.yaml. Earliergenericconfigfalse
+overshoot wasNOTactivebusprofile (busprofilehastrue/smoothstoptrue). No configedit.
+Dynamictrace2 build95416 terminal0; ctest suite PASS (see buildlog), image003cbfa984e0006fdc79189f2fed2a598fcadb27fc3112677a8365295d5b1dff. NOTDEPLOYED. Inventoryconfirmedonlyego247speed0,nowalkers/controllers. Next canrunisolatedpedestriannegativecollision/navgates, orcontrollednewtracewithraw/smoothed input topics; retainfull40city30/ring10 requirement.
+
+Pedestrian progress after dynamictrace1 completion (no bus trial active):
+Native navigation occupied-crosswalk NEGATIVEprobe79183 terminal0: no body
+intersection(min gap2.7817m), but walker detours outside painted crossing and
+keepsmoving instead ofwaiting. FAILED, reportpedestrian-nav-obstacle-probe.json.
+This deliberately releasesintooccupiedcrosswalk to testnavbehavior; notnormal
+scenario. DoNOTadoptunconstrainednativeAI; collisionquery alone isinsufficient.
+Fixed scenario releasepolicy safe_to_enter: footprintdistance<=0 blocksentry
+EVENif vehicleheadingisdeparting. This preventsrear-bodyoverlapbeingignored.
+9policytests+4walkergeometrytestsPASS (logs crossing-occupied-*-tests.log).
+Physicaloccupiedreleaseprobe26928 terminal0 PASS: sameobstaclefixture,
+releasefalse,walkerheldstationaryonSidewalk20s (last3sdisplacement0), nooverlap.
+Allownedactorscleaned. Doesnotproveavoidanceafterpedestrianalreadyentered.
+Clear-nativecrossingbatch98143 terminal0: 46bothdirectionsPASS,55forwardPASS,
+55reverseFAIL(nativewalksaroundtodifferentcrossing),61bothdirectionsPASS.
+Reports pedestrian-nav-clear-{46,55,61}-{0,1}.json. 5/6; notfullgatepass.
+Seeded55reversebatch57891 terminal0: native seed20261124, crossfactor0 and1
+bothFAILsamewrongroute. Allactorscleaned; crossfactorrestored0afterbatch.
+Reports pedestrian-nav-seeded-55-1-{0,1}.json. Thus simplypermittingroadsdoes
+NOTfixthiscase. No fullnativewalkerimplementationdeployed.
+Officialsource consulted:
+https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/nav/Navigation.cpp
+Nav filters0excludesroad/1allowsroads;4sblocked-agentlogic canassignrandom
+nextgoal unlesspaused. Mustreissueownedgoalonrelease afterheldmaxspeed0;
+maxspeed0isnotnecessarilyPauseAgent. Avoidrandomfallbackaftergoalarrival.
+Local /tmp/carla-actor-source.cpp FWalkerActor::SetActorSimulatePhysics(true)
+restoresCharacterMovement defaultmode; possiblemanual/nativehandoff butUNTESTED.
+CurrentlyACTIVEisolatedgoaloffsetprobe56855, /tmp/pedestrian-nav-goaloffset.log:
+55reverse,seed20261124,crossfactor0; opposite-sidewalkgoalyoffset+0.6then-0.6.
+TargetsverifiedSidewalk, arrival/fullpaintedcrosswalkcriteriaUNCHANGED. Scripts
+archivedcurb-probe-sources. DoNOTstartbus/restartorotherpedprobesuntilterminal.
+Aftertest inspectreports, verifyownedactorcleanup. Currentruntime still
+image dynamictrace1, stationaryego247 atrouteEND. Dynamictrace2builtNOTdeployed;
+GTcorrectedPythonhostonly. Wholegoal remainsincomplete.
+Goaloffset56855 verifiedstillliveafter30spoll. +0.6caseFAILED withwrongroute; -0.6casecurrentlyrunning. Neverclaimalloffsettestscompleteuntilhandleterminal.
+
+Pedestrian goaloffset56855 terminal0: BOTH +0.6/-0.6 goaloffsetsFAILED.
+Startside native stuck4-5sec thenrandomfallback; changinggoal/crossfactor notfix.
+NEW physical sidewalk approach before native AI works: manualWalkControl from
+surveyedstaging to0.5m fromcurb, thencontroller.start/maxspeed0/collisionsTrue,
+thenexplicitopposite-sidewalkgoal. Initial55reverse87121 terminal0 PASS;
+reportpreserved pedestrian-nav-approach-55-1-initial.json, initialhandoffendto
+firstnavsample displacement.0953m over1.25s (not proofcontinuityalone).
+Strengthenedbatch77973 terminal0: ALL6 directions(46/55/61x2) PASS with21
+handoffframechecks each, no discontinuity underexisting speed*dt+.1m bound,
+wholemotion paintedcrosswalk/arrival8verticesSidewalk, nocleanup errors.
+Native seed20261124/crossfactor0 explicit. Reports pedestrian-nav-approach-*
+andsummarypedestrian-native-approach-summary.json. Nativevelstill0; GTfixrequired.
+No simulator asset edits, no buscontrol, no manualwalker teleport.
+OfficialWalkerManager.cpp checked: nativeevents/end-of-route canselectnewrandom
+goal; defaultroute isnot persistent. Source:
+https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/nav/WalkerManager.cpp
+
+Group3probe14953 terminal0: crosswalk61 parallelpaths offsets-.9/0/.9,
+physicalapproachthenAI,release2sstagger. BOTH directionsFAILED. Forward one
+physicalapproach stalls (firstprototype lacksapproachsampletrace; don'tguess
+exactobstruction);reverse2walkersreachoppositeSidewalk butthirdwanders/timeout,
+painted-path auditfails. No pedbodyoverlap observed(minpairgapreverse.4549m).
+Reports pedestrian-nav-group-{0,1}.json preserved, sourcecurb-probe-sources/
+probe_nav_group.py. Addapproachtracebeforefuturetrial. Currentparallelgroup
+layoutNOTvalidatedandmustnotbeintegratedaspassed.
+Next useful group variant: staged sidewalkqueue, commonPROVENcentre crossing
+path, sequentialapproach/release (useraskspeoplecrosssuccessively). Surveyall
+staging/approachpaths; don'tplace3walkersatsamecurb simultaneously. Failand
+preserveoffcrosswalkmotion; neverdeletefailingactorstocompleterun.
+
+Candidate nativewalkers1 image build1353 terminal0; 10GTunit testsPASS inimage,
+actualinstalledGTmodulelinkedintotest andsourcehashrecorded. Dockerfile
+bus-realistic-native-walkers baseddynamictrace2, image
+selfcar-2026-carla:realistic-20261124-nativewalkers1 NOTDEPLOYED.
+Includes causalAIwalkerGTfix+distinctraw/smoothedinputdiagnostics only; existing
+CrossingWalkers productioncodeSTILLmanualmovement (onlyoccupiedreleasepolicyfixed).
+Runtime stilldynamictrace1,ego247atEND, stationary; inventoryaftertestsno
+walkers/controllers. Noactivebus/probe/build handles now. Restartbeforefullroute.
+Remaining: groupworkflow/integration, busyielding/40traffic,4emergencyroots,
+lowunimpededspeed,NPCcurbcontact,strict3seedsx2laps. Goalnotcomplete.
+
+2026-11-25 native pedestrian queue continuation:
+Queue/deep/depart/center variants preserved as failed partial experiments.
+Native sidewalk departure variant succeeds in BOTH directions on crosswalk61,
+3 actors retained throughout, center crossing, staggered release, surveyed
+sidewalk departure goals. Minimum pair footprint gaps .8246416/.8246369m.
+Reports pedestrian-nav-queue-nativeexit-{0,1}.json; independent ground and
+16 arrival/departure vertices per actor audited after cleanup. No bus or NPC
+interaction claimed; no second-cycle reuse yet.
+Added tools/carla_bus_native_walker.py, not yet wired into CrossingWalkers.
+5 unit tests pass, native-motion-unit.log. Initial live helper probe rejected
+trapezoidal crossing's sidewalk entrance as off-paint. Preserved failure at
+pedestrian-native-helper-0-curb-guard-failure.json. Added optional positive
+sidewalk classification callback; unknown/road off-paint still fails. Actual
+helper forward live re-test running (session69503); do not assume success.
+Runtime remains dynamictrace1, nativewalkers1 candidate undeployed. User's
+city>=30 + same-direction ring~10 requirement remains mandatory. Full 40-NPC
+route completion is not final success: city speed/emergencies unresolved.
+
+Helper live re-tests: session69503 forward PASS; session95904 reverse PASS.
+Reports pedestrian-native-helper-{0,1}.json, min pair gaps .8246416/.6292456m,
+no cleanup errors. New two-cycle same-actor reuse probe59232 running, source
+/tmp/probe_native_helper_two_cycles.py. Reverse queue order for return; no
+teleports or removals between cycles, surveyed return approach required.
+
+Two-cycle helper probe59232 FAIL: physical return approach timed out. Trace
+reveals finished actors continued moving (some >15m) after one stop command;
+first-cycle-only tests had inadequate stationary dwell checks. Preserve file
+pedestrian-native-helper-two-cycles-0-idle-failure.json. Underlying RPC/control
+ordering remains inference, not proven. Helper now reapplies physical zero
+WalkerControl in staging/finished; no teleports/controller substitution for bus.
+Five updated unit tests PASS. Re-test41824 running, requires continued idle
+stability audit; do not label repeated pedestrian behavior complete yet.
+
+Idle reapply test41824 also FAIL, same return timeout; retained
+pedestrian-native-helper-two-cycles-0-cached-control-failure.json.
+CARLA 0.9.16 Walker.cpp confirms ApplyControl only sends RPC when argument
+changes from cached _control; native walker changes are outside that cache.
+https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/client/Walker.cpp
+Helper now requires explicit apply_control callback, live harness uses
+client.apply_batch([ApplyWalkerControl(actor.id, control)]) to send commands
+without cached suppression. Applies only to pedestrians, never bus. Unit5PASS.
+Live same-actor two-cycle test18646 running; awaiting actual result and idle
+drift audit. Production integration remains pending.
+
+Cache-bypassing callback test18646 PASS: same 3 actors across 2 opposite
+crossing cycles, no body overlaps (min pair gap .1013843m), full road-paint
+and arrival/departure sidewalk audit, no cleanup errors. Finished-state drift
+0m in all observed dwell intervals (2.95 to14.15s), separately recorded in
+pedestrian-native-helper-two-cycles-0-idle-audit.json. This confirms fix in the
+isolated fixture, not bus yielding or traffic interaction. Reverse-start
+same-actor two-cycle test22335 running. Snapshot helper/test sources and hashes
+archived in curb-probe-sources and native-helper-source-manifest.json.
+
+Reverse-start two-cycle test22335 PASS, min pair gap .5263088m, cleanup clean.
+Idle audit saved pedestrian-native-helper-two-cycles-1-idle-audit.json. Both
+start directions now complete 2 cycles with same actors, common crossing goal,
+reversed return queue order, collision-enabled navigation, forced pedestrian
+control RPC after native stop. Runtime still dynamictrace1; bus stationary at
+route end. No active probe/bus/build process from this turn remains.
+NEXT: integrate validated helper into CrossingWalkers (survey all approach/
+departure strips, owned controllers cleanup, cycle queue order, safe release,
+strict idle/ground checks), add helper to wrapper copy list, deploy candidate
+nativewalkers1 (GT correction + dynamictrace2), pedestrian-only bus yield test,
+then40NPC+pedestrian full route. Four emergency roots/low city speed remain;
+no final completion claimed, goal active, no external blocker established.
+
+2026-11-25 integration continuation:
+Previous goal turn classified progress: same-actor two-cycle helper tests passed
+both start directions and zero observed finished drift; final goal still open.
+Integrated NativeCrossingMotion into CrossingWalkers; wrapper copies helper.
+Fixed validated adult blueprint0044/speed1.3 fixture, recorded explicitly; seed
+selects initial direction. Survey both group departure strips before spawn,
+owned controller lifecycle, reverse queue order for next circuit, entry gates
+retained, full body sidewalk arrival/exit checks, pair overlaps fail. Completion
+now requires sidewalk exit events in addition to road crossing. No bus controls.
+Unit crossing policy/manager14 tests PASS; helper5 PASS. Spawn/cleanup live test
+PASS, zero remaining walkers/controllers.
+Actual manager test15903 FAILED atcrosswalk55 reverse(second cycle): offpaint
+at x~26.5,y~-102.2. Prior46 and55 and61firstcycle crossings passed;46secondpassed.
+Preserved pedestrian-manager-two-cycles-curb-start-failure.json. Handoff reverse
+started40.555,-100.877 vs curb40.106,-100.694. Changed physical approach tolerance
+.5->.15m to align native start more accurately; updated surveyed approach length
+and unit test. Current manager retest42569 running; do not assume pass.
+Added failure/start pose+goal diagnostics (not loaded in already-running42569).
+No runtime restart or nativewalkers1 deploy yet. Runtime dynamictrace1; busstill
+parked at routeend. Need manager proof then nativewalkers1 deployment/pedbusyield.
+
+Manager retest42569 FAILED same55second-cycle offpaint; tightening handoff .15
+was not effective, reverted toproven .5m. Failure retained as
+pedestrian-manager-two-cycles-tight-start-failure.json. Added optional guided
+native crossing targets every3m along surveyed centerline; controller advances
+before1.35m arrival to avoid native random fallback. Enabled only fixture55
+pending evidence; no physical teleport or buscontrol. Unit6PASS, additional
+test verifies sequential goal RPCs before native goal completion.
+Targeted actual-manager55two-cycle retest43064 RUNNING (--only-55 probe filter,
+production cases still46/55/61). Need actual result before wholemanager rerun.
+
+Guided55 targeted test43064 FAILED: road interior native target caused detour/
+random fallback and60s timeout in firstcycle. Source archived as
+curb-probe-sources/native_walker_guided_failed.py, report
+pedestrian-manager-two-cycles-55-guided.json. Removed guided feature/test.
+Implemented physical_road option: physical straight crossing along surveyed
+centerline, native activation only .8m before exitcurb to climb sidewalk;
+collision reenabled on native start, continuity/offpaint guard unchanged.
+Enabled only55;46/61retain previously verified native crossing. Added unit test
+for deferred native handoff;6helper testsPASS.
+Targeted actualmanager55test51869 PASS bothcycles with sameactor, no errors,
+zero remaining actors/controllers; report pedestrian-manager-two-cycles-55-
+physical-road.json. No bus/NPC interaction claimed.
+Full actualmanager all3sites/twocycles retest45860 RUNNING, now independent
+postcleanup ground audit every unique sampled position. Started failure/source
+and perwalkermotionmode diagnostics retained. Production cases46/55/61 unchanged.
+
+Fullmanager45860 FAIL at55reversecycle1: native crossing timeout and1postcleanup
+road/offpaint sample after long sideways travel. Preserve
+pedestrian-manager-two-cycles-curb-completion-failure.json. Focused55pass was
+insufficient evidence of fullmanager completion. Ground re-query around actual
+failed return trajectory, using conservative .27m square (larger than rotated
+walker0044 bbox), proves all corners Sidewalks by t7543.198 x24.0079,y-101.9388.
+Longitudinal completion proxy required x<=~22.99 although actual diagonal curb
+was already cleared. Record pedestrian-55-return-curb-ground.json. This is
+completion geometry defect, not evidence that risk checks should be loosened.
+Physical-road exit now additionally accepts actual all8bodyverticesSidewalks,
+only near opposite endpoint(progress>=length-1m) after nativeactivation. Existing
+road/offpaint/bodycollision guards retained. Unit7PASS incl diagonal body test
+that rejects partly-road footprint. Fullmanager retest48380 running.
+Added bodyvertices to finished/exit events (loaded on subsequent runs only).
+Prepared log/realistic-20261125-nativeped1 drive/record commands, NOTSTARTED;
+candidate image nativewalkers1 stillnotdeployed; runtime unchanged.
+
+Checkpoint: fullmanager retest48380 authoritatively STILL LIVE on last poll
+(write_stdin returned session_id48380 after50s, not terminal). Re-poll same
+handle before any restart/new probe. Runtime remains dynamictrace1; candidate
+nativewalkers1 undeployed, bus ego247parked at routeend. No other active drive.
+Current source manifest native-manager-source-manifest.json; only bodyvertices
+logging was added after48380 started, locomotion logic is same. Prepared future
+nativeped1 commands have NOTbeenexecuted. Next if manager passes: inspect full
+report and postcleanup ground/idle evidence; then sequential runtime stop/start
+with nativewalkers1, verifyexactlyoneegoatstart, record and runped-only busyield.
+If manager fails preserve report and diagnose, never count partialcyclespass.
+
+2026-11-25 continuation: prior turn was progress;48380 now terminalFAIL:
+Sidewalk departure timeout at61cycle1. Ground audit4231unique positions,
+zero offpaint/unknown ground samples. Preserved
+pedestrian-manager-two-cycles-group-goal-occupied-failure.json.
+Causal geometry: firstreturnwalker531 stopped at19.3975,15.1655; second530's
+relative departuregoal approximately19.3851,15.1103, only~.057m from thatbody.
+Native secondwalker minimumdistance togoal3.855m, detouredaway. Prior relative
+arrival-based1.2m goal spacing was shorter than1.35m native arrival stop radius.
+Fix: fixed sidewalk anchor1.5m beyondcurb; departure distances8.4/6.0/3.6m,
+spacing2.4m; full departurestrip extendedto9m and surveyed before spawning.
+Sameactors preserved, reversequeueorder remains. Added anchoring test;8helper
+unit testsPASS. Fullmanager retest98025 stillliveafter50s poll. Runtimeunchanged.
+Read-only bbox/ground snapshot also stored pedestrian-body-ground-snapshot.json:
+0044bboxcenter0/extents(.187679,.187679,.93); stopped55reversepoint24.077,-101.781
+actualSidewalksurfacez~0, not.15, so bodybottom.057wasnot belowground. No need
+for speculative verticalteleport/physics adjustments.
+
+Fullmanager98025 terminalPASS:5actors x2cycles,10finished+10sidewalkexit events,
+missingcrossings/exits empty, no collisions,4050unique sampledpositionsground
+validated aftercleanup withzero badsamples; zeroownedwalkers/controllers left.
+Idle drift0m on observedfinishedwaits3.6..12.5s. Summarynative-manager-summary.json.
+This is actualmanager integration on stationarybus/noNPC, not autonomousbusyield.
+Stopruntime68143 terminal0, cleared5staledynamicactors aftercontainerremoval.
+Startnativewalkers1 runtime19898 RUNNING, outputlog
+log/realistic-20261125-nativeped1/start-runtime.log. Awaitterminal beforebusdrive.
+GTfix+dynamictrace2 diagnostics candidate deploy underway; baseline image retained.
+
+Runtime start19898 terminal0. nativewalkers1 nowDEPLOYED. Exactlyoneego547
+Rosa at(-184.58356,-41.58566,.05021), speed0, start-actors.json saved.
+InstalledGTmoduleSHA5ab24e3398d336d01b19bf3d8489ff3b257beb919c6262cc0dd5bdd3f5cc74f6
+matcheshost; dynamicmoduleSHA7e7ca4fe6c856642d8c31e425fadae31267d808365f6dcfb4afa9e3d0ca5f84b.
+Ped-onlybusrun nativeped1 nowACTIVE: drive31750, recorder85311. Artifacts under
+log/realistic-20261125-nativeped1, exactcommands preserved.1lap,seed20261124,
+5crosswalkwalkers, waitingS03:2/S06:1/S09:2, allspeedcaps10diagnosticstage,
+normalnative signals, NO NPCs in this isolatedyieldingtest. GTtracking corrected,
+Autowareprediction and busplanning/control. No manualbuscontrol.
+Recorder confirmed subscribed raw_input/smoothed_input andtrackingobjects.
+ROS bag path insidecontainer /tmp/realistic-nativeped1; preserve tohost AFTER
+recorderSIGINT/terminal, do notrestart activebus/recorder. Busprogress~50m at
+ROS89.8/native8268.53, autonomousmode2. Clockoffset recorded innative_sim_time.
+Goalnotcomplete: this is isolatedpeddiagnostic,40traffic/fullfinalspeed and
+3seedsx2laps/comfortcriteria/emergencyroots stillpending.
+
+2026-11-25 continuation: previous turn progress (managerPASS/runtime deployment/
+bus trial launch). nativeped1 drive31750 TERMINAL1 atROS222.6: first46walker
+remainedatstart(-113.5666,10.4541) afterreleaseROS161.55; nativecrossing60stimeout.
+BusdidS03board2/hold5.000000075s/autorestart; zero hazardevents, collisions and
+redviolations sofar, NOTcomplete. Savednativeped1-analysis.json. Recorder85311
+SIGINTcleanexit0. Copied503MB181970-message bag withmetadata tohost
+log/realistic-20261125-nativeped1/bag. Runtimecurrentlynativewalkers1, ego547
+parkedfailedroute~153m, needsrestartbeforefuturefullroute.
+VerifiedCARLA0.9.16 Simulator.cpp: WaitForTick/Tick callNavigationTick; GetSnapshot
+alone doesn't. Productionmanager onlysnapshotreads afterspawn, whereas isolated
+probescalledwait_for_tick eachloop. That'swhy nativewalkerfroze inactualbusrun.
+https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/client/detail/Simulator.cpp
+WalkerNavigation.cpp updatescrowd and emitsApplyWalkerState throughownclient.
+https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/client/detail/WalkerNavigation.cpp
+Fix: CrossingWalkers createsdedicatedCARLAclient fromnode.args.host/port,
+NativeWalkerPump thread onlywait_for_tick5s (neverworld.tick), countsframes and
+misses, propagateserrors, stops/joinsbeforeactorcleanup. Bus/passengerclient
+waitcalls cannotdoublepumpthisclient. Allcrossingcontrol/cleanup usesownedclient.
+Crossingpolicy/manager14testsPASS. Fullmanager actual2cyclepump test71063LIVE;
+probe's ownnodeclientwaits aredistinct fromnavigationclient. Do notrestart until
+terminal. Probe source nowrequiresnode.args(host,port), updated/tmpcopy.
+
+Pump test71063 terminalPASS:10finished+10exits, missingempty, collisionsempty,
+4023unique sampledgroundpositions allvalid. Navigationpump2799observedframes,
+0missedframes, finalnativeframe229002, lastnative8683.03384. Summary
+native-manager-pump-summary.json. Addedpumpfailurepropagationtest;9helpertestsPASS.
+Secondpedbusrun preparednativeped2 exactsameisolatedscenario/speeds/seed asfailed
+nativeped1, onlynavigationpumpfix (+sourcechecks/logging). Stop61356 terminal0,
+start7483 currentlyRUNNING withnativewalkers1image. Awaitterminal thenverify
+singleegoat(-184.58,-41.59) beforelaunch recorder/drive. Noactivebus/recorder yet.
+Failednativeped1bagalreadyonhost beforestop. Do notreuse/overwriteitslogs.
+
+Secondbusrun nativeped2: startup7483 terminal0, singleego578 verifiedstart.
+Recorder93373 anddrive70913 launched, both nowTERMINAL (driveexit1, recorder
+SIGINTcleanexit0). First46crossing startedROS167.35, finished181.95(14.6s), actual
+bodyverticesallSidewalk; crosswalkfactorlaterempty, busresumed past153m.
+Thenpath_optimizer outside_drivable_area atprogress174.8137; no progress120s
+withoutverifiedtrafficstop => failureatROS~362.8. No hazards/collisions/red
+violations;S03service completed. Pump6409frames0missed. Busnotcomplete.
+Bag/metadata and27boundaryCSVcaptures copiedtohostnativeped2 folder; summary
+nativeped2-analysis.json. Runtime remainsnativewalkers1, ego578parked174.8.
+Evidence early-boundary-stop.json at289.8: actualbodyinsideBPP+smootherbounds,
+clearance.49999m; cachedMPTstamp245.1 nearestposeclearance.09243m<actualdeployed
+hardclearance.12, nextposeoutside.9269m2. Finaltrajectory stopsbeforeoutside.
+Native body ground grid658points at.25m spacing allRoads, pose unchanged; sampled
+pavement evidence only, notcontinuous lanelegality proof. stopped-body-ground.json.
+Boundaryanalysis27captures: earlierbodyclipsfutureobjectbuffers. Extracted
+same-timebag snapshot22975.json; exactbuffer43/44 centers matchstationary
+crossedped UUID88219b7c4d6053fb8facd5a309ca3f82 predictionbranch2 at9.5/10s,
+confidence1/3; currentposition(-113.263,8.470), twist0. Exactmatcherrors1.4e-14m.
+buffer-object-correlation.json preserved. Native object~13maway, notactualbody
+contact. BPPcreate_object_footprints uses3s nearterm onlyroadvehicles; pedestrians
+wereunionedacrossallfutureposes as timeless geometricobstacles. Fulltemporal
+crosswalk/RSS planners getoriginalobjectmessage separately.
+Scopedcandidate: extendexisting3s roadgeometry window toidentifiedpedestrians,
+keepcurrentphysicalshape/allmargins/near-termbranches, unknown/invalidtimepaths
+conservative; no changes tooriginalpredictedmessages or crosswalk/AEB/RSS
+settings. Testreproduces stationary13mfar9.5sfuturebranch andensuresnearby2m
+pedestrians stillprotected, original21posesretained. No successfulrunclaimed.
+Runtime source manifest comparison provesonlyfootprints.cpp/test_footprints.cpp
+changed. CandidateDockerfile.bus-realistic-pedestrian-geometry basednativewalkers1.
+Initialbuild24334 terminalFAILED ontestBoostdefaultstrategycompile; archivedlog
+pedgeometry1-build-test-compile-failure.log. Replacedtestpointcontainment with
+independentaxis-alignedbounds check. Rebuild29255 currentlyLIVE, compilingtests;
+tagintendedselfcar-2026-carla:realistic-20261125-pedgeometry1 NOTDEPLOYED.
+
+Rebuild29255 terminalPASS, all52 C++tests from6 suitesPASS inclnew stationary
+pedestrian distantbranch regression andnear-termprotection; image
+selfcar-2026-carla:realistic-20261125-pedgeometry1 built. No roadgeometry/collision
+successclaim yet until actualtrial. Existingunknown/invalidtimesteps and noego
+callers keepfullprediction footprints; pedestrian current margins unchanged.
+Originalpredictedobjects remainconst andunchanged forcrosswalk/RSS/collision.
+Stop15049 terminal0; start69281 RUNNING withpedgeometry1, outputnativeped3/start-
+runtime.log. Preparednativeped3 drive/record exactsame10kmh/seed/demand/pedestrians
+asnativeped2, normalnative signals. Busdrive/recorder NOTSTARTED yet. Awaitstart
+terminal andverifyoneegostartpose beforelaunch. nativeped2 allfailurebag/csv/data
+copiedtohost. No human/external blocker; goalactive, finalcriteria stillunproven.
+
+Startup69281 terminal0; pedgeometry1 nowDEPLOYED. Ego599 alone atstart stationary,
+verifiedstart-actors.json. InstalledBPPsoSHA
+c02b6c722ee725d30a715f9b15646636815ebe2405257b998794df1c2eabac89.
+Nativeped3 ACTIVE: recorder3439,drive51809. Same1lap/10kmh/seed20261124/noNPCs/
+5crossingwalkers/waitingS03:2,S06:1,S09:2 asnativeped2. Exactcommands andinput
+manifest inlog/realistic-20261125-nativeped3; baginside /tmp/realistic-nativeped3.
+Do NOTrestart orreplaceactiveprocesses basedonfiletimestamps; pollhandles first.
+Nextobserve175mrightturn failurepoint; gatherfullrunresult/causes, do notmark
+scopedtests asfinalgoal. Once terminal, SIGINTspecificrecorder, waitterminal,
+copybag/metadata andboundarycaptures tohost beforeanyruntime restart.
+No unresolvedexternalblocker. Strict40NPC(urban30/ring10), finalspeed/comfort,
+3seedsx2laps stillrequired; goalremainsactive.
+
+2026-11-25 continuation: priorgoalturn progress (geometryrootcorrelation,
+52tests,candidate deployment, nativeped3launch). Re-polleddrive51809 live.
+Nativeped3 haspassed previous174.8137mgeometrydeadlock: byROS337.8 progress249.5m,
+normaltraffic_lightstops/restarts thereafter. This is scoped improvement only,
+notcomplete route/safety/comfort. Trialstill10kmh/noNPC/1lap, finalunchanged.
+Whilewaiting reviewedcomfortdata: nativeped2 decel -8.4009atROS144.2,speed.194m/s
+(previous.662,next.0018,dt.15), brake.0863; -6.533at86.85,speed.011(previous.628,
+dt.10), brake.0864. nativeped1peak -11.72. Native speed drop corroborates abrupt
+low-speed final stopping, not automaticallymeasurementnoise; no hazardevents
+isNOTproof ofcomfortable braking. Storedlow-speed-stop-deceleration-observations.
+PIDnormalmin_acc-3,max_acc2,min_jerk-2,max_jerk1; finalcomfortcriteria stillmustbe
+frozen beforefinaltrials, notinflated toaccepttheseimpulses. Current brake/accel
+maps identical columnsat0,1.39,2.78m/s; low-speedactuationcalibration isunverified.
+Velocitysmootherlateral_acceleration_limits[.3,.3,.3,.3],min_curve_velocity1m/s
+explains someemptytightturncrawl; profilecomment saysreducebusboundarytracking
+error. Investigatepath/controlaccuracy beforeanyspeed/comfortlimit changes.
+No profile/thresholdchanges madeinthisturn. Drive51809/recorder3439remainactive.

@@ -1,0 +1,165 @@
+{
+  "status": "six_stage2_runs_complete_finephysics_one_emergency_two_ordinary_stops",
+  "reason": "Six 50ms world-tick trials showed abrupt wheel-lock-related velocity loss sensitive to physical substep. Finer substeps cannot fit within current validated 16-substep guard without reducing world tick.",
+  "conditions": [
+    {
+      "name": "world25-physics3125",
+      "world_step_s": 0.025,
+      "physics_step_s": 0.003125,
+      "substeps": 8,
+      "purpose": "Separate world update/sampling effects from physical integration changes.",
+      "image": "selfcar-2026-carla:realistic-20261125-world25-physics3125",
+      "digest": "sha256:0086bcbabd95d7ca05c33fe5b8a88fe73a1a64acc3338caa3f23a2dc141659f1"
+    },
+    {
+      "name": "world25-physics15625",
+      "world_step_s": 0.025,
+      "physics_step_s": 0.0015625,
+      "substeps": 16,
+      "purpose": "Compare finer physical integration at the same 25ms world tick.",
+      "image": "selfcar-2026-carla:realistic-20261125-world25-physics15625",
+      "digest": "sha256:18ecd50cec3cf90b0293533fe1f1e4489c3a9534c81f2072e5bc94392e80df4e"
+    }
+  ],
+  "repetitions_each": 3,
+  "preserved": [
+    "Vehicle shape, mass, tires, brakes, gear parameters",
+    "Autoware planning/control timer configuration and safety criteria",
+    "Same empty Town05 road37 lane-2 goal-stop fixture, speed cap30km/h,5s hold",
+    "GT input scope remains simulator planning/control validation"
+  ],
+  "measurement": [
+    "Preserve every native 25ms sample and raw peak acceleration/jerk.",
+    "Additionally compute both 50ms sample phases for comparison to earlier 50ms measurements; never replace raw peaks with smoothed results.",
+    "Record settings, control-command timing, wheel telemetry, stop/tracking error, collisions and diagnostics.",
+    "No adoption based only on improved peak; inspect stopping distance and controller response."
+  ],
+  "limits": [
+    "Changing world tick changes bridge observation/application opportunities; it is not an identical control timing experiment.",
+    "This stage diagnoses numerical sensitivity and does not establish final comfort/safety qualification."
+  ],
+  "references": [
+    "https://carla.readthedocs.io/en/latest/adv_synchrony_timestep/",
+    "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Game/CarlaEngine.cpp"
+  ],
+  "tests": {
+    "physics_timing_guards": 3,
+    "sampling_comparison": 2
+  },
+  "completed_runs": [
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics3125-r1",
+      "minimum_acceleration_mps2": -15.095597293198079,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1648,
+          "minimum_acceleration_mps2": -7.999131220217573
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1647,
+          "minimum_acceleration_mps2": -7.614305500610837
+        }
+      ],
+      "goal_stop_success": true,
+      "final_goal_error_m": 0.08476541936397552
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics3125-r2",
+      "minimum_acceleration_mps2": -13.47652274375069,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1632,
+          "minimum_acceleration_mps2": -6.771275289748645
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1633,
+          "minimum_acceleration_mps2": -7.729222720632426
+        }
+      ],
+      "goal_stop_success": true,
+      "final_goal_error_m": 0.0884241983294487
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics3125-r3",
+      "minimum_acceleration_mps2": -14.848326532080133,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1642,
+          "minimum_acceleration_mps2": -7.460053983841276
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1642,
+          "minimum_acceleration_mps2": -7.858561065207411
+        }
+      ],
+      "goal_stop_success": true,
+      "final_goal_error_m": 0.07874564826488495
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics15625-r1",
+      "minimum_acceleration_mps2": -10.789828035400197,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1647,
+          "minimum_acceleration_mps2": -6.46590390766682
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1647,
+          "minimum_acceleration_mps2": -5.42355433578574
+        }
+      ],
+      "goal_stop_success": true,
+      "ordinary_stop_comparison_valid": false,
+      "emergency_event_count": 1
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics15625-r2",
+      "minimum_acceleration_mps2": -6.950396197560908,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1641,
+          "minimum_acceleration_mps2": -3.4914092928666465
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1641,
+          "minimum_acceleration_mps2": -3.7838464543978003
+        }
+      ],
+      "goal_stop_success": true,
+      "ordinary_stop_comparison_valid": true,
+      "emergency_event_count": 0
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-world25-physics15625-r3",
+      "minimum_acceleration_mps2": -6.768531176638607,
+      "comparison_50ms_phases": [
+        {
+          "frame_phase": 0,
+          "intervals": 1648,
+          "minimum_acceleration_mps2": -3.685955168993039
+        },
+        {
+          "frame_phase": 1,
+          "intervals": 1648,
+          "minimum_acceleration_mps2": -3.400445102592808
+        }
+      ],
+      "goal_stop_success": true,
+      "ordinary_stop_comparison_valid": true,
+      "emergency_event_count": 0
+    }
+  ],
+  "active_suite_handle": 65369,
+  "suite_log": "log/realistic-20261125-physics-convergence-stage2/world25-physics15625-suite.log",
+  "next": "Dedicated trajectory-shift reproduction with exact velocity_smoother input/output recording and emergency audit. Finer physics still leaves low-speed lock; no final adoption."
+}

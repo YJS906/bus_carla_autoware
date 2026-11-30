@@ -1,0 +1,44 @@
+[
+  {
+    "file": "pedestrian-nav-approach-46-0-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  },
+  {
+    "file": "pedestrian-nav-approach-46-1-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  },
+  {
+    "file": "pedestrian-nav-approach-55-0-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  },
+  {
+    "file": "pedestrian-nav-approach-55-1-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  },
+  {
+    "file": "pedestrian-nav-approach-61-0-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  },
+  {
+    "file": "pedestrian-nav-approach-61-1-0.json",
+    "success": true,
+    "errors": [],
+    "handoff_frames": 21,
+    "cleanup_errors": []
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "scope": "Timestamp consistency and filtered ROS/state response only; no full-route, physical-body or sensor-perception verdict.",
+  "odometry_messages": 520,
+  "unique_stamps": 520,
+  "stamps_with_multiple_messages": 0,
+  "stamps_with_conflicting_states": 0,
+  "conflict_examples": [],
+  "input_pose_twist_evidence_present": true,
+  "output_not_matching_same_stamp_inputs": [],
+  "odometry_fd_valid": true,
+  "minimum_odometry_fd_acceleration": {
+    "time": 52.000000774,
+    "dt_s": 0.05,
+    "from_v": 0.4966971278190613,
+    "to_v": 0.012259315699338913,
+    "acceleration_mps2": -9.688756242394447
+  },
+  "minimum_filtered_ros_acceleration_mps2": -5.999906932675252
+}

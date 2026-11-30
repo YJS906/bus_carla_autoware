@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="9" failures="0" disabled="0" errors="0" time="14.323" timestamp="2026-11-24T10:12:52.943" name="AllTests">
+  <testsuite name="CrosswalkTest" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-11-24T10:12:52.943">
+    <testcase name="CheckInterpolateEgoPassMargin" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_crosswalk.cpp" line="21" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.CrosswalkTest" />
+    <testcase name="CheckInterpolateMap" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_crosswalk.cpp" line="37" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.CrosswalkTest" />
+  </testsuite>
+  <testsuite name="ClearedCrosswalk" tests="4" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-11-24T10:12:52.943">
+    <testcase name="ApproachingAndTailOverlappingStillRequireObstructionCheck" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_cleared_crosswalk.cpp" line="22" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.ClearedCrosswalk" />
+    <testcase name="ProjectionAloneCannotWaiveActualBodyOverlap" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_cleared_crosswalk.cpp" line="31" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.ClearedCrosswalk" />
+    <testcase name="AllCornersMustHavePassedOnCurvedPath" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_cleared_crosswalk.cpp" line="37" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.ClearedCrosswalk" />
+    <testcase name="InvalidProjectionRetainsCheck" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_cleared_crosswalk.cpp" line="43" status="run" result="completed" time="0." timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.ClearedCrosswalk" />
+  </testsuite>
+  <testsuite name="PlanningModuleInterfaceTest" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="9.752" timestamp="2026-11-24T10:12:52.943">
+    <testcase name="NodeTestWithExceptionPathWithLaneID" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_node_interface.cpp" line="26" status="run" result="completed" time="4.084" timestamp="2026-11-24T10:12:52.943" classname="autoware_behavior_velocity_crosswalk_module.PlanningModuleInterfaceTest" />
+    <testcase name="NodeTestWithOffTrackEgoPose" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_node_interface.cpp" line="48" status="run" result="completed" time="5.668" timestamp="2026-11-24T10:12:57.028" classname="autoware_behavior_velocity_crosswalk_module.PlanningModuleInterfaceTest" />
+  </testsuite>
+  <testsuite name="PlanningFactorTest" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="4.571" timestamp="2026-11-24T10:13:02.696">
+    <testcase name="NodeTestWithPredictedObjects" file="/tmp/crosswalk-build/src/autoware_behavior_velocity_crosswalk_module/test/test_planning_factor.cpp" line="83" status="run" result="completed" time="4.571" timestamp="2026-11-24T10:13:02.696" classname="autoware_behavior_velocity_crosswalk_module.PlanningFactorTest" />
+  </testsuite>
+</testsuites>

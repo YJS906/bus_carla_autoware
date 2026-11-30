@@ -18,6 +18,9 @@
 #include <gtest/gtest.h>
 #include <array>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <memory>
 #include <vector>
 using autoware::velocity_smoother::JerkFilteredSmoother;
@@ -100,6 +103,9 @@ protected:
     "/recorded_jerk_reference/timing",1);
   auto keeper=std::make_shared<autoware_utils_debug::TimeKeeper>(publisher);
   smoother=std::make_shared<JerkFilteredSmoother>(*node,keeper);
+  // The production node supplies vehicle dimensions after constructing the
+  // smoother; parameter overrides alone do not initialize this field.
+  smoother->setWheelBase(5.630101407923259);
  }
  void TearDown() override {smoother.reset();node.reset();rclcpp::shutdown();}
  TrajectoryPoints recorded() {
@@ -676,6 +682,49 @@ TEST_F(RecordedJerkReference, PositiveLimitDipDoesNotCreateAnInteriorStop) {
  }
  EXPECT_NEAR(output.back().longitudinal_velocity_mps,0.,.01);
 }
+TEST_F(RecordedJerkReference, RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop) {
+ const auto file=std::filesystem::path(__FILE__).parent_path().parent_path()/
+     "test_data/positive_limit_false_stop.csv";
+ std::ifstream stream(file);ASSERT_TRUE(stream.good());
+ std::string line;ASSERT_TRUE(static_cast<bool>(std::getline(stream,line)));
+ std::replace(line.begin(),line.end(),',',' ');std::istringstream initial(line);
+ double v0,a0;initial>>v0>>a0;TrajectoryPoints input;
+ while(std::getline(stream,line)) {
+  std::replace(line.begin(),line.end(),',',' ');std::istringstream row(line);
+  autoware_planning_msgs::msg::TrajectoryPoint point;
+  auto & p=point.pose.position;auto & q=point.pose.orientation;
+  row>>p.x>>p.y>>p.z>>q.x>>q.y>>q.z>>q.w>>point.longitudinal_velocity_mps>>point.acceleration_mps2;
+  ASSERT_FALSE(row.fail());input.push_back(point);
+ }
+ TrajectoryPoints output;std::vector<TrajectoryPoints> debug;
+ // A rejected nonphysical QP may return false while retaining its existing
+ // forward/backward-filtered fallback, as for ordinary solver failure.
+ smoother->apply(v0,a0,input,output,debug,false);
+ ASSERT_FALSE(output.empty());
+ EXPECT_NEAR(output.front().longitudinal_velocity_mps,v0,.01);
+ EXPECT_NEAR(output.front().acceleration_mps2,a0,.01);
+ double arc=0.;
+ for(size_t i=0;i<output.size();++i) {
+  if(i)arc+=std::hypot(output[i].pose.position.x-output[i-1].pose.position.x,
+                      output[i].pose.position.y-output[i-1].pose.position.y);
+  if(arc<25.) { EXPECT_GT(output[i].longitudinal_velocity_mps,.05f) << arc; }
+ }
+ EXPECT_NEAR(output.back().longitudinal_velocity_mps,0.,.01);
+ // A real stop added to the same captured geometry must still be honored.
+ arc=0.;
+ for(size_t i=0;i<input.size();++i) {
+  if(i)arc+=std::hypot(input[i].pose.position.x-input[i-1].pose.position.x,
+                      input[i].pose.position.y-input[i-1].pose.position.y);
+  if(arc>=5.)input[i].longitudinal_velocity_mps=0.;
+ }
+ output.clear();smoother->apply(v0,a0,input,output,debug,false);
+ ASSERT_FALSE(output.empty());arc=0.;
+ for(size_t i=0;i<output.size();++i) {
+  if(i)arc+=std::hypot(output[i].pose.position.x-output[i-1].pose.position.x,
+                      output[i].pose.position.y-output[i-1].pose.position.y);
+  if(arc>=6.) { EXPECT_NEAR(output[i].longitudinal_velocity_mps,0.,.01); }
+ }
+}
 TEST_F(RecordedJerkReference, MandatoryStopIsRetained) {
  auto input=recorded();double arc=0.;
  for(size_t i=0;i<input.size();++i) {
@@ -725,4 +774,153 @@ TEST_F(RecordedJerkReference, SteeringRateUsesResampledSpacing) {
  bool reproduced=false;
  for (size_t i=30;i<400;++i) reproduced|=wrong_spacing[i].longitudinal_velocity_mps<4.0;
  EXPECT_TRUE(reproduced);
+}
+
+TEST_F(RecordedJerkReference, ForwardFiltersIgnoreReplannedPastWithoutChangingFutureGeometry) {
+ auto param=smoother->getBaseParam();
+ param.lateral_acceleration_limits={0.3,0.3,0.3,0.3};param.min_curve_velocity=1.;
+ smoother->SmootherBase::setParam(param);
+ TrajectoryPoints input(201);
+ for(size_t i=0;i<input.size();++i) {
+  input[i].pose.position.x=.1*i;
+  input[i].pose.position.y=i<40 ? .4*std::sin((40-i)*.2) : 0.;
+  input[i].pose.orientation.w=1.;input[i].longitudinal_velocity_mps=5.5;
+ }
+ for(size_t i=170;i<input.size();++i) input[i].longitudinal_velocity_mps=0.;
+ const auto origin=input[40].pose.position;
+ const auto old=smoother->applyLateralAccelerationFilter(input,0.,0.,false,false,.1);
+ EXPECT_LT(old[40].longitudinal_velocity_mps,5.5);
+ const auto lateral=smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input,0.,0.,false,false,.1,&origin);
+ const auto output=smoother->applySteeringRateLimitWithCurvatureOrigin(lateral,false,.1,&origin);
+ for(size_t i=40;i<170;++i) EXPECT_FLOAT_EQ(output[i].longitudinal_velocity_mps,5.5);
+ for(size_t i=170;i<input.size();++i) EXPECT_FLOAT_EQ(output[i].longitudinal_velocity_mps,0.);
+ for(size_t i=0;i<input.size();++i) EXPECT_EQ(output[i].pose,input[i].pose);
+ auto changed=input;
+ for(size_t i=0;i<40;++i) changed[i].pose.position.y=-2.*input[i].pose.position.y;
+ const auto other_lateral=smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     changed,0.,0.,false,false,.1,&origin);
+ const auto other=smoother->applySteeringRateLimitWithCurvatureOrigin(
+     other_lateral,false,.1,&origin);
+ for(size_t i=40;i<input.size();++i)
+  EXPECT_FLOAT_EQ(output[i].longitudinal_velocity_mps,other[i].longitudinal_velocity_mps);
+}
+
+TEST_F(RecordedJerkReference, ForwardFiltersRetainGenuineCircularTurnLimit) {
+ auto param=smoother->getBaseParam();
+ param.lateral_acceleration_limits={0.3,0.3,0.3,0.3};param.min_curve_velocity=1.;
+ smoother->SmootherBase::setParam(param);
+ TrajectoryPoints input(201);
+ for(size_t i=0;i<input.size();++i) {
+  const double angle=.01*i;
+  input[i].pose.position.x=10.*std::sin(angle);
+  input[i].pose.position.y=10.*(1.-std::cos(angle));
+  input[i].pose.orientation.z=std::sin(angle/2.);
+  input[i].pose.orientation.w=std::cos(angle/2.);
+  input[i].longitudinal_velocity_mps=5.5;
+ }
+ input.back().longitudinal_velocity_mps=0.;
+ const auto origin=input[40].pose.position;
+ const auto lateral=smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input,0.,0.,false,false,.1,&origin);
+ const auto output=smoother->applySteeringRateLimitWithCurvatureOrigin(lateral,false,.1,&origin);
+ for(size_t i=40;i<170;++i)
+  EXPECT_NEAR(output[i].longitudinal_velocity_mps,std::sqrt(.3*10.),1e-4);
+ EXPECT_FLOAT_EQ(output.back().longitudinal_velocity_mps,0.);
+ for(size_t i=0;i<input.size();++i) EXPECT_EQ(output[i].pose,input[i].pose);
+}
+
+TEST_F(RecordedJerkReference, ShortForwardHorizonAndNullOriginRetainExistingFilters) {
+ const auto input=recorded();
+ const auto origin=input[input.size()-2].pose.position;
+ const auto original=smoother->applyLateralAccelerationFilter(input,0.,0.,false,false,.1);
+ EXPECT_EQ(original,smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input,0.,0.,false,false,.1,&origin));
+ EXPECT_EQ(original,smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input,0.,0.,false,false,.1,nullptr));
+ EXPECT_EQ(smoother->applySteeringRateLimit(input,false,.1),
+     smoother->applySteeringRateLimitWithCurvatureOrigin(input,false,.1,&origin));
+ EXPECT_EQ(smoother->applySteeringRateLimit(input,false,.1),
+     smoother->applySteeringRateLimitWithCurvatureOrigin(input,false,.1,nullptr));
+}
+
+TEST_F(RecordedJerkReference, OverspeedBrakingDoesNotJumpToForwardEnvelope) {
+ const auto file=std::filesystem::path(__FILE__).parent_path().parent_path()/
+     "test_data/red_signal_537_5.csv";
+ std::ifstream stream(file);ASSERT_TRUE(stream.good());std::string line;
+ ASSERT_TRUE(static_cast<bool>(std::getline(stream,line)));
+ std::replace(line.begin(),line.end(),',',' ');std::istringstream initial(line);
+ double v0=0.,a0=0.;initial>>v0>>a0;ASSERT_FALSE(initial.fail());
+ TrajectoryPoints input;
+ while(std::getline(stream,line)) {
+  std::replace(line.begin(),line.end(),',',' ');std::istringstream row(line);
+  autoware_planning_msgs::msg::TrajectoryPoint point;
+  auto & p=point.pose.position;auto & q=point.pose.orientation;
+  row>>p.x>>p.y>>p.z>>q.x>>q.y>>q.z>>q.w>>point.longitudinal_velocity_mps>>point.acceleration_mps2;
+  ASSERT_FALSE(row.fail());input.push_back(point);
+ }
+ ASSERT_GT(input.size(),10u);
+ ASSERT_GT(v0,input.front().longitudinal_velocity_mps);
+ TrajectoryPoints output;std::vector<TrajectoryPoints> debug;
+ smoother->apply(v0,a0,input,output,debug,true);
+ ASSERT_EQ(debug.size(),3u);
+ const auto & braking=debug[2];ASSERT_GT(braking.size(),3u);
+ EXPECT_NEAR(braking.front().longitudinal_velocity_mps,v0,1e-4);
+ double distance=0.;
+ for(size_t i=1;i<braking.size();++i) {
+  const auto & previous=braking[i-1];const auto & current=braking[i];
+  const double ds=std::hypot(current.pose.position.x-previous.pose.position.x,
+                             current.pose.position.y-previous.pose.position.y);
+  distance+=ds;if(distance>3.)break;
+  ASSERT_GT(ds,0.);
+  const double spatial_acc=(std::pow(current.longitudinal_velocity_mps,2)-
+                           std::pow(previous.longitudinal_velocity_mps,2))/(2.*ds);
+  // Allow interpolation error, never the recorded -14m/s2 discontinuity.
+  EXPECT_GE(spatial_acc,smoother->getBaseParam().min_decel-.15);
+  EXPECT_LE(current.acceleration_mps2,0.);
+ }
+ ASSERT_FALSE(output.empty());
+ EXPECT_FLOAT_EQ(output.back().longitudinal_velocity_mps,0.);
+}
+
+TEST_F(RecordedJerkReference, RecordedReplannedHistoryDoesNotImposeSteeringFloorAhead) {
+ const auto file=std::filesystem::path(__FILE__).parent_path().parent_path()/
+     "test_data/replanned_history_295.csv";
+ std::ifstream stream(file);ASSERT_TRUE(stream.good());std::string line;TrajectoryPoints input;
+ while(std::getline(stream,line)) {
+  std::replace(line.begin(),line.end(),',',' ');std::istringstream row(line);
+  autoware_planning_msgs::msg::TrajectoryPoint point;
+  auto & p=point.pose.position;auto & q=point.pose.orientation;
+  row>>p.x>>p.y>>p.z>>q.x>>q.y>>q.z>>q.w>>point.longitudinal_velocity_mps>>point.acceleration_mps2;
+  ASSERT_FALSE(row.fail());point.longitudinal_velocity_mps=std::min(point.longitudinal_velocity_mps,20.f/3.6f);
+  input.push_back(point);
+ }
+ ASSERT_GT(input.size(),100u);
+ auto param=smoother->getBaseParam();param.min_curve_velocity=1.;
+ param.lateral_acceleration_limits={.3,.3,.3,.3};smoother->SmootherBase::setParam(param);
+ const auto origin=input.at(39).pose.position;
+ const auto baseline_lateral=smoother->applyLateralAccelerationFilter(input,1.12,0.,true,true,.1);
+ const auto baseline=smoother->applySteeringRateLimit(baseline_lateral,false,.1);
+ const auto lateral=smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input,1.12,0.,true,true,.1,&origin);
+ const auto candidate=smoother->applySteeringRateLimitWithCurvatureOrigin(lateral,false,.1,&origin);
+ ASSERT_EQ(candidate.size(),baseline.size());
+ const auto nearest=[&](const TrajectoryPoints & points) {
+  size_t index=0;double distance=1e10;
+  for(size_t i=0;i<points.size();++i) {
+   const auto & p=points[i].pose.position;const double d=std::hypot(p.x-origin.x,p.y-origin.y);
+   if(d<distance){distance=d;index=i;}
+  }
+  return index;
+ };
+ const auto index=nearest(candidate);
+ EXPECT_NEAR(baseline[index].longitudinal_velocity_mps,1.,.05);
+ EXPECT_GT(candidate[index].longitudinal_velocity_mps,2.);
+ for(size_t i=0;i<candidate.size();++i) {
+  EXPECT_EQ(candidate[i].pose,baseline[i].pose);
+  EXPECT_LE(candidate[i].longitudinal_velocity_mps,20.f/3.6f+1e-5f);
+  if(baseline_lateral[i].longitudinal_velocity_mps==0.) {
+   EXPECT_FLOAT_EQ(candidate[i].longitudinal_velocity_mps,0.);
+  }
+ }
 }

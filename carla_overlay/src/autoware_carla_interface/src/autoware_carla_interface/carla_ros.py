@@ -76,6 +76,7 @@ class carla_ros2_interface(object):
             "sync_mode": (rclpy.Parameter.Type.BOOL, None),
             "timeout": (rclpy.Parameter.Type.INTEGER, None),
             "fixed_delta_seconds": (rclpy.Parameter.Type.DOUBLE, None),
+            "rosa_physics_step_seconds": (rclpy.Parameter.Type.DOUBLE, 0.005),
             "carla_map": (rclpy.Parameter.Type.STRING, None),
             "ego_vehicle_role_name": (rclpy.Parameter.Type.STRING, None),
             "spawn_point": (rclpy.Parameter.Type.STRING, None),
@@ -86,6 +87,7 @@ class carla_ros2_interface(object):
             "command_timeout_sec": (rclpy.Parameter.Type.DOUBLE, 0.5),
             "carla_perception_mode": (rclpy.Parameter.Type.STRING, "sensor"),
             "ground_truth_range_m": (rclpy.Parameter.Type.DOUBLE, 150.0),
+            "ground_truth_estimate_vehicle_acceleration": (rclpy.Parameter.Type.BOOL, False),
             # Sensor configuration parameters
             "sensor_kit_name": (rclpy.Parameter.Type.STRING, ""),  # Empty = use YAML default
             "sensor_mapping_file": (rclpy.Parameter.Type.STRING, ""),
@@ -317,7 +319,11 @@ class carla_ros2_interface(object):
             raise ValueError("carla_perception_mode must be sensor or ground_truth")
         self.ground_truth_publisher = None
         if mode == "ground_truth":
-            self.ground_truth = GroundTruthObjects(self.param_values["ground_truth_range_m"])
+            self.ground_truth = GroundTruthObjects(
+                self.param_values["ground_truth_range_m"],
+                estimate_vehicle_acceleration=self.param_values[
+                    "ground_truth_estimate_vehicle_acceleration"],
+            )
             self.ground_truth_publisher = self.ros2_node.create_publisher(
                 TrackedObjects, "/perception/object_recognition/tracking/objects", 1
             )

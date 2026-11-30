@@ -1,0 +1,17 @@
+# Near-term road geometry for identified pedestrians; full predictions retained
+# in the original object messages consumed by crosswalk/RSS/collision planners.
+FROM selfcar-2026-carla:realistic-20261124-nativewalkers1 AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common /opt/carla-bus-build/src/autoware_behavior_path_planner_common
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_behavior_path_planner_common \
+      --target test_autoware_behavior_path_planner_common_drivable_area_expansion -j2 && \
+    LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_behavior_path_planner_common:${LD_LIBRARY_PATH} \
+      /opt/carla-bus-build/build/autoware_behavior_path_planner_common/test_autoware_behavior_path_planner_common_drivable_area_expansion && \
+    find /opt/carla-bus-build/src/autoware_behavior_path_planner_common -type f -print0 | \
+      sort -z | xargs -0 sha256sum > /tmp/boundary-source-manifest.sha256
+FROM selfcar-2026-carla:realistic-20261124-nativewalkers1
+COPY --from=build /opt/carla-bus-build/build/autoware_behavior_path_planner_common/libautoware_behavior_path_planner_common.so /opt/carla_overlay/lib/
+COPY --from=build /tmp/boundary-source-manifest.sha256 /opt/realistic-validation/

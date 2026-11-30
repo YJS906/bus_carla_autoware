@@ -1,0 +1,7 @@
+{
+  "tools/carla_bus_crossing_walkers.py": "7387625f94dc2f1bd2bfb3e23b6c9041954ad7a10d3dde1073bed08df1302a60",
+  "tools/carla_bus_native_walker.py": "3627b3871d27a28df1dcc752b8980ef3a7ea7773013871f8f23145334969a194",
+  "tools/tests/test_carla_bus_native_walker.py": "c4d939329c68bcf732b6b794dc3d5c56cb333a155b87a43ad8f288c6c4206931",
+  "tools/tests/test_carla_bus_crossing_walkers.py": "28ba6edd49001325b7e0569e93da2d5b9fb619c2ce2493a4741c5fc90e3f6ea7",
+  "scripts/carla/run_bus_service": "7b33aec0f54eb0b76358e30c265afd1fe97ff3c8e0d24d82e46f75134c07ba3f"
+}

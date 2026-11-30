@@ -33,6 +33,7 @@
 #include <boost/geometry/algorithms/union.hpp>
 #include <boost/geometry/algorithms/correct.hpp>
 #include <boost/geometry/algorithms/is_valid.hpp>
+#include <boost/multiprecision/cpp_int.hpp>
 #include <boost/geometry/algorithms/covered_by.hpp>
 #include <boost/geometry/geometries/register/point.hpp>
 
@@ -565,8 +566,64 @@ void preserve_lane_envelope(
     return polygon_with_spine(bound, extended_spine);
   };
   const auto before = polygon(original);
-  const auto after = polygon(expanded);
+  auto after = polygon(expanded);
   if (!boost::geometry::is_valid(before)) return;
+  const auto simple_open_expansion = [&]() {
+    // Boost's tolerant turn classification also reports these millimetre cap
+    // backtracks as open-line intersections. Use exact rational arithmetic for
+    // the input doubles, with a cheap bounding-box rejection first. This runs
+    // only on invalid half-polygons and accepts no geometric epsilon.
+    using Exact = boost::multiprecision::cpp_rational;
+    const auto orientation = [](const Point & a, const Point & b, const Point & c) {
+      const Exact cross = (Exact(b.x)-Exact(a.x))*(Exact(c.y)-Exact(a.y)) -
+                          (Exact(b.y)-Exact(a.y))*(Exact(c.x)-Exact(a.x));
+      return cross > 0 ? 1 : (cross < 0 ? -1 : 0);
+    };
+    for (size_t i=0; i+1<expanded.size(); ++i) {
+      for (size_t j=i+2; j+1<expanded.size(); ++j) {
+        const auto & a=expanded[i]; const auto & b=expanded[i+1];
+        const auto & c=expanded[j]; const auto & d=expanded[j+1];
+        if (std::max(a.x,b.x)<std::min(c.x,d.x) || std::max(c.x,d.x)<std::min(a.x,b.x) ||
+            std::max(a.y,b.y)<std::min(c.y,d.y) || std::max(c.y,d.y)<std::min(a.y,b.y)) continue;
+        if (orientation(a,b,c)*orientation(a,b,d)<=0 &&
+            orientation(c,d,a)*orientation(c,d,b)<=0) return false;
+      }
+    }
+    return true;
+  };
+  if (!boost::geometry::is_valid(after) && simple_open_expansion()) {
+    // A sampled endpoint can double back across the artificial closing cap.
+    // Clip that loop at its exact intersection, as for open-boundary loops in
+    // expand_bound. Do not discard the entire verified shoulder because of a
+    // cap far from ego. The candidate must be valid; the ordinary union below
+    // still preserves the original corridor. A self-crossing open boundary
+    // is not a cap artifact and must retain the original conservative fallback.
+    // No clearance tolerance is used.
+    auto clipped = expanded;
+    for (const bool front : {true, false}) {
+      if (clipped.size() < 3) break;
+      const auto cap = front ? extended_spine.front().position : extended_spine.back().position;
+      const auto endpoint = front ? clipped.front() : clipped.back();
+      for (size_t offset = 1; offset + 1 < clipped.size(); ++offset) {
+        const size_t i = front ? offset : clipped.size() - 2 - offset;
+        const auto crossing = autoware_utils::intersect(cap, endpoint, clipped[i], clipped[i+1]);
+        if (!crossing) continue;
+        if (front) {
+          clipped.erase(clipped.begin(), clipped.begin() + static_cast<std::ptrdiff_t>(i+1));
+          clipped.insert(clipped.begin(), *crossing);
+        } else {
+          clipped.resize(i+1);
+          clipped.push_back(*crossing);
+        }
+        break;
+      }
+    }
+    const auto candidate = polygon(clipped);
+    if (boost::geometry::is_valid(candidate)) {
+      expanded = std::move(clipped);
+      after = candidate;
+    }
+  }
   if (!boost::geometry::is_valid(after)) {
     record_failure("invalid_expanded_half");
     expanded = original;
@@ -789,10 +846,13 @@ void expand_drivable_area(
   stop_watch.tic("preprocessing");
   const auto & params = planner_data->drivable_area_expansion_parameters;
   const char * trace_directory = std::getenv("CARLA_DRIVABLE_DEBUG_DIR");
+  const bool capture_outside = std::getenv("CARLA_DRIVABLE_CAPTURE_OUTSIDE") != nullptr;
   const auto & trace_ego = planner_data->self_odometry->pose.pose.position;
-  const bool trace_stages = trace_directory && *trace_directory &&
-    trace_ego.x > -110.0 && trace_ego.x < -90.0 && trace_ego.y > -6.0 && trace_ego.y < 0.0;
+  const bool trace_stages = trace_directory && *trace_directory && (capture_outside ||
+    (trace_ego.x > -110.0 && trace_ego.x < -90.0 && trace_ego.y > -6.0 && trace_ego.y < 0.0));
   std::vector<Point> trace_margin, trace_expanded, trace_preserved;
+  std::vector<Point> trace_road_left, trace_road_right;
+  MultiPolygon2d trace_reference;
   std::vector<Pose> full_path_poses;
   full_path_poses.reserve(path.points.size());
   for (const auto & point : path.points) full_path_poses.push_back(point.point.pose);
@@ -808,7 +868,8 @@ void expand_drivable_area(
     path, path_poses, curvatures, planner_data->self_odometry->pose.pose.position, params);
   const auto crop_ms = stop_watch.toc("crop");
   const auto uncrossable_polygons = create_object_footprints(
-    *planner_data->dynamic_object, params, planner_data->self_odometry->pose.pose, path_poses);
+    *planner_data->dynamic_object, params, planner_data->self_odometry->pose.pose, path_poses,
+    planner_data->self_odometry->pose.covariance);
   add_bound_points(path.left_bound, path.right_bound, path_poses, params.min_bound_interval);
   const auto unexpanded_path = path;
 
@@ -919,6 +980,10 @@ void expand_drivable_area(
     expand_bound(road_path.right_bound, full_path_poses, road_expansion.right_distances);
     preserve_lane_envelope(road_path.left_bound, unexpanded_path.left_bound, full_path_poses);
     preserve_lane_envelope(road_path.right_bound, unexpanded_path.right_bound, full_path_poses);
+    if (trace_stages) {
+      trace_road_left = road_path.left_bound;
+      trace_road_right = road_path.right_bound;
+    }
 
     const auto & vehicle = params.vehicle_info;
     const double front = vehicle.wheel_base_m + vehicle.front_overhang_m +
@@ -934,9 +999,7 @@ void expand_drivable_area(
     for (const auto & pose : full_path_poses) centre.push_back(convert_point(pose.position));
     const double ego_arc = point_to_linestring_projection(
       convert_point(planner_data->self_odometry->pose.pose.position), centre).arc_length;
-    // Bound the geometric workload to nearby reference poses. Selection uses ego
-    // progress, but footprint position/orientation always comes from the reference
-    // path: this does not fit the corridor to tracking error or an off-road ego.
+    // Bound the geometric workload to nearby reference poses.
     MultiPolygon2d reference_footprints;
     double arc = 0.0;
     const double length = vehicle.vehicle_length_m;
@@ -946,11 +1009,39 @@ void expand_drivable_area(
         reference_footprints.push_back(create_footprint(full_path_poses[i], reference_body));
       }
     }
+    // A crossing object's forecast can temporarily taper the corridor through
+    // the pose already reached by the long bus. The lane-centre reference alone
+    // may not cover that pose on a turn. Propose its envelope too, but NEVER
+    // publish it directly: preserve_free_reference_envelope intersects every
+    // addition with the independently calculated road ceiling and subtracts
+    // every current/predicted object footprint, including existing margins.
+    // Its exact road/obstacle checks and the optimizer's body check still apply.
+    // Thus an off-road pose or an occupied region cannot justify extra space.
+    auto current_body = reference_body;
+    // A local-only proposal has no preceding path footprint to cover its rear.
+    // Reserve the configured longitudinal clearance at that end too, so the
+    // conservative overlay inset cannot cut the actual body. This remains only
+    // a proposal: road and object clipping below are unchanged.
+    for (auto & p : current_body.outer()) {
+      if (p.x() == rear) p.x() -= std::max(0.0, params.extra_front_overhang);
+    }
+    const auto current_reference = create_footprint(
+      planner_data->self_odometry->pose.pose, current_body);
+    reference_footprints.push_back(current_reference);
+    if (trace_stages) trace_reference = reference_footprints;
     const auto before_left = path.left_bound, before_right = path.right_bound;
-    preserve_free_reference_envelope(
-      path.left_bound, road_path.left_bound, full_path_poses, reference_footprints, uncrossable_polygons);
-    preserve_free_reference_envelope(
-      path.right_bound, road_path.right_bound, full_path_poses, reference_footprints, uncrossable_polygons);
+    const auto restore_free_space = [&](auto & bound, const auto & road_bound) {
+      if (!preserve_free_reference_envelope(
+          bound, road_bound, full_path_poses, reference_footprints, uncrossable_polygons)) {
+        // Remote proposals can form holes or ambiguous shared-edge overlays.
+        // Retry a smaller proposal around the current pose; retain exactly the
+        // same road, obstacle, topology and original-corridor preservation checks.
+        preserve_free_reference_envelope(
+          bound, road_bound, full_path_poses, {current_reference}, uncrossable_polygons);
+      }
+    };
+    restore_free_space(path.left_bound, road_path.left_bound);
+    restore_free_space(path.right_bound, road_path.right_bound);
     Polygon2d whole;
     for (const auto & p : path.left_bound) whole.outer().push_back(convert_point(p));
     for (auto it = path.right_bound.rbegin(); it != path.right_bound.rend(); ++it) {
@@ -963,9 +1054,35 @@ void expand_drivable_area(
   }
   const auto expand_ms = stop_watch.toc("expand");
 
-  if (trace_stages) {
+  bool record_stages = trace_stages;
+  if (record_stages && capture_outside) {
+    // Diagnostic predicate only. No published boundary or planner decision is
+    // changed; retain every frame whose exact current body is not contained.
+    const auto & vehicle = params.vehicle_info;
+    const double front = vehicle.wheel_base_m + vehicle.front_overhang_m;
+    const double rear = -vehicle.rear_overhang_m;
+    const double left = vehicle.wheel_tread_m / 2.0 + vehicle.left_overhang_m;
+    const double right = -vehicle.wheel_tread_m / 2.0 - vehicle.right_overhang_m;
+    Polygon2d body;
+    body.outer() = {{front,left},{front,right},{rear,right},{rear,left},{front,left}};
+    Polygon2d corridor;
+    for (const auto & p : path.left_bound) corridor.outer().push_back(convert_point(p));
+    for (auto it = path.right_bound.rbegin(); it != path.right_bound.rend(); ++it)
+      corridor.outer().push_back(convert_point(*it));
+    boost::geometry::correct(corridor);
+    record_stages = !boost::geometry::is_valid(corridor) || !boost::geometry::covered_by(
+      create_footprint(planner_data->self_odometry->pose.pose, body), corridor);
+  }
+  if (record_stages) {
     static std::atomic<size_t> stage_captures{0};
-    if (stage_captures.fetch_add(1) < 500) {
+    static const size_t stage_capture_limit = []() -> size_t {
+      const char * text = std::getenv("CARLA_DRIVABLE_CAPTURE_LIMIT");
+      if (!text) return 500;
+      char * end = nullptr;
+      const auto limit = std::strtoul(text, &end, 10);
+      return end != text && *end == '\0' && limit > 0 && limit <= 10000 ? limit : 500;
+    }();
+    if (stage_captures.fetch_add(1) < stage_capture_limit) {
       try {
         std::filesystem::create_directories(trace_directory);
         const auto stamp = planner_data->self_odometry->header.stamp;
@@ -980,6 +1097,22 @@ void expand_drivable_area(
         write_points('X', trace_expanded);
         write_points('L', trace_preserved);
         write_points('F', path.left_bound);
+        write_points('o', right_before_verified_margin);
+        write_points('f', path.right_bound);
+        write_points('C', trace_road_left);
+        write_points('c', trace_road_right);
+        const auto write_polygons = [&](const char kind, const auto & polygons) {
+          for (size_t i = 0; i < polygons.size(); ++i) {
+            for (const auto & p : polygons[i].outer())
+              out << kind << ',' << i << ',' << p.x() << ',' << p.y() << '\n';
+          }
+        };
+        write_polygons('B', uncrossable_polygons);
+        write_polygons('V', trace_reference);
+        const auto & ego = planner_data->self_odometry->pose.pose;
+        out << "E," << ego.position.x << ',' << ego.position.y << ',' << ego.position.z
+            << ',' << ego.orientation.x << ',' << ego.orientation.y << ','
+            << ego.orientation.z << ',' << ego.orientation.w << '\n';
         for (const auto & p : full_path_poses) {
           out << "P," << p.position.x << ',' << p.position.y << ',' << p.position.z << '\n';
         }

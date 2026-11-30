@@ -20,8 +20,12 @@
 #include <Eigen/Core>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -64,6 +68,22 @@ bool JerkFilteredSmoother::apply(
   autoware_utils_debug::ScopedTimeTrack st(__func__, *time_keeper_);
 
   output = input;
+
+  // Opt-in offline replay evidence. No limits or solver inputs are modified.
+  std::string trace_prefix;
+  if (const auto * directory = std::getenv("CARLA_SMOOTHER_TRACE_DIR")) {
+    static std::atomic<size_t> sequence{0};
+    trace_prefix = std::string(directory) + "/" + std::to_string(sequence.fetch_add(1));
+    std::ofstream trace(trace_prefix + ".input.csv");
+    trace << std::setprecision(17) << v0 << ',' << a0 << '\n';
+    for (const auto & point : input) {
+      const auto & p = point.pose.position;
+      const auto & q = point.pose.orientation;
+      trace << p.x << ',' << p.y << ',' << p.z << ',' << q.x << ',' << q.y << ','
+            << q.z << ',' << q.w << ',' << point.longitudinal_velocity_mps << ','
+            << point.acceleration_mps2 << '\n';
+    }
+  }
 
   if (input.empty()) {
     RCLCPP_WARN(logger_, "Input TrajectoryPoints to the jerk filtered optimization is empty.");
@@ -389,6 +409,26 @@ bool JerkFilteredSmoother::apply(
   RCLCPP_DEBUG(logger_, "optimization time = %f [ms]", dt_ms1);
 
   // get velocity & acceleration
+  if (!trace_prefix.empty()) {
+    std::ofstream trace(trace_prefix + ".qp.csv");
+    trace << std::setprecision(17);
+    for (size_t i = 0; i < N; ++i) {
+      const auto & p = opt_resampled_trajectory.at(i).pose.position;
+      trace << p.x << ',' << p.y << ',' << v_max_arr.at(i) << ','
+            << optval.at(IDX_B0 + i) << ',' << optval.at(IDX_A0 + i) << '\n';
+    }
+  }
+  // A negative kinetic-energy solution under a positive envelope is not a
+  // valid moving trajectory. Keep the same forward/backward jerk-filtered
+  // fallback already used when the QP solver fails, instead of silently
+  // turning this nonphysical value into a new stop with sqrt(max(b, 0)).
+  // Actual zero-speed input points are retained, including the terminal stop.
+  for (size_t i = 0; i < N; ++i) {
+    if (v_max_arr.at(i) > 1e-3 && optval.at(IDX_B0 + i) < -1e-6) {
+      RCLCPP_WARN(logger_, "Nonphysical squared speed; retaining jerk-filtered fallback");
+      return false;
+    }
+  }
   for (size_t i = 0; i < N; ++i) {
     double b = optval.at(IDX_B0 + i);
     output.at(i).longitudinal_velocity_mps = static_cast<float>(std::sqrt(std::max(b, 0.0)));
@@ -398,6 +438,11 @@ bool JerkFilteredSmoother::apply(
     output.at(i).longitudinal_velocity_mps = 0.0;
     output.at(i).acceleration_mps2 = static_cast<float>(a_stop_decel);
   }
+  // N includes the first mandatory stop. Solver slack must not reopen that
+  // input stop with a small positive speed. The node also enforces input stops
+  // after smoothing; preserve the same contract for this component's output.
+  output.at(N - 1).longitudinal_velocity_mps = 0.0F;
+  output.at(N - 1).acceleration_mps2 = static_cast<float>(a_stop_decel);
 
   if (VERBOSE_TRAJECTORY_VELOCITY) {
     const auto s_output = trajectory_utils::calcArclengthArray(output);
@@ -504,11 +549,14 @@ TrajectoryPoints JerkFilteredSmoother::mergeFilteredTrajectory(
   };
 
   size_t i = 0;
+  const auto envelope_velocity = [&](size_t index) {
+    return std::min(getVx(forward_filtered, index), getVx(backward_filtered, index));
+  };
 
-  if (getVx(backward_filtered, 0) < v0) {
+  if (envelope_velocity(0) < v0) {
     double current_vel = v0;
     double current_acc = a0;
-    while (getVx(backward_filtered, static_cast<int>(i)) < current_vel && i < merged.size() - 1) {
+    while (i < merged.size() - 1 && envelope_velocity(i) < current_vel) {
       merged.at(i).longitudinal_velocity_mps = static_cast<float>(current_vel);
       merged.at(i).acceleration_mps2 = static_cast<float>(current_acc);
 
@@ -527,9 +575,14 @@ TrajectoryPoints JerkFilteredSmoother::mergeFilteredTrajectory(
         current_acc = current_acc + j_min * dt;
       }
 
-      if (current_vel > getVx(forward_filtered, static_cast<int>(i))) {
-        current_vel = getVx(forward_filtered, static_cast<int>(i));
-      }
+      // This branch bridges an initial speed above the combined envelope by
+      // braking with the configured jerk and deceleration. Clipping that
+      // evolving state to the forward envelope creates an instantaneous speed
+      // drop (the first forward sample may already be below v0). It also lets
+      // the next iteration select a positive-acceleration forward sample while
+      // the real vehicle still needs to brake. Keep the physical braking state
+      // until it reaches the combined envelope; limits and the input stop are
+      // unchanged.
       ++i;
     }
   }

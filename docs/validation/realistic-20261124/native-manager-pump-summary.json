@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "finished": 10,
+  "exits": 10,
+  "missing": [],
+  "missing_exits": [],
+  "collisions": [],
+  "ground": {
+    "unique_positions": 4023,
+    "bad_samples": []
+  },
+  "navigation_pump": {
+    "observed_frames": 2799,
+    "last_frame": 229002,
+    "last_native_time": 8683.033842675854,
+    "missed_frames": 0
+  }
+}

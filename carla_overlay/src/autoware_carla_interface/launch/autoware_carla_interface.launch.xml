@@ -4,6 +4,7 @@
     <choice value="ground_truth"/>
   </arg>
   <arg name="ground_truth_range_m" default="150.0"/>
+  <arg name="ground_truth_estimate_vehicle_acceleration" default="false"/>
   <!-- E2E Planning support -->
   <arg name="use_e2e_planning" default="false"/>
   <arg name="vehicle_model" default="sample_vehicle"/>
@@ -20,6 +21,7 @@
     <arg name="carla_map" default="" description="CARLA map override; use OpenDriveMap for a world generated from XODR"/>
     <arg name="sync_mode" default="True"/>
     <arg name="fixed_delta_seconds" default="0.05" description="Time step for CARLA, FPS=1/value"/>
+    <arg name="rosa_physics_step_seconds" default="0.005" description="Rosa numerical integration step; at most 0.005, world tick unchanged"/>
     <arg name="use_traffic_manager" default="False"/>
     <arg name="max_real_delta_seconds" default="0.05"/>
 
@@ -42,11 +44,13 @@
     <node pkg="autoware_carla_interface" exec="autoware_carla_interface" name="autoware_carla_interface" output="screen">
       <param name="carla_perception_mode" value="$(var carla_perception_mode)"/>
       <param name="ground_truth_range_m" value="$(var ground_truth_range_m)"/>
+      <param name="ground_truth_estimate_vehicle_acceleration" value="$(var ground_truth_estimate_vehicle_acceleration)"/>
       <param name="host" value="$(var host)"/>
       <param name="port" value="$(var port)"/>
       <param name="timeout" value="$(var timeout)"/>
       <param name="sync_mode" value="$(var sync_mode)"/>
       <param name="fixed_delta_seconds" value="$(var fixed_delta_seconds)"/>
+      <param name="rosa_physics_step_seconds" value="$(var rosa_physics_step_seconds)"/>
       <param name="carla_map" value="$(var carla_map_resolved)"/>
       <param name="ego_vehicle_role_name" value="$(var ego_vehicle_role_name)"/>
       <param name="spawn_point" value="$(var spawn_point)"/>
@@ -165,6 +169,7 @@
         <param name="child_frame_id" value="base_link"/>
         <param name="publish_tf" value="true"/>
         <param name="max_time_diff_sec" value="0.3"/>
+        <param name="require_matching_timestamps" value="true"/>
         <remap from="~/input/pose_with_covariance" to="/sensing/gnss/pose_with_covariance"/>
         <remap from="~/input/twist_with_covariance" to="/sensing/vehicle_velocity_converter/twist_with_covariance"/>
         <remap from="~/output/odometry" to="/localization/kinematic_state"/>

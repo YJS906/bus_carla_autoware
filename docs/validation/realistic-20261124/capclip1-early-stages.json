@@ -1,0 +1,2195 @@
+[
+  {
+    "file": "/captures/stages-56-550000842.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 782.4439793048736,
+        "ego_outside_m2": 10.376198793394892
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 789.8303059534536,
+        "ego_outside_m2": 10.376198793394892
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 912.1329633814368,
+        "ego_outside_m2": 0.19547749033695716
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 912.1356290732971,
+        "ego_outside_m2": 0.19547749033695716
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 921.4418162807707,
+        "ego_outside_m2": 2.5199308350715774e-05
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 948.6204095311374,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 633.553169710236,
+        "ego_outside_m2": 12.150345651937247
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 642.8593569177098,
+        "ego_outside_m2": 11.95489336090864
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 670.0379501680765,
+        "ego_outside_m2": 11.95486816160029
+      }
+    },
+    "ego_xy": [
+      -185.17526245117188,
+      76.37395477294922
+    ],
+    "object_intersections": [
+      {
+        "index": 126,
+        "area_m2": 2.4951333665753412e-05
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-56-650000844.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 781.6315022639968,
+        "ego_outside_m2": 10.420181993025505
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 789.0178289125769,
+        "ego_outside_m2": 10.420181993025505
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 887.6877122545324,
+        "ego_outside_m2": 2.4897482065838954
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 887.690550217614,
+        "ego_outside_m2": 2.4897482065838954
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 911.5594246068835,
+        "ego_outside_m2": 0.9242434920180946
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 947.8718096673082,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 608.8826349706774,
+        "ego_outside_m2": 14.37165085663884
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 632.7515093599468,
+        "ego_outside_m2": 12.80614614207304
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 669.0638944203708,
+        "ego_outside_m2": 11.881902650054945
+      }
+    },
+    "ego_xy": [
+      -185.1633758544922,
+      76.493408203125
+    ],
+    "object_intersections": [
+      {
+        "index": 126,
+        "area_m2": 0.9242242644688
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-56-750000845.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 780.9192201477784,
+        "ego_outside_m2": 10.453211779735236
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 788.3055467963594,
+        "ego_outside_m2": 10.453211779735236
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 875.776754257564,
+        "ego_outside_m2": 5.051617719047538
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 875.7797268292535,
+        "ego_outside_m2": 5.051617719047538
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 907.9103482546917,
+        "ego_outside_m2": 1.4947539197373856
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 947.0654996108223,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 597.1721587208069,
+        "ego_outside_m2": 16.879728955664916
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 629.3027801462453,
+        "ego_outside_m2": 13.322865156354764
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 668.4579315023756,
+        "ego_outside_m2": 11.828111236617378
+      }
+    },
+    "ego_xy": [
+      -185.15281677246094,
+      76.59707641601562
+    ],
+    "object_intersections": [
+      {
+        "index": 126,
+        "area_m2": 1.4947291709663553
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-56-850000847.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.4936549040516,
+        "ego_outside_m2": 10.476584167201915
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.8799815526316,
+        "ego_outside_m2": 10.476584167201915
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 865.9642721744643,
+        "ego_outside_m2": 3.659627860719672
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 865.9673485258367,
+        "ego_outside_m2": 3.659627860719672
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 893.8678282987534,
+        "ego_outside_m2": 1.3351842105124887
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.4837255627816,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 591.8473390221691,
+        "ego_outside_m2": 15.450081024017027
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 619.7478187950858,
+        "ego_outside_m2": 13.125637373809845
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 657.3637160591136,
+        "ego_outside_m2": 11.790453163297355
+      }
+    },
+    "ego_xy": [
+      -185.14381408691406,
+      76.68558502197266
+    ],
+    "object_intersections": [
+      {
+        "index": 125,
+        "area_m2": 1.3351611006158537
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-56-950000848.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.6180495244262,
+        "ego_outside_m2": 10.491074869774266
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 773.0043761730076,
+        "ego_outside_m2": 10.491074869774266
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 867.9566187150863,
+        "ego_outside_m2": 3.3244273566609905
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 867.9596754055588,
+        "ego_outside_m2": 3.3244273566609905
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 894.4454922372292,
+        "ego_outside_m2": 1.2707833349907516
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6409124698016,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 599.0517642874092,
+        "ego_outside_m2": 15.098786546886387
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 625.5375811190797,
+        "ego_outside_m2": 13.045142525216148
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7330013516521,
+        "ego_outside_m2": 11.774359190225397
+      }
+    },
+    "ego_xy": [
+      -185.1420440673828,
+      76.7188720703125
+    ],
+    "object_intersections": [
+      {
+        "index": 126,
+        "area_m2": 1.270760748938185
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-150000851.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.6223740622049,
+        "ego_outside_m2": 10.495938851064896
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 773.0087007107852,
+        "ego_outside_m2": 10.495938851064896
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 858.2033205729151,
+        "ego_outside_m2": 4.703549842135025
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 858.206376571394,
+        "ego_outside_m2": 4.703549842135025
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 888.0387440700417,
+        "ego_outside_m2": 2.147877401350292
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6463871004091,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 589.2971527088163,
+        "ego_outside_m2": 16.473587097218488
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 619.129520207464,
+        "ego_outside_m2": 13.917914656433755
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7371632378312,
+        "ego_outside_m2": 11.770037255083462
+      }
+    },
+    "ego_xy": [
+      -185.1425323486328,
+      76.71830749511719
+    ],
+    "object_intersections": [
+      {
+        "index": 125,
+        "area_m2": 1.0674701316205728
+      },
+      {
+        "index": 126,
+        "area_m2": 2.7174451159041575
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-250000853.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.6147016211603,
+        "ego_outside_m2": 10.498005212157759
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 773.0010282697399,
+        "ego_outside_m2": 10.498005212157759
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 858.1942895559221,
+        "ego_outside_m2": 4.707893972095742
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 858.1973467817122,
+        "ego_outside_m2": 4.707893972095742
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 887.2701884809683,
+        "ego_outside_m2": 2.1514452681204723
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6366699854586,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 589.2904521953656,
+        "ego_outside_m2": 16.47597914083913
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 618.3632938946216,
+        "ego_outside_m2": 13.919530436863859
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7297753991124,
+        "ego_outside_m2": 11.768085168743387
+      }
+    },
+    "ego_xy": [
+      -185.14247131347656,
+      76.7193832397461
+    ],
+    "object_intersections": [
+      {
+        "index": 125,
+        "area_m2": 1.3235686082063207
+      },
+      {
+        "index": 126,
+        "area_m2": 2.9159242784510155
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-350000854.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.6054153671142,
+        "ego_outside_m2": 10.498175653637254
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9917420156938,
+        "ego_outside_m2": 10.498175653637254
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 858.1833526593683,
+        "ego_outside_m2": 4.711724315866741
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 858.1864113681783,
+        "ego_outside_m2": 4.711724315866741
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 888.0370834380343,
+        "ego_outside_m2": 2.154795693682694
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6248831254965,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 589.2823375382436,
+        "ego_outside_m2": 16.479583419375384
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 619.1330096080995,
+        "ego_outside_m2": 13.922654797191337
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7208092955617,
+        "ego_outside_m2": 11.767859103508643
+      }
+    },
+    "ego_xy": [
+      -185.14218139648438,
+      76.72066497802734
+    ],
+    "object_intersections": [
+      {
+        "index": 126,
+        "area_m2": 1.1989477692725083
+      },
+      {
+        "index": 127,
+        "area_m2": 2.736889455370777
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-450000856.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5974234608974,
+        "ego_outside_m2": 10.494474126096005
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.983750109477,
+        "ego_outside_m2": 10.494474126096005
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 858.1035856871416,
+        "ego_outside_m2": 4.745347536799131
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 858.1066456701232,
+        "ego_outside_m2": 4.745347536799131
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 886.9411426981472,
+        "ego_outside_m2": 2.157018690611507
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.614716510723,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 589.2050007816433,
+        "ego_outside_m2": 16.51655619654814
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 618.0394978096674,
+        "ego_outside_m2": 13.928227350360515
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7130716222429,
+        "ego_outside_m2": 11.771208659749009
+      }
+    },
+    "ego_xy": [
+      -185.1415557861328,
+      76.72173309326172
+    ],
+    "object_intersections": [
+      {
+        "index": 118,
+        "area_m2": 0.00018916811859718554
+      },
+      {
+        "index": 119,
+        "area_m2": 0.004982135888041879
+      },
+      {
+        "index": 120,
+        "area_m2": 0.0003696819092442681
+      },
+      {
+        "index": 125,
+        "area_m2": 1.5250180650005865
+      },
+      {
+        "index": 126,
+        "area_m2": 3.0117648988708248
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-50000850.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.6247540340046,
+        "ego_outside_m2": 10.492916613421595
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 773.0110806825855,
+        "ego_outside_m2": 10.492916613421595
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 860.7876946305464,
+        "ego_outside_m2": 4.689101440474023
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 860.7907502479457,
+        "ego_outside_m2": 4.689101440474023
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 891.5422219671773,
+        "ego_outside_m2": 1.8834115846326034
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6493973929776,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 591.8808040843569,
+        "ego_outside_m2": 16.46189386701033
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 622.6322758035885,
+        "ego_outside_m2": 13.65620401116891
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.739451229389,
+        "ego_outside_m2": 11.772792426536306
+      }
+    },
+    "ego_xy": [
+      -185.14236450195312,
+      76.71795654296875
+    ],
+    "object_intersections": [
+      {
+        "index": 125,
+        "area_m2": 0.20318547149946364
+      },
+      {
+        "index": 126,
+        "area_m2": 1.9023846377199436
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-550000857.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5920301625663,
+        "ego_outside_m2": 10.489932149727782
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9783568111468,
+        "ego_outside_m2": 10.489932149727782
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 856.9342639358113,
+        "ego_outside_m2": 4.712277874430094
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 856.9373247775427,
+        "ego_outside_m2": 4.712277874430094
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 884.4441228623448,
+        "ego_outside_m2": 2.1584177882438755
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.607843795437,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 588.0373197537638,
+        "ego_outside_m2": 16.48763248672712
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 615.5441178385657,
+        "ego_outside_m2": 13.9337724005409
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7078387716577,
+        "ego_outside_m2": 11.775354612297024
+      }
+    },
+    "ego_xy": [
+      -185.14093017578125,
+      76.7224349975586
+    ],
+    "object_intersections": [
+      {
+        "index": 118,
+        "area_m2": 0.10242550285617615
+      },
+      {
+        "index": 119,
+        "area_m2": 0.026980443163842547
+      },
+      {
+        "index": 120,
+        "area_m2": 0.022004441601800005
+      },
+      {
+        "index": 124,
+        "area_m2": 0.5521989875448304
+      },
+      {
+        "index": 125,
+        "area_m2": 2.2763305211643683
+      },
+      {
+        "index": 126,
+        "area_m2": 3.703012367666177
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-650000859.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5897160180909,
+        "ego_outside_m2": 10.48589835117853
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9760426666696,
+        "ego_outside_m2": 10.48589835117853
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 855.7443689635852,
+        "ego_outside_m2": 4.710852876613285
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 855.747430173511,
+        "ego_outside_m2": 4.710852876613285
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 883.3626355052638,
+        "ego_outside_m2": 2.1556781664725175
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6048919464895,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 586.8481289534386,
+        "ego_outside_m2": 16.489906708395452
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 614.4633342851914,
+        "ego_outside_m2": 13.934731998254685
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7055907264172,
+        "ego_outside_m2": 11.779053831782168
+      }
+    },
+    "ego_xy": [
+      -185.1404571533203,
+      76.72271728515625
+    ],
+    "object_intersections": [
+      {
+        "index": 77,
+        "area_m2": 0.1223273803142598
+      },
+      {
+        "index": 78,
+        "area_m2": 0.046368877211745596
+      },
+      {
+        "index": 79,
+        "area_m2": 0.047640555295600136
+      },
+      {
+        "index": 83,
+        "area_m2": 1.0135900212580085
+      },
+      {
+        "index": 84,
+        "area_m2": 2.6784649616687513
+      },
+      {
+        "index": 85,
+        "area_m2": 3.9346013599866994
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-750000860.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5900240427565,
+        "ego_outside_m2": 10.482995373318472
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9081922088309,
+        "ego_outside_m2": 10.482995373318472
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 855.6766155375145,
+        "ego_outside_m2": 4.709033244723742
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 855.6796717950466,
+        "ego_outside_m2": 4.709033244723742
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 855.6796717950466,
+        "ego_outside_m2": 4.709033244723742
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6052849540491,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 586.7802758656184,
+        "ego_outside_m2": 16.490763128559568
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 586.7802758656184,
+        "ego_outside_m2": 16.490763128559568
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7058900480097,
+        "ego_outside_m2": 11.781729883835826
+      }
+    },
+    "ego_xy": [
+      -185.1401824951172,
+      76.72264862060547
+    ],
+    "object_intersections": [
+      {
+        "index": 77,
+        "area_m2": 0.24072944856865697
+      },
+      {
+        "index": 78,
+        "area_m2": 0.12078969476207135
+      },
+      {
+        "index": 79,
+        "area_m2": 0.11382672132934357
+      },
+      {
+        "index": 83,
+        "area_m2": 1.0045676864042437
+      },
+      {
+        "index": 84,
+        "area_m2": 2.597584503315068
+      },
+      {
+        "index": 85,
+        "area_m2": 3.91525516251927
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-850000862.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5917108789511,
+        "ego_outside_m2": 10.479128173122492
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.5917081611551,
+        "ego_outside_m2": 10.479128173122492
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 855.3606624354741,
+        "ego_outside_m2": 4.706081940437331
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 855.3637184246206,
+        "ego_outside_m2": 4.706081940437331
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 855.3637184246206,
+        "ego_outside_m2": 4.706081940437331
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6074366316602,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 586.4638094753659,
+        "ego_outside_m2": 16.49138318804819
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 586.4638094753659,
+        "ego_outside_m2": 16.49138318804819
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7075287057941,
+        "ego_outside_m2": 11.785301247610857
+      }
+    },
+    "ego_xy": [
+      -185.13986206054688,
+      76.72238159179688
+    ],
+    "object_intersections": [
+      {
+        "index": 77,
+        "area_m2": 0.3549829249167086
+      },
+      {
+        "index": 78,
+        "area_m2": 0.2157330526560969
+      },
+      {
+        "index": 79,
+        "area_m2": 0.2061423432168679
+      },
+      {
+        "index": 83,
+        "area_m2": 1.2016827444544451
+      },
+      {
+        "index": 84,
+        "area_m2": 2.7340732911431305
+      },
+      {
+        "index": 85,
+        "area_m2": 3.9408954216820504
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-57-950000863.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5937939467493,
+        "ego_outside_m2": 10.477925685705108
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9801205953289,
+        "ego_outside_m2": 10.477925685705108
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 854.3094674514927,
+        "ego_outside_m2": 4.704527087503152
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 854.3125280124844,
+        "ego_outside_m2": 4.704527087503152
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 854.3125280124844,
+        "ego_outside_m2": 4.704527087503152
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6100924452161,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 585.4119866370102,
+        "ego_outside_m2": 16.490948242911756
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 585.4119866370102,
+        "ego_outside_m2": 16.490948242911756
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7095510697418,
+        "ego_outside_m2": 11.786421155408604
+      }
+    },
+    "ego_xy": [
+      -185.1398162841797,
+      76.72208404541016
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.08933421986432341
+      },
+      {
+        "index": 77,
+        "area_m2": 0.3747005153188331
+      },
+      {
+        "index": 78,
+        "area_m2": 0.25905719213525424
+      },
+      {
+        "index": 79,
+        "area_m2": 0.23361104490707463
+      },
+      {
+        "index": 82,
+        "area_m2": 0.051076723050641475
+      },
+      {
+        "index": 83,
+        "area_m2": 1.8253778853692126
+      },
+      {
+        "index": 84,
+        "area_m2": 3.314297441159544
+      },
+      {
+        "index": 85,
+        "area_m2": 3.940213600754459
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-150000866.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5976089112095,
+        "ego_outside_m2": 10.480386143651454
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.483936167086,
+        "ego_outside_m2": 10.480386143651454
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 852.9784669257944,
+        "ego_outside_m2": 4.704437503528055
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 852.981526879231,
+        "ego_outside_m2": 4.704437503528055
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 852.981526879231,
+        "ego_outside_m2": 4.704437503528055
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6149526618539,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 584.0798256135799,
+        "ego_outside_m2": 16.488621792791786
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 584.0798256135799,
+        "ego_outside_m2": 16.488621792791786
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7132513962027,
+        "ego_outside_m2": 11.784184289263731
+      }
+    },
+    "ego_xy": [
+      -185.1401824951172,
+      76.7215805053711
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.4710773727571344
+      },
+      {
+        "index": 77,
+        "area_m2": 0.5754184787404908
+      },
+      {
+        "index": 78,
+        "area_m2": 0.47073200874851473
+      },
+      {
+        "index": 79,
+        "area_m2": 0.17687212704754773
+      },
+      {
+        "index": 82,
+        "area_m2": 0.751935561327325
+      },
+      {
+        "index": 83,
+        "area_m2": 2.4045627969459447
+      },
+      {
+        "index": 84,
+        "area_m2": 3.7742586473460307
+      },
+      {
+        "index": 85,
+        "area_m2": 3.6884429918054176
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-250000867.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5983102461928,
+        "ego_outside_m2": 10.482654973781925
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4846375020693,
+        "ego_outside_m2": 10.482654973781925
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 852.9794229656948,
+        "ego_outside_m2": 4.705488484980505
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 852.9824828073909,
+        "ego_outside_m2": 4.705488484980505
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 852.9824828073909,
+        "ego_outside_m2": 4.705488484980505
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6158456350497,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 584.0805683409354,
+        "ego_outside_m2": 16.487589526984955
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 584.0805683409354,
+        "ego_outside_m2": 16.487589526984955
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7139311685945,
+        "ego_outside_m2": 11.782101042004449
+      }
+    },
+    "ego_xy": [
+      -185.1404266357422,
+      76.72150421142578
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.6100639277859861
+      },
+      {
+        "index": 77,
+        "area_m2": 0.7584842116692412
+      },
+      {
+        "index": 78,
+        "area_m2": 0.6314392239298835
+      },
+      {
+        "index": 79,
+        "area_m2": 0.2851697673043135
+      },
+      {
+        "index": 82,
+        "area_m2": 0.9363085912713629
+      },
+      {
+        "index": 83,
+        "area_m2": 2.511300627636416
+      },
+      {
+        "index": 84,
+        "area_m2": 3.8201247139708823
+      },
+      {
+        "index": 85,
+        "area_m2": 3.656968735983532
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-350000869.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5984157105406,
+        "ego_outside_m2": 10.485135508317002
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4847420160388,
+        "ego_outside_m2": 10.485135508317002
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 852.9795657704622,
+        "ego_outside_m2": 4.706908507749925
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 852.982625595354,
+        "ego_outside_m2": 4.706908507749925
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 852.982625595354,
+        "ego_outside_m2": 4.706908507749925
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6159799033551,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 584.0806790693282,
+        "ego_outside_m2": 16.486727919423185
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 584.0806790693282,
+        "ego_outside_m2": 16.486727919423185
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7140333773292,
+        "ego_outside_m2": 11.779819411673259
+      }
+    },
+    "ego_xy": [
+      -185.1406707763672,
+      76.72151184082031
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.9000027070759617
+      },
+      {
+        "index": 77,
+        "area_m2": 0.8950792987540224
+      },
+      {
+        "index": 78,
+        "area_m2": 0.8178799954423632
+      },
+      {
+        "index": 79,
+        "area_m2": 0.13313736271779414
+      },
+      {
+        "index": 82,
+        "area_m2": 1.456447798041811
+      },
+      {
+        "index": 83,
+        "area_m2": 2.9997661804425033
+      },
+      {
+        "index": 84,
+        "area_m2": 3.9364093583563577
+      },
+      {
+        "index": 85,
+        "area_m2": 2.9280987572400203
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-450000870.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5980465017432,
+        "ego_outside_m2": 10.485412812685087
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4843728072423,
+        "ego_outside_m2": 10.485412812685087
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 851.7377218196976,
+        "ego_outside_m2": 4.707217469807113
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 851.7407817034169,
+        "ego_outside_m2": 4.707217469807113
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 851.7407817034169,
+        "ego_outside_m2": 4.707217469807113
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6155098419268,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 582.8389474122544,
+        "ego_outside_m2": 16.486778455528704
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 582.8389474122544,
+        "ego_outside_m2": 16.486778455528704
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7136755507642,
+        "ego_outside_m2": 11.77956098572159
+      }
+    },
+    "ego_xy": [
+      -185.14068603515625,
+      76.72156524658203
+    ],
+    "object_intersections": [
+      {
+        "index": 75,
+        "area_m2": 0.13706702552327626
+      },
+      {
+        "index": 76,
+        "area_m2": 1.1111576597305044
+      },
+      {
+        "index": 77,
+        "area_m2": 0.9681000235010044
+      },
+      {
+        "index": 78,
+        "area_m2": 0.8232052410365618
+      },
+      {
+        "index": 79,
+        "area_m2": 0.030443035942981492
+      },
+      {
+        "index": 81,
+        "area_m2": 0.11733691569556834
+      },
+      {
+        "index": 82,
+        "area_m2": 1.9134671976856943
+      },
+      {
+        "index": 83,
+        "area_m2": 3.410224092557403
+      },
+      {
+        "index": 84,
+        "area_m2": 3.937641733643072
+      },
+      {
+        "index": 85,
+        "area_m2": 2.330007981430258
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-50000865.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5961049476372,
+        "ego_outside_m2": 10.47853879034613
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4824302765159,
+        "ego_outside_m2": 10.47853879034613
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 852.9764144155164,
+        "ego_outside_m2": 4.70395294410612
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 852.9794746085212,
+        "ego_outside_m2": 4.70395294410612
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 852.9794746085212,
+        "ego_outside_m2": 4.70395294410612
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6130372003712,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 584.0782305694148,
+        "ego_outside_m2": 16.489825793781147
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 584.0782305694148,
+        "ego_outside_m2": 16.489825793781147
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7117931612644,
+        "ego_outside_m2": 11.785872849675027
+      }
+    },
+    "ego_xy": [
+      -185.13995361328125,
+      76.72177124023438
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.3714861061598196
+      },
+      {
+        "index": 77,
+        "area_m2": 0.4798105917709523
+      },
+      {
+        "index": 78,
+        "area_m2": 0.38695318101116283
+      },
+      {
+        "index": 79,
+        "area_m2": 0.11047570254455202
+      },
+      {
+        "index": 82,
+        "area_m2": 0.595178008321702
+      },
+      {
+        "index": 83,
+        "area_m2": 2.331871824661286
+      },
+      {
+        "index": 84,
+        "area_m2": 3.7629862736206565
+      },
+      {
+        "index": 85,
+        "area_m2": 3.6299593727979627
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-550000872.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5977214813503,
+        "ego_outside_m2": 10.485518720901142
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.484048743776,
+        "ego_outside_m2": 10.485518720901142
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 852.9786203932098,
+        "ego_outside_m2": 4.707408077865891
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 852.9816803287121,
+        "ego_outside_m2": 4.707408077865891
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 852.9816803287121,
+        "ego_outside_m2": 4.707408077865891
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6150960023907,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 584.0799448418986,
+        "ego_outside_m2": 16.48686875999301
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 584.0799448418986,
+        "ego_outside_m2": 16.48686875999301
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7133605155764,
+        "ego_outside_m2": 11.779460682127118
+      }
+    },
+    "ego_xy": [
+      -185.14068603515625,
+      76.72161102294922
+    ],
+    "object_intersections": [
+      {
+        "index": 75,
+        "area_m2": 0.11816099733060119
+      },
+      {
+        "index": 76,
+        "area_m2": 1.1764124669547669
+      },
+      {
+        "index": 77,
+        "area_m2": 1.2561587018397513
+      },
+      {
+        "index": 78,
+        "area_m2": 1.1415237060132777
+      },
+      {
+        "index": 79,
+        "area_m2": 0.3651337532635459
+      },
+      {
+        "index": 81,
+        "area_m2": 0.09640995925047767
+      },
+      {
+        "index": 82,
+        "area_m2": 1.728479927025267
+      },
+      {
+        "index": 83,
+        "area_m2": 3.1184837738002273
+      },
+      {
+        "index": 84,
+        "area_m2": 3.9389342391049746
+      },
+      {
+        "index": 85,
+        "area_m2": 3.060565175566748
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-650000873.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5974064347546,
+        "ego_outside_m2": 10.485784224836042
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9837330833351,
+        "ego_outside_m2": 10.485784224836042
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 854.3148212054085,
+        "ego_outside_m2": 4.707691638203648
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 854.3178811911022,
+        "ego_outside_m2": 4.707691638203648
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 854.3178811911022,
+        "ego_outside_m2": 4.707691638203648
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6146948291877,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 585.4162414786275,
+        "ego_outside_m2": 16.486905786067908
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 585.4162414786275,
+        "ego_outside_m2": 16.486905786067908
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7130551167132,
+        "ego_outside_m2": 11.779214147864261
+      }
+    },
+    "ego_xy": [
+      -185.1407012939453,
+      76.7216567993164
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.9347955729891422
+      },
+      {
+        "index": 77,
+        "area_m2": 1.4726594004834297
+      },
+      {
+        "index": 78,
+        "area_m2": 1.4079418121547111
+      },
+      {
+        "index": 79,
+        "area_m2": 1.3516403666785175
+      },
+      {
+        "index": 82,
+        "area_m2": 1.1479481146924284
+      },
+      {
+        "index": 83,
+        "area_m2": 2.37319865407912
+      },
+      {
+        "index": 84,
+        "area_m2": 3.437216184449529
+      },
+      {
+        "index": 85,
+        "area_m2": 3.936763062392056
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-750000875.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5970913847495,
+        "ego_outside_m2": 10.486049730820413
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4834186406015,
+        "ego_outside_m2": 10.486049730820413
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 856.3912158273472,
+        "ego_outside_m2": 4.808213563653228
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 856.39427586323,
+        "ego_outside_m2": 4.808213563653228
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 886.9272766143256,
+        "ego_outside_m2": 2.1565232931148004
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6142936191279,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 587.4927319280727,
+        "ego_outside_m2": 16.587181180541087
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 618.0257326791685,
+        "ego_outside_m2": 13.935490910002658
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7127496839711,
+        "ego_outside_m2": 11.778967616887858
+      }
+    },
+    "ego_xy": [
+      -185.14071655273438,
+      76.7217025756836
+    ],
+    "object_intersections": [
+      {
+        "index": 76,
+        "area_m2": 0.47363144368638077
+      },
+      {
+        "index": 77,
+        "area_m2": 1.1955545755021229
+      },
+      {
+        "index": 78,
+        "area_m2": 1.551867922250293
+      },
+      {
+        "index": 79,
+        "area_m2": 1.5290935647586523
+      },
+      {
+        "index": 82,
+        "area_m2": 0.5083210389065744
+      },
+      {
+        "index": 83,
+        "area_m2": 1.5415368538088743
+      },
+      {
+        "index": 84,
+        "area_m2": 2.475936441457726
+      },
+      {
+        "index": 85,
+        "area_m2": 3.311511682136122
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-850000876.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5969830414697,
+        "ego_outside_m2": 10.486087958575473
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.9833096900502,
+        "ego_outside_m2": 10.486087958575473
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 860.7498003436949,
+        "ego_outside_m2": 4.696227211859006
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 860.7528603968358,
+        "ego_outside_m2": 4.696227211859006
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 891.0605907031622,
+        "ego_outside_m2": 2.116357321743873
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6141556385523,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 591.8513493992114,
+        "ego_outside_m2": 16.47515898039801
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 622.1590797055378,
+        "ego_outside_m2": 13.895289090282876
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7126446409279,
+        "ego_outside_m2": 11.778931768539003
+      }
+    },
+    "ego_xy": [
+      -185.14071655273438,
+      76.72171783447266
+    ],
+    "object_intersections": [
+      {
+        "index": 77,
+        "area_m2": 0.6390568359939479
+      },
+      {
+        "index": 78,
+        "area_m2": 1.179648583933506
+      },
+      {
+        "index": 79,
+        "area_m2": 1.5176815937778425
+      },
+      {
+        "index": 83,
+        "area_m2": 0.7054558009906178
+      },
+      {
+        "index": 84,
+        "area_m2": 1.47871738306318
+      },
+      {
+        "index": 85,
+        "area_m2": 2.195942577905896
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-58-950000878.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 765.5970372131605,
+        "ego_outside_m2": 10.486070306225706
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 772.4833654226891,
+        "ego_outside_m2": 10.486070306225706
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 871.9259578993915,
+        "ego_outside_m2": 2.5520351488422195
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 871.9290179439026,
+        "ego_outside_m2": 2.5520351488422195
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 895.1116640566511,
+        "ego_outside_m2": 1.1071041258835828
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 931.6142246293853,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 603.027490477468,
+        "ego_outside_m2": 14.330983633885975
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 626.2101365902164,
+        "ego_outside_m2": 12.886052610927338
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 662.7126971629508,
+        "ego_outside_m2": 11.778948485043756
+      }
+    },
+    "ego_xy": [
+      -185.14071655273438,
+      76.72171020507812
+    ],
+    "object_intersections": [
+      {
+        "index": 77,
+        "area_m2": 0.0001260613147816225
+      },
+      {
+        "index": 78,
+        "area_m2": 0.45693858315595626
+      },
+      {
+        "index": 79,
+        "area_m2": 0.9042398242851092
+      },
+      {
+        "index": 84,
+        "area_m2": 0.4794499749069047
+      },
+      {
+        "index": 85,
+        "area_m2": 1.0458213469407633
+      }
+    ],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-74-750001113.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 651.8040437541042,
+        "ego_outside_m2": 3.798129368571282
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 659.1903704026843,
+        "ego_outside_m2": 3.798129368571282
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 741.550075171209,
+        "ego_outside_m2": 0.6150731479238136
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 741.5523084160396,
+        "ego_outside_m2": 0.6150731479238136
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 741.5523084160396,
+        "ego_outside_m2": 0.6150731479238136
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 817.8696674915421,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 500.37726262189176,
+        "ego_outside_m2": 12.945160973218435
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 500.37726262189176,
+        "ego_outside_m2": 12.945160973218435
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 576.6946216973945,
+        "ego_outside_m2": 12.33008782529462
+      }
+    },
+    "ego_xy": [
+      -174.19215393066406,
+      85.37447357177734
+    ],
+    "object_intersections": [],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-74-850001115.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 650.9908521670828,
+        "ego_outside_m2": 3.6902301564367415
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 658.3771788156624,
+        "ego_outside_m2": 3.6902301564367415
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 739.4813249050947,
+        "ego_outside_m2": 1.1522513932391596
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 739.4837560648355,
+        "ego_outside_m2": 1.1522513932391596
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 739.4837560648355,
+        "ego_outside_m2": 1.1522513932391596
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 817.1488699836315,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 498.568620236306,
+        "ego_outside_m2": 13.53185354549637
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 498.568620236306,
+        "ego_outside_m2": 13.53185354549637
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 576.233734155102,
+        "ego_outside_m2": 12.37960215225721
+      }
+    },
+    "ego_xy": [
+      -174.08059692382812,
+      85.37564086914062
+    ],
+    "object_intersections": [],
+    "ego_outside_reference_union_m2": 0.0
+  },
+  {
+    "file": "/captures/stages-77-550001155.csv",
+    "stages": {
+      "O": {
+        "valid": true,
+        "area_m2": 634.8108220194823,
+        "ego_outside_m2": 1.3826982861754038
+      },
+      "M": {
+        "valid": true,
+        "area_m2": 642.197148668064,
+        "ego_outside_m2": 1.3826982861754038
+      },
+      "X": {
+        "valid": true,
+        "area_m2": 721.5228698102457,
+        "ego_outside_m2": 0.6002913628707448
+      },
+      "L": {
+        "valid": true,
+        "area_m2": 721.5256171062516,
+        "ego_outside_m2": 0.6002913628707448
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 721.5256171062516,
+        "ego_outside_m2": 0.6002913628707448
+      }
+    },
+    "note": "Plan geometry only; no independent road or timing proof.",
+    "road_ceiling": {
+      "valid": true,
+      "area_m2": 801.0190229981416,
+      "ego_outside_m2": 0.0
+    },
+    "half_corridors": {
+      "L": {
+        "valid": true,
+        "area_m2": 485.3050173184006,
+        "ego_outside_m2": 14.029531308108643
+      },
+      "F": {
+        "valid": true,
+        "area_m2": 485.3050173184006,
+        "ego_outside_m2": 14.029531308108643
+      },
+      "C": {
+        "valid": true,
+        "area_m2": 564.798423210291,
+        "ego_outside_m2": 13.429239945237898
+      }
+    },
+    "ego_xy": [
+      -171.87490844726562,
+      85.35429382324219
+    ],
+    "object_intersections": [],
+    "ego_outside_reference_union_m2": 0.0
+  }
+]

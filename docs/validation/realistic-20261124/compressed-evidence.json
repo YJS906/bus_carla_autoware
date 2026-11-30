@@ -1,0 +1,566 @@
+{
+  "scope": "Diagnostic evidence compressed losslessly for the progress checkpoint. Originals remain local; gzip contains the exact original bytes.",
+  "restore": "gzip -dk <file>.gz restores the original sibling file without deleting the compressed copy.",
+  "files": [
+    {
+      "original": "approach1-brake1226-stages.json",
+      "gzip": "approach1-brake1226-stages.json.gz",
+      "original_bytes": 787183,
+      "gzip_bytes": 120257,
+      "original_sha256": "226e1f9d133c0947db2935598d5f5230bc52e6d0072ac3eb8e4e3663e60d72c3",
+      "gzip_sha256": "a7b3487d28ee08a81a55f88ae6b056871d47c76dcb522424c0f6c1aac7e878e6"
+    },
+    {
+      "original": "approach1-early-stages.json",
+      "gzip": "approach1-early-stages.json.gz",
+      "original_bytes": 219790,
+      "gzip_bytes": 20252,
+      "original_sha256": "d8be3ac8ecf57de75d60d25e8774187247fb6cf995053c9ee3613756ba4900fc",
+      "gzip_sha256": "c450c6a3ff6e19d2041377105f9f93023c15f9f5d447858ab6f8ed7aa1dbb481"
+    },
+    {
+      "original": "approach1-late-clearances.json",
+      "gzip": "approach1-late-clearances.json.gz",
+      "original_bytes": 256463,
+      "gzip_bytes": 23253,
+      "original_sha256": "83f3278be66602c1c5310c5488381cfeb5dda318f5f2d19aa602454c443af456",
+      "gzip_sha256": "ba9fae5e1c87daa5cdde81cce1992cc689879eca011081d54c93e5300d762b01"
+    },
+    {
+      "original": "boundary-replay-uniform.json",
+      "gzip": "boundary-replay-uniform.json.gz",
+      "original_bytes": 3330091,
+      "gzip_bytes": 235920,
+      "original_sha256": "c1fc0238107a0fdc1e654d8fea544226da828ed7f8aa19b15290cc559c365f73",
+      "gzip_sha256": "79211892f84ed5efcbbf58b44cfa09c3a1a4077978f7dfcbc4be1bfbf2c348c8"
+    },
+    {
+      "original": "boundary-replay.json",
+      "gzip": "boundary-replay.json.gz",
+      "original_bytes": 3330012,
+      "gzip_bytes": 234934,
+      "original_sha256": "fc6925ba1b251346931dd3a90643b32050bb6ca84f2682f9647becf469751189",
+      "gzip_sha256": "2be41084ed0362a6e1e5458fb2252e5c50982e40bb5922eb5e3e1a2a7dcfccb3"
+    },
+    {
+      "original": "boundary-sequence-analysis.json",
+      "gzip": "boundary-sequence-analysis.json.gz",
+      "original_bytes": 148243,
+      "gzip_bytes": 15809,
+      "original_sha256": "a473f0cae32cedbc91dc897702e204a27bb6f3ddc3c4a5d533541d082ae48ed4",
+      "gzip_sha256": "04bc4ccd2943ab3026148a9a9340f8cbd86691514abb534610b80cbd00a3b309"
+    },
+    {
+      "original": "boundary1-speed-event.json",
+      "gzip": "boundary1-speed-event.json.gz",
+      "original_bytes": 849325,
+      "gzip_bytes": 199984,
+      "original_sha256": "3f331d3aad63876ef871dbdeabaf483186b87e55d3a599a408982a02bc77b46d",
+      "gzip_sha256": "b5f9954d4378a3f5a9759111fb3780ad6a277b05401644b146d17bf368eefa51"
+    },
+    {
+      "original": "capclip1-stuck590-fixedtrace.json",
+      "gzip": "capclip1-stuck590-fixedtrace.json.gz",
+      "original_bytes": 16677501,
+      "gzip_bytes": 1060406,
+      "original_sha256": "50fed5be2c92204ed2280b1c1b40a08b8825eaf6214d52dbded2e1e7ad8d24a5",
+      "gzip_sha256": "6b8b51eba9eeeee325542ffa72635248697b7cf1ddb6311bd61c68f61b399d73"
+    },
+    {
+      "original": "connected2-early-stages.json",
+      "gzip": "connected2-early-stages.json.gz",
+      "original_bytes": 619186,
+      "gzip_bytes": 40351,
+      "original_sha256": "a1e4e2a24e4c3a52920ad4a2749ef7b1b9bc9ffa0c66f6fe96ec7d94434b0e33",
+      "gzip_sha256": "70134466519c18fdfdf0ff85192707691b5f291914af473e3986204416be41cc"
+    },
+    {
+      "original": "crosswalk-scope.diff",
+      "gzip": "crosswalk-scope.diff.gz",
+      "original_bytes": 2935,
+      "gzip_bytes": 901,
+      "original_sha256": "5cd076a05eeb6158f8de3da59135c9677e56d6186068e7b50afbc8f2796bfd79",
+      "gzip_sha256": "c9d1b5c3830ff541e6076b6d93206c23f6409918cf740c74ef3cf1b038522926"
+    },
+    {
+      "original": "crosswalk1-green-intersection-stop.json",
+      "gzip": "crosswalk1-green-intersection-stop.json.gz",
+      "original_bytes": 3472767,
+      "gzip_bytes": 232454,
+      "original_sha256": "056bacdb6b459a7c6f4e7cfa5707a771850e7ba09cc97307f207036f13474bf7",
+      "gzip_sha256": "2786f1b4d5b6295e09175970aefb5802dc55d560b1eb1f9721af8a8e195bd388"
+    },
+    {
+      "original": "curb-probe-sources/probe_walker_models.py",
+      "gzip": "curb-probe-sources/probe_walker_models.py.gz",
+      "original_bytes": 1488,
+      "gzip_bytes": 828,
+      "original_sha256": "c5f8c8b6e96a609f9ce999fe29c4d7200a8a1b8a1431514c816ba259cb8be0aa",
+      "gzip_sha256": "a4b8b40168879757eb48adb603a4c40663510f8b9eb561d29f063a127f686dd8"
+    },
+    {
+      "original": "curb-probe-sources/probe_walker_offsets.py",
+      "gzip": "curb-probe-sources/probe_walker_offsets.py.gz",
+      "original_bytes": 1475,
+      "gzip_bytes": 828,
+      "original_sha256": "f31b4e9ff80dc3836a80e35c5e44b84854ba15bc78800548142f8e58e0a3961f",
+      "gzip_sha256": "588e7e8c8bd6ea5c9f684018267e7ab50ca19ac711eb720dd217bcf0eb20970f"
+    },
+    {
+      "original": "curb-probe-sources/probe_walker_other_crosswalks.py",
+      "gzip": "curb-probe-sources/probe_walker_other_crosswalks.py.gz",
+      "original_bytes": 1988,
+      "gzip_bytes": 1022,
+      "original_sha256": "fe55da0dd20705f0044a9b1c618dc379e3bde6a028d87aecbd8b3ab0d6c5082e",
+      "gzip_sha256": "78f1c4ef24ce416d415129a20382b0cf8798f46007cb635d617f74c7b9a28e5d"
+    },
+    {
+      "original": "deployed-optimizer.yaml",
+      "gzip": "deployed-optimizer.yaml.gz",
+      "original_bytes": 4091,
+      "gzip_bytes": 1373,
+      "original_sha256": "518c51092638c8232e5eabe89d6a1e6ecb1d8ccb14992b98c7f2f6db0e9713e2",
+      "gzip_sha256": "208a12d79e895691baeaaabc4e9cf824c58fe80341ad91c9933e2cd549f20913"
+    },
+    {
+      "original": "deployed-smoother.yaml",
+      "gzip": "deployed-smoother.yaml.gz",
+      "original_bytes": 2600,
+      "gzip_bytes": 998,
+      "original_sha256": "fe54e25a25d8222b4aaedc2827b9cd0294ab71c3c07f6b9e9b05581c6f1ac1f7",
+      "gzip_sha256": "267b20262a4a51b9c0158f21a3a5d5d376c5ef76ae9cd84ed7988edf36546439"
+    },
+    {
+      "original": "dynamictrace1-brake490.json",
+      "gzip": "dynamictrace1-brake490.json.gz",
+      "original_bytes": 4272028,
+      "gzip_bytes": 762641,
+      "original_sha256": "d4476818d05eec0a82d13e1787b753cc41d0fe441bbb6f57a96dc04155b68b20",
+      "gzip_sha256": "48471bb0694f14455d980b3a78a5bd2b43220b4ea52fae7fdfa69e0c96b31aec"
+    },
+    {
+      "original": "dynamictrace1-brake928-941.json",
+      "gzip": "dynamictrace1-brake928-941.json.gz",
+      "original_bytes": 14739915,
+      "gzip_bytes": 1980480,
+      "original_sha256": "f06075e6c78107b20da99d89b89fdf749212b3682bd719a8b455fc14db7eb8a0",
+      "gzip_sha256": "d79e6644fa479841506afb6757ce5487d779dac0e542cd4009eb7587cc960ca5"
+    },
+    {
+      "original": "dynamictrace1-brake982.json",
+      "gzip": "dynamictrace1-brake982.json.gz",
+      "original_bytes": 874724,
+      "gzip_bytes": 110909,
+      "original_sha256": "092ea39a1853069609e4d46f3e8016695886ea083bf5e5d7e317b24ae17a0492",
+      "gzip_sha256": "419212b99281d7090fa8bbfa588cd503b8669c6f2414c8ecfdb290444b18b141"
+    },
+    {
+      "original": "dynamictrace1-jump-after-separated.json",
+      "gzip": "dynamictrace1-jump-after-separated.json.gz",
+      "original_bytes": 2178459,
+      "gzip_bytes": 229941,
+      "original_sha256": "ba46579092deb0bc4aded749a93fac40ffcfc9622d793171ff7e2d00bc36209e",
+      "gzip_sha256": "8491bf93b827e48f44209398354cf825964bc8cf05e2ddc341d0ab38f2ee0c04"
+    },
+    {
+      "original": "dynamictrace1-jump-after.json",
+      "gzip": "dynamictrace1-jump-after.json.gz",
+      "original_bytes": 2123815,
+      "gzip_bytes": 220774,
+      "original_sha256": "a0cde701aea281200cdeb1180ca95e326b44ad676a341358d71491678cbb567e",
+      "gzip_sha256": "d41951fb2886f430ecada0881c0947992779f07a4ce351d8d1d2e3e5a54f46af"
+    },
+    {
+      "original": "dynamictrace1-jump-before-separated.json",
+      "gzip": "dynamictrace1-jump-before-separated.json.gz",
+      "original_bytes": 2534933,
+      "gzip_bytes": 274070,
+      "original_sha256": "09fdeacbe903f84b91181787ec73f71a566359b4f7aaf1866d6e26198958e85e",
+      "gzip_sha256": "067c5b94d21ea6ba5a8fa0cb93f42e0d2c42ae5f7879e2ca58bfc56e1a48e62e"
+    },
+    {
+      "original": "dynamictrace1-jump-before.json",
+      "gzip": "dynamictrace1-jump-before.json.gz",
+      "original_bytes": 2308777,
+      "gzip_bytes": 243006,
+      "original_sha256": "a671bb091687d16de95d777fafb46491cf6ddae061fc8a147cbc007e56fcef1d",
+      "gzip_sha256": "f0a4fa5ad95843f8c11ed88f18b7de3f7ebf8d42f55f30aa77696e06aae80828"
+    },
+    {
+      "original": "dynamictrace1-snapshot4899.json",
+      "gzip": "dynamictrace1-snapshot4899.json.gz",
+      "original_bytes": 875537,
+      "gzip_bytes": 142869,
+      "original_sha256": "8d6217b1ca80884affb9f41434748723a4a8d7a8fadb6f3f35ac17b599e4f626",
+      "gzip_sha256": "808b0aa179ad23a4f1322a09b1ed557f203156747b1e367d8581bbfae95e45c4"
+    },
+    {
+      "original": "dynamictrace1-speed-jump.json",
+      "gzip": "dynamictrace1-speed-jump.json.gz",
+      "original_bytes": 883905,
+      "gzip_bytes": 131713,
+      "original_sha256": "5a87b6c9fb635524b7a383ed794e56ab588c79a02fcb7e33d3ae270d48a3874d",
+      "gzip_sha256": "37f34255efa58f7997ca3b4a9b4611115c483acd3ec293d94e1b8b5886e182b9"
+    },
+    {
+      "original": "dynamictrace1-target-prediction.json",
+      "gzip": "dynamictrace1-target-prediction.json.gz",
+      "original_bytes": 6110907,
+      "gzip_bytes": 352630,
+      "original_sha256": "4dced7565033d6292537dd3449a053255bd7f453632a0e4ef732671255c92138",
+      "gzip_sha256": "10227683efab6cf5d08cc57d4dad1392571bbacae6de10607f89e5ace657489a"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-55-guided.json",
+      "gzip": "pedestrian-manager-two-cycles-55-guided.json.gz",
+      "original_bytes": 440476,
+      "gzip_bytes": 60023,
+      "original_sha256": "3c349616a881cf5af8288a5b9f2612444a6f16130def7e3378d7837943944cb7",
+      "gzip_sha256": "49d3d88fb9b7f3028d1af6ea5ac04ea34034c883aa0e6d324880b9eea163b1c2"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-55-physical-road.json",
+      "gzip": "pedestrian-manager-two-cycles-55-physical-road.json.gz",
+      "original_bytes": 223175,
+      "gzip_bytes": 29820,
+      "original_sha256": "0f8557c9a41c73e0ea9b8d5ab3ba06764b697be9dfca838ef6da5b0a9edb9b9e",
+      "gzip_sha256": "c617b83b8f4d07adea942dba68f5be1da43a48cd8536cebd09a08e05a1205cab"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-before-pump.json",
+      "gzip": "pedestrian-manager-two-cycles-before-pump.json.gz",
+      "original_bytes": 5537211,
+      "gzip_bytes": 298372,
+      "original_sha256": "c879e27d2c6b19c8fad4cc43093804b5f4000ffca5807176cd235be6374fef8f",
+      "gzip_sha256": "8938135cb1436765c50ca966e79ede851b5104a55b821dfdabd11a419259f749"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-curb-completion-failure.json",
+      "gzip": "pedestrian-manager-two-cycles-curb-completion-failure.json.gz",
+      "original_bytes": 5654926,
+      "gzip_bytes": 276510,
+      "original_sha256": "39634daf230e4376788f16e48a4abb0b9f643069866c3a16858b94df5c60921f",
+      "gzip_sha256": "952070a04ed9d2f30bb6dffeac9d91e7fd5d6d75532c6c9d1c9717f6edf0ae8e"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-curb-start-failure.json",
+      "gzip": "pedestrian-manager-two-cycles-curb-start-failure.json.gz",
+      "original_bytes": 3399363,
+      "gzip_bytes": 194027,
+      "original_sha256": "05d2b7dc355e9172cbc6caf10a1b3906943d48ae7ad8b41af3fdca57410dca37",
+      "gzip_sha256": "a9f715f63a6e3ae2198c0730db021ca616363357f695e956a06349c0cb3094b1"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-group-goal-occupied-failure.json",
+      "gzip": "pedestrian-manager-two-cycles-group-goal-occupied-failure.json.gz",
+      "original_bytes": 5439944,
+      "gzip_bytes": 299949,
+      "original_sha256": "43d60956aa9a409a84df31975e788c86fc952c6ce1a15b83cf7dd476dc848996",
+      "gzip_sha256": "6ff629ff67609f43f0bc858003fd036b1fa1504e9e756e289c5324084249dd67"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles-tight-start-failure.json",
+      "gzip": "pedestrian-manager-two-cycles-tight-start-failure.json.gz",
+      "original_bytes": 3417374,
+      "gzip_bytes": 194577,
+      "original_sha256": "76166bdd809d0da2dc15be6e6bab7e747cc6cac3314d2c39e2c888e39a2f718c",
+      "gzip_sha256": "0ea0ef463f6e7a0f12261e8c3fe4af007fdeb4db91a9c5fa6a07660622d2130b"
+    },
+    {
+      "original": "pedestrian-manager-two-cycles.json",
+      "gzip": "pedestrian-manager-two-cycles.json.gz",
+      "original_bytes": 5463325,
+      "gzip_bytes": 297099,
+      "original_sha256": "6598b6fa98e5b2428c7d1f8a1ce2e844f4a383ffbefbcca240e8fc327faa07ce",
+      "gzip_sha256": "72d9ead4a61e2f3e007f8facbf1393172bcb7af7b9728c34ff7c033f9c0133c7"
+    },
+    {
+      "original": "pedestrian-native-helper-0.json",
+      "gzip": "pedestrian-native-helper-0.json.gz",
+      "original_bytes": 497112,
+      "gzip_bytes": 52108,
+      "original_sha256": "9ba8b7eda8120b47d816bc47f7de38aa04fd89fff062c1c57892c6073f4e8fb5",
+      "gzip_sha256": "d6f8fa97c3e67220db4eb68db2e86cee3ea06cbd4773aaa2f085ce8a5241f796"
+    },
+    {
+      "original": "pedestrian-native-helper-1.json",
+      "gzip": "pedestrian-native-helper-1.json.gz",
+      "original_bytes": 427125,
+      "gzip_bytes": 45389,
+      "original_sha256": "ddb84f4d4a4fefadc0a1cad66eff2102c9dedfe23dd7ad867abd9211b517203b",
+      "gzip_sha256": "9b2316d724d453f876dc724da10930f1f9ae946a3f73fb26030833b3df231dab"
+    },
+    {
+      "original": "pedestrian-native-helper-two-cycles-0-cached-control-failure.json",
+      "gzip": "pedestrian-native-helper-two-cycles-0-cached-control-failure.json.gz",
+      "original_bytes": 1123351,
+      "gzip_bytes": 108070,
+      "original_sha256": "cb1f1291df763ba9352077f26e91d5b8341917b5acf17c9a80b56d7792e414ca",
+      "gzip_sha256": "a15eb26d8258f0df70c5a9d07309f504ce8311ef85432bd1e2ebea31ce8cce0f"
+    },
+    {
+      "original": "pedestrian-native-helper-two-cycles-0-idle-failure.json",
+      "gzip": "pedestrian-native-helper-two-cycles-0-idle-failure.json.gz",
+      "original_bytes": 1124152,
+      "gzip_bytes": 112431,
+      "original_sha256": "acd1ec535604875b49a910666e4eedbdc5f2182d2c7eebc13c887d5db3479878",
+      "gzip_sha256": "268f01d52e9f2344a60f7a413c8cef7345075ec8e9e84811f7b7bb2429cfb649"
+    },
+    {
+      "original": "pedestrian-native-helper-two-cycles-0.json",
+      "gzip": "pedestrian-native-helper-two-cycles-0.json.gz",
+      "original_bytes": 1066206,
+      "gzip_bytes": 91391,
+      "original_sha256": "e5d9adc89879925ad3fd8668fa44071895980cad95fd0be18611f30d202c58a0",
+      "gzip_sha256": "d6d736c372def4573e8e92d1a63663a23d9c6f6111275ac5d47982569cf16f55"
+    },
+    {
+      "original": "pedestrian-native-helper-two-cycles-1.json",
+      "gzip": "pedestrian-native-helper-two-cycles-1.json.gz",
+      "original_bytes": 951304,
+      "gzip_bytes": 84864,
+      "original_sha256": "b6f840e3ec2bc5fbad6766760da5e88bb9845626ab2b8bbeec87345ac34e7dcb",
+      "gzip_sha256": "72a81cbaf04c4389a195347ed62e8bb594ca2123715d699f9f3633bdf118264f"
+    },
+    {
+      "original": "pedestrian-nav-clear-55-1.json",
+      "gzip": "pedestrian-nav-clear-55-1.json.gz",
+      "original_bytes": 320971,
+      "gzip_bytes": 52363,
+      "original_sha256": "32ca193a929019db962e299881ebe56cce0739b675d3233bf5ecfd5aedfc8c16",
+      "gzip_sha256": "72f87e4a26c14e6c642b6354fa76db04bbcfc01f791c30ea52be1cec158ce0ad"
+    },
+    {
+      "original": "pedestrian-nav-collision-probe2.json",
+      "gzip": "pedestrian-nav-collision-probe2.json.gz",
+      "original_bytes": 319287,
+      "gzip_bytes": 50482,
+      "original_sha256": "15258765f76d797697b7cc51d0548bdfec337c4462d2e804dcf7c29605b5fa4b",
+      "gzip_sha256": "25707a0b1b1a4332a92ebba5b747aa9785000fd99dc15f7421d3d91f3a382a33"
+    },
+    {
+      "original": "pedestrian-nav-goaloffset-55-1--0.6.json",
+      "gzip": "pedestrian-nav-goaloffset-55-1--0.6.json.gz",
+      "original_bytes": 321209,
+      "gzip_bytes": 47206,
+      "original_sha256": "fa31059863624197ea1486ff29a97ab86ab33ca4514fb361d8ed3cb15a220db7",
+      "gzip_sha256": "3ca32bb14eccc259dbfb29675c8eef8687e15a0fc01d1afc55f286a76f11d005"
+    },
+    {
+      "original": "pedestrian-nav-goaloffset-55-1-0.6.json",
+      "gzip": "pedestrian-nav-goaloffset-55-1-0.6.json.gz",
+      "original_bytes": 321034,
+      "gzip_bytes": 46524,
+      "original_sha256": "716321ef4bbfbb6883bf47e65635118e01a7f50bc33caed82bfcb889358c2c4e",
+      "gzip_sha256": "81db508ceb84738ec06294b9e9d037fa4a3fd942cde4952075530931c235abe2"
+    },
+    {
+      "original": "pedestrian-nav-group-1.json",
+      "gzip": "pedestrian-nav-group-1.json.gz",
+      "original_bytes": 760762,
+      "gzip_bytes": 67642,
+      "original_sha256": "cd13405a4ace9d9f3d4ebe3b5e8631e1d35264d578eb63e46d0f66b3b69c2546",
+      "gzip_sha256": "358d41e4eaf7b3b945aa28879154c962e0d264f1b5fd52ed5c6be2029fb95394"
+    },
+    {
+      "original": "pedestrian-nav-gt-live.json",
+      "gzip": "pedestrian-nav-gt-live.json.gz",
+      "original_bytes": 124795,
+      "gzip_bytes": 20956,
+      "original_sha256": "1f16f71aac5173a6ee2ba7db40418ecd77bd359e50f05daca016872d45990d2e",
+      "gzip_sha256": "e7e3a7b3c1bd915ca6c7f36afa12eda2c33aeb3cb4a4d26dfd2fb9313c5180fb"
+    },
+    {
+      "original": "pedestrian-nav-obstacle-probe.json",
+      "gzip": "pedestrian-nav-obstacle-probe.json.gz",
+      "original_bytes": 139178,
+      "gzip_bytes": 14330,
+      "original_sha256": "bf2468a031c004d0881e95ca6bb18cba9ed0378bd740517200350911da79b89c",
+      "gzip_sha256": "8711182861b055c17761bd3df0567bb3f4074704be87245549cde270da068d7e"
+    },
+    {
+      "original": "pedestrian-nav-occupied-release-probe.json",
+      "gzip": "pedestrian-nav-occupied-release-probe.json.gz",
+      "original_bytes": 138418,
+      "gzip_bytes": 5244,
+      "original_sha256": "6e9d1c3a5b21a029f010d6350fc6d0b447aa17c5897fbb5bd9fa35c33db7bbe8",
+      "gzip_sha256": "5ceafcb26b664672b214476c19f170110871c4f610a8e7fad62ca615ae09f826"
+    },
+    {
+      "original": "pedestrian-nav-queue-0.json",
+      "gzip": "pedestrian-nav-queue-0.json.gz",
+      "original_bytes": 985392,
+      "gzip_bytes": 72243,
+      "original_sha256": "9075cb369581092fa636afac49a3283d8e8dcbf5e74896c8b61391f69f5408cc",
+      "gzip_sha256": "2c2e858b6d480d41c7895ed66be9127d10db1723aca7d1b4bfcc5796b19d5898"
+    },
+    {
+      "original": "pedestrian-nav-queue-1.json",
+      "gzip": "pedestrian-nav-queue-1.json.gz",
+      "original_bytes": 414525,
+      "gzip_bytes": 39251,
+      "original_sha256": "e26a655f1969bd44fb080b09e28727aa6c573dd1ab3284e5c02e409e036916ff",
+      "gzip_sha256": "53e5eaab5c0cd7ad4f30caa1b7a21e1d604e586cd843dc427b6409f2d15b52a4"
+    },
+    {
+      "original": "pedestrian-nav-queue-center-0.json",
+      "gzip": "pedestrian-nav-queue-center-0.json.gz",
+      "original_bytes": 502439,
+      "gzip_bytes": 45819,
+      "original_sha256": "ba47498e287a5e230a866de9c1341aa7e72f94c256fdb534df75b4f9bd7432b6",
+      "gzip_sha256": "be2ffdf2416d9a24d30f64305ff5b6182ce7a1e961bcd8e03bcca7b6da6171a9"
+    },
+    {
+      "original": "pedestrian-nav-queue-center-1.json",
+      "gzip": "pedestrian-nav-queue-center-1.json.gz",
+      "original_bytes": 1091837,
+      "gzip_bytes": 62987,
+      "original_sha256": "64df8ba817466a6ce58e6918f41ec1be3da70068a5ea6427e20532237c61d162",
+      "gzip_sha256": "b00828096f58f73a259f0054ddb1f7b6877f498014e86dca778e8c2ac4e450d4"
+    },
+    {
+      "original": "pedestrian-nav-queue-deep-0.json",
+      "gzip": "pedestrian-nav-queue-deep-0.json.gz",
+      "original_bytes": 475071,
+      "gzip_bytes": 42884,
+      "original_sha256": "a8d9dca96531ab15e2787854611455551bba179364dc29ab92533b7412035779",
+      "gzip_sha256": "0d61f7317a33f43f24855fb5bb246c8bc54d95b5e3ebb82d89027469639cdd6f"
+    },
+    {
+      "original": "pedestrian-nav-queue-deep-1.json",
+      "gzip": "pedestrian-nav-queue-deep-1.json.gz",
+      "original_bytes": 1086116,
+      "gzip_bytes": 75920,
+      "original_sha256": "58b90cfe968dd24dcb703616d8ccbc03ff91c775b8dec9353e54b1b05f563152",
+      "gzip_sha256": "6ceafc77abaf61b8acfa0290b9c7e5ec92c8c2d1b30808fffbf08a1b61b48165"
+    },
+    {
+      "original": "pedestrian-nav-queue-depart-0.json",
+      "gzip": "pedestrian-nav-queue-depart-0.json.gz",
+      "original_bytes": 580261,
+      "gzip_bytes": 52762,
+      "original_sha256": "cf789458a4c4e1f26544aba1cda9a8f882946f5ae0bc6faeb5746acb705b5aad",
+      "gzip_sha256": "09888deb643b38ba89b88ea9a163adc46b0a6e93a8238bfd48963ffc75545bf8"
+    },
+    {
+      "original": "pedestrian-nav-queue-nativeexit-0.json",
+      "gzip": "pedestrian-nav-queue-nativeexit-0.json.gz",
+      "original_bytes": 495656,
+      "gzip_bytes": 51783,
+      "original_sha256": "7a4b87b833504cd4a31ad723c29442c664275251d48190bb66e94c50a2ec3c83",
+      "gzip_sha256": "0ed81d4faab134baa6ea0e15104867f7fb3ddb33c45e639edbbae37645724f3f"
+    },
+    {
+      "original": "pedestrian-nav-queue-nativeexit-1.json",
+      "gzip": "pedestrian-nav-queue-nativeexit-1.json.gz",
+      "original_bytes": 424767,
+      "gzip_bytes": 45674,
+      "original_sha256": "982f0cb706038530949291e367d2aef69626795ad0123ee992b870d9fa6d8866",
+      "gzip_sha256": "b947ba2277974e07a67fc7dec86c9cb83e55c9629bfcc861b9c497053fc7e4ed"
+    },
+    {
+      "original": "pedestrian-nav-seeded-55-1-0.json",
+      "gzip": "pedestrian-nav-seeded-55-1-0.json.gz",
+      "original_bytes": 321011,
+      "gzip_bytes": 49132,
+      "original_sha256": "8095f78ef61fcbb160c270e0c7036f460a7b7411a6aa116e320317665f9033e8",
+      "gzip_sha256": "18b3bb5b747621578f4d9eb6fa1e1c3b9248f961b6b1908ae767f65695e57a04"
+    },
+    {
+      "original": "pedestrian-nav-seeded-55-1-1.json",
+      "gzip": "pedestrian-nav-seeded-55-1-1.json.gz",
+      "original_bytes": 321031,
+      "gzip_bytes": 49646,
+      "original_sha256": "9b9e5d854f1ab06a66d1d6dad0564c868f7bb077b082053370e19bef9b1625c7",
+      "gzip_sha256": "f44303d11b6f47415fd3ef9667f35a8a2b4a47c75d56a763590859012bf0b0f8"
+    },
+    {
+      "original": "pedestrian2-curb-probe.json",
+      "gzip": "pedestrian2-curb-probe.json.gz",
+      "original_bytes": 150327,
+      "gzip_bytes": 27070,
+      "original_sha256": "ac210bf6c010d281c1a7d9f3edd423a9cccbf09cb19a5e7f5e1ce6eee3f95bd5",
+      "gzip_sha256": "160a8eb90ae0a97e583f4e71b657747de7655afc76abbdc7d2239fd9c3b0a040"
+    },
+    {
+      "original": "pedestrian2-curb-step-permission-probe.json",
+      "gzip": "pedestrian2-curb-step-permission-probe.json.gz",
+      "original_bytes": 148764,
+      "gzip_bytes": 27553,
+      "original_sha256": "e01c8c3432dd7f3be381dfe2ce33edea0ea3d1c5d1c508e434b749d05ae3e288",
+      "gzip_sha256": "21e07e1e760defed3450848eb54258b4ce7bcb75d2578396cc82fe78d9a7f585"
+    },
+    {
+      "original": "pedestrian2-model-probe.json",
+      "gzip": "pedestrian2-model-probe.json.gz",
+      "original_bytes": 279582,
+      "gzip_bytes": 47788,
+      "original_sha256": "c07a0283854ad79fa98b3d8efc2a2bc399eeb274f3bff665237e08d211e39dae",
+      "gzip_sha256": "676b0ad64ac420ed04c2a5d438e5a76d9c3c276271c18c39b0e981c662e87b2d"
+    },
+    {
+      "original": "pedestrian2-offset-probe-recovery.json",
+      "gzip": "pedestrian2-offset-probe-recovery.json.gz",
+      "original_bytes": 279039,
+      "gzip_bytes": 47933,
+      "original_sha256": "b7c5934b3810211b2eade03f09d9cb76e998959f35f9d388a463f1f99dfb68fe",
+      "gzip_sha256": "def3517f4256a0b2d5989507a851d0b27a231893d785c9d6b998b824fb8fbad7"
+    },
+    {
+      "original": "pedestrian2-other-crosswalk-probe.json",
+      "gzip": "pedestrian2-other-crosswalk-probe.json.gz",
+      "original_bytes": 280819,
+      "gzip_bytes": 47990,
+      "original_sha256": "269c98abfae7a9067ac1396c297eecc9628e7f3fec5f3a4b8c51f4f7e000f71e",
+      "gzip_sha256": "eb6e6d19fda6d7c78f85e82889713464c39b282b013fbaaf8b4725f80b332301"
+    },
+    {
+      "original": "ttc2-event-scene.json",
+      "gzip": "ttc2-event-scene.json.gz",
+      "original_bytes": 1528207,
+      "gzip_bytes": 152428,
+      "original_sha256": "3375255e4aecddaa247658a6d22f1b23fd17dbcc400958eb9285217b5c2ec4f3",
+      "gzip_sha256": "0896e28db4a2cbe6b3796b3092ec5ff98a7db10608b63ab89ecc114b84454761"
+    },
+    {
+      "original": "ttc2-first-green-summary.json",
+      "gzip": "ttc2-first-green-summary.json.gz",
+      "original_bytes": 219659,
+      "gzip_bytes": 41352,
+      "original_sha256": "cd5c6768e8618826c38e0b8f1596e993d3aa2e0f84f3aa50ccd1202f0a51e0c7",
+      "gzip_sha256": "4495d6c3df4176f837c8d765bfa88a914c62b0b35b22c1dbcece01152bb86f61"
+    },
+    {
+      "original": "ttc2-ring-event.json",
+      "gzip": "ttc2-ring-event.json.gz",
+      "original_bytes": 1711448,
+      "gzip_bytes": 113658,
+      "original_sha256": "47956407ea6a2d86facba17b8f3268f9d4c6f1cb10569407b3280e6e7c0f5180",
+      "gzip_sha256": "215735057a419f8476acbf232065e04737f48bf12b345612e06e77153f2045b8"
+    },
+    {
+      "original": "ttc2-ring-trigger-window.json",
+      "gzip": "ttc2-ring-trigger-window.json.gz",
+      "original_bytes": 208500,
+      "gzip_bytes": 22556,
+      "original_sha256": "9cf742886df0495e65721ca203bc6568a85cea4c11dca4ccb2ac8b162856f078",
+      "gzip_sha256": "b092a064051fb6153be86aa76a8d518e32005f7c69b6af657b72dbf9ec051cd7"
+    },
+    {
+      "original": "ttc2-speed-332m.json",
+      "gzip": "ttc2-speed-332m.json.gz",
+      "original_bytes": 3598195,
+      "gzip_bytes": 723893,
+      "original_sha256": "bfd18138a4b85db3ca1d769157f92bdaa8099b61247ff20dd781d608d86da3d7",
+      "gzip_sha256": "93801e21482cf999d99f8aeef7d421fbb8a0828b77a3a3bdc9c9132e7027d34a"
+    },
+    {
+      "original": "validspeed1-crosswalk-stop.json",
+      "gzip": "validspeed1-crosswalk-stop.json.gz",
+      "original_bytes": 924310,
+      "gzip_bytes": 98378,
+      "original_sha256": "7db42c38fc0dd8533a687d4eb7f690054d3d12fb9ccc29a62298cda587d16707",
+      "gzip_sha256": "bd463d14ce30ebb0386e8417d8af988d03bb4557e95cbf892eedd459e98bf15d"
+    }
+  ]
+}

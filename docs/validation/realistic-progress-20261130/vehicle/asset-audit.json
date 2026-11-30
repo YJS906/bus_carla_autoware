@@ -1,0 +1,2093 @@
+{
+  "scope": "Installed assets read now; physical dimensions/contact measurements are historical 2026-10-22, not a new drive.",
+  "blueprints": [
+    {
+      "path": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Blueprints/Vehicles/MitsubishiFusoRosa/BP_FusoRosa.uasset",
+      "sha256": "b855aa60ee84a6cc93617c9da2f04235cbba20395595520914dae95a81195665",
+      "uexp_sha256": "4c58b98611ce83f6f390761e135c26918b48865b896ef2a9e0e3ea4e1dad0e25",
+      "components": [
+        {
+          "export": "interior-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "AttenuationRadius",
+              "value": 150.0,
+              "uexp_tag_offset": 3078
+            },
+            {
+              "name": "Intensity",
+              "value": 10000.0,
+              "uexp_tag_offset": 3107
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 3215
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                301.8300476074219,
+                0.0024790000170469284,
+                339.02728271484375
+              ],
+              "uexp_tag_offset": 3244
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -7.000000096013537e-06,
+                2.499999936844688e-05,
+                0.00028700000257231295
+              ],
+              "uexp_tag_offset": 3305
+            }
+          ]
+        },
+        {
+          "export": "plate-position-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "AttenuationRadius",
+              "value": 35.0,
+              "uexp_tag_offset": 3502
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 3531
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 3639
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -544.7476806640625,
+                -0.8628501892089844,
+                74.1560287475586
+              ],
+              "uexp_tag_offset": 3668
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -7.000000096013537e-06,
+                2.499999936844688e-05,
+                0.00028700000257231295
+              ],
+              "uexp_tag_offset": 3729
+            }
+          ]
+        },
+        {
+          "export": "plate-position-2_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "AttenuationRadius",
+              "value": 30.0,
+              "uexp_tag_offset": 3926
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 3955
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 4063
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                458.61297607421875,
+                0.00015089970838744193,
+                70.9315185546875
+              ],
+              "uexp_tag_offset": 4092
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -7.000000096013537e-06,
+                2.499999936844688e-05,
+                0.00028700000257231295
+              ],
+              "uexp_tag_offset": 4153
+            }
+          ]
+        },
+        {
+          "export": "VehicleMesh",
+          "properties": [
+            {
+              "name": "COMNudge",
+              "value": [
+                60.0,
+                0.0,
+                -120.0
+              ],
+              "uexp_tag_offset": 13406
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 13487
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 13516
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 13586
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 13673
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 13781
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.247802734375,
+                -135.72348022460938,
+                83.2709732055664
+              ],
+              "uexp_tag_offset": 13810
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08818817138672,
+                -138.7037811279297,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 13871
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-l-2_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 14027
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 14056
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 14126
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 14213
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 14321
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -426.43212890625,
+                -170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 14350
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.088165283203125,
+                -88.70343780517578,
+                29.060428619384766
+              ],
+              "uexp_tag_offset": 14411
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-l-3_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 14567
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 14596
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 14666
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 14753
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 14861
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -175.4155731201172,
+                -170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 14890
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.088157653808594,
+                -88.70362854003906,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 14951
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-l-4_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 15107
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 15136
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 15206
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 15293
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 15401
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                68.84563446044922,
+                -170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 15430
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.088172912597656,
+                -88.70353698730469,
+                29.060428619384766
+              ],
+              "uexp_tag_offset": 15491
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-l-5_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 15647
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 15676
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 15746
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 15833
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 15941
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                387.5086669921875,
+                -170.201904296875,
+                108.39985656738281
+              ],
+              "uexp_tag_offset": 15970
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08817672729492,
+                -88.7034912109375,
+                29.06043243408203
+              ],
+              "uexp_tag_offset": 16031
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 16187
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 16216
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 16286
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 16373
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 16481
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.247802734375,
+                135.72348022460938,
+                83.2709732055664
+              ],
+              "uexp_tag_offset": 16510
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08818817138672,
+                138.7037811279297,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 16571
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-r-2_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 16727
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 16756
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 16826
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 16913
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 17021
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -426.43212890625,
+                170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 17050
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.088172912597656,
+                88.70347595214844,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 17111
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-r-3_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 17267
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 17296
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 17366
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 17453
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 17561
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -175.4155731201172,
+                170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 17590
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08816909790039,
+                88.70350646972656,
+                29.060428619384766
+              ],
+              "uexp_tag_offset": 17651
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-r-4_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 17807
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 17836
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 17906
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 17993
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 18101
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                68.84563446044922,
+                170.201904296875,
+                89.5505142211914
+              ],
+              "uexp_tag_offset": 18130
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08815383911133,
+                88.70362854003906,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 18191
+            }
+          ]
+        },
+        {
+          "export": "back-blinker-r-5_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 18347
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 18376
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 18446
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 18533
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 18641
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                387.5086669921875,
+                170.201904296875,
+                108.39985656738281
+              ],
+              "uexp_tag_offset": 18670
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.08815383911133,
+                88.70335388183594,
+                29.0604248046875
+              ],
+              "uexp_tag_offset": 18731
+            }
+          ]
+        },
+        {
+          "export": "back-brake-l-2_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 18887
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 18916
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 19015
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 19123
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                -132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 19152
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                319.1485595703125,
+                192.78639221191406,
+                -190.7423553466797
+              ],
+              "uexp_tag_offset": 19213
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 19274
+            }
+          ]
+        },
+        {
+          "export": "back-brake-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 19430
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 19459
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 19558
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 19666
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 19695
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                319.1485595703125,
+                -192.78639221191406,
+                -190.7423553466797
+              ],
+              "uexp_tag_offset": 19756
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 19817
+            }
+          ]
+        },
+        {
+          "export": "back-brake-r-3_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 19973
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 20002
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 20101
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 20209
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -537.2365112304688,
+                -1.52587890625e-05,
+                408.5533142089844
+              ],
+              "uexp_tag_offset": 20238
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -10.0,
+                180.0,
+                0.0
+              ],
+              "uexp_tag_offset": 20299
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 20360
+            }
+          ]
+        },
+        {
+          "export": "back-fog-l-3_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "OuterConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 20516
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 20586
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 20615
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 3.0,
+              "uexp_tag_offset": 20723
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -550.56201171875,
+                -130.90740966796875,
+                197.35028076171875
+              ],
+              "uexp_tag_offset": 20752
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.81772232055664,
+                -166.13035583496094,
+                174.623291015625
+              ],
+              "uexp_tag_offset": 20813
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 20874
+            }
+          ]
+        },
+        {
+          "export": "back-fog-r-2_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "OuterConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 21030
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 21100
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 21129
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 3.0,
+              "uexp_tag_offset": 21237
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -550.56201171875,
+                130.90740966796875,
+                197.35028076171875
+              ],
+              "uexp_tag_offset": 21266
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.81772232055664,
+                166.13035583496094,
+                174.623291015625
+              ],
+              "uexp_tag_offset": 21327
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 21388
+            }
+          ]
+        },
+        {
+          "export": "back-position-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 21544
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 21573
+            },
+            {
+              "name": "Intensity",
+              "value": 1200.0,
+              "uexp_tag_offset": 21672
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 21780
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                -132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 21809
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                328.9309387207031,
+                191.27064514160156,
+                -188.17076110839844
+              ],
+              "uexp_tag_offset": 21870
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 21931
+            }
+          ]
+        },
+        {
+          "export": "back-position-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 22087
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 22116
+            },
+            {
+              "name": "Intensity",
+              "value": 1200.0,
+              "uexp_tag_offset": 22215
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 22323
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 22352
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                328.9309387207031,
+                -191.2706298828125,
+                -193.31398010253906
+              ],
+              "uexp_tag_offset": 22413
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 22474
+            }
+          ]
+        },
+        {
+          "export": "back-reverse-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 22630
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 22659
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 22758
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 22813
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                -132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 22842
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                319.1485595703125,
+                192.78639221191406,
+                -190.7423553466797
+              ],
+              "uexp_tag_offset": 22903
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 22964
+            }
+          ]
+        },
+        {
+          "export": "back-reverse-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 23120
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 70.0,
+              "uexp_tag_offset": 23149
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 23248
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 23303
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                -552.0294799804688,
+                132.81944274902344,
+                166.58941650390625
+              ],
+              "uexp_tag_offset": 23332
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                319.1485595703125,
+                -192.78639221191406,
+                -190.7423553466797
+              ],
+              "uexp_tag_offset": 23393
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 23454
+            }
+          ]
+        },
+        {
+          "export": "front-blinker-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 23610
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 75.0,
+              "uexp_tag_offset": 23639
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 23709
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 23796
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 23904
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                445.98779296875,
+                -141.01657104492188,
+                127.1568832397461
+              ],
+              "uexp_tag_offset": 23933
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -19.40589714050293,
+                -41.49565887451172,
+                33.34989547729492
+              ],
+              "uexp_tag_offset": 23994
+            }
+          ]
+        },
+        {
+          "export": "front-blinker-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 24150
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 75.0,
+              "uexp_tag_offset": 24179
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 24249
+            },
+            {
+              "name": "Intensity",
+              "value": 1550.0,
+              "uexp_tag_offset": 24336
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 24444
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                445.98779296875,
+                141.01657104492188,
+                127.1568832397461
+              ],
+              "uexp_tag_offset": 24473
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -19.40589714050293,
+                41.49565887451172,
+                33.34989547729492
+              ],
+              "uexp_tag_offset": 24534
+            }
+          ]
+        },
+        {
+          "export": "front-fog-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "OuterConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 24690
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 24760
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 24789
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 3.0,
+              "uexp_tag_offset": 24844
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                431.1815185546875,
+                -141.83636474609375,
+                77.22378540039062
+              ],
+              "uexp_tag_offset": 24873
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.818275451660156,
+                -39.05495071411133,
+                174.623291015625
+              ],
+              "uexp_tag_offset": 24934
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 24995
+            }
+          ]
+        },
+        {
+          "export": "front-fog-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "OuterConeAngle",
+              "value": 35.0,
+              "uexp_tag_offset": 25151
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 200.0,
+              "uexp_tag_offset": 25221
+            },
+            {
+              "name": "Intensity",
+              "value": 155.0,
+              "uexp_tag_offset": 25250
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 3.0,
+              "uexp_tag_offset": 25305
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                431.1815185546875,
+                141.83636474609375,
+                77.22378540039062
+              ],
+              "uexp_tag_offset": 25334
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -40.81814956665039,
+                39.05497741699219,
+                174.62332153320312
+              ],
+              "uexp_tag_offset": 25395
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 25456
+            }
+          ]
+        },
+        {
+          "export": "front-high_beam-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 20.0,
+              "uexp_tag_offset": 25612
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 30.0,
+              "uexp_tag_offset": 25641
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 5000.0,
+              "uexp_tag_offset": 25711
+            },
+            {
+              "name": "Intensity",
+              "value": 51500.0,
+              "uexp_tag_offset": 25769
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.02500000037252903,
+              "uexp_tag_offset": 25851
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                -144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 25880
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -1.8029710054397583,
+                -6.828677177429199,
+                2.3940269947052
+              ],
+              "uexp_tag_offset": 25941
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 26002
+            }
+          ]
+        },
+        {
+          "export": "front-high_beam-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 20.0,
+              "uexp_tag_offset": 26158
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 30.0,
+              "uexp_tag_offset": 26187
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 5000.0,
+              "uexp_tag_offset": 26257
+            },
+            {
+              "name": "Intensity",
+              "value": 51500.0,
+              "uexp_tag_offset": 26315
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.02500000037252903,
+              "uexp_tag_offset": 26397
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 26426
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -2.4102139472961426,
+                7.06409215927124,
+                2.588289976119995
+              ],
+              "uexp_tag_offset": 26487
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 26548
+            }
+          ]
+        },
+        {
+          "export": "front-low_beam-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 26704
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 65.0,
+              "uexp_tag_offset": 26733
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 3000.0,
+              "uexp_tag_offset": 26803
+            },
+            {
+              "name": "Intensity",
+              "value": 38500.0,
+              "uexp_tag_offset": 26861
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.02500000037252903,
+              "uexp_tag_offset": 26943
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                -144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 26972
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -2.8997249603271484,
+                -6.955962181091309,
+                5.199999941396527e-05
+              ],
+              "uexp_tag_offset": 27033
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 27094
+            }
+          ]
+        },
+        {
+          "export": "front-low_beam-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 50.0,
+              "uexp_tag_offset": 27250
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 65.0,
+              "uexp_tag_offset": 27279
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 3000.0,
+              "uexp_tag_offset": 27349
+            },
+            {
+              "name": "Intensity",
+              "value": 38500.0,
+              "uexp_tag_offset": 27407
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.02500000037252903,
+              "uexp_tag_offset": 27489
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 27518
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -2.8997249603271484,
+                6.955962181091309,
+                5.199999941396527e-05
+              ],
+              "uexp_tag_offset": 27579
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 27640
+            }
+          ]
+        },
+        {
+          "export": "front-position-l-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 25.0,
+              "uexp_tag_offset": 27796
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 55.0,
+              "uexp_tag_offset": 27825
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 400.0,
+              "uexp_tag_offset": 27895
+            },
+            {
+              "name": "Intensity",
+              "value": 25500.0,
+              "uexp_tag_offset": 27924
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 28032
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                -144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 28061
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -2.8997230529785156,
+                -6.955995082855225,
+                6.399999983841553e-05
+              ],
+              "uexp_tag_offset": 28122
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 28183
+            }
+          ]
+        },
+        {
+          "export": "front-position-r-1_GEN_VARIABLE",
+          "properties": [
+            {
+              "name": "InnerConeAngle",
+              "value": 25.0,
+              "uexp_tag_offset": 28339
+            },
+            {
+              "name": "OuterConeAngle",
+              "value": 55.0,
+              "uexp_tag_offset": 28368
+            },
+            {
+              "name": "AttenuationRadius",
+              "value": 400.0,
+              "uexp_tag_offset": 28438
+            },
+            {
+              "name": "Intensity",
+              "value": 25500.0,
+              "uexp_tag_offset": 28467
+            },
+            {
+              "name": "VolumetricScatteringIntensity",
+              "value": 0.0,
+              "uexp_tag_offset": 28575
+            },
+            {
+              "name": "RelativeLocation",
+              "value": [
+                440.0321044921875,
+                144.08871459960938,
+                129.7335968017578
+              ],
+              "uexp_tag_offset": 28604
+            },
+            {
+              "name": "RelativeRotation",
+              "value": [
+                -2.8997089862823486,
+                6.956017017364502,
+                2.4000000848900527e-05
+              ],
+              "uexp_tag_offset": 28665
+            },
+            {
+              "name": "RelativeScale3D",
+              "value": [
+                1.0,
+                1.0,
+                3.235956907272339
+              ],
+              "uexp_tag_offset": 28726
+            }
+          ]
+        },
+        {
+          "export": "MovementComp",
+          "properties": [
+            {
+              "name": "AdditionalOffset",
+              "value": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "uexp_tag_offset": 32066
+            },
+            {
+              "name": "AdditionalOffset",
+              "value": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "uexp_tag_offset": 32223
+            },
+            {
+              "name": "AdditionalOffset",
+              "value": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "uexp_tag_offset": 32380
+            },
+            {
+              "name": "AdditionalOffset",
+              "value": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "uexp_tag_offset": 32537
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Blueprints/Vehicles/MitsubishiFusoRosa/BP_FusoRosa_FLW.uasset",
+      "sha256": "0e238effa2d4b5ea5146062d94e799cea27575e1b7a05c266d03a996d38b0447",
+      "uexp_sha256": "2bc5ea5d47b013eced507f96079c9d16c2763651a03cfd8711ffe7f77813dfa6",
+      "components": [
+        {
+          "export": "Default__BP_FusoRosa_FLW_C",
+          "properties": [
+            {
+              "name": "ShapeRadius",
+              "value": 63.0,
+              "uexp_tag_offset": 109
+            },
+            {
+              "name": "ShapeWidth",
+              "value": 42.0,
+              "uexp_tag_offset": 138
+            },
+            {
+              "name": "LatStiffMaxLoad",
+              "value": 5.0,
+              "uexp_tag_offset": 222
+            },
+            {
+              "name": "LatStiffValue",
+              "value": 20.0,
+              "uexp_tag_offset": 251
+            },
+            {
+              "name": "LongStiffValue",
+              "value": 3000.0,
+              "uexp_tag_offset": 280
+            },
+            {
+              "name": "SuspensionMaxRaise",
+              "value": 17.0,
+              "uexp_tag_offset": 309
+            },
+            {
+              "name": "SuspensionMaxDrop",
+              "value": 17.0,
+              "uexp_tag_offset": 338
+            },
+            {
+              "name": "SuspensionNaturalFrequency",
+              "value": 6.0,
+              "uexp_tag_offset": 367
+            },
+            {
+              "name": "SuspensionDampingRatio",
+              "value": 0.4000000059604645,
+              "uexp_tag_offset": 396
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Blueprints/Vehicles/MitsubishiFusoRosa/BP_FusoRosa_FRW.uasset",
+      "sha256": "9e7d09a0de2971e357c995483901be388d517263e1feacdcb2c5d8f211d563b1",
+      "uexp_sha256": "2bc5ea5d47b013eced507f96079c9d16c2763651a03cfd8711ffe7f77813dfa6",
+      "components": [
+        {
+          "export": "Default__BP_FusoRosa_FRW_C",
+          "properties": [
+            {
+              "name": "ShapeRadius",
+              "value": 63.0,
+              "uexp_tag_offset": 109
+            },
+            {
+              "name": "ShapeWidth",
+              "value": 42.0,
+              "uexp_tag_offset": 138
+            },
+            {
+              "name": "LatStiffMaxLoad",
+              "value": 5.0,
+              "uexp_tag_offset": 222
+            },
+            {
+              "name": "LatStiffValue",
+              "value": 20.0,
+              "uexp_tag_offset": 251
+            },
+            {
+              "name": "LongStiffValue",
+              "value": 3000.0,
+              "uexp_tag_offset": 280
+            },
+            {
+              "name": "SuspensionMaxRaise",
+              "value": 17.0,
+              "uexp_tag_offset": 309
+            },
+            {
+              "name": "SuspensionMaxDrop",
+              "value": 17.0,
+              "uexp_tag_offset": 338
+            },
+            {
+              "name": "SuspensionNaturalFrequency",
+              "value": 6.0,
+              "uexp_tag_offset": 367
+            },
+            {
+              "name": "SuspensionDampingRatio",
+              "value": 0.4000000059604645,
+              "uexp_tag_offset": 396
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Blueprints/Vehicles/MitsubishiFusoRosa/BP_FusoRosa_RLW.uasset",
+      "sha256": "aad3b36e6e14158ffd7d9dcb8fd1ee13dc0302c7d075c53a12708b437e85a9c8",
+      "uexp_sha256": "138231a53ad456e8cafb61595dfbe97e9b36e428de8fc99b7ee8cb34f843129d",
+      "components": [
+        {
+          "export": "Default__BP_FusoRosa_RLW_C",
+          "properties": [
+            {
+              "name": "ShapeRadius",
+              "value": 63.0,
+              "uexp_tag_offset": 109
+            },
+            {
+              "name": "ShapeWidth",
+              "value": 72.0,
+              "uexp_tag_offset": 138
+            },
+            {
+              "name": "SteerAngle",
+              "value": 0.0,
+              "uexp_tag_offset": 167
+            },
+            {
+              "name": "LatStiffMaxLoad",
+              "value": 5.0,
+              "uexp_tag_offset": 225
+            },
+            {
+              "name": "LatStiffValue",
+              "value": 20.0,
+              "uexp_tag_offset": 254
+            },
+            {
+              "name": "LongStiffValue",
+              "value": 3000.0,
+              "uexp_tag_offset": 283
+            },
+            {
+              "name": "SuspensionMaxRaise",
+              "value": 17.0,
+              "uexp_tag_offset": 312
+            },
+            {
+              "name": "SuspensionMaxDrop",
+              "value": 17.0,
+              "uexp_tag_offset": 341
+            },
+            {
+              "name": "SuspensionNaturalFrequency",
+              "value": 6.0,
+              "uexp_tag_offset": 370
+            },
+            {
+              "name": "SuspensionDampingRatio",
+              "value": 0.4000000059604645,
+              "uexp_tag_offset": 399
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Blueprints/Vehicles/MitsubishiFusoRosa/BP_FusoRosa_RRW.uasset",
+      "sha256": "016f1135d1ea913e6fd18e8e2bf99e7dcb6c4532cedfd91fab7c5123463dd545",
+      "uexp_sha256": "138231a53ad456e8cafb61595dfbe97e9b36e428de8fc99b7ee8cb34f843129d",
+      "components": [
+        {
+          "export": "Default__BP_FusoRosa_RRW_C",
+          "properties": [
+            {
+              "name": "ShapeRadius",
+              "value": 63.0,
+              "uexp_tag_offset": 109
+            },
+            {
+              "name": "ShapeWidth",
+              "value": 72.0,
+              "uexp_tag_offset": 138
+            },
+            {
+              "name": "SteerAngle",
+              "value": 0.0,
+              "uexp_tag_offset": 167
+            },
+            {
+              "name": "LatStiffMaxLoad",
+              "value": 5.0,
+              "uexp_tag_offset": 225
+            },
+            {
+              "name": "LatStiffValue",
+              "value": 20.0,
+              "uexp_tag_offset": 254
+            },
+            {
+              "name": "LongStiffValue",
+              "value": 3000.0,
+              "uexp_tag_offset": 283
+            },
+            {
+              "name": "SuspensionMaxRaise",
+              "value": 17.0,
+              "uexp_tag_offset": 312
+            },
+            {
+              "name": "SuspensionMaxDrop",
+              "value": 17.0,
+              "uexp_tag_offset": 341
+            },
+            {
+              "name": "SuspensionNaturalFrequency",
+              "value": 6.0,
+              "uexp_tag_offset": 370
+            },
+            {
+              "name": "SuspensionDampingRatio",
+              "value": 0.4000000059604645,
+              "uexp_tag_offset": 399
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "physics_asset": {
+    "uasset": "/home/a/CARLA/0.9.16/CarlaUE4/Content/Carla/Static/Bus/Mitsubishi_FusoRosa/Phys_FusoRosa.uasset",
+    "sha256": "c0ec14fd6ef44e2dd6cd7c3f78a6015e1deea4edc2db30e4c68c32bbde4a7f35",
+    "uexp_sha256": "b521e260c939a96f28596ef7fac38df616f6d9a897da6551d9026e2158c540ce",
+    "bodies": [
+      {
+        "bone": "Vehicle_Base",
+        "properties": [
+          {
+            "name": "CollisionEnabled",
+            "value": "ECollisionEnabled::QueryAndPhysics",
+            "uexp_offset": 3928
+          },
+          {
+            "name": "BoneName",
+            "value": "Vehicle_Base",
+            "uexp_offset": 4071
+          }
+        ]
+      },
+      {
+        "bone": "Wheel_Front_Left",
+        "properties": [
+          {
+            "name": "Radius",
+            "value": 63.89472198486328,
+            "uexp_offset": 6364
+          },
+          {
+            "name": "CollisionEnabled",
+            "value": "ECollisionEnabled::QueryAndPhysics",
+            "uexp_offset": 6481
+          },
+          {
+            "name": "BoneName",
+            "value": "Wheel_Front_Left",
+            "uexp_offset": 6624
+          },
+          {
+            "name": "PhysicsType",
+            "value": "PhysType_Kinematic",
+            "uexp_offset": 6657
+          }
+        ]
+      },
+      {
+        "bone": "Wheel_Front_Right",
+        "properties": [
+          {
+            "name": "Radius",
+            "value": 63.894718170166016,
+            "uexp_offset": 6975
+          },
+          {
+            "name": "CollisionEnabled",
+            "value": "ECollisionEnabled::QueryAndPhysics",
+            "uexp_offset": 7092
+          },
+          {
+            "name": "BoneName",
+            "value": "Wheel_Front_Right",
+            "uexp_offset": 7235
+          },
+          {
+            "name": "PhysicsType",
+            "value": "PhysType_Kinematic",
+            "uexp_offset": 7268
+          }
+        ]
+      },
+      {
+        "bone": "Wheel_Rear_Right",
+        "properties": [
+          {
+            "name": "Radius",
+            "value": 65.9799575805664,
+            "uexp_offset": 7586
+          },
+          {
+            "name": "CollisionEnabled",
+            "value": "ECollisionEnabled::QueryAndPhysics",
+            "uexp_offset": 7703
+          },
+          {
+            "name": "BoneName",
+            "value": "Wheel_Rear_Right",
+            "uexp_offset": 7846
+          },
+          {
+            "name": "PhysicsType",
+            "value": "PhysType_Kinematic",
+            "uexp_offset": 7879
+          }
+        ]
+      },
+      {
+        "bone": "Wheel_Rear_Left",
+        "properties": [
+          {
+            "name": "Radius",
+            "value": 65.97992706298828,
+            "uexp_offset": 8197
+          },
+          {
+            "name": "CollisionEnabled",
+            "value": "ECollisionEnabled::QueryAndPhysics",
+            "uexp_offset": 8314
+          },
+          {
+            "name": "BoneName",
+            "value": "Wheel_Rear_Left",
+            "uexp_offset": 8457
+          },
+          {
+            "name": "PhysicsType",
+            "value": "PhysType_Kinematic",
+            "uexp_offset": 8490
+          }
+        ]
+      }
+    ]
+  },
+  "physics_asset_matches_measured_baseline": true,
+  "recorded_mesh_bbox_dimensions_m": [
+    10.272685050964355,
+    3.9441518783569336,
+    4.252848148345947
+  ],
+  "recorded_body_contact_width_m": [
+    {
+      "steer": 0,
+      "width_m": 3.1795350874538997
+    },
+    {
+      "steer": -1,
+      "width_m": 3.1798061799046025
+    },
+    {
+      "steer": 1,
+      "width_m": 3.17981582404164
+    }
+  ],
+  "recorded_front_wheel_contact_width_m": [
+    {
+      "steer": 0,
+      "width_m": 3.8962343354214113
+    },
+    {
+      "steer": -1,
+      "width_m": 3.8961999164614554
+    },
+    {
+      "steer": 1,
+      "width_m": 3.8963096239440915
+    }
+  ],
+  "reference_specification": {
+    "source": "https://fuso.com.ph/wp-content/uploads/2019/06/Rosa-1.pdf",
+    "body_width_m": 2.01,
+    "height_m": 2.63,
+    "variants_length_wheelbase_m": [
+      [
+        6.245,
+        3.49
+      ],
+      [
+        6.99,
+        3.995
+      ],
+      [
+        7.73,
+        4.55
+      ]
+    ],
+    "limitation": "Reference Rosa brochure; exact generation/variant of CARLA mesh not yet established. Body width does not include arbitrary wheel spheres or necessarily mirrors."
+  },
+  "runtime_api": {
+    "scale_supported": false,
+    "evidence": "Installed carla.Vehicle exposes no set_scale or mesh/bone mutation; carla.Transform contains location/rotation."
+  },
+  "editor_present_in_installation": false,
+  "installed_build": "Packaged CarlaUE4-Linux-Shipping, cooked assets; not an editable/cookable Unreal source project.",
+  "normalization_status": "Not applied. Need editable mesh/physics/wheel assets and compatible UE4 cook pipeline or a fully validated replacement bus.",
+  "safety": "No planning envelope, collision settings, safety thresholds, physical shapes or mesh modified."
+}

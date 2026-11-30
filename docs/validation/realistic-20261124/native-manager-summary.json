@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "finished": 10,
+  "exits": 10,
+  "missing": [],
+  "missing_exits": [],
+  "collisions": [],
+  "ground_audit": {
+    "unique_positions": 4050,
+    "bad_samples": []
+  },
+  "idle": [
+    {
+      "id": 539,
+      "cycle": 0,
+      "seconds": 12.500000186264515,
+      "max_drift_m": 0.0
+    },
+    {
+      "id": 540,
+      "cycle": 0,
+      "seconds": 3.6000000536441803,
+      "max_drift_m": 0.0
+    },
+    {
+      "id": 540,
+      "cycle": 1,
+      "seconds": 5.300000078976154,
+      "max_drift_m": 0.0
+    },
+    {
+      "id": 541,
+      "cycle": 1,
+      "seconds": 9.55000014230609,
+      "max_drift_m": 0.0
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "scope": "Straight Autoware goal-stop regression, original large bus, no traffic/pedestrians. Goal positioning pass is not a comfort or final route pass. Sparse native samples may miss peak transients.",
+  "goal_stop_pass": true,
+  "travel_m": 59.85381740912635,
+  "peak_speed_kmh": 14.576453635732564,
+  "goal_error_m": 0.17272108793258667,
+  "hold_s": 5.050000075250864,
+  "collision_events": 0,
+  "minimum_sampled_fd_acceleration": {
+    "from_speed": 0.7298395266696331,
+    "to_speed": 0.012202353868080246,
+    "dt": 0.15000000223517418,
+    "a": -4.784247747386172,
+    "brake_after": 0.08742648363113403,
+    "command": {
+      "stamp": {
+        "sec": 102,
+        "nanosec": 200001522
+      },
+      "control_time": {
+        "sec": 0,
+        "nanosec": 0
+      },
+      "lateral": {
+        "stamp": {
+          "sec": 102,
+          "nanosec": 200001522
+        },
+        "control_time": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "steering_tire_angle": 9.359811883768998e-06,
+        "steering_tire_rotation_rate": 4.694046310760314e-06,
+        "is_defined_steering_tire_rotation_rate": false
+      },
+      "longitudinal": {
+        "stamp": {
+          "sec": 102,
+          "nanosec": 200001522
+        },
+        "control_time": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "velocity": 0.0,
+        "acceleration": -1.3200483322143555,
+        "jerk": 0.0,
+        "is_defined_acceleration": false,
+        "is_defined_jerk": false
+      }
+    },
+    "sim_s": 19.900000296533108
+  },
+  "comfort_pass": null,
+  "body_boundary_audit": "wheel hubs only; no independent full-body proof"
+}

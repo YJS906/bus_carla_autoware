@@ -162,8 +162,10 @@ class BusDemandService(BusLoopService):
         for demand in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
             slow = approach_cap(demand.distance_m-self.progress_m,velocity,
                                 slow_kmh=getattr(self.args,'station_slow_kmh',10.))
-            if slow is not None:
-                cap, reason = min(cap,slow), 'station_slow_approach_or_pass'
+            if slow is not None and slow < cap:
+                # Preserve the actual limiting reason when curvature or another
+                # course constraint already imposes a lower speed ceiling.
+                cap, reason = slow, 'station_slow_approach_or_pass'
         junction_cap = self.junction_approach_policy.cap(self.progress_m)
         if junction_cap is not None and junction_cap < cap:
             cap = junction_cap
@@ -346,6 +348,11 @@ class BusDemandService(BusLoopService):
         self.passengers=WaitingPassengers(self.world,self.course,self.waiting_counts,self.event)
         self.result['passengers']=self.passengers.records
         self.passengers.spawn();self.sample_passengers(force=True)
+        if getattr(self.args, 'crossing_walkers', False):
+            from carla_bus_crossing_walkers import CrossingWalkers
+            inventory=json.loads(self.args.route.with_name('town05_bus_crosswalks.json').read_text())
+            self.crossing_walkers=CrossingWalkers(self,inventory,self.args.traffic_seed)
+            self.crossing_walkers.spawn()
         self.phase='READY';self.message='승객 또는 하차벨 → 정차 · 둘 다 없으면 서행 통과'
         self.event('demand_comparison_plan',seed=self.args.random_bell_seed,plan=self.comparison)
         if self.args.bell:self.channel.commands.put('bell')
@@ -446,6 +453,9 @@ class BusDemandService(BusLoopService):
                             expected=bool(row['expected_waiting'] or row['bell'])
                             if self.args.random_bell_seed is not None and passes[row['key']]['served']!=expected:
                                 raise RuntimeError('Actual station service differs from demand plan')
+                        crossing=getattr(self,'crossing_walkers',None)
+                        if crossing:
+                            crossing.validate_completion(self.args.laps)
                         self.result.update(success=True,result='demand_service_validation_completed',
                             travel_distance_m=self.travel_m,service_completed=bool(self.result['service_events']),
                             bell_pending=self.bell_pending(),boarded_passengers=self.passengers.boarded)
@@ -465,9 +475,14 @@ class BusDemandService(BusLoopService):
         raise RuntimeError('Demand service validation timed out')
 
     def cleanup(self):
+        crossing=getattr(self,'crossing_walkers',None)
+        if crossing:
+            crossing.enabled=False
         try:
             super().cleanup()
         finally:
+            if crossing:
+                crossing.cleanup()
             try:
                 if self.passengers:
                     self.passengers.cleanup()

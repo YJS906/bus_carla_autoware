@@ -1,0 +1,37 @@
+[  6%] Built target velocity_smoother_node
+[ 12%] Built target gtest_main
+[ 39%] Built target smoother
+[ 45%] Built target gtest
+[ 51%] Built target gmock_main
+[ 60%] Built target gmock
+[ 63%] Linking CXX executable test_trajectory_utils
+[ 66%] Linking CXX shared library libautoware_velocity_smoother_node.so
+[ 69%] Built target test_trajectory_utils
+[ 75%] Built target test_jerk_reference
+[ 78%] Linking CXX executable test_smoother_functions
+[ 84%] Built target test_smoother_functions
+[ 87%] Built target autoware_velocity_smoother_node
+[ 90%] Linking CXX executable test_autoware_velocity_smoother
+[ 93%] Linking CXX executable test_smoother_base_functions
+[ 96%] Built target test_smoother_base_functions
+[100%] Built target test_autoware_velocity_smoother
+Internal ctest changing into directory: /opt/carla-bus-build/build/autoware_velocity_smoother
+Test project /opt/carla-bus-build/build/autoware_velocity_smoother
+    Start 1: test_jerk_reference
+1/5 Test #1: test_jerk_reference ...............   Passed    0.18 sec
+    Start 2: test_smoother_base_functions
+2/5 Test #2: test_smoother_base_functions ......   Passed    0.14 sec
+    Start 3: test_smoother_functions
+3/5 Test #3: test_smoother_functions ...........   Passed    0.11 sec
+    Start 4: test_trajectory_utils
+4/5 Test #4: test_trajectory_utils .............   Passed    0.12 sec
+    Start 5: test_autoware_velocity_smoother
+5/5 Test #5: test_autoware_velocity_smoother ...   Passed    7.09 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Label Time Summary:
+gmock    =   0.25 sec*proc (2 tests)
+gtest    =   7.39 sec*proc (3 tests)
+
+Total Test time (real) =   7.64 sec

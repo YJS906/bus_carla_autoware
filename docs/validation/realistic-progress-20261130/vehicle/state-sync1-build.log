@@ -1,0 +1,53 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bus-state-sync
+#1 transferring dockerfile: 1.38kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/selfcar-2026-carla:realistic-20261126-braking-continuity3
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 286B done
+#3 DONE 0.0s
+
+#4 [build 1/3] FROM docker.io/library/selfcar-2026-carla:realistic-20261126-braking-continuity3@sha256:4f602897edb8bd9054a2b026fac706153ce5e8686cd08f213cf791b5d8e51205
+#4 resolve docker.io/library/selfcar-2026-carla:realistic-20261126-braking-continuity3@sha256:4f602897edb8bd9054a2b026fac706153ce5e8686cd08f213cf791b5d8e51205 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 5.19kB done
+#5 DONE 0.0s
+
+#6 [build 2/3] COPY carla_overlay/src/autoware_carla_interface/src/carla_state_publisher.cpp /opt/carla-bus-build/src/autoware_carla_interface/src/carla_state_publisher.cpp
+#6 CACHED
+
+#7 [build 3/3] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     cmake --build /opt/carla-bus-build/build/autoware_carla_interface       --target autoware_carla_interface_state_component -j2
+#7 CACHED
+
+#8 [stage-1 2/5] COPY --from=build /opt/carla-bus-build/build/autoware_carla_interface/libautoware_carla_interface_state_component.so /opt/carla_overlay/lib/
+#8 CACHED
+
+#9 [stage-1 3/5] COPY docker/carla/enable_state_sync.py /opt/realistic-validation/
+#9 DONE 0.0s
+
+#10 [stage-1 4/5] COPY tools/test_carla_state_publisher_sync.py /opt/realistic-validation/
+#10 DONE 0.0s
+
+#11 [stage-1 5/5] RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     python3 /opt/realistic-validation/enable_state_sync.py &&     ROS_DOMAIN_ID=212 python3 /opt/realistic-validation/test_carla_state_publisher_sync.py
+#11 1.283 /opt/autoware/autoware_launch/share/autoware_launch/launch/e2e_simulator.launch.xml
+#11 1.283 /opt/carla_overlay/share/autoware_carla_interface/launch/autoware_carla_interface.launch.xml
+#11 1.654 [INFO] [1796014226.146252100] [carla_state_publisher]: carla_state_publisher initialized (frame_id=map, child_frame_id=base_link)
+#11 3.533 [INFO] [1796014228.024917664] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+#11 3.752 {"pass": true, "output_stamps": [101, 102, 103, 254], "checks": ["matching pairs only", "one output per tick", "reverse arrival order", "late input does not roll back time", "bounded pending cache rejects evicted input"]}
+#11 DONE 3.8s
+
+#12 exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:74af9afe9068b1f4d75154a09740f6aafd19b53381941ea2352edd83f6c6d630 done
+#12 exporting config sha256:d7ee4298b8ff23a4e2287cf25d6290a6e5dac7322e188a958b4fbfe2c1031898 done
+#12 exporting attestation manifest sha256:33e9d339af335c75933a224d9ba93f0b93c19d695359c1ff6d622bc1ee8b2594 done
+#12 exporting manifest list sha256:08960d7212a7f2507c860ff9cb968f62f11ff53ed30c64474859e21e3ae294c0 done
+#12 naming to docker.io/library/selfcar-2026-carla:realistic-20261130-state-sync1 done
+#12 unpacking to docker.io/library/selfcar-2026-carla:realistic-20261130-state-sync1 0.1s done
+#12 DONE 0.2s

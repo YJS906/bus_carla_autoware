@@ -14,6 +14,7 @@
 
 #include "autoware/path_optimizer/mpt_optimizer.hpp"
 #include "autoware/path_optimizer/utils/osqp_sparsity.hpp"
+#include "autoware/path_optimizer/utils/exact_redundancy.hpp"
 
 #include "autoware/interpolation/spline_interpolation.hpp"
 #include "autoware/interpolation/spline_interpolation_points_2d.hpp"
@@ -29,6 +30,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -107,7 +111,6 @@ std::tuple<std::vector<double>, std::vector<double>> calcVehicleCirclesByFitting
   std::vector<double> longitudinal_offsets;
   for (size_t i = 0; i < circle_num; ++i) {
     longitudinal_offsets.push_back(unit_lon_length * i - vehicle_info.rear_overhang_m);
-    radiuses.push_back(radius);
   }
 
   return {radiuses, longitudinal_offsets};
@@ -215,6 +218,17 @@ MPTOptimizer::MPTParam::MPTParam(
   solver_max_iterations = node->declare_parameter<int>("mpt.solver.max_iterations", 4000);
   solver_rho_interval = node->declare_parameter<int>("mpt.solver.adaptive_rho_interval", 0);
   solver_initial_rho = node->declare_parameter<double>("mpt.solver.initial_rho", 0.1);
+  rcl_interfaces::msg::ParameterDescriptor alpha_descriptor;
+  alpha_descriptor.description = "OSQP relaxation factor; objective and constraints are unchanged";
+  alpha_descriptor.floating_point_range.emplace_back();
+  alpha_descriptor.floating_point_range.back().from_value = std::nextafter(0.0, 1.0);
+  alpha_descriptor.floating_point_range.back().to_value = std::nextafter(2.0, 0.0);
+  solver_relaxation_alpha = node->declare_parameter<double>(
+    "mpt.solver.relaxation_alpha", 1.6, alpha_descriptor);
+  if (!std::isfinite(solver_relaxation_alpha) || solver_relaxation_alpha <= 0.0 ||
+      solver_relaxation_alpha >= 2.0) {
+    throw std::invalid_argument("mpt.solver.relaxation_alpha must be finite and strictly between 0 and 2");
+  }
   refine_until_footprint_valid =
     node->declare_parameter<bool>("mpt.option.refine_until_footprint_valid", false);
   optimize_up_to_input_stop =
@@ -358,6 +372,7 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
   update_param<int>(parameters, "mpt.solver.max_iterations", solver_max_iterations);
   update_param<int>(parameters, "mpt.solver.adaptive_rho_interval", solver_rho_interval);
   update_param<double>(parameters, "mpt.solver.initial_rho", solver_initial_rho);
+  update_param<double>(parameters, "mpt.solver.relaxation_alpha", solver_relaxation_alpha);
   update_param<bool>(parameters, "mpt.option.refine_until_footprint_valid", refine_until_footprint_valid);
   update_param<bool>(parameters, "mpt.option.optimize_up_to_input_stop", optimize_up_to_input_stop);
   update_param<bool>(parameters, "mpt.option.anticipate_body_clearance", anticipate_body_clearance);
@@ -642,6 +657,7 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
     }
   }
   centering_ref_points_.clear();
+  terminal_reference_pose_.reset();
   continuity_pose_ = planner_data.ego_pose;
   if (mpt_param_.fix_ego_kinematic_state && prev_optimized_traj_points_ptr_ &&
       prev_optimized_traj_points_ptr_->size() >= 2) {
@@ -753,7 +769,14 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectoryOnce
   }
   // Keep the original reference for every sequential refinement. Otherwise
   // a displaced candidate becomes the new zero-error target on the next pass.
-  if (centering_ref_points_.empty()) centering_ref_points_ = ref_points;
+  if (centering_ref_points_.empty()) {
+    centering_ref_points_ = ref_points;
+    if (geometry_utils::isSamePoint(ref_points.back(), traj_points.back())) {
+      // Preserve the input endpoint across sequential linearizations. A solved
+      // candidate must not become a replacement zero-error stopping target.
+      terminal_reference_pose_ = traj_points.back().pose;
+    }
+  }
 
   // 2. calculate B and W matrices where x = B u + W
   const auto mpt_mat = state_equation_generator_.calcMatrix(ref_points);
@@ -2018,7 +2041,7 @@ void MPTOptimizer::updateVehicleBounds(
 // cost function: J = x' Q x + u' R u
 MPTOptimizer::ValueMatrix MPTOptimizer::calcValueMatrix(
   const std::vector<ReferencePoint> & ref_points,
-  const std::vector<TrajectoryPoint> & traj_points) const
+  [[maybe_unused]] const std::vector<TrajectoryPoint> & traj_points) const
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
 
@@ -2029,7 +2052,7 @@ MPTOptimizer::ValueMatrix MPTOptimizer::calcValueMatrix(
   const size_t N_x = N_ref * D_x;
   const size_t N_u = (N_ref - 1) * D_u;
 
-  const bool is_goal_contained = geometry_utils::isSamePoint(ref_points.back(), traj_points.back());
+  const bool is_goal_contained = terminal_reference_pose_.has_value();
 
   // update Q
   std::vector<Eigen::Triplet<double>> Q_triplet_vec;
@@ -2108,6 +2131,22 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
   Eigen::VectorXd T_vec = Eigen::VectorXd::Zero(N_x);
   const double offset = mpt_param_.optimization_center_offset;
   for (size_t i = 0; i < N_ref; ++i) {
+    if (i + 1 == N_ref && terminal_reference_pose_) {
+      // Service/route goals specify base_link (rear axle), not the shifted
+      // optimization center. Keep the original endpoint pose as a soft cost;
+      // all kinematic and full-body road/object constraints retain priority.
+      const auto & target = *terminal_reference_pose_;
+      const auto & reference = ref_points.at(i).pose;
+      const double target_yaw = tf2::getYaw(target.orientation);
+      const double delta = tf2::getYaw(reference.orientation) - target_yaw;
+      triplet_T_vec.emplace_back(i * D_x, i * D_x, std::cos(delta));
+      triplet_T_vec.emplace_back(i * D_x + 1, i * D_x + 1, 1.0);
+      T_vec(i * D_x) =
+        -std::sin(target_yaw) * (reference.position.x - target.position.x) +
+        std::cos(target_yaw) * (reference.position.y - target.position.y);
+      T_vec(i * D_x + 1) = std::atan2(std::sin(delta), std::cos(delta));
+      continue;
+    }
     const double alpha = ref_points.at(i).alpha;
 
     triplet_T_vec.push_back(Eigen::Triplet<double>(i * D_x, i * D_x, std::cos(alpha)));
@@ -2441,6 +2480,24 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
           } else {
             lb(A_rows_end) = bounds.lower_bound - half_width - constant + numerical_reserve;
           }
+          if (std::getenv("CARLA_MPT_FIXED_TRACE") && ref_points.at(i).fixed_kinematic_state) {
+            const auto & fixed = *ref_points.at(i).fixed_kinematic_state;
+            const double value = cosine * fixed.lat + yaw_derivative * fixed.yaw;
+            if (value < lb(A_rows_end) || value > ub(A_rows_end)) {
+              const auto fixed_pose = ref_points.at(i).offsetDeviation(fixed.lat, fixed.yaw);
+              const auto body_pose = autoware_utils::calc_offset_pose(fixed_pose, x, y, 0.0);
+              RCLCPP_WARN(logger_,
+                "Fixed footprint evidence row=%zu ref=%zu body=%zu x=%.12f y=%.12f "
+                "ref_xy=(%.12f,%.12f) ref_yaw=%.12f fixed_lat=%.12f fixed_yaw=%.12f "
+                "beta=%.12f bounds=(%.12f,%.12f) fixed_xy=(%.12f,%.12f) "
+                "body_xy=(%.12f,%.12f) value=%.12f interval=(%.12f,%.12f)",
+                A_rows_end, i, body_index, x, y, ref_points.at(i).pose.position.x,
+                ref_points.at(i).pose.position.y, ref_points.at(i).getYaw(), fixed.lat, fixed.yaw,
+                beta, bounds.lower_bound, bounds.upper_bound, fixed_pose.position.x,
+                fixed_pose.position.y, body_pose.position.x, body_pose.position.y,
+                value, lb(A_rows_end), ub(A_rows_end));
+            }
+          }
           ++A_rows_end;
         }
       }
@@ -2589,20 +2646,42 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   }
   time_keeper_->end_track("checkFixedConstraints");
 
+  // Opt-in offline experiment. Default production path retains every row.
+  const bool exact_presolve = std::getenv("CARLA_MPT_EXACT_REDUNDANCY") != nullptr;
+  Eigen::MatrixXd reduced_A;
+  auto solver_lower = lower_bound;
+  auto solver_upper = upper_bound;
+  std::vector<int> original_rows;
+  time_keeper_->start_track("exactRedundancy");
+  if (exact_presolve) {
+    original_rows = exact_redundancy::retainedRows(A, lower_bound, upper_bound);
+    reduced_A.resize(original_rows.size(), A.cols());
+    solver_lower.resize(original_rows.size());
+    solver_upper.resize(original_rows.size());
+    for (size_t i = 0; i < original_rows.size(); ++i) {
+      reduced_A.row(i) = A.row(original_rows[i]);
+      solver_lower[i] = lower_bound[original_rows[i]];
+      solver_upper[i] = upper_bound[original_rows[i]];
+    }
+  }
+  const Eigen::MatrixXd & solver_A = exact_presolve ? reduced_A : A;
+  time_keeper_->end_track("exactRedundancy");
+
   // initialize or update solver according to warm start
   time_keeper_->start_track("initOsqp");
 
   auto P_csc =
     autoware::osqp_interface::calCSCMatrixTrapezoidal(H);
-  auto A_csc = autoware::osqp_interface::calCSCMatrix(A);
+  auto A_csc = autoware::osqp_interface::calCSCMatrix(solver_A);
   auto & workspace = solver_workspaces_.at(refinement_index_);
-  if (mpt_param_.enable_warm_start && workspace.n == H.rows() && workspace.m == A.rows()) {
+  const bool same_rows = workspace.original_constraint_rows == original_rows;
+  if (same_rows && mpt_param_.enable_warm_start && workspace.n == H.rows() && workspace.m == solver_A.rows()) {
     P_csc = retainSparseStructure(P_csc, workspace.p_csc);
     A_csc = retainSparseStructure(A_csc, workspace.a_csc);
   }
   if (
-    workspace.solution_status == 1 && mpt_param_.enable_warm_start && workspace.n == H.rows() &&
-    workspace.m == A.rows() &&
+    same_rows && workspace.solution_status == 1 && mpt_param_.enable_warm_start && workspace.n == H.rows() &&
+    workspace.m == solver_A.rows() &&
     workspace.p_csc.m_row_idxs == P_csc.m_row_idxs &&
     workspace.p_csc.m_col_idxs == P_csc.m_col_idxs &&
     workspace.a_csc.m_row_idxs == A_csc.m_row_idxs &&
@@ -2611,7 +2690,7 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     workspace.solver->updateCscP(P_csc);
     workspace.solver->updateQ(f);
     workspace.solver->updateCscA(A_csc);
-    workspace.solver->updateBounds(lower_bound, upper_bound);
+    workspace.solver->updateBounds(solver_lower, solver_upper);
   } else {
     RCLCPP_INFO_EXPRESSION(logger_, enable_debug_info_, "no warm start");
     workspace.solver =
@@ -2624,11 +2703,13 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     const double initial_rho = std::isfinite(mpt_param_.solver_initial_rho) &&
       mpt_param_.solver_initial_rho > 0.0 ? mpt_param_.solver_initial_rho : 0.1;
     workspace.solver->updateRho(initial_rho);
-    workspace.solver->initializeProblem(P_csc, A_csc, f, lower_bound, upper_bound);
+    workspace.solver->initializeProblem(P_csc, A_csc, f, solver_lower, solver_upper);
   }
+  workspace.solver->updateAlpha(mpt_param_.solver_relaxation_alpha);
   workspace.solver->updateMaxIter(std::max(1, mpt_param_.solver_max_iterations));
   workspace.n = H.rows();
-  workspace.m = A.rows();
+  workspace.m = solver_A.rows();
+  workspace.original_constraint_rows = original_rows;
   // OSQP matrix updates require an identical sparsity pattern, not only size.
   workspace.p_csc = P_csc;
   workspace.a_csc = A_csc;
@@ -2643,6 +2724,45 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     ", iterations=" + std::to_string(osqp_result.iteration_status));
   time_keeper_->end_track("solveOsqp");
 
+  // Opt-in isolated-replay evidence for a slow, solved QP. Save the exact
+  // matrices supplied to OSQP without changing costs, bounds or tolerances.
+  // Nothing is written in the driving runtime unless this environment variable
+  // is deliberately supplied. Iteration count avoids a machine-speed trigger.
+  static bool captured_slow_qp = false;
+  const char * slow_capture_prefix = std::getenv("CARLA_MPT_SLOW_QP_PREFIX");
+  if (slow_capture_prefix && !captured_slow_qp &&
+      osqp_result.iteration_status >= 5000) {
+    const std::string prefix(slow_capture_prefix);
+    std::ofstream hessian(prefix + "-hessian.csv");
+    std::ofstream linear(prefix + "-linear.csv");
+    std::ofstream gradient(prefix + "-gradient.csv");
+    std::ofstream bounds(prefix + "-bounds.csv");
+    std::ofstream metadata(prefix + "-metadata.csv");
+    if (hessian && linear && gradient && bounds && metadata) {
+      hessian << std::setprecision(17) << "row,col,value\n";
+      linear << std::setprecision(17) << "row,col,value\n";
+      gradient << std::setprecision(17) << "row,value\n";
+      bounds << std::setprecision(17) << "row,lower,upper\n";
+      metadata << "variables,constraints,status,iterations,refinement\n"
+               << H.rows() << ',' << A.rows() << ',' << osqp_result.solution_status
+               << ',' << osqp_result.iteration_status << ',' << refinement_index_ << '\n';
+      for (Eigen::Index row = 0; row < H.rows(); ++row) {
+        gradient << row << ',' << f[row] << '\n';
+        for (Eigen::Index col = row; col < H.cols(); ++col) {
+          if (H(row, col) != 0.0) hessian << row << ',' << col << ',' << H(row, col) << '\n';
+        }
+      }
+      for (Eigen::Index row = 0; row < A.rows(); ++row) {
+        bounds << row << ',' << lower_bound[row] << ',' << upper_bound[row] << '\n';
+        for (Eigen::Index col = 0; col < A.cols(); ++col) {
+          if (A(row, col) != 0.0) linear << row << ',' << col << ',' << A(row, col) << '\n';
+        }
+      }
+      captured_slow_qp = hessian.good() && linear.good() && gradient.good() &&
+                         bounds.good() && metadata.good();
+    }
+  }
+
   // check solution status
   const int solution_status = osqp_result.solution_status;
   workspace.solution_status = solution_status;
@@ -2650,6 +2770,37 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     solution_status, osqp_result.iteration_status);
   if (solution_status != 1) {
     workspace.solver->logUnsolvedStatus("[MPT]");
+    // Opt-in, one-shot evidence for isolated replay. Never change the QP or
+    // accept an infeasible trajectory as a result of this diagnostic capture.
+    static bool captured_failed_qp = false;
+    const char * capture_prefix = std::getenv("CARLA_MPT_FAILED_QP_PREFIX");
+    if (capture_prefix && !captured_failed_qp) {
+      const std::string prefix(capture_prefix);
+      std::ofstream matrix(prefix + "-matrix.csv");
+      std::ofstream bounds(prefix + "-bounds.csv");
+      std::ofstream references(prefix + "-references.csv");
+      if (matrix && bounds && references) {
+        matrix << std::setprecision(17) << "row,col,value\n";
+        bounds << std::setprecision(17) << "row,lower,upper\n";
+        references << std::setprecision(17) << "index,x,y,yaw,fixed,lat,yaw_error\n";
+        for (Eigen::Index row = 0; row < A.rows(); ++row) {
+          bounds << row << ',' << lower_bound[row] << ',' << upper_bound[row] << '\n';
+          for (Eigen::Index col = 0; col < A.cols(); ++col) {
+            if (A(row, col) != 0.0) matrix << row << ',' << col << ',' << A(row, col) << '\n';
+          }
+        }
+        for (size_t i = 0; i < ref_points.size(); ++i) {
+          const auto & ref = ref_points[i];
+          references << i << ',' << ref.pose.position.x << ',' << ref.pose.position.y
+                     << ',' << ref.getYaw() << ',' << bool(ref.fixed_kinematic_state)
+                     << ',' << (ref.fixed_kinematic_state ? ref.fixed_kinematic_state->lat : 0.0)
+                     << ',' << (ref.fixed_kinematic_state ? ref.fixed_kinematic_state->yaw : 0.0) << '\n';
+        }
+        captured_failed_qp = true;
+        RCLCPP_WARN(logger_, "Captured failed QP: %s rows=%ld cols=%ld stage=%zu",
+          capture_prefix, A.rows(), A.cols(), static_cast<size_t>(refinement_index_));
+      }
+    }
     return std::nullopt;
   }
 
@@ -2669,6 +2820,16 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
   }
   const Eigen::VectorXd optimized_variables =
     Eigen::Map<Eigen::VectorXd>(&optimization_result[0], N_v);
+
+  if (exact_presolve) {
+    // Report residual against ALL original constraints, not just retained rows.
+    const auto ax = (A * optimized_variables).eval();
+    double residual = 0.;
+    for (Eigen::Index i = 0; i < A.rows(); ++i)
+      residual = std::max({residual, lower_bound[i]-ax[i], ax[i]-upper_bound[i]});
+    RCLCPP_INFO(logger_, "Exact redundancy original_rows=%ld retained=%ld original_residual=%.12g",
+                A.rows(), solver_A.rows(), residual);
+  }
 
   if (u0) {  // manual warm start
     return static_cast<Eigen::VectorXd>(optimized_variables + *u0);

@@ -1,0 +1,29 @@
+[
+  {
+    "blueprint": "walker.pedestrian.0039",
+    "spawned": true,
+    "extent": [
+      0.18767888844013214,
+      0.18767888844013214,
+      0.9300000071525574
+    ]
+  },
+  {
+    "blueprint": "walker.pedestrian.0011",
+    "spawned": true,
+    "extent": [
+      0.25,
+      0.25,
+      0.550000011920929
+    ]
+  },
+  {
+    "blueprint": "walker.pedestrian.0028",
+    "spawned": true,
+    "extent": [
+      0.18767888844013214,
+      0.18767888844013214,
+      0.9300000071525574
+    ]
+  }
+]

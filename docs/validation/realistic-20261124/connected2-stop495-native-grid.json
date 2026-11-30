@@ -1,0 +1,8 @@
+{
+  "method": "Native point grid, including perimeter; diagnostic only, no continuous full-body road audit",
+  "counts": {
+    "Driving": 630,
+    "Shoulder": 144
+  },
+  "non_road_points": []
+}

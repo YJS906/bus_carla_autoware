@@ -80,6 +80,17 @@ public:
     const TrajectoryPoints & input, const bool use_resampling = true,
     const double input_points_interval = 1.0) const;
 
+  // Nonvirtual entry points retain the existing class layout and virtual ABI.
+  // The origin affects derivative estimation only, never trajectory geometry,
+  // zero-speed constraints or the configured acceleration/steering limits.
+  TrajectoryPoints applyLateralAccelerationFilterWithCurvatureOrigin(
+    const TrajectoryPoints & input, const double v0, const double a0,
+    const bool enable_smooth_limit, const bool use_resampling,
+    const double input_points_interval, const geometry_msgs::msg::Point * origin) const;
+  TrajectoryPoints applySteeringRateLimitWithCurvatureOrigin(
+    const TrajectoryPoints & input, const bool use_resampling,
+    const double input_points_interval, const geometry_msgs::msg::Point * origin) const;
+
   double getMaxAccel() const;
   double getMinDecel() const;
   double getMaxJerk() const;

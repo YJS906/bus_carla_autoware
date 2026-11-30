@@ -1,0 +1,1028 @@
+[
+  {
+    "property_offset": 42896,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 118,
+      "name": "BoxTrigger1_0",
+      "outer": 1,
+      "size": 1323,
+      "start": 42806
+    },
+    "parent": {
+      "index": 1,
+      "name": "AmericanLights_Town04_02_747",
+      "outer": 784,
+      "size": 635,
+      "start": 0
+    }
+  },
+  {
+    "property_offset": 44871,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 121,
+      "name": "BoxTrigger1_0",
+      "outer": 2,
+      "size": 1323,
+      "start": 44781
+    },
+    "parent": {
+      "index": 2,
+      "name": "AmericanLights_Town04_11",
+      "outer": 784,
+      "size": 635,
+      "start": 635
+    }
+  },
+  {
+    "property_offset": 46846,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 124,
+      "name": "BoxTrigger1_0",
+      "outer": 3,
+      "size": 1323,
+      "start": 46756
+    },
+    "parent": {
+      "index": 3,
+      "name": "AmericanLights_Town04_12",
+      "outer": 784,
+      "size": 635,
+      "start": 1270
+    }
+  },
+  {
+    "property_offset": 48821,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 127,
+      "name": "BoxTrigger1_0",
+      "outer": 4,
+      "size": 1323,
+      "start": 48731
+    },
+    "parent": {
+      "index": 4,
+      "name": "AmericanLights_Town04_13",
+      "outer": 784,
+      "size": 635,
+      "start": 1905
+    }
+  },
+  {
+    "property_offset": 50796,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 130,
+      "name": "BoxTrigger1_0",
+      "outer": 5,
+      "size": 1323,
+      "start": 50706
+    },
+    "parent": {
+      "index": 5,
+      "name": "AmericanLights_Town04_14",
+      "outer": 784,
+      "size": 635,
+      "start": 2540
+    }
+  },
+  {
+    "property_offset": 52771,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 133,
+      "name": "BoxTrigger1_0",
+      "outer": 6,
+      "size": 1323,
+      "start": 52681
+    },
+    "parent": {
+      "index": 6,
+      "name": "AmericanLights_Town04_15",
+      "outer": 784,
+      "size": 635,
+      "start": 3175
+    }
+  },
+  {
+    "property_offset": 54746,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 136,
+      "name": "BoxTrigger1_0",
+      "outer": 7,
+      "size": 1323,
+      "start": 54656
+    },
+    "parent": {
+      "index": 7,
+      "name": "AmericanLights_Town04_16",
+      "outer": 784,
+      "size": 635,
+      "start": 3810
+    }
+  },
+  {
+    "property_offset": 56721,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 139,
+      "name": "BoxTrigger1_0",
+      "outer": 8,
+      "size": 1323,
+      "start": 56631
+    },
+    "parent": {
+      "index": 8,
+      "name": "AmericanLights_Town04_17",
+      "outer": 784,
+      "size": 635,
+      "start": 4445
+    }
+  },
+  {
+    "property_offset": 58696,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 142,
+      "name": "BoxTrigger1_0",
+      "outer": 9,
+      "size": 1323,
+      "start": 58606
+    },
+    "parent": {
+      "index": 9,
+      "name": "AmericanLights_Town04_18",
+      "outer": 784,
+      "size": 635,
+      "start": 5080
+    }
+  },
+  {
+    "property_offset": 60671,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 145,
+      "name": "BoxTrigger1_0",
+      "outer": 10,
+      "size": 1323,
+      "start": 60581
+    },
+    "parent": {
+      "index": 10,
+      "name": "AmericanLights_Town04_19",
+      "outer": 784,
+      "size": 635,
+      "start": 5715
+    }
+  },
+  {
+    "property_offset": 62646,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 148,
+      "name": "BoxTrigger1_0",
+      "outer": 11,
+      "size": 1323,
+      "start": 62556
+    },
+    "parent": {
+      "index": 11,
+      "name": "AmericanLights_Town04_20",
+      "outer": 784,
+      "size": 635,
+      "start": 6350
+    }
+  },
+  {
+    "property_offset": 64621,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 151,
+      "name": "BoxTrigger1_0",
+      "outer": 12,
+      "size": 1323,
+      "start": 64531
+    },
+    "parent": {
+      "index": 12,
+      "name": "AmericanLights_Town04_21",
+      "outer": 784,
+      "size": 635,
+      "start": 6985
+    }
+  },
+  {
+    "property_offset": 66596,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 154,
+      "name": "BoxTrigger1_0",
+      "outer": 13,
+      "size": 1323,
+      "start": 66506
+    },
+    "parent": {
+      "index": 13,
+      "name": "AmericanLights_Town04_22",
+      "outer": 784,
+      "size": 635,
+      "start": 7620
+    }
+  },
+  {
+    "property_offset": 68571,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 157,
+      "name": "BoxTrigger1_0",
+      "outer": 14,
+      "size": 1323,
+      "start": 68481
+    },
+    "parent": {
+      "index": 14,
+      "name": "AmericanLights_Town04_23",
+      "outer": 784,
+      "size": 635,
+      "start": 8255
+    }
+  },
+  {
+    "property_offset": 70546,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 160,
+      "name": "BoxTrigger1_0",
+      "outer": 15,
+      "size": 1323,
+      "start": 70456
+    },
+    "parent": {
+      "index": 15,
+      "name": "AmericanLights_Town04_24",
+      "outer": 784,
+      "size": 635,
+      "start": 8890
+    }
+  },
+  {
+    "property_offset": 72521,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 163,
+      "name": "BoxTrigger1_0",
+      "outer": 16,
+      "size": 1323,
+      "start": 72431
+    },
+    "parent": {
+      "index": 16,
+      "name": "AmericanLights_Town04_25",
+      "outer": 784,
+      "size": 635,
+      "start": 9525
+    }
+  },
+  {
+    "property_offset": 74496,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 166,
+      "name": "BoxTrigger1_0",
+      "outer": 17,
+      "size": 1323,
+      "start": 74406
+    },
+    "parent": {
+      "index": 17,
+      "name": "AmericanLights_Town04_26",
+      "outer": 784,
+      "size": 635,
+      "start": 10160
+    }
+  },
+  {
+    "property_offset": 76471,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 169,
+      "name": "BoxTrigger1_0",
+      "outer": 18,
+      "size": 1323,
+      "start": 76381
+    },
+    "parent": {
+      "index": 18,
+      "name": "AmericanLights_Town04_27",
+      "outer": 784,
+      "size": 635,
+      "start": 10795
+    }
+  },
+  {
+    "property_offset": 78446,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 172,
+      "name": "BoxTrigger1_0",
+      "outer": 19,
+      "size": 1323,
+      "start": 78356
+    },
+    "parent": {
+      "index": 19,
+      "name": "AmericanLights_Town04_28",
+      "outer": 784,
+      "size": 635,
+      "start": 11430
+    }
+  },
+  {
+    "property_offset": 80421,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 175,
+      "name": "BoxTrigger1_0",
+      "outer": 20,
+      "size": 1323,
+      "start": 80331
+    },
+    "parent": {
+      "index": 20,
+      "name": "AmericanLights_Town04_29",
+      "outer": 784,
+      "size": 635,
+      "start": 12065
+    }
+  },
+  {
+    "property_offset": 82396,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 178,
+      "name": "BoxTrigger1_0",
+      "outer": 21,
+      "size": 1323,
+      "start": 82306
+    },
+    "parent": {
+      "index": 21,
+      "name": "AmericanLights_Town04_30",
+      "outer": 784,
+      "size": 635,
+      "start": 12700
+    }
+  },
+  {
+    "property_offset": 84371,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 181,
+      "name": "BoxTrigger1_0",
+      "outer": 22,
+      "size": 1323,
+      "start": 84281
+    },
+    "parent": {
+      "index": 22,
+      "name": "AmericanLights_Town04_4",
+      "outer": 784,
+      "size": 635,
+      "start": 13335
+    }
+  },
+  {
+    "property_offset": 86346,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 184,
+      "name": "BoxTrigger1_0",
+      "outer": 23,
+      "size": 1323,
+      "start": 86256
+    },
+    "parent": {
+      "index": 23,
+      "name": "AmericanLights_Town04_31",
+      "outer": 784,
+      "size": 635,
+      "start": 13970
+    }
+  },
+  {
+    "property_offset": 88321,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 187,
+      "name": "BoxTrigger1_0",
+      "outer": 24,
+      "size": 1323,
+      "start": 88231
+    },
+    "parent": {
+      "index": 24,
+      "name": "AmericanLights_Town04_32",
+      "outer": 784,
+      "size": 635,
+      "start": 14605
+    }
+  },
+  {
+    "property_offset": 90296,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 190,
+      "name": "BoxTrigger1_0",
+      "outer": 25,
+      "size": 1323,
+      "start": 90206
+    },
+    "parent": {
+      "index": 25,
+      "name": "AmericanLights_Town04_33",
+      "outer": 784,
+      "size": 635,
+      "start": 15240
+    }
+  },
+  {
+    "property_offset": 92271,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 193,
+      "name": "BoxTrigger1_0",
+      "outer": 26,
+      "size": 1323,
+      "start": 92181
+    },
+    "parent": {
+      "index": 26,
+      "name": "AmericanLights_Town04_34",
+      "outer": 784,
+      "size": 635,
+      "start": 15875
+    }
+  },
+  {
+    "property_offset": 94246,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 196,
+      "name": "BoxTrigger1_0",
+      "outer": 27,
+      "size": 1323,
+      "start": 94156
+    },
+    "parent": {
+      "index": 27,
+      "name": "AmericanLights_Town04_35",
+      "outer": 784,
+      "size": 635,
+      "start": 16510
+    }
+  },
+  {
+    "property_offset": 96221,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 199,
+      "name": "BoxTrigger1_0",
+      "outer": 28,
+      "size": 1323,
+      "start": 96131
+    },
+    "parent": {
+      "index": 28,
+      "name": "AmericanLights_Town04_36",
+      "outer": 784,
+      "size": 635,
+      "start": 17145
+    }
+  },
+  {
+    "property_offset": 98196,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 202,
+      "name": "BoxTrigger1_0",
+      "outer": 29,
+      "size": 1323,
+      "start": 98106
+    },
+    "parent": {
+      "index": 29,
+      "name": "AmericanLights_Town04_37",
+      "outer": 784,
+      "size": 635,
+      "start": 17780
+    }
+  },
+  {
+    "property_offset": 100171,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 205,
+      "name": "BoxTrigger1_0",
+      "outer": 30,
+      "size": 1323,
+      "start": 100081
+    },
+    "parent": {
+      "index": 30,
+      "name": "AmericanLights_Town04_38",
+      "outer": 784,
+      "size": 635,
+      "start": 18415
+    }
+  },
+  {
+    "property_offset": 102146,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 208,
+      "name": "BoxTrigger1_0",
+      "outer": 31,
+      "size": 1323,
+      "start": 102056
+    },
+    "parent": {
+      "index": 31,
+      "name": "AmericanLights_Town04_39",
+      "outer": 784,
+      "size": 635,
+      "start": 19050
+    }
+  },
+  {
+    "property_offset": 104121,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 211,
+      "name": "BoxTrigger1_0",
+      "outer": 32,
+      "size": 1323,
+      "start": 104031
+    },
+    "parent": {
+      "index": 32,
+      "name": "AmericanLights_Town04_40",
+      "outer": 784,
+      "size": 635,
+      "start": 19685
+    }
+  },
+  {
+    "property_offset": 106096,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 214,
+      "name": "BoxTrigger1_0",
+      "outer": 33,
+      "size": 1323,
+      "start": 106006
+    },
+    "parent": {
+      "index": 33,
+      "name": "AmericanLights_Town04_5",
+      "outer": 784,
+      "size": 635,
+      "start": 20320
+    }
+  },
+  {
+    "property_offset": 108071,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 217,
+      "name": "BoxTrigger1_0",
+      "outer": 34,
+      "size": 1323,
+      "start": 107981
+    },
+    "parent": {
+      "index": 34,
+      "name": "AmericanLights_Town04_41",
+      "outer": 784,
+      "size": 635,
+      "start": 20955
+    }
+  },
+  {
+    "property_offset": 110046,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 220,
+      "name": "BoxTrigger1_0",
+      "outer": 35,
+      "size": 1323,
+      "start": 109956
+    },
+    "parent": {
+      "index": 35,
+      "name": "AmericanLights_Town04_42",
+      "outer": 784,
+      "size": 635,
+      "start": 21590
+    }
+  },
+  {
+    "property_offset": 112021,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 223,
+      "name": "BoxTrigger1_0",
+      "outer": 36,
+      "size": 1323,
+      "start": 111931
+    },
+    "parent": {
+      "index": 36,
+      "name": "AmericanLights_Town04_43",
+      "outer": 784,
+      "size": 635,
+      "start": 22225
+    }
+  },
+  {
+    "property_offset": 113996,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 226,
+      "name": "BoxTrigger1_0",
+      "outer": 37,
+      "size": 1323,
+      "start": 113906
+    },
+    "parent": {
+      "index": 37,
+      "name": "AmericanLights_Town04_44",
+      "outer": 784,
+      "size": 635,
+      "start": 22860
+    }
+  },
+  {
+    "property_offset": 115971,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 229,
+      "name": "BoxTrigger1_0",
+      "outer": 38,
+      "size": 1323,
+      "start": 115881
+    },
+    "parent": {
+      "index": 38,
+      "name": "AmericanLights_Town04_45",
+      "outer": 784,
+      "size": 635,
+      "start": 23495
+    }
+  },
+  {
+    "property_offset": 117946,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 232,
+      "name": "BoxTrigger1_0",
+      "outer": 39,
+      "size": 1323,
+      "start": 117856
+    },
+    "parent": {
+      "index": 39,
+      "name": "AmericanLights_Town04_46",
+      "outer": 784,
+      "size": 635,
+      "start": 24130
+    }
+  },
+  {
+    "property_offset": 119921,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 235,
+      "name": "BoxTrigger1_0",
+      "outer": 40,
+      "size": 1384,
+      "start": 119831
+    },
+    "parent": {
+      "index": 40,
+      "name": "AmericanLights_Town04_47",
+      "outer": 784,
+      "size": 635,
+      "start": 24765
+    }
+  },
+  {
+    "property_offset": 121957,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 238,
+      "name": "BoxTrigger1_0",
+      "outer": 41,
+      "size": 1323,
+      "start": 121867
+    },
+    "parent": {
+      "index": 41,
+      "name": "AmericanLights_Town04_48",
+      "outer": 784,
+      "size": 635,
+      "start": 25400
+    }
+  },
+  {
+    "property_offset": 123932,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 241,
+      "name": "BoxTrigger1_0",
+      "outer": 42,
+      "size": 1323,
+      "start": 123842
+    },
+    "parent": {
+      "index": 42,
+      "name": "AmericanLights_Town04_49",
+      "outer": 784,
+      "size": 639,
+      "start": 26035
+    }
+  },
+  {
+    "property_offset": 125255,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 242,
+      "name": "BoxTrigger11_0",
+      "outer": 42,
+      "size": 1323,
+      "start": 125165
+    },
+    "parent": {
+      "index": 42,
+      "name": "AmericanLights_Town04_49",
+      "outer": 784,
+      "size": 639,
+      "start": 26035
+    }
+  },
+  {
+    "property_offset": 127230,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 245,
+      "name": "BoxTrigger1_0",
+      "outer": 43,
+      "size": 1323,
+      "start": 127140
+    },
+    "parent": {
+      "index": 43,
+      "name": "AmericanLights_Town04_50",
+      "outer": 784,
+      "size": 639,
+      "start": 26674
+    }
+  },
+  {
+    "property_offset": 128553,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 246,
+      "name": "BoxTrigger12_0",
+      "outer": 43,
+      "size": 1323,
+      "start": 128463
+    },
+    "parent": {
+      "index": 43,
+      "name": "AmericanLights_Town04_50",
+      "outer": 784,
+      "size": 639,
+      "start": 26674
+    }
+  },
+  {
+    "property_offset": 130528,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 249,
+      "name": "BoxTrigger1_0",
+      "outer": 44,
+      "size": 1323,
+      "start": 130438
+    },
+    "parent": {
+      "index": 44,
+      "name": "AmericanLights_Town04_6",
+      "outer": 784,
+      "size": 635,
+      "start": 27313
+    }
+  },
+  {
+    "property_offset": 132503,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 252,
+      "name": "BoxTrigger1_0",
+      "outer": 45,
+      "size": 1323,
+      "start": 132413
+    },
+    "parent": {
+      "index": 45,
+      "name": "AmericanLights_Town04_51",
+      "outer": 784,
+      "size": 639,
+      "start": 27948
+    }
+  },
+  {
+    "property_offset": 133826,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 253,
+      "name": "BoxTrigger11_0",
+      "outer": 45,
+      "size": 1323,
+      "start": 133736
+    },
+    "parent": {
+      "index": 45,
+      "name": "AmericanLights_Town04_51",
+      "outer": 784,
+      "size": 639,
+      "start": 27948
+    }
+  },
+  {
+    "property_offset": 135801,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 256,
+      "name": "BoxTrigger1_0",
+      "outer": 46,
+      "size": 1323,
+      "start": 135711
+    },
+    "parent": {
+      "index": 46,
+      "name": "AmericanLights_Town04_52",
+      "outer": 784,
+      "size": 635,
+      "start": 28587
+    }
+  },
+  {
+    "property_offset": 137776,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 259,
+      "name": "BoxTrigger1_0",
+      "outer": 47,
+      "size": 1384,
+      "start": 137686
+    },
+    "parent": {
+      "index": 47,
+      "name": "AmericanLights_Town04_53",
+      "outer": 784,
+      "size": 639,
+      "start": 29222
+    }
+  },
+  {
+    "property_offset": 139160,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 260,
+      "name": "BoxTrigger11_0",
+      "outer": 47,
+      "size": 1384,
+      "start": 139070
+    },
+    "parent": {
+      "index": 47,
+      "name": "AmericanLights_Town04_53",
+      "outer": 784,
+      "size": 639,
+      "start": 29222
+    }
+  },
+  {
+    "property_offset": 141196,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 263,
+      "name": "BoxTrigger1_0",
+      "outer": 48,
+      "size": 1323,
+      "start": 141106
+    },
+    "parent": {
+      "index": 48,
+      "name": "AmericanLights_Town04_54",
+      "outer": 784,
+      "size": 635,
+      "start": 29861
+    }
+  },
+  {
+    "property_offset": 143232,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 266,
+      "name": "BoxTrigger1_0",
+      "outer": 49,
+      "size": 1323,
+      "start": 143142
+    },
+    "parent": {
+      "index": 49,
+      "name": "AmericanLights_Town04_7",
+      "outer": 784,
+      "size": 635,
+      "start": 30496
+    }
+  },
+  {
+    "property_offset": 145207,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 269,
+      "name": "BoxTrigger1_0",
+      "outer": 50,
+      "size": 1323,
+      "start": 145117
+    },
+    "parent": {
+      "index": 50,
+      "name": "AmericanLights_Town04_8",
+      "outer": 784,
+      "size": 635,
+      "start": 31131
+    }
+  },
+  {
+    "property_offset": 147182,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 272,
+      "name": "BoxTrigger1_0",
+      "outer": 51,
+      "size": 1323,
+      "start": 147092
+    },
+    "parent": {
+      "index": 51,
+      "name": "AmericanLights_Town04_9",
+      "outer": 784,
+      "size": 635,
+      "start": 31766
+    }
+  },
+  {
+    "property_offset": 149157,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 275,
+      "name": "BoxTrigger1_0",
+      "outer": 52,
+      "size": 1323,
+      "start": 149067
+    },
+    "parent": {
+      "index": 52,
+      "name": "AmericanLights_Town04_10",
+      "outer": 784,
+      "size": 635,
+      "start": 32401
+    }
+  },
+  {
+    "property_offset": 151723,
+    "value": "ECB_No_0",
+    "owner": {
+      "index": 280,
+      "name": "BoxTrigger1_0",
+      "outer": 54,
+      "size": 1323,
+      "start": 151633
+    },
+    "parent": {
+      "index": 54,
+      "name": "AmericanLightsTown04_6",
+      "outer": 784,
+      "size": 518,
+      "start": 33513
+    }
+  }
+]

@@ -193,7 +193,7 @@ class TrafficLifecycleTest(unittest.TestCase):
 
     def test_import_path_selects_native_exit_without_ambiguous_junction_points(self):
         def waypoint(x, junction, successors):
-            return SimpleNamespace(is_junction=junction,
+            return SimpleNamespace(is_junction=junction,road_id=1,lane_id=-1,
                 transform=SimpleNamespace(location=SimpleNamespace(x=x,y=0.,z=0.)),
                 next=Mock(return_value=successors))
         exit_lane=waypoint(30.,False,[])
@@ -208,7 +208,9 @@ class TrafficLifecycleTest(unittest.TestCase):
         traffic.node=SimpleNamespace(wmap=SimpleNamespace(get_waypoint=lambda _:start),
             get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=123000000000)))
         actor=SimpleNamespace(id=7,get_location=lambda:start.transform.location)
-        traffic.refresh_route(actor)
+        # Initial placement installs its route even near a junction; periodic
+        # refreshes intentionally retain the existing route in that window.
+        traffic.refresh_route(actor,initial_waypoint=start)
         traffic.tm.set_path.assert_called_once_with(actor,[exit_lane.transform.location],True)
         self.assertEqual(traffic.report['route_refreshes'][0]['path_xyz'],[[30.,0.,0.]])
 

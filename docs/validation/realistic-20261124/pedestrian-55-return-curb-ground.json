@@ -1,0 +1,227 @@
+[
+  {
+    "t": 7542.298381510889,
+    "xyz": [
+      24.5421085357666,
+      -100.91574096679688,
+      0.9515150785446167
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Roads",
+      "Roads",
+      "Roads",
+      "Roads"
+    ]
+  },
+  {
+    "t": 7542.448381513124,
+    "xyz": [
+      24.46480369567871,
+      -101.09477233886719,
+      0.9540649056434631
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Roads",
+      "Roads",
+      "Roads"
+    ]
+  },
+  {
+    "t": 7542.5983815153595,
+    "xyz": [
+      24.38749885559082,
+      -101.2738037109375,
+      0.955016553401947
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Roads",
+      "Roads",
+      "Roads"
+    ]
+  },
+  {
+    "t": 7542.748381517595,
+    "xyz": [
+      24.311031341552734,
+      -101.44845581054688,
+      0.9559447765350342
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Roads",
+      "Roads",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7542.89838151983,
+    "xyz": [
+      24.230783462524414,
+      -101.62287902832031,
+      0.9566023945808411
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Roads",
+      "Roads",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.048381522065,
+    "xyz": [
+      24.11808967590332,
+      -101.7781753540039,
+      0.9811509251594543
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Roads",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.1983815243,
+    "xyz": [
+      24.00788116455078,
+      -101.9388427734375,
+      1.0127322673797607
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.348381526535,
+    "xyz": [
+      23.92454719543457,
+      -102.11490631103516,
+      1.0417598485946655
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.498381528771,
+    "xyz": [
+      23.874244689941406,
+      -102.30303192138672,
+      1.067070722579956
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.648381531006,
+    "xyz": [
+      23.86168670654297,
+      -102.49736022949219,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.798381533241,
+    "xyz": [
+      23.86168670654297,
+      -102.6923599243164,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7543.948381535476,
+    "xyz": [
+      23.86168670654297,
+      -102.88736724853516,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7544.098381537711,
+    "xyz": [
+      23.86168670654297,
+      -103.08238220214844,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7544.248381539946,
+    "xyz": [
+      23.86168670654297,
+      -103.27738952636719,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  },
+  {
+    "t": 7544.398381542182,
+    "xyz": [
+      23.86168670654297,
+      -103.4723892211914,
+      1.0867840051651
+    ],
+    "conservative_square_ground": [
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks",
+      "Sidewalks"
+    ]
+  }
+]

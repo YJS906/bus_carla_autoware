@@ -1,0 +1,78 @@
+{
+  "run_completed": false,
+  "result": "interrupted",
+  "error": "RuntimeError('Lap interrupted')",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 469.550006997,
+      "distance_m": 538.8802158410342,
+      "average_kmh": 4.131548819336122
+    },
+    "urban_moving": {
+      "seconds": 311.600004644,
+      "distance_m": 538.5878421887755,
+      "average_kmh": 6.2224525127808805
+    },
+    "urban_stopped": {
+      "seconds": 157.95000235299995,
+      "distance_m": 0.29237365225867507,
+      "average_kmh": 0.0066637868467954425
+    },
+    "urban_service": {
+      "seconds": 5.2000000769999986,
+      "distance_m": 0.020476389298892173,
+      "average_kmh": 0.014175961612396693
+    },
+    "ring_all": {
+      "seconds": 296.60000442000006,
+      "distance_m": 785.57321921736,
+      "average_kmh": 9.534941156567957
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 10.409668191642881,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 114.750001709,
+      "seconds": 1.5000000229999984
+    }
+  ],
+  "native_acceleration_mps2": null,
+  "native_jerk_mps3": null,
+  "minimum_traffic_count": 5,
+  "traffic_seed": null,
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 7,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 114.500001706,
+      "hold_sim_s": 5.100000076000001,
+      "longitudinal_error_m": -0.27532321765290213,
+      "lateral_error_m": -0.1296198058884147,
+      "speed_mps": 1.3222237117001656e-06,
+      "road": 5,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "5d15815c2d26f4b0eabd9dcc94db4a1aef80c55b1d64dae73a9c08756b2e8629"
+}

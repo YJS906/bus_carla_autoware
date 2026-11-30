@@ -1,0 +1,7 @@
+test_missing_wheel_collision_evidence_rejects_profile (test_generate_carla_bus_profile.ProfileMeasurementTests.test_missing_wheel_collision_evidence_rejects_profile) ... ok
+test_new_measured_size_propagates_to_geometry_and_sensors (test_generate_carla_bus_profile.ProfileMeasurementTests.test_new_measured_size_propagates_to_geometry_and_sensors) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK

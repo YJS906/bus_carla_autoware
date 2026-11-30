@@ -1,0 +1,182 @@
+[
+  {
+    "t": 330.0,
+    "ego_v": 2.55,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 330.5,
+    "ego_v": 2.44,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 331.0,
+    "ego_v": 2.5,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 331.5,
+    "ego_v": 2.8,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 332.0,
+    "ego_v": 3.23,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 332.5,
+    "ego_v": 3.69,
+    "stop_distances": [],
+    "candidate": []
+  },
+  {
+    "t": 333.0,
+    "ego_v": 4.18,
+    "stop_distances": [
+      96.42
+    ],
+    "candidate": []
+  },
+  {
+    "t": 333.5,
+    "ego_v": 4.69,
+    "stop_distances": [
+      91.96
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 first detection = 0.100000s ",
+        "matches": 1,
+        "velocity": 5.311324526851971
+      }
+    ]
+  },
+  {
+    "t": 334.0,
+    "ego_v": 5.13,
+    "stop_distances": [
+      14.6
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 0.050000s ",
+        "matches": 1,
+        "velocity": 5.134927302433276
+      }
+    ]
+  },
+  {
+    "t": 334.5,
+    "ego_v": 5.31,
+    "stop_distances": [
+      12.11
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 0.000000s ",
+        "matches": 1,
+        "velocity": 4.9870304171144735
+      }
+    ]
+  },
+  {
+    "t": 335.0,
+    "ego_v": 5.0,
+    "stop_distances": [
+      3.83
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 0.450000s ",
+        "matches": 1,
+        "velocity": 4.800762192433757
+      }
+    ]
+  },
+  {
+    "t": 335.5,
+    "ego_v": 4.45,
+    "stop_distances": [
+      1.09
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 0.950000s ",
+        "matches": 1,
+        "velocity": 2.7631735749864546
+      }
+    ]
+  },
+  {
+    "t": 336.0,
+    "ego_v": 3.41,
+    "stop_distances": [
+      1.83
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 1.450000s ",
+        "matches": 1,
+        "velocity": 0.002210185729571244
+      }
+    ]
+  },
+  {
+    "t": 336.5,
+    "ego_v": 1.86,
+    "stop_distances": [
+      3.66
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 2.000000s ",
+        "matches": 1,
+        "velocity": 0.0
+      }
+    ]
+  },
+  {
+    "t": 337.0,
+    "ego_v": -0.02,
+    "stop_distances": [
+      3.27
+    ],
+    "candidate": [
+      {
+        "ns": "collisions",
+        "text": "e23e8 avoiding last detection = 2.500000s ",
+        "matches": 1,
+        "velocity": 0.0
+      }
+    ]
+  },
+  {
+    "t": 337.5,
+    "ego_v": 0.13,
+    "stop_distances": [
+      169.41
+    ],
+    "candidate": []
+  },
+  {
+    "t": 338.0,
+    "ego_v": 0.69,
+    "stop_distances": [
+      169.24
+    ],
+    "candidate": []
+  }
+]

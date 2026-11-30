@@ -1,0 +1,20 @@
+# Ground-truth localization integration fix; physical bus and safety settings unchanged.
+ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261126-braking-continuity3
+FROM ${BASE_IMAGE} AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY carla_overlay/src/autoware_carla_interface/src/carla_state_publisher.cpp /opt/carla-bus-build/src/autoware_carla_interface/src/carla_state_publisher.cpp
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_carla_interface \
+      --target autoware_carla_interface_state_component -j2
+
+FROM ${BASE_IMAGE}
+USER root
+COPY --from=build /opt/carla-bus-build/build/autoware_carla_interface/libautoware_carla_interface_state_component.so /opt/carla_overlay/lib/
+COPY docker/carla/enable_state_sync.py /opt/realistic-validation/
+COPY tools/test_carla_state_publisher_sync.py /opt/realistic-validation/
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    python3 /opt/realistic-validation/enable_state_sync.py && \
+    ROS_DOMAIN_ID=212 python3 /opt/realistic-validation/test_carla_state_publisher_sync.py

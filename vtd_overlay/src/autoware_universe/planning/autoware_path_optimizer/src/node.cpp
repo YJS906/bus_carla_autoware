@@ -180,6 +180,19 @@ rcl_interfaces::msg::SetParametersResult PathOptimizer::onParam(
 {
   using autoware_utils::update_param;
 
+  // ROS floating-point descriptors allow an approximate boundary comparison;
+  // OSQP requires a strict open interval. Reject before changing any state.
+  for (const auto & parameter : parameters) {
+    if (parameter.get_name() != "mpt.solver.relaxation_alpha") continue;
+    const double alpha = parameter.as_double();
+    if (!std::isfinite(alpha) || alpha <= 0.0 || alpha >= 2.0) {
+      rcl_interfaces::msg::SetParametersResult result;
+      result.successful = false;
+      result.reason = "mpt.solver.relaxation_alpha must be finite and strictly between 0 and 2";
+      return result;
+    }
+  }
+
   // parameters for option
   update_param<bool>(
     parameters, "option.enable_outside_drivable_area_stop", enable_outside_drivable_area_stop_);
@@ -570,8 +583,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
   if (mpt_traj) {
     boundary_horizon_stop_pose_.reset();
   } else if (enable_outside_drivable_area_stop_ &&
-             mpt_optimizer_ptr_->canOptimizeToInputStop() &&
-             mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints()) {
+             mpt_optimizer_ptr_->canOptimizeToInputStop()) {
     // A future occupied corridor can make the full horizon infeasible even
     // though a safe stopping path exists before it. Solve that shorter problem
     // NOW, with the same current bounds, body and kinematic constraints, rather
@@ -588,6 +600,29 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
       const double previous_stop_s = autoware::motion_utils::calcSignedArcLength(
         previous, 0, previous.size() - 1);
       safe_stop_s = safe_stop_s ? std::min(*safe_stop_s, previous_stop_s) : previous_stop_s;
+    }
+    const bool needs_initial_stopping_path =
+      !mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints() ||
+      (std::isfinite(p.ego_vel) && std::abs(p.ego_vel) <= 0.05 &&
+       autoware::motion_utils::calcSignedArcLength(
+         previous, p.ego_pose.position, previous.back().pose.position) >= -0.5 &&
+       autoware::motion_utils::calcSignedArcLength(
+         previous, p.ego_pose.position, previous.back().pose.position) <= 2.0);
+    if (!safe_stop_s && needs_initial_stopping_path) {
+      // A new route has no solved forward geometry yet; an earlier service
+      // trajectory may also end before the blocked corridor. Use the current
+      // reference only to locate a conservative stopping target, never as an
+      // executable fallback. Sampling at the optimizer's spacing makes its
+      // forward footprint-check horizon independent of input path density.
+      // Preserve an existing approach-to-stop path until arrival; a failed
+      // full solve must not replace it with a different provisional horizon.
+      auto reference = trajectory_utils::resampleOptimizedTrajectoryPoints(
+        p.traj_points, mpt_optimizer_ptr_->getDeltaArcLength());
+      if (const auto reference_outside = findFirstOutsideDrivableArea(p, reference)) {
+        safe_stop_s = autoware::motion_utils::calcSignedArcLength(
+          reference, 0, *reference_outside) - vehicle_stop_margin_outside_drivable_area_;
+        previous = std::move(reference);
+      }
     }
     if (safe_stop_s) {
       for (size_t retry = 0; retry < 3 && !mpt_traj; ++retry) {
@@ -612,6 +647,40 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
                 *candidate, traj_param_.output_delta_arc_length))) {
           mpt_traj = std::move(candidate);
           boundary_horizon_stop_pose_ = mpt_traj->back().pose;
+        }
+      }
+    }
+    // Once the vehicle has reached the previous stopping horizon, that old
+    // endpoint must not permanently pin every future recovery attempt. A
+    // reference centreline may itself be outside while a laterally optimized
+    // body fits (recorded stop400). Use it only to select bounded stop targets;
+    // never publish raw reference geometry or skip the full-body checks.
+    if (!mpt_traj && needs_initial_stopping_path &&
+        std::isfinite(p.ego_vel) && std::abs(p.ego_vel) <= 0.05) {
+      const double body_length = vehicle_info_.vehicle_length_m;
+      const double ego_s = autoware::motion_utils::calcSignedArcLength(
+        p.traj_points, 0, p.ego_pose.position);
+      for (const double lengths : {2.0, 1.0}) {
+        auto target_geometry = p.traj_points;
+        const auto index = autoware::motion_utils::insertTargetPoint(
+          0, ego_s + lengths * body_length, target_geometry);
+        if (!index) continue;
+        const auto stop_pose = target_geometry[*index].pose;
+        auto stopping_data = p;
+        const size_t segment = trajectory_utils::findEgoSegmentIndex(
+          stopping_data.traj_points, stop_pose, ego_nearest_param_);
+        trajectory_utils::insertStopPoint(stopping_data.traj_points, stop_pose, segment);
+        setZeroVelocityAfterStopPoint(stopping_data.traj_points);
+        auto candidate = mpt_optimizer_ptr_->optimizeTrajectory(stopping_data);
+        if (candidate && !findFirstOutsideDrivableArea(stopping_data, *candidate) &&
+            !findFirstOutsideDrivableArea(stopping_data,
+              trajectory_utils::resampleOptimizedTrajectoryPoints(
+                *candidate, traj_param_.output_delta_arc_length))) {
+          mpt_traj = std::move(candidate);
+          boundary_horizon_stop_pose_ = mpt_traj->back().pose;
+          RCLCPP_INFO(get_logger(), "Validated new stopping horizon after arrival: %.2fm ahead",
+            lengths * body_length);
+          break;
         }
       }
     }

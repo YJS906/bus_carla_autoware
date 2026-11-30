@@ -57,6 +57,8 @@
   <depend>autoware_vehicle_info_utils</depend>
   <depend>geometry_msgs</depend>
   <depend>magic_enum</depend>
+  <depend>libgmp</depend>
+  <build_depend>pkg-config</build_depend>
   <depend>rclcpp</depend>
   <depend>tf2</depend>
   <depend>tier4_planning_msgs</depend>

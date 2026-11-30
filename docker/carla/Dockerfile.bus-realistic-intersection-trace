@@ -1,0 +1,17 @@
+# Trace selected post-commitment stop lines; no planning or safety policy change.
+FROM selfcar-2026-carla:realistic-20261125-pedgeometry2 AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/behavior_velocity_planner/autoware_behavior_velocity_intersection_module /opt/intersection-trace/src/autoware_behavior_velocity_intersection_module
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cd /opt/intersection-trace && MAKEFLAGS=-j2 colcon build --base-paths src \
+      --packages-select autoware_behavior_velocity_intersection_module --executor sequential \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && \
+    source install/setup.bash && ROS_DOMAIN_ID=211 \
+      build/autoware_behavior_velocity_intersection_module/test_autoware_behavior_velocity_intersection_module && \
+    find src -type f -print0 | sort -z | xargs -0 sha256sum > source-manifest.sha256
+FROM selfcar-2026-carla:realistic-20261125-pedgeometry2
+COPY --from=build /opt/intersection-trace/install/autoware_behavior_velocity_intersection_module/lib/libautoware_behavior_velocity_intersection_module.so /opt/carla_overlay/lib/libautoware_behavior_velocity_intersection_module.so
+COPY --from=build /opt/intersection-trace/source-manifest.sha256 /opt/realistic-validation/intersection-trace-source.sha256
+ENV CARLA_INTERSECTION_STOP_TRACE=1

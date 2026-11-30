@@ -1,0 +1,66 @@
+{
+  "cases": [
+    {
+      "t": 540.350008051,
+      "actor_id": 275,
+      "raw_road": 2052,
+      "raw_lane": 1,
+      "nearest_sampled_ring_lane": {
+        "road": 36,
+        "lane": -1,
+        "s": 0.0,
+        "distance_m": 0.030250338857912017,
+        "heading_error_deg": 0.0018310546875,
+        "lane_width_m": 3.5,
+        "xyz": [
+          19.295570373535156,
+          -200.5347900390625,
+          0.0
+        ]
+      }
+    },
+    {
+      "t": 907.600013524,
+      "actor_id": 309,
+      "raw_road": 2052,
+      "raw_lane": 1,
+      "nearest_sampled_ring_lane": {
+        "road": 36,
+        "lane": -1,
+        "s": 0.0,
+        "distance_m": 0.1384285150149366,
+        "heading_error_deg": 0.0135498046875,
+        "lane_width_m": 3.5,
+        "xyz": [
+          19.295570373535156,
+          -200.5347900390625,
+          0.0
+        ]
+      }
+    },
+    {
+      "t": 1177.900017552,
+      "actor_id": 309,
+      "raw_road": 2052,
+      "raw_lane": 1,
+      "nearest_sampled_ring_lane": {
+        "road": 36,
+        "lane": -1,
+        "s": 0.0,
+        "distance_m": 0.08868766767245903,
+        "heading_error_deg": 0.0029754638671875,
+        "lane_width_m": 3.5,
+        "xyz": [
+          19.295570373535156,
+          -200.5347900390625,
+          0.0
+        ]
+      }
+    }
+  ],
+  "trajectory_windows": "dynamictrace1-ring-mismatch-windows.json",
+  "interpretation": "All three one-sample raw map-label mismatches occur at 2035/-1 ->36/-1 connection; sampled centers are 0.03..0.139m from road36 start and headings differ <0.014deg. Before/after samples remain on expected ring, consistent with overlapping map projection rather than departure or opposing circulation.",
+  "limitations": "This local audit does not prove full-body pavement containment or collision freedom; original raw zone counts and mismatch records retained.",
+  "raw_ring_min_count": 9,
+  "assigned_ring_count": 10
+}

@@ -1,0 +1,256 @@
+{
+  "rows": 1042,
+  "last_sim_time": 995.350014831,
+  "factor_counts": {
+    "forward": 744,
+    "anticipatory": 104,
+    "rear": 610
+  },
+  "jumps": [
+    {
+      "sim_time": 286.850004274,
+      "key": [
+        "forward",
+        "8924fa7c81005d9db498210738ce5768"
+      ],
+      "distance_m": 80.3208567372326,
+      "old": {
+        "t": 286.750004272,
+        "xy": [
+          32.89960795102258,
+          73.47256311887124
+        ],
+        "detail": "forward min_stop_distance=1.080449 collision_to_ego=-169.421215 can_stop_before_limit=1 collision_xy=35.160441,81.221051 selected_stop_xy=32.899608,73.472563 uuid=8924fa7c81005d9db498210738ce5768 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": -60.158653259277344,
+          "y": -3.119096279144287,
+          "speed": 1.2607494592666626,
+          "stamp": 286.700004272
+        }
+      },
+      "new": {
+        "xy": [
+          7.760854828033024,
+          -2.8129736389207105
+        ],
+        "detail": "forward min_stop_distance=1.079759 collision_to_ego=-93.058242 can_stop_before_limit=1 collision_xy=35.160441,81.221051 selected_stop_xy=none uuid=8924fa7c81005d9db498210738ce5768 collision_detected=0 last_detection_age=0.150000",
+        "ego": {
+          "x": -59.968929290771484,
+          "y": -3.1099040508270264,
+          "speed": 1.2579363584518433,
+          "stamp": 286.850004274
+        }
+      }
+    },
+    {
+      "sim_time": 732.050010908,
+      "key": [
+        "forward",
+        "36eda2739754556eb6ef8c59180fe624"
+      ],
+      "distance_m": 2.4712798005841674,
+      "old": {
+        "t": 731.900010906,
+        "xy": [
+          31.571169679053675,
+          -102.3571591618595
+        ],
+        "detail": "forward min_stop_distance=1.598188 collision_to_ego=-104.907062 can_stop_before_limit=1 collision_xy=32.905879,-94.551527 selected_stop_xy=31.571170,-102.357159 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 25.5313663482666,
+          "y": -197.67051696777344,
+          "speed": 1.5201901197433472,
+          "stamp": 731.900010906
+        }
+      },
+      "new": {
+        "xy": [
+          31.570182367552363,
+          -104.82843876522115
+        ],
+        "detail": "forward min_stop_distance=1.898450 collision_to_ego=-102.124248 can_stop_before_limit=1 collision_xy=31.569805,-97.022273 selected_stop_xy=31.570182,-104.828439 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 25.698644638061523,
+          "y": -197.50799560546875,
+          "speed": 1.5789521932601929,
+          "stamp": 732.050010908
+        }
+      }
+    },
+    {
+      "sim_time": 732.950010921,
+      "key": [
+        "forward",
+        "36eda2739754556eb6ef8c59180fe624"
+      ],
+      "distance_m": 2.017804923683841,
+      "old": {
+        "t": 732.800010919,
+        "xy": [
+          31.569086237930048,
+          -107.55684663089171
+        ],
+        "detail": "forward min_stop_distance=2.689727 collision_to_ego=-98.122672 can_stop_before_limit=1 collision_xy=30.665848,-99.750320 selected_stop_xy=31.569086,-107.556847 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 26.627304077148438,
+          "y": -196.51535034179688,
+          "speed": 2.010366916656494,
+          "stamp": 732.800010919
+        }
+      },
+      "new": {
+        "xy": [
+          31.56827494212882,
+          -109.5746513914773
+        ],
+        "detail": "forward min_stop_distance=2.408186 collision_to_ego=-95.699087 can_stop_before_limit=1 collision_xy=30.032624,-101.767873 selected_stop_xy=31.568275,-109.574651 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 26.823898315429688,
+          "y": -196.28421020507812,
+          "speed": 2.0353147983551025,
+          "stamp": 732.950010921
+        }
+      }
+    },
+    {
+      "sim_time": 734.300010941,
+      "key": [
+        "forward",
+        "36eda2739754556eb6ef8c59180fe624"
+      ],
+      "distance_m": 2.0489596634826786,
+      "old": {
+        "t": 734.20001094,
+        "xy": [
+          31.567836685427398,
+          -110.60541075992154
+        ],
+        "detail": "forward min_stop_distance=2.221465 collision_to_ego=-92.295555 can_stop_before_limit=1 collision_xy=30.667773,-102.798885 selected_stop_xy=31.567837,-110.605411 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 28.261507034301758,
+          "y": -194.29310607910156,
+          "speed": 1.9820969104766846,
+          "stamp": 734.20001094
+        }
+      },
+      "new": {
+        "xy": [
+          31.569761020353766,
+          -112.65436951975887
+        ],
+        "detail": "forward min_stop_distance=2.292240 collision_to_ego=-89.944343 can_stop_before_limit=1 collision_xy=30.603956,-104.847818 selected_stop_xy=31.569777,-112.654369 uuid=36eda2739754556eb6ef8c59180fe624 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 28.365692138671875,
+          "y": -194.12310791015625,
+          "speed": 2.0045785903930664,
+          "stamp": 734.300010941
+        }
+      }
+    },
+    {
+      "sim_time": 843.100012563,
+      "key": [
+        "forward",
+        "157b59d9d8825dc4b1dec5f2ce748c01"
+      ],
+      "distance_m": 44.878590685117985,
+      "old": {
+        "t": 842.95001256,
+        "xy": [
+          -50.57555101415781,
+          -37.27345620923401
+        ],
+        "detail": "forward min_stop_distance=0.848824 collision_to_ego=-132.506343 can_stop_before_limit=1 collision_xy=-48.534320,-45.093305 selected_stop_xy=-50.575551,-37.273456 uuid=157b59d9d8825dc4b1dec5f2ce748c01 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": 32.26168441772461,
+          "y": -14.105142593383789,
+          "speed": 1.0885119438171387,
+          "stamp": 842.95001256
+        }
+      },
+      "new": {
+        "xy": [
+          -27.074017127473226,
+          0.9595897962227702
+        ],
+        "detail": "forward min_stop_distance=0.847151 collision_to_ego=-90.314218 can_stop_before_limit=1 collision_xy=-48.534320,-45.093305 selected_stop_xy=none uuid=157b59d9d8825dc4b1dec5f2ce748c01 collision_detected=0 last_detection_age=0.150000",
+        "ego": {
+          "x": 32.258209228515625,
+          "y": -13.99742603302002,
+          "speed": 1.0845270156860352,
+          "stamp": 843.050012562
+        }
+      }
+    },
+    {
+      "sim_time": 926.750013809,
+      "key": [
+        "forward",
+        "da39aae1bdbb5dc68738a84f529ddf22"
+      ],
+      "distance_m": 2.283297467627022,
+      "old": {
+        "t": 926.650013808,
+        "xy": [
+          -39.491163259621885,
+          1.159200425076775
+        ],
+        "detail": "forward min_stop_distance=2.290890 collision_to_ego=-5.562614 can_stop_before_limit=1 collision_xy=-46.478949,1.926290 selected_stop_xy=none uuid=da39aae1bdbb5dc68738a84f529ddf22 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": -39.45109558105469,
+          "y": 0.9371159076690674,
+          "speed": 1.7019935846328735,
+          "stamp": 926.650013808
+        }
+      },
+      "new": {
+        "xy": [
+          -41.70159374636673,
+          0.5869728576344951
+        ],
+        "detail": "forward min_stop_distance=2.194680 collision_to_ego=-3.857504 can_stop_before_limit=0 collision_xy=-44.392319,2.323885 selected_stop_xy=-41.701546,0.586838 uuid=da39aae1bdbb5dc68738a84f529ddf22 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": -39.61945343017578,
+          "y": 0.9066105484962463,
+          "speed": 1.7289382219314575,
+          "stamp": 926.750013809
+        }
+      }
+    },
+    {
+      "sim_time": 992.55001479,
+      "key": [
+        "forward",
+        "b5cb403edaab500094aa6ff36a336828"
+      ],
+      "distance_m": 58.831087805277186,
+      "old": {
+        "t": 992.450014788,
+        "xy": [
+          -110.03326325163597,
+          -84.44102253952619
+        ],
+        "detail": "forward min_stop_distance=1.231295 collision_to_ego=-99.196595 can_stop_before_limit=1 collision_xy=-117.841818,-86.524819 selected_stop_xy=-110.033263,-84.441023 uuid=b5cb403edaab500094aa6ff36a336828 collision_detected=1 last_detection_age=0.000000",
+        "ego": {
+          "x": -53.8310432434082,
+          "y": -46.343929290771484,
+          "speed": 0.7206411361694336,
+          "stamp": 992.450014788
+        }
+      },
+      "new": {
+        "xy": [
+          -54.06645315023228,
+          -66.30781930828071
+        ],
+        "detail": "forward min_stop_distance=1.626817 collision_to_ego=-40.418157 can_stop_before_limit=1 collision_xy=-117.841818,-86.524819 selected_stop_xy=none uuid=b5cb403edaab500094aa6ff36a336828 collision_detected=0 last_detection_age=0.100000",
+        "ego": {
+          "x": -53.8333625793457,
+          "y": -46.42098617553711,
+          "speed": 0.851342499256134,
+          "stamp": 992.55001479
+        }
+      }
+    }
+  ]
+}

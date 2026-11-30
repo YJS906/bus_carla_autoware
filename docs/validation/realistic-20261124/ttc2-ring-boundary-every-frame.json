@@ -1,0 +1,667 @@
+[
+  {
+    "t": 607.050009045,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -241.022705078125,
+      99.35224914550781
+    ],
+    "speed_mps": 1.5431596040725708,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9665759452486173,
+    "local_boundary_change_m2": null,
+    "plan_age_s": 0.2500000029999683,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80869474778345,
+      99.65207885007307
+    ]
+  },
+  {
+    "t": 607.150009047,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -241.01715087890625,
+      99.11139678955078
+    ],
+    "speed_mps": 1.6625739336013794,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9624250854196309,
+    "local_boundary_change_m2": 1.2032939065411095,
+    "plan_age_s": 0.35000000499996986,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79835081898923,
+      98.89410413670176
+    ]
+  },
+  {
+    "t": 607.250009048,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -241.01309204101562,
+      98.94081115722656
+    ],
+    "speed_mps": 1.7441277503967285,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9594190479731305,
+    "local_boundary_change_m2": 1.4012341405336068,
+    "plan_age_s": 0.10000000100001216,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79954811838414,
+      98.89380630881418
+    ]
+  },
+  {
+    "t": 607.40000905,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -241.00885009765625,
+      98.76185607910156
+    ],
+    "speed_mps": 1.8303217887878418,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9557652534892437,
+    "local_boundary_change_m2": 2.5905530888115935,
+    "plan_age_s": 0.2500000029999683,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79954811838414,
+      98.89380630881418
+    ]
+  },
+  {
+    "t": 607.500009052,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -241.00436401367188,
+      98.57444763183594
+    ],
+    "speed_mps": 1.9138041734695435,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9514484931266541,
+    "local_boundary_change_m2": 1.8788811122758475,
+    "plan_age_s": 0.35000000499996986,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79954811838414,
+      98.89380630881418
+    ]
+  },
+  {
+    "t": 607.600009053,
+    "odom_age_s": -0.15000000299994554,
+    "xy": [
+      -240.9971466064453,
+      98.27799987792969
+    ],
+    "speed_mps": 2.0365054607391357,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9440120395995946,
+    "local_boundary_change_m2": 2.088243734620259,
+    "plan_age_s": 0.10000000100001216,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7974992925465,
+      98.57573416217015
+    ]
+  },
+  {
+    "t": 607.750009056,
+    "odom_age_s": -0.05000000000006821,
+    "xy": [
+      -240.9945526123047,
+      98.17511749267578
+    ],
+    "speed_mps": 2.116672992706299,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9414090612782602,
+    "local_boundary_change_m2": 3.610561985769024,
+    "plan_age_s": 0.2500000039999577,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79670706519224,
+      97.89256268571688
+    ]
+  },
+  {
+    "t": 607.850009057,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -240.98648071289062,
+      97.85487365722656
+    ],
+    "speed_mps": 2.1897354125976562,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9335185986231191,
+    "local_boundary_change_m2": 1.3106529460814187,
+    "plan_age_s": 0.35000000499996986,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79670706519224,
+      97.89256268571688
+    ]
+  },
+  {
+    "t": 607.950009059,
+    "odom_age_s": -0.1500000020000698,
+    "xy": [
+      -240.97781372070312,
+      97.51824188232422
+    ],
+    "speed_mps": 2.298330545425415,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9251032881131737,
+    "local_boundary_change_m2": 4.521871225059858,
+    "plan_age_s": 0.10000000200000159,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7967548746941,
+      97.85460240617593
+    ]
+  },
+  {
+    "t": 608.100009061,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.9716033935547,
+      97.28486633300781
+    ],
+    "speed_mps": 2.3685803413391113,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.919011422055976,
+    "local_boundary_change_m2": 2.8723100670705075,
+    "plan_age_s": 0.2500000040000714,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80149287611573,
+      96.89207998400977
+    ]
+  },
+  {
+    "t": 608.200009062,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -240.96511840820312,
+      97.04450225830078
+    ],
+    "speed_mps": 2.437896490097046,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.912632938102299,
+    "local_boundary_change_m2": 4.541656163383391,
+    "plan_age_s": 0.35000000500008355,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80149287611573,
+      96.89207998400977
+    ]
+  },
+  {
+    "t": 608.300009064,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -240.95486450195312,
+      96.67105865478516
+    ],
+    "speed_mps": 2.539313793182373,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.9026627970345588,
+    "local_boundary_change_m2": 3.101713182852167,
+    "plan_age_s": 0.10000000200000159,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80153226948198,
+      96.89044421375414
+    ]
+  },
+  {
+    "t": 608.400009065,
+    "odom_age_s": -0.15000000300005922,
+    "xy": [
+      -240.94760131835938,
+      96.4138412475586
+    ],
+    "speed_mps": 2.6041743755340576,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8958747665924959,
+    "local_boundary_change_m2": 3.58502799627759,
+    "plan_age_s": 0.20000000299990006,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80153226948198,
+      96.89044421375414
+    ]
+  },
+  {
+    "t": 608.550009068,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.94017028808594,
+      96.1501235961914
+    ],
+    "speed_mps": 2.669299602508545,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8892766598478714,
+    "local_boundary_change_m2": 5.00764892154652,
+    "plan_age_s": 0.3500000059999593,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80971079701968,
+      95.89052030901937
+    ]
+  },
+  {
+    "t": 608.650009069,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -240.92825317382812,
+      95.742431640625
+    ],
+    "speed_mps": 2.765808343887329,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8791954556785934,
+    "local_boundary_change_m2": 3.404304558114577,
+    "plan_age_s": 0.10000000100001216,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.8092847564507,
+      95.88899672359591
+    ]
+  },
+  {
+    "t": 608.800009071,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -240.92005920410156,
+      95.46253204345703
+    ],
+    "speed_mps": 2.831373929977417,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8727772158945794,
+    "local_boundary_change_m2": 3.8800391342111404,
+    "plan_age_s": 0.2500000029999683,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.8092847564507,
+      95.88899672359591
+    ]
+  },
+  {
+    "t": 608.900009073,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.91143798828125,
+      95.17605590820312
+    ],
+    "speed_mps": 2.897372245788574,
+    "boundary_valid": true,
+    "actual_outside_m2": 2.6189073331863297,
+    "actual_boundary_clearance_m": 0.0,
+    "local_boundary_change_m2": 79.64155749782992,
+    "plan_age_s": 0.35000000499996986,
+    "nearest_plan_outside_m2": 2.896690876513213,
+    "nearest_plan_xy": [
+      -240.81547106910662,
+      94.8889752060916
+    ]
+  },
+  {
+    "t": 609.000009074,
+    "odom_age_s": -0.15000000300005922,
+    "xy": [
+      -240.898193359375,
+      94.73356628417969
+    ],
+    "speed_mps": 3.002138137817383,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8573362309628542,
+    "local_boundary_change_m2": 77.20217725399625,
+    "plan_age_s": 0.450000005999982,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.81547106910662,
+      94.8889752060916
+    ]
+  },
+  {
+    "t": 609.150009077,
+    "odom_age_s": -0.10000000099989848,
+    "xy": [
+      -240.8888702392578,
+      94.42990112304688
+    ],
+    "speed_mps": 3.0677244663238525,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8513254262580833,
+    "local_boundary_change_m2": 6.107199009752974,
+    "plan_age_s": 0.6000000090000412,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.81547106910662,
+      94.8889752060916
+    ]
+  },
+  {
+    "t": 609.250009078,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -240.87939453125,
+      94.1205825805664
+    ],
+    "speed_mps": 3.116797685623169,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8450836455231843,
+    "local_boundary_change_m2": 3.9768928756398196,
+    "plan_age_s": 0.7000000099999397,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.81525634916386,
+      93.88893323850213
+    ]
+  },
+  {
+    "t": 609.35000908,
+    "odom_age_s": -0.1500000020000698,
+    "xy": [
+      -240.86480712890625,
+      93.65026092529297
+    ],
+    "speed_mps": 3.151761770248413,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8333605937164129,
+    "local_boundary_change_m2": 3.9918906731063313,
+    "plan_age_s": 0.10000000200000159,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.81455130963482,
+      93.88556862242163
+    ]
+  },
+  {
+    "t": 609.500009082,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.85494995117188,
+      93.33541870117188
+    ],
+    "speed_mps": 3.1536808013916016,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8243292173603721,
+    "local_boundary_change_m2": 6.453893574440932,
+    "plan_age_s": 0.2500000040000714,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80746559755545,
+      92.8855726039796
+    ]
+  },
+  {
+    "t": 609.600009083,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -240.83995056152344,
+      92.86604309082031
+    ],
+    "speed_mps": 3.1045405864715576,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8104908845986019,
+    "local_boundary_change_m2": 4.114245289236346,
+    "plan_age_s": 0.35000000500008355,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80746559755545,
+      92.8855726039796
+    ]
+  },
+  {
+    "t": 609.700009085,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -240.83009338378906,
+      92.56116485595703
+    ],
+    "speed_mps": 2.9805593490600586,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.8034554311321823,
+    "local_boundary_change_m2": 4.038146351200566,
+    "plan_age_s": 0.10000000200000159,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.80728193270355,
+      92.86635778509796
+    ]
+  },
+  {
+    "t": 609.850009087,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.82110595703125,
+      92.28470611572266
+    ],
+    "speed_mps": 2.567859649658203,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.798896210018871,
+    "local_boundary_change_m2": 6.309708226794899,
+    "plan_age_s": 0.2500000039999577,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79462041697397,
+      91.88400648838673
+    ]
+  },
+  {
+    "t": 609.950009088,
+    "odom_age_s": -0.15000000299994554,
+    "xy": [
+      -240.81053161621094,
+      91.96260070800781
+    ],
+    "speed_mps": 1.8224533796310425,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.795165987733268,
+    "local_boundary_change_m2": 3.60927221898703,
+    "plan_age_s": 0.35000000499996986,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79462041697397,
+      91.88400648838673
+    ]
+  },
+  {
+    "t": 610.05000909,
+    "odom_age_s": -0.1500000019999561,
+    "xy": [
+      -240.80545043945312,
+      91.80736541748047
+    ],
+    "speed_mps": 1.3651779890060425,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7939365389933644,
+    "local_boundary_change_m2": 2.9136690694203162,
+    "plan_age_s": 0.10000000200000159,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7944562325435,
+      91.88248547053897
+    ]
+  },
+  {
+    "t": 610.200009092,
+    "odom_age_s": -0.10000000200000159,
+    "xy": [
+      -240.80189514160156,
+      91.69597625732422
+    ],
+    "speed_mps": 0.8356726765632629,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7931107623821858,
+    "local_boundary_change_m2": 3.598938378853723,
+    "plan_age_s": 0.2500000039999577,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7944562325435,
+      91.88248547053897
+    ]
+  },
+  {
+    "t": 610.300009094,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.8017578125,
+      91.68708801269531
+    ],
+    "speed_mps": 0.005855464842170477,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7925390887092765,
+    "local_boundary_change_m2": 1.4270517439487098,
+    "plan_age_s": 0.3500000059999593,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7944562325435,
+      91.88248547053897
+    ]
+  },
+  {
+    "t": 610.400009095,
+    "odom_age_s": -0.1500000020000698,
+    "xy": [
+      -240.8018035888672,
+      91.68563842773438
+    ],
+    "speed_mps": -0.01715220883488655,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7925732976510391,
+    "local_boundary_change_m2": 0.11382589395416494,
+    "plan_age_s": 0.10000000100001216,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79130592745622,
+      91.68725589436586
+    ]
+  },
+  {
+    "t": 610.500009097,
+    "odom_age_s": -0.1500000020000698,
+    "xy": [
+      -240.80191040039062,
+      91.6831283569336
+    ],
+    "speed_mps": -0.021599167957901955,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.792690925515113,
+    "local_boundary_change_m2": 0.006645204497084768,
+    "plan_age_s": 0.20000000300001375,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79130592745622,
+      91.68725589436586
+    ]
+  },
+  {
+    "t": 610.650009099,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.80165100097656,
+      91.68048858642578
+    ],
+    "speed_mps": -0.019523020833730698,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7924636490780717,
+    "local_boundary_change_m2": 0.044022341040848054,
+    "plan_age_s": 0.35000000500008355,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.79130592745622,
+      91.68725589436586
+    ]
+  },
+  {
+    "t": 610.7500091,
+    "odom_age_s": -0.1000000019998879,
+    "xy": [
+      -240.80148315429688,
+      91.67832946777344
+    ],
+    "speed_mps": 0.009492868557572365,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7923353558361438,
+    "local_boundary_change_m2": 0.033846175921780706,
+    "plan_age_s": 0.10000000100001216,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7911964113869,
+      91.68066222189658
+    ]
+  },
+  {
+    "t": 610.850009102,
+    "odom_age_s": -0.10000000100001216,
+    "xy": [
+      -240.80140686035156,
+      91.67682647705078
+    ],
+    "speed_mps": 0.02606540359556675,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7922918476841772,
+    "local_boundary_change_m2": 0.027674895834331,
+    "plan_age_s": 0.20000000299990006,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7911964113869,
+      91.68066222189658
+    ]
+  },
+  {
+    "t": 610.950009103,
+    "odom_age_s": -0.15000000300005922,
+    "xy": [
+      -240.8011932373047,
+      91.66777801513672
+    ],
+    "speed_mps": 0.11920731514692307,
+    "boundary_valid": true,
+    "actual_outside_m2": 0.0,
+    "actual_boundary_clearance_m": 0.7919714564538862,
+    "local_boundary_change_m2": 0.0192571160112006,
+    "plan_age_s": 0.3000000039999122,
+    "nearest_plan_outside_m2": 0.0,
+    "nearest_plan_xy": [
+      -240.7911964113869,
+      91.68066222189658
+    ]
+  }
+]

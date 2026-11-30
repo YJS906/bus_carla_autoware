@@ -1,0 +1,298 @@
+{
+  "ring_actors": [
+    {
+      "actor_id": 1071,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 6827.975482836351,
+      "average_kmh": 18.463690657198356,
+      "complete_ordered_cycles": [
+        {
+          "start": 314.950004693,
+          "end": 587.800008758,
+          "seconds": 272.850004065
+        },
+        {
+          "start": 587.800008758,
+          "end": 949.050014141,
+          "seconds": 361.25000538300003
+        },
+        {
+          "start": 949.050014141,
+          "end": 1220.700018189,
+          "seconds": 271.650004048
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1079,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 6965.466337909915,
+      "average_kmh": 18.83548294360203,
+      "complete_ordered_cycles": [
+        {
+          "start": 269.350004013,
+          "end": 540.550008054,
+          "seconds": 271.20000404100006
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [
+        {
+          "time": 765.250011403,
+          "road": 2363,
+          "lane": 1
+        },
+        {
+          "time": 1037.200015455,
+          "road": 2363,
+          "lane": 1
+        }
+      ],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1089,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 6912.9951818025165,
+      "average_kmh": 18.69359444426165,
+      "complete_ordered_cycles": [
+        {
+          "start": 274.650004092,
+          "end": 544.800008118,
+          "seconds": 270.15000402600003
+        },
+        {
+          "start": 544.800008118,
+          "end": 906.800013512,
+          "seconds": 362.0000053939999
+        },
+        {
+          "start": 906.800013512,
+          "end": 1179.200017571,
+          "seconds": 272.400004059
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1093,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7500.001893239427,
+      "average_kmh": 20.280933233177183,
+      "complete_ordered_cycles": [
+        {
+          "start": 226.050003368,
+          "end": 495.200007379,
+          "seconds": 269.15000401099996
+        },
+        {
+          "start": 495.200007379,
+          "end": 767.900011442,
+          "seconds": 272.70000406300005
+        },
+        {
+          "start": 767.900011442,
+          "end": 1039.900015495,
+          "seconds": 272.0000040529999
+        },
+        {
+          "start": 1039.900015495,
+          "end": 1311.050019536,
+          "seconds": 271.1500040410001
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1095,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 6839.517508969558,
+      "average_kmh": 18.49490172417077,
+      "complete_ordered_cycles": [
+        {
+          "start": 270.050004024,
+          "end": 541.400008067,
+          "seconds": 271.35000404300007
+        },
+        {
+          "start": 541.400008067,
+          "end": 904.050013471,
+          "seconds": 362.650005404
+        },
+        {
+          "start": 904.050013471,
+          "end": 1176.000017523,
+          "seconds": 271.95000405199994
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1097,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7519.384825103242,
+      "average_kmh": 20.333347079545355,
+      "complete_ordered_cycles": [
+        {
+          "start": 230.90000344,
+          "end": 500.600007459,
+          "seconds": 269.70000401899995
+        },
+        {
+          "start": 500.600007459,
+          "end": 771.850011501,
+          "seconds": 271.25000404200006
+        },
+        {
+          "start": 771.850011501,
+          "end": 1043.400015547,
+          "seconds": 271.550004046
+        },
+        {
+          "start": 1043.400015547,
+          "end": 1314.600019589,
+          "seconds": 271.20000404200005
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1099,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7450.85456177995,
+      "average_kmh": 20.148032767003038,
+      "complete_ordered_cycles": [
+        {
+          "start": 227.050003383,
+          "end": 496.150007393,
+          "seconds": 269.10000401
+        },
+        {
+          "start": 496.150007393,
+          "end": 768.750011455,
+          "seconds": 272.60000406200004
+        },
+        {
+          "start": 768.750011455,
+          "end": 1040.500015504,
+          "seconds": 271.7500040489999
+        },
+        {
+          "start": 1040.500015504,
+          "end": 1311.35001954,
+          "seconds": 270.850004036
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1105,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7575.233758535098,
+      "average_kmh": 20.48436950676589,
+      "complete_ordered_cycles": [
+        {
+          "start": 225.350003357,
+          "end": 495.500007383,
+          "seconds": 270.15000402600003
+        },
+        {
+          "start": 495.500007383,
+          "end": 767.900011442,
+          "seconds": 272.400004059
+        },
+        {
+          "start": 767.900011442,
+          "end": 1039.900015495,
+          "seconds": 272.0000040529999
+        },
+        {
+          "start": 1039.900015495,
+          "end": 1311.050019536,
+          "seconds": 271.1500040410001
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1113,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7094.417613411239,
+      "average_kmh": 19.18418315008235,
+      "complete_ordered_cycles": [
+        {
+          "start": 273.650004077,
+          "end": 543.500008098,
+          "seconds": 269.85000402099996
+        },
+        {
+          "start": 543.500008098,
+          "end": 906.050013501,
+          "seconds": 362.550005403
+        },
+        {
+          "start": 906.050013501,
+          "end": 1179.200017571,
+          "seconds": 273.15000407
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [
+        {
+          "time": 1311.35001954,
+          "road": 2363,
+          "lane": 1
+        }
+      ],
+      "sample_gaps": []
+    },
+    {
+      "actor_id": 1117,
+      "sample_count": 4770,
+      "observed_seconds": 1331.300019838,
+      "sampled_distance_m": 7485.146952421161,
+      "average_kmh": 20.2407636349282,
+      "complete_ordered_cycles": [
+        {
+          "start": 269.350004013,
+          "end": 540.550008054,
+          "seconds": 271.20000404100006
+        },
+        {
+          "start": 540.550008054,
+          "end": 812.550012107,
+          "seconds": 272.000004053
+        },
+        {
+          "start": 812.550012107,
+          "end": 1084.300016157,
+          "seconds": 271.75000405000003
+        },
+        {
+          "start": 1084.300016157,
+          "end": 1356.550020214,
+          "seconds": 272.25000405699984
+        }
+      ],
+      "raw_zone_or_direction_mismatches": [],
+      "sample_gaps": []
+    }
+  ],
+  "minimum_complete_ordered_cycles": 1,
+  "note": "Conservative observed 36->37 entry-to-entry cycles in native road order; raw junction projection mismatches invalidate that cycle. This is sampled traffic movement evidence, not continuous road containment or bus safety certification."
+}

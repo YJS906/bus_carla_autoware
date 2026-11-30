@@ -1,0 +1,34 @@
+{
+  "seed": 20261124,
+  "cross_factor": 0,
+  "reverse": 0,
+  "success": false,
+  "errors": [
+    "RuntimeError('Physical group approach failed')",
+    "Group crossing ground/arrival audit failed",
+    "Group crossing ground/arrival audit failed",
+    "Group crossing ground/arrival audit failed"
+  ],
+  "rows": [
+    {
+      "ordinal": 0,
+      "samples": [],
+      "done": false,
+      "released": false
+    },
+    {
+      "ordinal": 1,
+      "samples": [],
+      "done": false,
+      "released": false
+    },
+    {
+      "ordinal": 2,
+      "samples": [],
+      "done": false,
+      "released": false
+    }
+  ],
+  "minimum_pair_gap_m": Infinity,
+  "cleanup_errors": []
+}

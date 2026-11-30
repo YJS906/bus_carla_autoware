@@ -1,0 +1,144 @@
+{
+  "note": "Diagnostic excursions below normal PID min_acc=-3; no final comfort acceptance threshold is declared here. Preserve raw values; do not hide low-speed impulses through filtering.",
+  "observations": [
+    {
+      "trial": "nativeped1",
+      "sample": {
+        "sim_time": 138.450002063,
+        "rear_xyz": [
+          -131.21946716308594,
+          -57.18492126464844,
+          0.001213017851114273
+        ],
+        "speed_mps": 0.5991770474149629,
+        "road": 5,
+        "lane": -2,
+        "distance_m": 118.40557707086191,
+        "progress_m": 117.40970322018907,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "native_frame": 221685,
+        "native_sim_time": 8317.183837224264,
+        "longitudinal_acceleration_mps2": -11.720711914682589,
+        "throttle": 0.0,
+        "brake": 0.08627738058567047,
+        "steer": -0.0016337056877091527,
+        "active_stop_modules": [],
+        "longitudinal_jerk_mps3": -71.50982424584012,
+        "comfort_sample_gap_s": 0.15000000223517418,
+        "signed_speed_mps": 0.01313721293352833
+      },
+      "before_speed_mps": 0.695158205463359,
+      "after_speed_mps": 0.004149428482159701,
+      "before_dt_s": 0.15000000300000238,
+      "after_dt_s": 0.10000000100001216
+    },
+    {
+      "trial": "nativeped2",
+      "sample": {
+        "sim_time": 86.850001294,
+        "rear_xyz": [
+          -151.67532348632812,
+          -84.73590087890625,
+          0.004847938660532236
+        ],
+        "speed_mps": 0.010960370561491484,
+        "road": 8,
+        "lane": 2,
+        "distance_m": 73.42006838075758,
+        "progress_m": 73.22519919787554,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "native_frame": 252807,
+        "native_sim_time": 8863.480222548125,
+        "longitudinal_acceleration_mps2": -6.5331233304493965,
+        "throttle": 0.0,
+        "brake": 0.08638721704483032,
+        "steer": -0.011022298596799374,
+        "active_stop_modules": [
+          "behavior_path_planner",
+          "traffic_light"
+        ],
+        "longitudinal_jerk_mps3": -55.70077713924086,
+        "comfort_sample_gap_s": 0.10000000149011612,
+        "signed_speed_mps": 0.010937347546208445
+      },
+      "before_speed_mps": 0.6276380909975696,
+      "after_speed_mps": 0.0022249586019668075,
+      "before_dt_s": 0.10000000200000159,
+      "after_dt_s": 0.15000000199999874
+    },
+    {
+      "trial": "nativeped2",
+      "sample": {
+        "sim_time": 144.200002148,
+        "rear_xyz": [
+          -131.22091674804688,
+          -57.18511199951172,
+          0.0017373766750097275
+        ],
+        "speed_mps": 0.19417981422094396,
+        "road": 5,
+        "lane": -2,
+        "distance_m": 118.40936455220617,
+        "progress_m": 117.40952246560627,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "native_frame": 253953,
+        "native_sim_time": 8920.780223401962,
+        "longitudinal_acceleration_mps2": -8.400867871708718,
+        "throttle": 0.0,
+        "brake": 0.08628664165735245,
+        "steer": -0.010141725651919842,
+        "active_stop_modules": [],
+        "longitudinal_jerk_mps3": -74.21361186401344,
+        "comfort_sample_gap_s": 0.10000000149011612,
+        "signed_speed_mps": 0.1941523516213676
+      },
+      "before_speed_mps": 0.6619987814943051,
+      "after_speed_mps": 0.0018168828368639715,
+      "before_dt_s": 0.15000000200001296,
+      "after_dt_s": 0.10000000200000159
+    },
+    {
+      "trial": "nativeped2",
+      "sample": {
+        "sim_time": 241.950003605,
+        "rear_xyz": [
+          -124.79999542236328,
+          -2.7193233966827393,
+          0.001660618931055069
+        ],
+        "speed_mps": 0.632484874660463,
+        "road": 1047,
+        "lane": 1,
+        "distance_m": 174.32143386919097,
+        "progress_m": 174.02979428793435,
+        "phase": "DRIVING",
+        "mode": 2,
+        "matches": [],
+        "native_frame": 255909,
+        "native_sim_time": 9018.580224859295,
+        "longitudinal_acceleration_mps2": -3.452071525111914,
+        "throttle": 0.0,
+        "brake": 0.08259984850883484,
+        "steer": -0.3958680033683777,
+        "active_stop_modules": [
+          "behavior_path_planner",
+          "crosswalk",
+          "traffic_light"
+        ],
+        "longitudinal_jerk_mps3": -16.21374395953981,
+        "comfort_sample_gap_s": 0.15000000223517418,
+        "signed_speed_mps": 0.6189553044314253
+      },
+      "before_speed_mps": 0.9104225789179393,
+      "after_speed_mps": 0.019522840096867472,
+      "before_dt_s": 0.15000000200001296,
+      "after_dt_s": 0.10000000099998374
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "scope": "Stationary asset measurement only, not Autoware drive",
+  "measured_at_utc": "2026-11-30T04:37:44Z",
+  "map": "Carla/Maps/Town05_Opt",
+  "blueprint": "vehicle.mitsubishi.fusorosa",
+  "actor_id": 138,
+  "actor_inverse_transform": [
+    [
+      0.014729996211826801,
+      0.9998915195465088,
+      0.0,
+      76.00476837158203
+    ],
+    [
+      -0.9998915195465088,
+      0.014729996211826801,
+      -0.0,
+      -242.8623504638672
+    ],
+    [
+      -0.0,
+      0.0,
+      1.0,
+      -9.99744701385498
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "bounding_box": {
+    "location": [
+      -0.44522562623023987,
+      -0.12088771909475327,
+      2.1273510456085205
+    ],
+    "extent": [
+      5.136342525482178,
+      1.9720759391784668,
+      2.1264240741729736
+    ]
+  },
+  "mass_kg": 1500.0,
+  "wheels": [
+    {
+      "position_cm": [
+        -24260.29296875,
+        -6942.37109375,
+        1062.949462890625
+      ],
+      "max_steer_angle_deg": 69.99999237060547,
+      "radius_cm": 63.0,
+      "tire_friction": 3.5,
+      "max_brake_torque": 1500.0,
+      "max_handbrake_torque": 0.0
+    },
+    {
+      "position_cm": [
+        -24521.93359375,
+        -6938.5166015625,
+        1062.949462890625
+      ],
+      "max_steer_angle_deg": 69.99999237060547,
+      "radius_cm": 63.0,
+      "tire_friction": 3.5,
+      "max_brake_torque": 1500.0,
+      "max_handbrake_torque": 0.0
+    },
+    {
+      "position_cm": [
+        -24287.44921875,
+        -7505.0419921875,
+        1062.9493408203125
+      ],
+      "max_steer_angle_deg": 0.0,
+      "radius_cm": 63.0,
+      "tire_friction": 3.5,
+      "max_brake_torque": 1500.0,
+      "max_handbrake_torque": 3000.0
+    },
+    {
+      "position_cm": [
+        -24511.36328125,
+        -7501.74365234375,
+        1062.9493408203125
+      ],
+      "max_steer_angle_deg": 0.0,
+      "radius_cm": 63.0,
+      "tire_friction": 3.5,
+      "max_brake_torque": 1500.0,
+      "max_handbrake_torque": 3000.0
+    }
+  ],
+  "bones": {
+    "Vehicle_Base": {
+      "xyz": [
+        0.0,
+        0.0,
+        -8.911132317734882e-05
+      ],
+      "rpy": [
+        2.821903399308212e-05,
+        -6.830188794992864e-06,
+        -3.415095306991134e-06
+      ]
+    },
+    "Wheel_Front_Left": {
+      "xyz": [
+        3.015049695968628,
+        -1.3083375692367554,
+        0.6322502493858337
+      ],
+      "rpy": [
+        2.821903399308212e-05,
+        -6.830188794992864e-06,
+        -3.415095306991134e-06
+      ]
+    },
+    "Wheel_Front_Right": {
+      "xyz": [
+        3.015049695968628,
+        1.3083378076553345,
+        0.6322492361068726
+      ],
+      "rpy": [
+        2.821903399308212e-05,
+        -6.830188794992864e-06,
+        -3.415095306991134e-06
+      ]
+    },
+    "Wheel_Rear_Right": {
+      "xyz": [
+        -2.615051746368408,
+        1.119692087173462,
+        0.6322500109672546
+      ],
+      "rpy": [
+        2.821903399308212e-05,
+        -6.830188794992864e-06,
+        -3.415095306991134e-06
+      ]
+    },
+    "Wheel_Rear_Left": {
+      "xyz": [
+        -2.615051746368408,
+        -1.1196895837783813,
+        0.6322498917579651
+      ],
+      "rpy": [
+        2.821903399308212e-05,
+        -6.830188794992864e-06,
+        -3.415095306991134e-06
+      ]
+    }
+  },
+  "speed_mps": 0.0,
+  "steering_curve": [
+    [
+      0.0,
+      1.0
+    ],
+    [
+      20.0,
+      0.8999999761581421
+    ],
+    [
+      60.0,
+      0.800000011920929
+    ],
+    [
+      120.0,
+      0.699999988079071
+    ]
+  ],
+  "attributes": {
+    "has_dynamic_doors": "ActorAttribute(id=has_dynamic_doors,type=bool,value=False(const))",
+    "generation": "ActorAttribute(id=generation,type=int,value=2(const))",
+    "number_of_wheels": "ActorAttribute(id=number_of_wheels,type=int,value=4(const))",
+    "special_type": "ActorAttribute(id=special_type,type=str,value=(const))",
+    "base_type": "ActorAttribute(id=base_type,type=str,value=Bus(const))",
+    "object_type": "ActorAttribute(id=object_type,type=str,value=(const))",
+    "sticky_control": "ActorAttribute(id=sticky_control,type=bool,value=True)",
+    "color": "ActorAttribute(id=color,type=Color,value=Color(255,255,255,255))",
+    "terramechanics": "ActorAttribute(id=terramechanics,type=bool,value=False)",
+    "ros_publish_tf": "ActorAttribute(id=ros_publish_tf,type=bool,value=True)",
+    "ros_frame_id": "ActorAttribute(id=ros_frame_id,type=str,value=)",
+    "ros_name": "ActorAttribute(id=ros_name,type=str,value=)",
+    "has_lights": "ActorAttribute(id=has_lights,type=bool,value=True(const))",
+    "role_name": "ActorAttribute(id=role_name,type=str,value=bus_normalization_geometry_audit)"
+  }
+}

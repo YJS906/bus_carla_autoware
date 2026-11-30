@@ -1,0 +1,63 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bus-realistic-native-walkers
+#1 transferring dockerfile: 1.35kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 286B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2@sha256:003cbfa984e0006fdc79189f2fed2a598fcadb27fc3112677a8365295d5b1dff
+#5 resolve docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2@sha256:003cbfa984e0006fdc79189f2fed2a598fcadb27fc3112677a8365295d5b1dff 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 19.67kB done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/selfcar-2026-carla:realistic-20261124-dynamictrace2@sha256:003cbfa984e0006fdc79189f2fed2a598fcadb27fc3112677a8365295d5b1dff
+#5 DONE 0.3s
+
+#6 [2/4] COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/ground_truth_objects.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py
+#6 DONE 0.0s
+
+#7 [3/4] COPY carla_overlay/src/autoware_carla_interface/test/test_ground_truth_objects.py /opt/realistic-nav-test/test/test_ground_truth_objects.py
+#7 DONE 0.1s
+
+#8 [4/4] RUN mkdir -p /opt/realistic-nav-test/src/autoware_carla_interface/modules &&     ln -s /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py /opt/realistic-nav-test/src/autoware_carla_interface/modules/ground_truth_objects.py &&     source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash &&     source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash &&     PYTHONPYCACHEPREFIX=/tmp/nav-gt-pycache python3 /opt/realistic-nav-test/test/test_ground_truth_objects.py &&     sha256sum /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py > /opt/realistic-validation/ground-truth-source.sha256
+#8 2.039 [ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.078 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.078 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.078 [ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000002
+#8 2.079 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.079 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.079 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.122 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.122 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.123 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.124 .[ground_truth_objects] session_namespace=00000000-0000-0000-0000-000000000001
+#8 2.124 .
+#8 2.124 ----------------------------------------------------------------------
+#8 2.124 Ran 10 tests in 0.085s
+#8 2.124 
+#8 2.124 OK
+#8 DONE 2.3s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.4s done
+#9 exporting manifest sha256:3ab258c461e1c3c1ef2c1b4926be4981a63d6b2e314f72a8786439b140685f7f 0.0s done
+#9 exporting config sha256:71172cbe0777bba5819b0f6395f93ed4a6a8260d5255bf54514e76761573c3fc 0.0s done
+#9 exporting attestation manifest sha256:df407f21c38ecd3b500df70737d356710828f844e30599d0a00854f08e46bd80 0.0s done
+#9 exporting manifest list sha256:d730b4548e7c626a5e9ae477c231b975cb52dda832bdb7188a12d924e340df95 0.0s done
+#9 naming to docker.io/library/selfcar-2026-carla:realistic-20261124-nativewalkers1
+#9 naming to docker.io/library/selfcar-2026-carla:realistic-20261124-nativewalkers1 done
+#9 unpacking to docker.io/library/selfcar-2026-carla:realistic-20261124-nativewalkers1 0.1s done
+#9 DONE 0.6s

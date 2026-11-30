@@ -1,0 +1,12 @@
+# Validation-only publication of the actual intermediate speed trajectories.
+ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261125-exactenvelope5
+FROM ${BASE_IMAGE}
+USER root
+RUN python3 - <<'PY'
+from pathlib import Path
+p=Path('/opt/autoware/tier4_planning_launch/share/tier4_planning_launch/launch/scenario_planning/scenario_planning.launch.xml')
+s=p.read_text()
+old='<param name="publish_debug_trajs" value="false"/>'
+assert s.count(old)==1
+p.write_text(s.replace(old,'<param name="publish_debug_trajs" value="true"/>'))
+PY

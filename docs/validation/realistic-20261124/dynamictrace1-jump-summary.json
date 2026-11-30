@@ -1,0 +1,208 @@
+[
+  {
+    "snapshot": "before",
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "count": 637,
+      "first": {
+        "x": -79.7088104195139,
+        "y": -2.742021511316955,
+        "z": -8.48774988179945e-15
+      },
+      "last": {
+        "x": 17.65707818892502,
+        "y": 200.54271424014655,
+        "z": 0.0
+      },
+      "stamp": {
+        "sec": 286,
+        "nanosec": 600004270
+      }
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/debug/dynamic_obstacle_stop/trajectory": {
+      "count": 638,
+      "first": {
+        "x": -79.70754209237013,
+        "y": -3.304647399916732,
+        "z": -8.48774988179945e-15
+      },
+      "last": {
+        "x": 17.847987985304755,
+        "y": 200.54387185006738,
+        "z": 0.0
+      },
+      "stamp": {
+        "sec": 0,
+        "nanosec": 0
+      }
+    },
+    "decision": {
+      "header": {
+        "stamp": {
+          "sec": 286,
+          "nanosec": 750004272
+        },
+        "frame_id": "map"
+      },
+      "factors": [
+        {
+          "module": "dynamic_obstacle_stop",
+          "is_driving_forward": true,
+          "control_points": [
+            {
+              "pose": {
+                "position": {
+                  "x": 32.89960795102258,
+                  "y": 73.47256311887124,
+                  "z": 1.52587890625e-05
+                },
+                "orientation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.6975898438831362,
+                  "w": 0.7164973201004325
+                }
+              },
+              "velocity": 0.0,
+              "shift_length": 0.0,
+              "distance": 161.61505126953125
+            }
+          ],
+          "behavior": 3,
+          "detail": "forward",
+          "safety_factors": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "factors": [],
+            "is_safe": false,
+            "detail": "forward min_stop_distance=1.080449 collision_to_ego=-169.421215 can_stop_before_limit=1 collision_xy=35.160441,81.221051 selected_stop_xy=32.899608,73.472563 uuid=8924fa7c81005d9db498210738ce5768 collision_detected=1 last_detection_age=0.000000"
+          }
+        }
+      ]
+    },
+    "/planning/trajectory": {
+      "count": 170,
+      "first": {
+        "x": -65.20975594199085,
+        "y": -3.169785653655933,
+        "z": 0.0
+      },
+      "last": {
+        "x": -30.177894435959928,
+        "y": -2.696573979372337,
+        "z": 0.0
+      },
+      "stamp": {
+        "sec": 286,
+        "nanosec": 500004269
+      }
+    }
+  },
+  {
+    "snapshot": "after",
+    "/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/debug/dynamic_obstacle_stop/trajectory": {
+      "count": 178,
+      "first": {
+        "x": -79.70754106436743,
+        "y": -3.304608715902641,
+        "z": -8.48774988179945e-15
+      },
+      "last": {
+        "x": 7.865083220052358,
+        "y": -2.815568009985588,
+        "z": 8.461136818496702e-65
+      },
+      "stamp": {
+        "sec": 0,
+        "nanosec": 0
+      }
+    },
+    "decision": {
+      "header": {
+        "stamp": {
+          "sec": 286,
+          "nanosec": 900004275
+        },
+        "frame_id": "map"
+      },
+      "factors": [
+        {
+          "module": "dynamic_obstacle_stop",
+          "is_driving_forward": true,
+          "control_points": [
+            {
+              "pose": {
+                "position": {
+                  "x": 7.760854828027178,
+                  "y": -2.8129736391509823,
+                  "z": 7.135294379808809e-65
+                },
+                "orientation": {
+                  "x": 8.874860996000883e-67,
+                  "y": 7.139282562468732e-65,
+                  "z": -0.01243006601829912,
+                  "w": 0.9999227437451259
+                }
+              },
+              "velocity": 0.0,
+              "shift_length": 0.0,
+              "distance": 67.6903305053711
+            }
+          ],
+          "behavior": 3,
+          "detail": "forward",
+          "safety_factors": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "factors": [],
+            "is_safe": false,
+            "detail": "forward min_stop_distance=1.077317 collision_to_ego=-92.995023 can_stop_before_limit=1 collision_xy=35.160441,81.221051 selected_stop_xy=none uuid=8924fa7c81005d9db498210738ce5768 collision_detected=0 last_detection_age=0.200000"
+          }
+        }
+      ]
+    },
+    "/planning/trajectory": {
+      "count": 172,
+      "first": {
+        "x": -65.20973929208883,
+        "y": -3.171021085431888,
+        "z": 0.0
+      },
+      "last": {
+        "x": -29.98863705118383,
+        "y": -2.6961017232498037,
+        "z": 0.0
+      },
+      "stamp": {
+        "sec": 286,
+        "nanosec": 700004272
+      }
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "count": 637,
+      "first": {
+        "x": -79.7088104195139,
+        "y": -2.742021511316955,
+        "z": -8.48774988179945e-15
+      },
+      "last": {
+        "x": 17.467135293794975,
+        "y": 200.5415909250097,
+        "z": 0.0
+      },
+      "stamp": {
+        "sec": 286,
+        "nanosec": 800004273
+      }
+    }
+  }
+]

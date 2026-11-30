@@ -1,0 +1,22 @@
+[
+  {
+    "separation_m": 0.65,
+    "walker.pedestrian.0039": true,
+    "walker.pedestrian.0011": false
+  },
+  {
+    "separation_m": 0.8,
+    "walker.pedestrian.0039": true,
+    "walker.pedestrian.0011": true
+  },
+  {
+    "separation_m": 0.9,
+    "walker.pedestrian.0039": true,
+    "walker.pedestrian.0011": true
+  },
+  {
+    "separation_m": 1.0,
+    "walker.pedestrian.0039": true,
+    "walker.pedestrian.0011": true
+  }
+]

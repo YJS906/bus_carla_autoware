@@ -1,0 +1,135 @@
+{
+  "entry": {
+    "group_id": 36025,
+    "sim_time": 321.350004788,
+    "state": "Green",
+    "native_frame": 11486,
+    "violation": false
+  },
+  "stops": [
+    {
+      "snapshot": "011-1.json",
+      "sim_time": 327.650004882,
+      "progress_m": 160.8227823162438,
+      "factor": {
+        "header": {
+          "stamp": {
+            "sec": 327,
+            "nanosec": 550004880
+          },
+          "frame_id": "map"
+        },
+        "factors": [
+          {
+            "module": "intersection",
+            "is_driving_forward": true,
+            "control_points": [
+              {
+                "pose": {
+                  "position": {
+                    "x": -128.56727232510923,
+                    "y": 14.822598606542654,
+                    "z": -1.52587890625e-05
+                  },
+                  "orientation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": -0.7061804620391516,
+                    "w": 0.7080318884302955
+                  }
+                },
+                "velocity": 0.0,
+                "shift_length": 0.0,
+                "distance": 0.0
+              }
+            ],
+            "behavior": 3,
+            "detail": "collision stop",
+            "safety_factors": {
+              "header": {
+                "stamp": {
+                  "sec": 327,
+                  "nanosec": 550004880
+                },
+                "frame_id": "map"
+              },
+              "factors": [],
+              "is_safe": true,
+              "detail": ""
+            }
+          }
+        ]
+      },
+      "near_signal_states": {
+        "36009": "Red",
+        "36025": "Yellow",
+        "36041": "Red",
+        "36057": "Red"
+      }
+    },
+    {
+      "snapshot": "012-1.json",
+      "sim_time": 337.850005034,
+      "progress_m": 167.67209818065803,
+      "factor": {
+        "header": {
+          "stamp": {
+            "sec": 337,
+            "nanosec": 800005033
+          },
+          "frame_id": "map"
+        },
+        "factors": [
+          {
+            "module": "intersection",
+            "is_driving_forward": true,
+            "control_points": [
+              {
+                "pose": {
+                  "position": {
+                    "x": -128.05332698620558,
+                    "y": 7.985530426881883,
+                    "z": -1.4929718106528016e-05
+                  },
+                  "orientation": {
+                    "x": 3.225478947171633e-08,
+                    "y": 4.0834769165048026e-08,
+                    "z": -0.6198433192870296,
+                    "w": 0.7847255950555168
+                  }
+                },
+                "velocity": 0.0,
+                "shift_length": 0.0,
+                "distance": 0.0
+              }
+            ],
+            "behavior": 3,
+            "detail": "collision stop",
+            "safety_factors": {
+              "header": {
+                "stamp": {
+                  "sec": 337,
+                  "nanosec": 800005033
+                },
+                "frame_id": "map"
+              },
+              "factors": [],
+              "is_safe": true,
+              "detail": ""
+            }
+          }
+        ]
+      },
+      "near_signal_states": {
+        "36009": "Green",
+        "36025": "Red",
+        "36041": "Red",
+        "36057": "Red"
+      }
+    }
+  ],
+  "finding": "Entrygreenconfirmed; intersection collision stop afterentry. Same signaltrafficlightstopabsent. Currentunsafeobjectlistemptyin snapshots; releasehold/earliercollision maypersist so notproofsafe.",
+  "next": "New snapshots includeintersectionego/objectTTCtables andrecentsignalfrontcrossings; identifytemporalconflictbeforemodifyingcollisionpolicy. Existingarrivalgroupingfixisout_of_lane anddoesnotbyitselfresolveintersectionepisode.",
+  "source_changes": "Read-onlydiagnosticcaptureonly; nothotdeployedtorunningGUI; py_compilepassed.",
+  "goal_policy": "Clearintersectionafterpermittedentrywhennoactualconflict. AvoidblindalwaysGOandsame-direction-onlycollisionfilter."
+}

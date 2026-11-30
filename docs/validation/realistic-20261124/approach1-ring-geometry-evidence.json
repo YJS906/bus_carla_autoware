@@ -1,0 +1,174 @@
+{
+  "native_map_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+  "method": "Native directed ring waypoint grid 0.25m; raw classifications retained, not full-body containment proof",
+  "samples": [
+    {
+      "raw": {
+        "sim_time": 546.250008139,
+        "id": 1356,
+        "xyz": [
+          19.50861358642578,
+          -200.53396606445312,
+          0.0033524702303111553
+        ],
+        "speed_kmh": 19.5399423687576,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_bus_m": 74.99673461914062,
+        "desired_speed_kmh": 20.0,
+        "following_ceiling_kmh": 20.0,
+        "recovery_ceiling_kmh": 20.0,
+        "nominal_speed_kmh": 20.0,
+        "assigned_zone": "ring",
+        "actual_zone": "urban",
+        "zone_matches": false,
+        "ring_direction_matches": false,
+        "throttle": 0.2761112451553345,
+        "brake": 0.0,
+        "steer": 0.0,
+        "yaw_deg": 179.76666259765625,
+        "following_brake_hold": false
+      },
+      "nearest_ring_sample": {
+        "road": 2035,
+        "lane": -1,
+        "s": 28.75,
+        "xyz": [
+          19.555566787719727,
+          -200.535888671875,
+          0.0
+        ],
+        "lane_width_m": 3.5,
+        "distance_3d_m": 0.04711197923770046,
+        "lateral_error_m": 0.00172352274886034,
+        "heading_error_deg": 0.00958251953125
+      }
+    },
+    {
+      "raw": {
+        "sim_time": 912.350013595,
+        "id": 1390,
+        "xyz": [
+          19.606826782226562,
+          -200.5341796875,
+          0.0032620239071547985
+        ],
+        "speed_kmh": 19.60423266224969,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_bus_m": 205.4508514404297,
+        "desired_speed_kmh": 20.0,
+        "following_ceiling_kmh": 20.0,
+        "recovery_ceiling_kmh": 20.0,
+        "nominal_speed_kmh": 20.0,
+        "assigned_zone": "ring",
+        "actual_zone": "urban",
+        "zone_matches": false,
+        "ring_direction_matches": false,
+        "throttle": 0.26514309644699097,
+        "brake": 0.0,
+        "steer": 0.0,
+        "yaw_deg": 179.76571655273438,
+        "following_brake_hold": false
+      },
+      "nearest_ring_sample": {
+        "road": 2035,
+        "lane": -1,
+        "s": 28.75,
+        "xyz": [
+          19.555566787719727,
+          -200.535888671875,
+          0.0
+        ],
+        "lane_width_m": 3.5,
+        "distance_3d_m": 0.05139210507855943,
+        "lateral_error_m": 0.0019262958629040483,
+        "heading_error_deg": 0.008636474609375
+      }
+    },
+    {
+      "raw": {
+        "sim_time": 1047.650015611,
+        "id": 1390,
+        "xyz": [
+          44.090370178222656,
+          201.78659057617188,
+          0.0018346785800531507
+        ],
+        "speed_kmh": 19.60662292243828,
+        "road": 2363,
+        "lane": 1,
+        "distance_to_bus_m": 193.2069549560547,
+        "desired_speed_kmh": 20.0,
+        "following_ceiling_kmh": 20.0,
+        "recovery_ceiling_kmh": 20.0,
+        "nominal_speed_kmh": 20.0,
+        "assigned_zone": "ring",
+        "actual_zone": "urban",
+        "zone_matches": false,
+        "ring_direction_matches": false,
+        "throttle": 0.21626479923725128,
+        "brake": 0.0,
+        "steer": 0.0,
+        "yaw_deg": 0.28639519214630127,
+        "following_brake_hold": false
+      },
+      "nearest_ring_sample": {
+        "road": 38,
+        "lane": -1,
+        "s": 2.220446049250313e-15,
+        "xyz": [
+          44.17008590698242,
+          201.78663635253906,
+          0.0
+        ],
+        "lane_width_m": 3.5,
+        "distance_3d_m": 0.07973685191094781,
+        "lateral_error_m": 0.00035465905818732324,
+        "heading_error_deg": 0.0014190673828125
+      }
+    },
+    {
+      "raw": {
+        "sim_time": 1183.900017641,
+        "id": 1390,
+        "xyz": [
+          19.433929443359375,
+          -200.53277587890625,
+          0.0034091947600245476
+        ],
+        "speed_kmh": 19.584255369583204,
+        "road": 2052,
+        "lane": 1,
+        "distance_to_bus_m": 301.9256896972656,
+        "desired_speed_kmh": 20.0,
+        "following_ceiling_kmh": 20.0,
+        "recovery_ceiling_kmh": 20.0,
+        "nominal_speed_kmh": 20.0,
+        "assigned_zone": "ring",
+        "actual_zone": "urban",
+        "zone_matches": false,
+        "ring_direction_matches": false,
+        "throttle": 0.2220762073993683,
+        "brake": 0.0,
+        "steer": 0.0,
+        "yaw_deg": 179.76705932617188,
+        "following_brake_hold": false
+      },
+      "nearest_ring_sample": {
+        "road": 2035,
+        "lane": -1,
+        "s": 28.75,
+        "xyz": [
+          19.555566787719727,
+          -200.535888671875,
+          0.0
+        ],
+        "lane_width_m": 3.5,
+        "distance_3d_m": 0.12172491787640206,
+        "lateral_error_m": 0.002597059410926583,
+        "heading_error_deg": 0.009979248046875
+      }
+    }
+  ]
+}

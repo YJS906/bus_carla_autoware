@@ -27,9 +27,10 @@ if ! "$headless" && ! docker exec "$container" sh -c 'test -n "$(fc-list :lang=k
   }
 fi
 docker exec "$container" mkdir -p /tmp/bus-tools
-for name in carla_bus_service.py carla_bus_service_policy.py carla_bus_wait_policy.py carla_bus_service_profile.py carla_bus_loop_service.py carla_bus_loop_policy.py carla_bus_demand_service.py carla_bus_demand_policy.py carla_bus_passengers.py carla_bus_stop_props.py carla_bus_lap.py carla_bus_course_traffic.py carla_bus_following.py carla_bus_ring_policy.py carla_bus_route_policy.py carla_bus_signal_audit.py carla_bus_signal_timing.py carla_bus_control_validation.py carla_closed_loop_validation.py carla_validation_actors.py carla_native_lane_check.py; do
+for name in carla_bus_native_walker.py carla_bus_traffic_zones.py carla_bus_crosswalk_inventory.py carla_bus_crossing_walkers.py carla_bus_crossing_policy.py carla_bus_service.py carla_bus_service_policy.py carla_bus_wait_policy.py carla_bus_service_profile.py carla_bus_loop_service.py carla_bus_loop_policy.py carla_bus_demand_service.py carla_bus_demand_policy.py carla_bus_passengers.py carla_bus_stop_props.py carla_bus_lap.py carla_bus_course_traffic.py carla_bus_following.py carla_bus_ring_policy.py carla_bus_route_policy.py carla_bus_signal_audit.py carla_bus_signal_timing.py carla_bus_control_validation.py carla_closed_loop_validation.py carla_validation_actors.py carla_native_lane_check.py; do
   docker cp "$repo_root/tools/$name" "$container:/tmp/bus-tools/"
 done
+docker cp "$repo_root/scenarios/bus/town05_bus_crosswalks.json" "$container:/tmp/bus-tools/"
 docker cp "$repo_root/scenarios/bus/town05_bus_route.json" "$container:/tmp/bus-tools/"
 docker cp "$repo_root/scenarios/bus/town05_bus_service_stops.json" "$container:/tmp/bus-tools/"
 python3 - "$repo_root" "$output_dir" <<'PY'
@@ -43,7 +44,7 @@ root, output = map(Path, sys.argv[1:])
 sources = list((root/'tools').glob('carla_bus_*.py')) + [
     root/'tools/carla_closed_loop_validation.py', root/'tools/carla_validation_actors.py',
     root/'tools/carla_native_lane_check.py', root/'scenarios/bus/town05_bus_route.json',
-    root/'scenarios/bus/town05_bus_service_stops.json',
+    root/'scenarios/bus/town05_bus_service_stops.json', root/'scenarios/bus/town05_bus_crosswalks.json',
     root/'scripts/carla/run_bus_service']
 record = {
     'git_head': subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(),
@@ -52,8 +53,49 @@ record = {
     'runtime_map_sha256': subprocess.check_output(
         ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
          '/home/aw/autoware_data/maps/Town05Bus/lanelet2_map.osm'],text=True).split()[0],
+    'runtime_boundary_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/libautoware_behavior_path_planner_common.so'],
+        text=True).split()[0],
+    'runtime_smoother_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/libsmoother.so'], text=True).split()[0],
+    'runtime_crosswalk_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/libautoware_behavior_velocity_crosswalk_module.so'],
+        text=True).split()[0],
+    'runtime_dynamic_stop_config_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/dynamic_obstacle_stop.param.yaml'],
+        text=True).split()[0],
+    'runtime_dynamic_stop_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/selfcar_overlay/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so'],
+        text=True).split()[0],
+    'runtime_ground_truth_objects_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/ground_truth_objects.py'],
+        text=True).split()[0],
+    'runtime_intersection_config_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml'],
+        text=True).split()[0],
+    'runtime_intersection_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/libautoware_behavior_velocity_intersection_module.so'],
+        text=True).split()[0],
+    'runtime_path_optimizer_config_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml'],
+        text=True).split()[0],
     'source_sha256': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
 }
+optimizer_config = subprocess.check_output(
+    ['docker', 'exec', 'selfcar-carla-autoware', 'cat',
+     '/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml'])
+if hashlib.sha256(optimizer_config).hexdigest() != record['runtime_path_optimizer_config_sha256']:
+    raise RuntimeError('Optimizer configuration changed while recording trial inputs')
+(output/'deployed-path-optimizer.yaml').write_bytes(optimizer_config)
 (output/'inputs.json').write_text(json.dumps(record, indent=2)+'\n')
 PY
 report="/tmp/bus-service-$$.json"

@@ -1,0 +1,116 @@
+{
+  "scope": "Physical asset audit and separate software/control regressions. Not final urban-bus validation.",
+  "acceptance": "acceptance.json",
+  "physical_model": {
+    "source_assets_changed": false,
+    "active_profile_changed": false,
+    "fresh_mesh_bbox_dimensions_m": [
+      10.272685050964355,
+      3.9441518783569336,
+      4.252848148345947
+    ],
+    "fresh_native_mass_kg": 1500.0,
+    "front_wheel_radius_m": 0.63,
+    "wheel_collision": "query and physics spheres; measured collision envelope wider than body",
+    "body_contact_width_historical_m": [
+      3.1795350874538997,
+      3.1798061799046025,
+      3.17981582404164
+    ],
+    "asset_hashes_match_historical_measurement": true,
+    "reference_brochure": {
+      "source": "https://fuso.com.ph/wp-content/uploads/2019/06/Rosa-1.pdf",
+      "body_width_m": 2.01,
+      "height_m": 2.63,
+      "variants_length_wheelbase_m": [
+        [
+          6.245,
+          3.49
+        ],
+        [
+          6.99,
+          3.995
+        ],
+        [
+          7.73,
+          4.55
+        ]
+      ],
+      "limitation": "Reference Rosa brochure; exact generation/variant of CARLA mesh not yet established. Body width does not include arbitrary wheel spheres or necessarily mirrors."
+    },
+    "blocker": "Installed CARLA is a shipping build with cooked assets. No compatible Unreal editor/source/cook pipeline found. Need editable bus assets or a validated replacement before physical normalization. Native CARLA Vehicle API has no mesh/scale setter.",
+    "additional_search": "additional-model-source-search.json",
+    "build_prerequisites": {
+      "reference": "https://carla.readthedocs.io/en/0.9.16/build_linux/",
+      "compatible_engine": "CARLA-patched Unreal Engine 4.26",
+      "official_free_disk_requirement_gb": 130,
+      "measured_free_disk_bytes": 12959186944,
+      "access": "Official instructions require Epic-linked GitHub access for the engine; account entitlement has not been verified.",
+      "vehicle_authoring_reference": "https://carla.readthedocs.io/en/0.9.16/tuto_A_add_vehicle/",
+      "supported_vehicle_authoring": "Editable model/physical asset/wheel blueprints in an Unreal Editor source build, or an already cooked compatible validated vehicle replacement."
+    },
+    "braking_followup_review": {
+      "source": "docs/validation/realistic-20261124/physics-timing-convergence-plan.json",
+      "already_completed_runs": 6,
+      "review": "Existing 5ms vs 3.125ms Autoware-controlled trials all retained abrupt low-speed wheel lock. No repeat of those experiments and no arbitrary tire/brake/safety changes adopted.",
+      "native_api_limit": "WheelPhysicsControl exposes friction, stiffness, damping, radius and brake torque but no render mesh, bone or wheel-MOI setter. Parameter tuning alone cannot normalize the full asset."
+    }
+  },
+  "implementation": {
+    "asset_inspector": "tools/audit_carla_bus_asset.py",
+    "profile_generator": "Supports measured geometry, collision evidence, separate output, measured wheel radius and provenance hashes; does not deploy candidates automatically.",
+    "profile_tests": 2,
+    "original_geometry_regenerated_max_parameter_delta_m": 1.0456958023041807e-05,
+    "actuator_probe": "Optional diagnostic-only mass/pedal selection, physics readback after tick, includes low-speed terminal deceleration. Never modifies an existing ego."
+  },
+  "control_evidence": {
+    "mass_runs": "braking-mass-comparison.json",
+    "finding": "Low-speed brake collapse remains at both 1500 and 3520 kg; no mass change adopted.",
+    "smoother_replay": "507 inputs, 3042 stage messages, none missing; output finite and stops retained. Not a closed-loop red-signal pass.",
+    "straight_goal_regression": "braking-regression-summary.json",
+    "finding_straight": "Goal stop passed; low-speed comfort still fails investigation. No full-body safety verdict."
+  },
+  "new_integration_bug": {
+    "evidence": "Baseline odometry at the same pose timestamp contains old and new velocity and is published three times per simulator tick. Simple consecutive-message derivatives incorrectly hide deceleration.",
+    "fix": "Cache pose/twist by exact simulator timestamp and publish once, discard late older pairs; bounded pending buffers. Opt-in on direct CARLA GT launch. No collision or safety threshold changed.",
+    "image": "selfcar-2026-carla:realistic-20261130-state-sync1",
+    "isolated_integration_test": "PASS matching pairs, reverse callback order, duplicate rejection, no time rollback, bounded cache",
+    "closed_loop_retest": {
+      "goal_stop_pass": true,
+      "travel_m": 59.87145098180463,
+      "peak_speed_kmh": 14.581062592554515,
+      "goal_error_m": 0.15776002407073975,
+      "hold_s": 5.100000075995922,
+      "collision_events": 0,
+      "unique_stamps": 520,
+      "conflicting_stamps_before": 516,
+      "conflicting_stamps_after": 0,
+      "duplicate_stamp_outputs_after": 0,
+      "same_stamp_input_mismatches": 0,
+      "worst_odometry_fd_deceleration_mps2": -9.688756242394447,
+      "comfort_pass": false,
+      "scope": "Physical large-bus straight goal-stop only, no full-body safety verdict or realistic40 traffic lap."
+    }
+  },
+  "completion": {
+    "final_one_lap_pass": false,
+    "physical_normalization_applied": false,
+    "full_40_traffic_trial_run_this_session": false,
+    "sensor_perception_validated": false
+  },
+  "updated_at_utc": "2026-11-30T05:00:04.732798+00:00",
+  "runtime": {
+    "headless": true,
+    "driver": "No active driving test process; stationary ego independently reverified",
+    "recorders": "both finished EXIT0 and bags copied to host",
+    "current_image": "selfcar-2026-carla:realistic-20261130-state-sync1",
+    "baseline_image": "selfcar-2026-carla:realistic-20261125-stop-horizon-refresh1"
+  },
+  "next": [
+    "Obtain editable bus source or validated replacement and matching UE4 cook pipeline; no direct mesh/scale API in this shipping build.",
+    "Normalize render mesh, physical collision shapes, wheels, axle geometry, mass and sensor mounts together, then measure and regenerate an isolated candidate profile.",
+    "Resolve verified low-speed physical brake collapse (-9.69 m/s2 in latest Autoware straight stop) and calibrate control before comfort thresholds are frozen.",
+    "Validate signal/following/crosswalk/service short cases, then city30+ring10+pedestrians natural one-lap test."
+  ],
+  "resume_dependency": "Editable bus assets and compatible Unreal cook pipeline, or a compatible validated replacement bus, are required."
+}

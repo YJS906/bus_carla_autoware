@@ -1,0 +1,207 @@
+{
+  "repository": "https://github.com/autowarefoundation/autoware_universe",
+  "tag": "0.52.0",
+  "subdirectory": "perception/autoware_map_based_prediction/",
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "git_blob": "f2638fd69047d55732c9aebf2cb4a4adf35dda53",
+      "sha256": "3a6da166b1fa1be612a4f52e584dff03d1d838d234d766b9246fa5dd070eb4ee"
+    },
+    {
+      "path": "README.md",
+      "git_blob": "e2351c643d503d5e289e649513e0c284a786d9e5",
+      "sha256": "7eb7470ac3ef944fdc7a9adb738655fe39820535296dac04da78be7d03aa5ade"
+    },
+    {
+      "path": "config/map_based_prediction.param.yaml",
+      "git_blob": "4895e47e44befb0407102d76ebe77aff13ad3dc7",
+      "sha256": "6cf8b63d21e8e6124ba1cfcfb1c72a07b34515fc3b077766e60868a1c8a67218"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/data_structure.hpp",
+      "git_blob": "dfc6f2aa352f26d897be5f74c9f9a4da30c10c7c",
+      "sha256": "ebfb9879776a51a63d0b91205afbccd6a6e9d57d3bf3b8f8c0456f9f11a22931"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/map_based_prediction_node/callbacks.hpp",
+      "git_blob": "63ab4eb0570079a6c2bd631bc1664f678d489aab",
+      "sha256": "c0b03ff31c93f2b8f1201a26aeccf28b04eb45818a9c9af50d1b600d9f299c54"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/map_based_prediction_node/diagnostics.hpp",
+      "git_blob": "f73958b5fb4424bce55908ee590253284309b940",
+      "sha256": "b947a5faa8d5a1d8771e7a307eff4880555ede717191ab274c5c0e8d14d6d9cc"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/params.hpp",
+      "git_blob": "563f5df0b1187d1703c2f78849c584d40506150d",
+      "sha256": "4e6aef6370bcdc6b0e02d95ca643bf475c6c47a2a040fecf4962c63da0603088"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/path_generator/frenet.hpp",
+      "git_blob": "69ea8a0a049db4e13783b90333639990d2d96881",
+      "sha256": "afd93a45f611fcd7c62d55d650dfcf42a5122961bd1cc2c32c44042e2ec633c9"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/path_generator/path_generator.hpp",
+      "git_blob": "5f538e515a2514bc3d9b8b1bc3ea397df4218f21",
+      "sha256": "d09a7bd0a4a72089efeb934053e1171fdef16ba57ea1acba0d86811cccf4febf"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vehicle/debug.hpp",
+      "git_blob": "81313601541e4ad83a7a82af3ca950459a59c152",
+      "sha256": "f64fbfff881f517666ecc1364d1e8ff6fe14020de6d12bfbe4e1f89fd3c65e0b"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vehicle/maneuver_prediction.hpp",
+      "git_blob": "df40f46e4b44e563cdb07dc18267f53344e2971f",
+      "sha256": "66d4c00b63dac50665efb92ae8591edf9bbdc29602570e652d08a344aa73f419"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vehicle/object_processing.hpp",
+      "git_blob": "06fb61e8dedaf6603e6f6f128baabd9e5997485b",
+      "sha256": "e24749b423aedd67d3ba2abd0616160262179815935618832494c38d64f40da5"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vehicle/path_processing.hpp",
+      "git_blob": "cd341b83c27bf55095db723ddcc3385d9bf4dd28",
+      "sha256": "0837343b37837eadb840c6e6c9940f87895ce179877da8dcec838a0365c9825f"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vehicle/predictor_vehicle.hpp",
+      "git_blob": "f76ea2b6cc1b88062bdbc1d2035127e737e71447",
+      "sha256": "9d6e295458b183cb250d4c375f6d924531e0c50860c13247a21d47a7d17f20fc"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vru/fence.hpp",
+      "git_blob": "69998bc94449a6a7eb81c7d7a755686cac536dd7",
+      "sha256": "81ef8e4660ea2d9db73b82a8c0607b3f44b50932bc65efba36dfc96249d0c879"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vru/history.hpp",
+      "git_blob": "cf1be36d81460a46d9a68a60d9bd4f6dc8b2fb63",
+      "sha256": "42f18000628ca586ba84024e08c85a38ae5ddc2dd05ca4ee77b00af197191883"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vru/predictor_vru.hpp",
+      "git_blob": "4534492774d352df9ef08e6ae720ec8aa63e434e",
+      "sha256": "1f83e92ba71e3d91cac4b25e4d2cd5da7c10c24e430410394190c8dc328b1d6a"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/predictor_vru/traffic_signal.hpp",
+      "git_blob": "fbe7c4c2524446da9dd0fbae05a0fbc5b66debe1",
+      "sha256": "b765cdf0ca7e900a97cdd9ddf43b308b869cb7463983ef27e549d37859a33a3e"
+    },
+    {
+      "path": "include/autoware/map_based_prediction/utils.hpp",
+      "git_blob": "17af52d673861feb48c0b9f53e98f6f289572453",
+      "sha256": "4c2af0c16d874bc928feb8cc65c6a8dd03eca57522c2eb009961a385753b4890"
+    },
+    {
+      "path": "launch/map_based_prediction.launch.xml",
+      "git_blob": "aa65843fb4427156e01fdfc63a81c36131770405",
+      "sha256": "a112fc5a33802a7d5a40f8e390ee362f11904c435c43ac15f2c680e639ce19dd"
+    },
+    {
+      "path": "lib/map_based_prediction_node/callbacks.cpp",
+      "git_blob": "a5a4463f01abbd5fc83aa00108a851178860b462",
+      "sha256": "29167342b6c50467eef7dab7790a6a69b170a9e8322b26420a0b3747d3090410"
+    },
+    {
+      "path": "lib/map_based_prediction_node/diagnostics.cpp",
+      "git_blob": "78ccead0a77efdffd01ad62f5a0c15cc4958fa95",
+      "sha256": "92150e657f528b0970eaa76d2a4f4ef5a32160c6042202c8ac7a9af360824bc9"
+    },
+    {
+      "path": "lib/path_generator/frenet.cpp",
+      "git_blob": "253d8978228db9d2972d39dc68c33fd0e73df43a",
+      "sha256": "b210c39cb40a51f5fe72a8e1242382e45c04e46111ea6dfe8cdc773fe9c352ef"
+    },
+    {
+      "path": "lib/path_generator/path_generator.cpp",
+      "git_blob": "95879d51696064a5065fbae962dbdff53487bcab",
+      "sha256": "99263e7db4abf7b5b575ec06be03ea0a01d5a909518c910570795242e108c090"
+    },
+    {
+      "path": "lib/predictor_vehicle/debug.cpp",
+      "git_blob": "5dc9d3eee812c57598461b7b66724f4f213df622",
+      "sha256": "d629609af0d8b3b572bd826f2cac75190cc3036b2fa3c63781143801935e47c8"
+    },
+    {
+      "path": "lib/predictor_vehicle/maneuver_prediction.cpp",
+      "git_blob": "c531ecda063d8d894c10492048ee510537152f8c",
+      "sha256": "3aae3a5dee4095bb5844c9e7f551612244f9df1104f515171b9ffa5214a0f136"
+    },
+    {
+      "path": "lib/predictor_vehicle/object_processing.cpp",
+      "git_blob": "34ce6343b26a41dd983ba62d56b1d6b3e1183dc1",
+      "sha256": "e12dd9418eb5a4d462261c1607d8f3d0ae58bc8242df74cfede0e39e6152a752"
+    },
+    {
+      "path": "lib/predictor_vehicle/path_processing.cpp",
+      "git_blob": "c19eb15beda7230a96cbbedcef1c3961b4caf7d4",
+      "sha256": "eb3562382b48c47fd6a7ed972e8e1c0262422690169f74f176d841869dc942bc"
+    },
+    {
+      "path": "lib/predictor_vehicle/predictor_vehicle.cpp",
+      "git_blob": "6599469487dc54f28533819813f52e4df0f7f9c2",
+      "sha256": "ea89e5f41a950d93bebb0ffd9a1911c92fbb82dcd74536e3af1f0bf106e1cb4f"
+    },
+    {
+      "path": "lib/predictor_vru/fence.cpp",
+      "git_blob": "1a8df4cae5585fb05bd4a9b316e62770226c45f9",
+      "sha256": "c5485224fdaad1b4bbfea829f7649081cb3663b3764818ef9c759e306b8e0802"
+    },
+    {
+      "path": "lib/predictor_vru/history.cpp",
+      "git_blob": "c3c883744b4bc7f744eb7fbbc32fc5e9cedcebc9",
+      "sha256": "4d630abd92ba7d60270ff2909951278e889c13e82fc6ea8c26933ebe3f216059"
+    },
+    {
+      "path": "lib/predictor_vru/predictor_vru.cpp",
+      "git_blob": "1742c875fb46c92d7b087d6695b396e6885805f5",
+      "sha256": "651e6e93832ee865ec38fd20a07eefc4b9c51e49827fe2d7e512d70039342df9"
+    },
+    {
+      "path": "lib/predictor_vru/traffic_signal.cpp",
+      "git_blob": "bbba1fe2837dc381dc10c019a4709d211aca42bf",
+      "sha256": "8a6cca2d32f8f9742f43cfc7ea0ea5eba7c3af64458f8da8bfcae3b39242c810"
+    },
+    {
+      "path": "lib/utils.cpp",
+      "git_blob": "b531ad7f3f62f6e54b31600b79d871585c233b9c",
+      "sha256": "abf2a3b886866d2204e736fed8784a59410e5e2d943fe2fc39a7ef95d2355d71"
+    },
+    {
+      "path": "package.xml",
+      "git_blob": "80689cf9ba3445fa30f013f01bf804d063dbe5a7",
+      "sha256": "ef4758e72fdddc2b2c4247ebbc516513866f045f82f108c8df4faa9b186ab333"
+    },
+    {
+      "path": "schema/map_based_prediction.schema.json",
+      "git_blob": "d7c765e27bf2e6e0d9ac532135abcdbff9941f18",
+      "sha256": "1ffabacbe5f08eeda1e54949a86d2ee38fb135ea8d6b5716054fa1d6ed67fe53"
+    },
+    {
+      "path": "src/map_based_prediction_node.cpp",
+      "git_blob": "ccfffce93e315ba3805d222c11392c378b2938b4",
+      "sha256": "cd4fc06a10146a1c237ef683ac7b4af302f92290b2d22bc1f60e60123cb9f04b"
+    },
+    {
+      "path": "src/map_based_prediction_node.hpp",
+      "git_blob": "feb6fc6a2d8bf469664e2d3a822a1a5f8b7c7f78",
+      "sha256": "7398fb771d9ca55a3aa25551d49ce08b0c94bfcd95b2064b9541541545a2b23b"
+    },
+    {
+      "path": "test/map_based_prediction/test_path_generator.cpp",
+      "git_blob": "8b9aef9f04dd2754499d9d212764c39ea2cb26fc",
+      "sha256": "1ae6c8c7602453f6587c34d77098213e2cf9f8cc36bb9554298aa6e4a28466b6"
+    },
+    {
+      "path": "test/test_map_based_prediction.cpp",
+      "git_blob": "4c8ad7dd2591640b48ec33bcbe4f2e25876fefc3",
+      "sha256": "809caa4db5f8647dfaaa9fc707361ed7f72e179b76df9a99713c8db99a185581"
+    }
+  ]
+}

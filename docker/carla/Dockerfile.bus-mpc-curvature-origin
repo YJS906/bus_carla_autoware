@@ -1,0 +1,12 @@
+ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261125-solid-divider1
+FROM ${BASE_IMAGE} AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY carla_overlay/src/autoware_mpc_lateral_controller /opt/carla-bus-build/src/autoware_mpc_lateral_controller
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_mpc_lateral_controller -j2 && \
+    LD_LIBRARY_PATH=/opt/carla-bus-build/build/autoware_mpc_lateral_controller:${LD_LIBRARY_PATH} \
+      ROS_DOMAIN_ID=213 /opt/carla-bus-build/build/autoware_mpc_lateral_controller/test_lateral_controller
+FROM ${BASE_IMAGE}
+COPY --from=build /opt/carla-bus-build/build/autoware_mpc_lateral_controller/libautoware_mpc_lateral_controller_lib.so /opt/carla_overlay/lib/

@@ -1,0 +1,122 @@
+{
+  "status": "six_runs_complete_abrupt_low_speed_loss_unresolved",
+  "image": "selfcar-2026-carla:realistic-20261125-physicstiming1",
+  "digest": "sha256:3586500311af71fec6825a08583c5645e73770b90d67f8bafacbe0c66fadb2e3",
+  "base": "selfcar-2026-carla:realistic-20261125-intersectiontrace2",
+  "reason": "Repeated native low-speed velocity collapse under stable brake, wheel lock and large opposing tire forces. Numerical sensitivity is a hypothesis, not a diagnosis.",
+  "comparison": {
+    "world_step_seconds": 0.05,
+    "physics_step_seconds": [
+      0.005,
+      0.003125
+    ],
+    "max_substeps": [
+      10,
+      16
+    ],
+    "repetitions_per_setting": 3,
+    "controller": "Autoware only",
+    "scenario": "Empty native Town05 road 37 lane -2; existing validate_bus_control speed case; goal stop and 5s hold",
+    "speed_kmh": 30,
+    "command_after_runtime_configuration": "./scripts/carla/validate_bus_control speed <unique-output-dir> 30 -2",
+    "launch_override": "rosa_physics_step_seconds:=0.003125",
+    "recording": "Read-only native comfort probe with --telemetry; unique rosbag recorder for odometry/control/actuation/diagnostics/trajectory. Capture actual WorldSettings and vehicle physics before each run."
+  },
+  "comparison_policy": [
+    "Do not stop or reconfigure current coherent1 trial to launch this comparison.",
+    "Archive terminal trial and recorder data before runtime switch.",
+    "Initial placement only; no manual pedals or teleport after test engagement.",
+    "Keep all vehicle mass, shape, tire and brake parameters, safety thresholds, prediction and control settings fixed.",
+    "Use same maximum native frame-to-frame speed loss, minimum longitudinal acceleration and jerk over all stops, plus tracking/stop error, collisions and diagnostics.",
+    "A reduction only in the exploratory detector count is insufficient: inspect raw telemetry and command correlation, all approach speeds, stopping distance and goal error.",
+    "No acceptance threshold change and no adoption from a single favorable run. If no consistent improvement, retain 5ms and investigate vehicle solver/actuator further.",
+    "This is numerical convergence diagnosis, not final road/comfort qualification."
+  ],
+  "tests": {
+    "pure_timing_guard_tests": 3,
+    "launch_show_args_passed": true,
+    "launch_default": 0.005,
+    "installed_module_guards_passed": true,
+    "baseline_gt_module_sha256_unchanged": "5ab24e3398d336d01b19bf3d8489ff3b257beb919c6262cc0dd5bdd3f5cc74f6"
+  },
+  "build_time_candidate": {
+    "image": "selfcar-2026-carla:realistic-20261125-physicstiming3125",
+    "digest": "sha256:05bdb8a5e59dce6c364a5ff61139b02bcda7cadc13c4df7146cf7cfa4cac9c2d",
+    "physics_step_seconds": 0.003125,
+    "launch_show_args_passed": true,
+    "start_command_after_archiving_and_stopping_existing_trial": "CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:realistic-20261125-physicstiming3125 ./scripts/carla/carla_autoware start-bus",
+    "note": "Default encoded in separate candidate image; no compose file change needed. Verify native settings after launch."
+  },
+  "initial_source_sha256": {
+    "docker/carla/Dockerfile.bus-physics-timing": "9504b0313ee8320b21499c048742ca3a21912f940ebbc3d52fe0af7ed8b279be",
+    "docker/carla/install_physics_timing_parameter.py": "e0f40fafdfe3a7822e64f2c0974d9a78cf55edf558ddb0b1be7fa564be0ce75c",
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_autoware.py": "6cedb151873d3a68d359fe6b7efc91c5e1274c7525d1fe85c1eea052c174ab3e",
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/physics_timing.py": "b21601aa7a848289d92ab5ee215776799eeb82ea078321891b6a47aad264b5cc",
+    "carla_overlay/src/autoware_carla_interface/test/test_physics_timing.py": "777f5e7916618c30a744855a005e52c574469c0158398fe6d05ed94ae559a2cd"
+  },
+  "current_source_sha256": {
+    "docker/carla/Dockerfile.bus-physics-timing": "e2e335b5337f8cd2453e9714bbd2c6d0ed8041c623d046ce6adb7f923a2b6544",
+    "docker/carla/install_physics_timing_parameter.py": "6ef9756479ddc535ff801692f5e2a0561146b41d9d8b075b04e1f6c8673c87eb",
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_autoware.py": "6cedb151873d3a68d359fe6b7efc91c5e1274c7525d1fe85c1eea052c174ab3e",
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/physics_timing.py": "b21601aa7a848289d92ab5ee215776799eeb82ea078321891b6a47aad264b5cc",
+    "carla_overlay/src/autoware_carla_interface/test/test_physics_timing.py": "777f5e7916618c30a744855a005e52c574469c0158398fe6d05ed94ae559a2cd"
+  },
+  "completed_runs": [
+    {
+      "directory": "log/realistic-20261125-stop-convergence-5ms-r1",
+      "setting": "5ms",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -11.805798018312293,
+      "maximum_absolute_jerk_mps3": 207.75615905323593,
+      "final_goal_error_m": 0.12682870030403137,
+      "native_window": "log/realistic-20261125-stop-convergence-5ms-r1/analysis.json"
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-5ms-r2",
+      "setting": "5ms",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -13.19388524895741,
+      "maximum_absolute_jerk_mps3": 261.57428931844527,
+      "final_goal_error_m": 0.057826928794384,
+      "native_window": "log/realistic-20261125-stop-convergence-5ms-r2/analysis.json"
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-5ms-r3",
+      "setting": "5ms",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -10.784857109478859,
+      "maximum_absolute_jerk_mps3": 213.4304105008277,
+      "final_goal_error_m": 0.03649675101041794,
+      "native_window": "log/realistic-20261125-stop-convergence-5ms-r3/analysis.json"
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-3125us-r1",
+      "setting": "3125us",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -4.557818486350475,
+      "maximum_absolute_jerk_mps3": 435.2137235512668,
+      "final_goal_error_m": 0.13013532757759094,
+      "native_window": "log/realistic-20261125-stop-convergence-3125us-r1/analysis.json"
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-3125us-r2",
+      "setting": "3125us",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -8.698496890502703,
+      "maximum_absolute_jerk_mps3": 172.3669846656101,
+      "final_goal_error_m": 0.06728176772594452,
+      "native_window": "log/realistic-20261125-stop-convergence-3125us-r2/analysis.json"
+    },
+    {
+      "directory": "log/realistic-20261125-stop-convergence-3125us-r3",
+      "setting": "3125us",
+      "goal_stop_success": true,
+      "minimum_acceleration_mps2": -8.526520255384897,
+      "maximum_absolute_jerk_mps3": 168.99056851069105,
+      "final_goal_error_m": 0.09052249789237976,
+      "native_window": "log/realistic-20261125-stop-convergence-3125us-r3/analysis.json"
+    }
+  ],
+  "conclusion": "All six goal stops pass tracking/hold checks. 3.125ms lowers observed peak deceleration but all three retain abrupt low-speed wheel lock; not final comfort acceptance. Numerical sensitivity is supported; exact tire/solver mechanism still unproven.",
+  "next": "Separate world-sampling sensitivity from finer physics integration using diagnostic 25ms world-tick comparisons, preserving raw peaks and Autoware control and all safety checks."
+}

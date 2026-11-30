@@ -1,0 +1,27 @@
+{
+  "status": "isolated_evidence_not_fixed",
+  "source_trial": "log/realistic-20261125-traffic40-coherent1",
+  "time_s": 294.950004395,
+  "recorded_input_replay": {
+    "input_messages": 198,
+    "missing_stages": 0,
+    "external_cap_kmh": 20,
+    "lateral_cap_kmh": 8.199904346466065,
+    "steering_cap_kmh": 3.6,
+    "final_kmh": 3.5987685441970827
+  },
+  "counterfactual": {
+    "change": "Tangent extrapolation of historical points only; at/ahead nearest point asserted serialized-byte identical",
+    "lateral_cap_kmh": 11.338273429870606,
+    "steering_cap_kmh": 11.338273429870606,
+    "final_kmh": 3.718208169937134,
+    "limitation": "Diagnostic history modification is not a deployable fix, and fixed odometry replay cannot prove achieved road speed."
+  },
+  "next_implementation_constraints": [
+    "Preserve every trajectory position and all safety limits; correct curvature/steering derivative dependence on reoptimized past geometry",
+    "Keep default behavior for existing consumers; avoid breaking SmootherBase ABI used by other planning nodes",
+    "Preserve true bend limits, short-horizon conservative fallback, all zero-speed constraints and reverse behavior",
+    "Test recorded fixture, genuine bends and full-body tracking before integrating candidate",
+    "Current 40-NPC trial remains unchanged and running"
+  ]
+}

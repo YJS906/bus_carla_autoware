@@ -1,0 +1,154 @@
+{
+  "run_completed": false,
+  "result": "interrupted",
+  "error": "RuntimeError('Lap interrupted')",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 392.7500058520001,
+      "distance_m": 426.08086354052193,
+      "average_kmh": 3.9055151773158596
+    },
+    "urban_moving": {
+      "seconds": 231.90000345600004,
+      "distance_m": 425.7050295835361,
+      "average_kmh": 6.608616143429721
+    },
+    "urban_stopped": {
+      "seconds": 160.85000239600004,
+      "distance_m": 0.37583395698584354,
+      "average_kmh": 0.00841157740127384
+    },
+    "urban_service": {
+      "seconds": 5.100000076000015,
+      "distance_m": 0.022414352963096462,
+      "average_kmh": 0.015821895973467243
+    },
+    "ring_all": {
+      "seconds": 0.0,
+      "distance_m": 0.0,
+      "average_kmh": null
+    }
+  },
+  "speed_note": "Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.",
+  "peak_kmh": 27.168814454419582,
+  "sample_gaps_over_0_5s": [
+    {
+      "start": 853.800012722,
+      "seconds": 0.5000000080000291
+    },
+    {
+      "start": 860.900012828,
+      "seconds": 0.5000000070000397
+    },
+    {
+      "start": 908.00001353,
+      "seconds": 1.4000000209999826
+    }
+  ],
+  "native_acceleration_mps2": {
+    "count": 2784,
+    "min": -19.517241779577812,
+    "p05": -0.8374521595507933,
+    "median": -1.6047279858069245e-08,
+    "p95": 0.8941826636049394,
+    "max": 6.8094919385936725
+  },
+  "native_jerk_mps3": {
+    "count": 2782,
+    "min": -150.78856323887936,
+    "p05": -1.684366958226012,
+    "median": 1.0734863311752895e-07,
+    "p95": 1.0817360227018875,
+    "max": 129.14416333779423
+  },
+  "minimum_traffic_count": 40,
+  "traffic_seed": 20261124,
+  "traffic_actor_loss": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 5,
+  "signal_violations": [],
+  "signal_phase_transitions": [],
+  "hazard_events": [
+    {
+      "level": 3,
+      "emergency": true,
+      "faults": [
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/pull_over",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/comfortable_stop",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/modes/autonomous",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "/autoware/control/performance_monitoring/control_state",
+          "message": "",
+          "hardware_id": "",
+          "values": []
+        },
+        {
+          "level": "\u0002",
+          "name": "controller_node_exe: control_state",
+          "message": "emergency occurred due to ",
+          "hardware_id": "trajectory_follower_node",
+          "values": [
+            {
+              "key": "control_state",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 907.750013526,
+      "hold_sim_s": 5.000000074000013,
+      "longitudinal_error_m": -0.3309087518020396,
+      "lateral_error_m": -0.12743742779415593,
+      "speed_mps": 7.7001330450447e-08,
+      "road": 5,
+      "lane": -2
+    }
+  ],
+  "crossing_coverage": null,
+  "strict_goal_proven": false,
+  "outstanding_evidence": [
+    "independent full-body road-boundary audit",
+    "cause classification for hard braking and low speed",
+    "pedestrian yielding and restart audit",
+    "three seeds each two laps with >=40 vehicles"
+  ],
+  "source_sha256": "03e0bfe834546f091ebb013add5a9c94e2ca35b1ebbb146160c860fbf0de4c9b"
+}

@@ -1,0 +1,37 @@
+[ 13%] Built target gtest_main
+[ 73%] Built target smoother
+[ 86%] Built target gtest
+[ 93%] Building CXX object CMakeFiles/test_jerk_reference.dir/test/test_jerk_reference.cpp.o
+In file included from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/result.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/detail/interpolator_common_interface.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/interpolator/interpolator.hpp:18,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/detail/interpolated_array.hpp:19,
+                 from /opt/autoware/autoware_trajectory/include/autoware/trajectory/trajectory_point.hpp:18,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/include/autoware/velocity_smoother/trajectory_utils.hpp:19,
+                 from /opt/carla-bus-build/src/autoware_velocity_smoother/test/test_jerk_reference.cpp:17:
+/opt/ros/jazzy/include/tl_expected/expected.hpp:18:167: note: ‘#pragma message: tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.’
+   18 |   "tl_expected/expected.hpp is deprecated. Use <tl/expected.hpp> from libexpected-dev, or <rcpputils/tl_expected/expected.hpp> if the system header is not available.") // NOLINT
+      |                                                                                                                                                                       ^
+[100%] Linking CXX executable test_jerk_reference
+[100%] Built target test_jerk_reference
+Running main() from /opt/ros/jazzy/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from RecordedJerkReference
+[ RUN      ] RecordedJerkReference.PositiveLimitDipDoesNotCreateAnInteriorStop
+[       OK ] RecordedJerkReference.PositiveLimitDipDoesNotCreateAnInteriorStop (15 ms)
+[ RUN      ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop
+[WARN] [1795513981.863957529] [smoother.jerk_filtered_smoother]: Nonphysical squared speed; retaining jerk-filtered fallback
+[WARN] [1795513981.865972303] [smoother.jerk_filtered_smoother]: Nonphysical squared speed; retaining jerk-filtered fallback
+[       OK ] RecordedJerkReference.RecordedPositiveEnvelopeKeepsMovingBeforeDistantStop (29 ms)
+[ RUN      ] RecordedJerkReference.MandatoryStopIsRetained
+[       OK ] RecordedJerkReference.MandatoryStopIsRetained (9 ms)
+[ RUN      ] RecordedJerkReference.StationaryBrakingCannotCreateForwardMotion
+[       OK ] RecordedJerkReference.StationaryBrakingCannotCreateForwardMotion (5 ms)
+[ RUN      ] RecordedJerkReference.SteeringRateUsesResampledSpacing
+[       OK ] RecordedJerkReference.SteeringRateUsesResampledSpacing (3 ms)
+[----------] 5 tests from RecordedJerkReference (64 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (64 ms total)
+[  PASSED  ] 5 tests.

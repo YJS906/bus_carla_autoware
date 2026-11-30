@@ -1,0 +1,53 @@
+{
+  "confirmed": "Same-frame native speed drops from0.6081976 to0.0159675m/s in0.0500000s at frame366225; acceleration -11.8236m/s2 agrees with finite difference -11.8229.",
+  "source": "log/realistic-20261125-nativeped4/snapshot-abrupt-stops.json",
+  "vehicle_physics_dump": "log/realistic-20261125-nativeped4/native-physics.txt",
+  "candidate_mechanisms": [
+    "Actuator response at low velocity",
+    "Physics low-speed constraints or rigid-body sleeping"
+  ],
+  "not_proven": "No physics mechanism yet identified. Do not classify spike as benign or change thresholds.",
+  "external_reference": "https://github.com/NVIDIAGameWorks/PhysX-3.4/blob/master/PhysX_3.4/Source/PhysXVehicle/src/PxVehicleUpdate.cpp",
+  "external_reference_scope": "Upstream source contains low-speed sticky tire constraints; does NOT establish deployed CARLA mechanism or version.",
+  "next": "Correlate captured Autoware control/actuation at frame366225 with matched native kinematics, then design Autoware-controlled stop calibration.",
+  "ordinary_stop_evidence": "log/realistic-20261125-nativeped5/ordinary-stop-actuation-correlation.json",
+  "ordinary_stop_findings": {
+    "count": 5,
+    "command_acceleration_range_mps2": [
+      -1.3163,
+      -1.3086
+    ],
+    "applied_brake_range": [
+      0.0844,
+      0.08644
+    ],
+    "speed_before_range_mps": [
+      0.5671,
+      0.6573
+    ],
+    "measured_acceleration_range_mps2": [
+      -12.7073,
+      -11.1016
+    ],
+    "gear_report": 2,
+    "interpretation": "Abrupt low-speed vehicle response under stable modest braking; not explained by sudden emergency command or park gear. Exact engine/physics mechanism remains unproven."
+  },
+  "time_association_limit": "Native speed and acceleration are same-frame. ROS command association uses post-drop velocity matching around asynchronous service-clock anchor (+/-0.3s); labels are not claimed to be exact cross-system frame synchronization. Matched command remains approximately -1.31m/s2 and brake~0.086.",
+  "new_wheel_telemetry": {
+    "file": "log/realistic-20261125-traffic40-coherent1/first-low-speed-collapse-wheel-telemetry.json",
+    "native_frame": 639712,
+    "speed_before_mps": 0.6796383361497805,
+    "speed_after_mps": 0.33932358573602134,
+    "brake": 0.08251522481441498,
+    "wheel_rotation_after_rad_s": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sum_reported_longitudinal_tire_force_n": -40747.7,
+    "world_substep_s": 0.005,
+    "world_substeps": 10,
+    "interpretation": "Wheel rotation locks and tireforce spike coincide with nativevelocitycollapse under steady modest brake. Exact solver/actuator cause remainsunproven; no physics or safety settings changed."
+  }
+}

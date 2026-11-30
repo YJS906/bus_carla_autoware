@@ -13,10 +13,14 @@ from pathlib import Path
 import signal
 import subprocess
 import time
+import yaml
 
 import rclpy
+from rclpy.parameter import Parameter, parameter_value_to_python
+from rclpy.parameter_client import AsyncParameterClient
 from autoware_planning_msgs.msg import Path as PathMessage, Trajectory
 from autoware_internal_planning_msgs.msg import PlanningFactorArray
+from autoware_internal_debug_msgs.msg import Float64Stamped
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
 from rosidl_runtime_py.set_message import set_message_fields
@@ -35,13 +39,17 @@ def main():
     p.add_argument('--debug',action='store_true')
     p.add_argument('--center-offset',type=float)
     p.add_argument('--optimizer-prefix',type=Path,default=Path('/opt/carla_overlay'))
+    p.add_argument('--params-file',type=Path,help='Recorded deployed optimizer parameters for faithful replay')
     p.add_argument('--period',type=float,default=.2)
     p.add_argument('--use-fixture-clock',action='store_true',help='Replay recorded ROS time in the isolated domain')
+    p.add_argument('--lockstep',action='store_true',help='Wait for matching output for each fixture; require fixture clock and never skip inputs')
     a=p.parse_args()
+    if a.lockstep and not a.use_fixture_clock:p.error('--lockstep requires --use-fixture-clock')
     if a.period <= 0: p.error('--period must be positive')
     if os.environ.get('ROS_DOMAIN_ID')!='211': raise RuntimeError('Use isolated ROS_DOMAIN_ID=211')
     captured=json.loads(a.fixture.read_text())
     sequence=captured if isinstance(captured,list) else None
+    if a.lockstep and not sequence:raise ValueError('Lockstep requires a nonempty fixture sequence')
     if sequence:captured=sequence[0]
     # The optimizer consumes the smoother's output in the deployed graph.
     # Older fixtures captured only BPP, which must not be confused with that input.
@@ -51,6 +59,7 @@ def main():
     stamp_key=lambda s:(s['sec'],s['nanosec'])
     path_indices={stamp_key(r[path_topic]['header']['stamp']):i
                   for i,r in enumerate(sequence or [])}
+    if a.lockstep and len(path_indices)!=len(sequence):raise ValueError('Lockstep requires unique path stamps')
     clock_indices={stamp_key(r['/localization/kinematic_state']['header']['stamp']):i
                    for i,r in enumerate(sequence or [])}
     path=PathMessage();odom=Odometry()
@@ -65,6 +74,8 @@ def main():
           '-p','mpt.collision_free_constraints.vehicle_circles.method:='+a.circle_method,
           '-p','mpt.collision_free_constraints.vehicle_circles.uniform_circle.num:=10',
           '-p','mpt.weight.soft_collision_free_weight:='+str(a.collision_weight)]
+    if a.params_file:
+        args += ['--params-file',str(a.params_file)]
     if a.clearance is not None:
         args += ['-p','mpt.clearance.soft_clearance_from_road:='+str(a.clearance)]
     args += ['-p','mpt.option.refinement_iterations:='+str(a.refinements)]
@@ -76,10 +87,15 @@ def main():
     result={'parameters':{key:str(value) if isinstance(value,Path) else value for key,value in vars(a).items()},
             'input_path_topic':path_topic,'preserve_input_bounds':a.preserve_bounds,'trajectory':None,'factors':None,'trajectory_history':[], 'trajectory_fixture_indices':[], 'factor_history':[]}
     fixture_index=[0]
+    published_wall_times={}
     def record_trajectory(message):
         data=message_to_ordereddict(message)
         result['trajectory']=data
         result['trajectory_history'].append(data)
+        sent=published_wall_times.get(stamp_key(data['header']['stamp']))
+        if sent is not None:
+            result.setdefault('output_latency_wall_s',[]).append({
+                'stamp':data['header']['stamp'], 'seconds':time.monotonic()-sent})
         result['trajectory_fixture_indices'].append(path_indices.get(stamp_key(data['header']['stamp']),fixture_index[0])
                                                     if a.use_fixture_clock else fixture_index[0])
     def record_factors(message):
@@ -87,6 +103,20 @@ def main():
         result['factors']=data
         index=clock_indices.get(stamp_key(data['header']['stamp']),fixture_index[0]) if a.use_fixture_clock else fixture_index[0]
         result['factor_history'].append({'fixture_index':index,'message':data})
+    def record_optimized(message):
+        data=message_to_ordereddict(message)
+        result['optimized_trajectory']=data
+        result.setdefault('optimized_trajectory_history',[]).append({
+            'fixture_index':path_indices.get(stamp_key(data['header']['stamp']),fixture_index[0])
+                if a.use_fixture_clock else fixture_index[0],
+            'message':data})
+    def record_reference(message):
+        data=message_to_ordereddict(message)
+        result['reference_trajectory']=data
+        result.setdefault('reference_trajectory_history',[]).append({
+            'fixture_index':path_indices.get(stamp_key(data['header']['stamp']),fixture_index[0])
+                if a.use_fixture_clock else fixture_index[0],
+            'message':data})
     with a.output.with_suffix('.log').open('w') as log:
         env=dict(os.environ)
         env['LD_LIBRARY_PATH']=str(a.optimizer_prefix/'lib')+':'+env.get('LD_LIBRARY_PATH','')
@@ -100,20 +130,58 @@ def main():
             node.create_subscription(PlanningFactorArray,'/planning/planning_factors/path_optimizer',
             record_factors,1),
             node.create_subscription(Trajectory,'/path_optimizer/debug/mpt_traj',
-                lambda m:result.update(optimized_trajectory=message_to_ordereddict(m)),1),
+                record_optimized,1),
             node.create_subscription(Trajectory,'/path_optimizer/debug/mpt_ref_traj',
-                lambda m:result.update(reference_trajectory=message_to_ordereddict(m)),1)]
+                record_reference,1),
+            node.create_subscription(Float64Stamped,'/path_optimizer/debug/processing_time_ms',
+                lambda message: result.setdefault('processing_time_history',[]).append({
+                    'fixture_index':fixture_index[0],
+                    'message':message_to_ordereddict(message)}),10)]
         try:
+            # The component executable's parameter-file precedence can leave
+            # CLI -p overrides unapplied. Set and read them back before any
+            # fixture is published; never silently compare different settings.
+            overrides={}
+            for i, argument in enumerate(args[:-1]):
+                if argument == '-p':
+                    name, value = args[i+1].split(':=', 1)
+                    overrides[name] = yaml.safe_load(value)
+            client=AsyncParameterClient(node, '/path_optimizer')
+            if not client.wait_for_services(timeout_sec=10):
+                raise RuntimeError('Optimizer parameter services unavailable')
+            future=client.set_parameters([Parameter(k,value=v) for k,v in overrides.items()])
+            rclpy.spin_until_future_complete(node,future,timeout_sec=10)
+            if not future.done() or any(not r.successful for r in future.result().results):
+                raise RuntimeError('Optimizer rejected required replay parameters')
+            future=client.get_parameters(list(overrides))
+            rclpy.spin_until_future_complete(node,future,timeout_sec=10)
+            if not future.done():
+                raise RuntimeError('Optimizer parameter readback timed out')
+            actual={k:parameter_value_to_python(v)
+                    for k,v in zip(overrides,future.result().values)}
+            result['effective_requested_parameters']=actual
+            if actual != overrides:
+                raise RuntimeError(f'Replay parameter mismatch: expected {overrides}, got {actual}')
             ready=time.monotonic()+10
             while publishers[0].get_subscription_count()==0 and time.monotonic()<ready:
                 rclpy.spin_once(node,timeout_sec=.05)
             start=time.monotonic();last=0
-            duration=len(sequence)*a.period+2 if sequence else 8
+            duration=(len(sequence)*max(a.period,5)+10 if a.lockstep else len(sequence)*a.period+2) if sequence else 8
+            next_fixture=0;awaiting_since=None
+            result['published_fixture_indices']=[]
             while time.monotonic()-start<duration:
                 if proc.poll() is not None: raise RuntimeError('Optimizer exited; inspect replay log')
-                if time.monotonic()-last>a.period:
+                if a.lockstep and awaiting_since is not None:
+                    expected=stamp_key(sequence[next_fixture][path_topic]['header']['stamp'])
+                    received=result.get('trajectory')
+                    if received is not None and stamp_key(received['header']['stamp'])==expected:
+                        next_fixture+=1;awaiting_since=None
+                        if next_fixture==len(sequence):break
+                    elif time.monotonic()-awaiting_since>5:
+                        raise RuntimeError(f'No matching optimizer output for fixture {next_fixture}')
+                if time.monotonic()-last>a.period and (not a.lockstep or awaiting_since is None):
                     if sequence:
-                        fixture_index[0]=min(int((time.monotonic()-start)/a.period),len(sequence)-1)
+                        fixture_index[0]=next_fixture if a.lockstep else min(int((time.monotonic()-start)/a.period),len(sequence)-1)
                         sample=sequence[fixture_index[0]]
                         set_message_fields(path,copy.deepcopy(sample[path_topic]))
                         set_message_fields(odom,copy.deepcopy(sample['/localization/kinematic_state']))
@@ -122,7 +190,10 @@ def main():
                         rclpy.spin_once(node,timeout_sec=.005)
                     else:
                         stamp=node.get_clock().now().to_msg();path.header.stamp=stamp;odom.header.stamp=stamp
+                    published_wall_times[stamp_key(message_to_ordereddict(path.header.stamp))]=time.monotonic()
                     publishers[1].publish(odom);publishers[0].publish(path);last=time.monotonic()
+                    result['published_fixture_indices'].append(fixture_index[0])
+                    if a.lockstep:awaiting_since=last
                 rclpy.spin_once(node,timeout_sec=.03)
             if result['trajectory'] is None: raise RuntimeError('No replay trajectory')
             points=result['trajectory']['points'];pos=odom.pose.pose.position

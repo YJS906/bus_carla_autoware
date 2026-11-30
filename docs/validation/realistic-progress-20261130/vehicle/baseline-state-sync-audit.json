@@ -1,0 +1,101 @@
+{
+  "scope": "Timestamp consistency and filtered ROS/state response only; no full-route, physical-body or sensor-perception verdict.",
+  "odometry_messages": 1560,
+  "unique_stamps": 520,
+  "stamps_with_multiple_messages": 520,
+  "stamps_with_conflicting_states": 516,
+  "conflict_examples": [
+    {
+      "time": 82.200001224,
+      "states": [
+        {
+          "v": 0.0,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998822212219238
+          ]
+        },
+        {
+          "v": 7.728535251771973e-07,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998822212219238
+          ]
+        },
+        {
+          "v": 7.728535251771973e-07,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998822212219238
+          ]
+        }
+      ]
+    },
+    {
+      "time": 82.250001225,
+      "states": [
+        {
+          "v": 7.728535251771973e-07,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998516082763672
+          ]
+        },
+        {
+          "v": 1.362533112114761e-06,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998516082763672
+          ]
+        },
+        {
+          "v": 1.362533112114761e-06,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998516082763672
+          ]
+        }
+      ]
+    },
+    {
+      "time": 82.300001226,
+      "states": [
+        {
+          "v": 1.362533112114761e-06,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998104095458984
+          ]
+        },
+        {
+          "v": 1.5061305020935833e-06,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998104095458984
+          ]
+        },
+        {
+          "v": 1.5061305020935833e-06,
+          "position": [
+            -243.9555206298828,
+            72.41915893554688,
+            9.998104095458984
+          ]
+        }
+      ]
+    }
+  ],
+  "input_pose_twist_evidence_present": false,
+  "output_not_matching_same_stamp_inputs": null,
+  "odometry_fd_valid": false,
+  "minimum_odometry_fd_acceleration": null,
+  "minimum_filtered_ros_acceleration_mps2": -5.94644479753283
+}

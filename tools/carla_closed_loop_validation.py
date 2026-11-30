@@ -171,11 +171,23 @@ class Validation(Node):
                     self.trajectory_arrivals.append(self.received[key])
             self.subs.append(self.create_subscription(
                 cls, topic, receive, qos, raw=(name == 'objects')))
-        for module in ('static_obstacle_avoidance', 'avoidance_by_lane_change',
-                       'obstacle_stop', 'obstacle_slow_down', 'obstacle_cruise',
-                       'dynamic_obstacle_stop', 'run_out', 'road_user_stop',
-                       'crosswalk', 'traffic_light', 'intersection', 'out_of_lane',
-                       'motion_velocity_planner', 'path_optimizer'):
+        # Record all deployed planning-factor modules, including upstream stop sources.
+        for module in (
+                'avoidance_by_lane_change', 'behavior_path_planner', 'bidirectional_traffic',
+                'blind_spot', 'crosswalk', 'detection_area',
+                'diffusion_planner', 'dynamic_obstacle_avoidance', 'dynamic_obstacle_stop',
+                'external_request_lane_change_left', 'external_request_lane_change_right', 'goal_planner',
+                'intersection', 'intersection_collision_checker', 'intersection_occlusion',
+                'lane_change_left', 'lane_change_right', 'merge_from_private',
+                'motion_velocity_planner', 'no_drivable_lane', 'no_stopping_area',
+                'obstacle_cruise', 'obstacle_cruise_planner', 'obstacle_slow_down',
+                'obstacle_stop', 'obstacle_stop_planner', 'occlusion_spot',
+                'out_of_lane', 'path_optimizer', 'rear_collision_checker',
+                'road_user_stop', 'roundabout', 'run_out',
+                'side_shift', 'speed_bump', 'start_planner',
+                'static_obstacle_avoidance', 'stop_line', 'surround_obstacle_checker',
+                'traffic_light', 'virtual_traffic_light', 'walkway',
+        ):
             def factor(msg, key=module):
                 self.latest_factors[key] = msg
                 self.factor_received[key] = time.monotonic()

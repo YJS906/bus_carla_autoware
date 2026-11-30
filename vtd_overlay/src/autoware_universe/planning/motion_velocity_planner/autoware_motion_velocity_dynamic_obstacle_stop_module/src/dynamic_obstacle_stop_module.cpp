@@ -58,6 +58,10 @@ void DynamicObstacleStopModule::init(rclcpp::Node & node, const std::string & mo
     node.create_publisher<visualization_msgs::msg::MarkerArray>("~/" + ns_ + "/virtual_walls", 1);
   debug_trajectory_publisher_ = node.create_publisher<autoware_planning_msgs::msg::Trajectory>(
     "~/debug/" + ns_ + "/trajectory", 1);
+  raw_input_publisher_ = node.create_publisher<autoware_planning_msgs::msg::Trajectory>(
+    "~/debug/" + ns_ + "/raw_input", 1);
+  smoothed_input_publisher_ = node.create_publisher<autoware_planning_msgs::msg::Trajectory>(
+    "~/debug/" + ns_ + "/smoothed_input", 1);
   processing_diag_publisher_ = std::make_shared<autoware_utils::ProcessingTimePublisher>(
     &node, "~/debug/" + ns_ + "/processing_time_ms_diag");
 
@@ -118,7 +122,25 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   const std::shared_ptr<const PlannerData> planner_data)
 {
   VelocityPlanningResult result;
+  const auto diagnostic_evidence = [](const std::string & detail) {
+    SafetyFactorArray evidence;
+    evidence.detail = detail;
+    return evidence;
+  };
   debug_data_.reset_data();
+  // Keep inputs separate from the base class's post-module debug trajectory.
+  // Capture even when this module requests no stop: an upstream zero must be
+  // distinguishable from a stop inserted here. These have no control subscribers.
+  const auto publish_input = [&](const auto & publisher, const auto & points) {
+    if (publisher->get_subscription_count() == 0) return;
+    autoware_planning_msgs::msg::Trajectory message;
+    message.header.frame_id = "map";
+    message.header.stamp = clock_->now();
+    message.points = points;
+    publisher->publish(message);
+  };
+  publish_input(raw_input_publisher_, raw_trajectory_points);
+  publish_input(smoothed_input_publisher_, smoothed_trajectory_points);
   autoware_utils::StopWatch<std::chrono::microseconds> stopwatch;
   if (smoothed_trajectory_points.size() < 2) {
     return result;
@@ -275,9 +297,24 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
     }();
     debug_data_.stop_pose = retained_stop_pose;
     result.stop_points.push_back(retained_stop_pose.position);
+    std::string decision_detail = "forward min_stop_distance=" + std::to_string(min_stop_distance) +
+      " collision_to_ego=" + std::to_string(arc_length_diff) +
+      " can_stop_before_limit=" + std::to_string(can_stop_before_limit) +
+      " collision_xy=" + std::to_string(earliest_collision->x) + "," +
+      std::to_string(earliest_collision->y) +
+      " selected_stop_xy=" + (stop_pose ? std::to_string(stop_pose->position.x) + "," +
+        std::to_string(stop_pose->position.y) : "none");
+    for (const auto & [id, decision] : object_map_) {
+      if (decision.should_be_avoided() && decision.collision_point.x == earliest_collision->x &&
+          decision.collision_point.y == earliest_collision->y) {
+        decision_detail += " uuid=" + id + " collision_detected=" +
+          std::to_string(decision.collision_detected) + " last_detection_age=" +
+          std::to_string((clock_->now() - *decision.last_stop_decision_time).seconds());
+      }
+    }
     planning_factor_interface_->add(
       smoothed_trajectory_points, ego_data.pose, retained_stop_pose, PlanningFactor::STOP,
-      SafetyFactorArray{});
+      diagnostic_evidence(decision_detail), true, 0.0, 0.0, "forward");
     create_virtual_walls();
   }
 
@@ -294,7 +331,9 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
       output.at(autoware::motion_utils::findNearestIndex(output, selected.position)).pose;
     result.stop_points.push_back(pose.position);
     planning_factor_interface_->add(
-      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP, SafetyFactorArray{});
+      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP,
+      diagnostic_evidence("uuid=" + entry.first + " min_stop_distance=" +
+        std::to_string(min_stop_distance)), true, 0.0, 0.0, "anticipatory");
   }
 
   // The forward planner footprint starts at base_link. Keep that pipeline
@@ -341,7 +380,9 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
       output.at(autoware::motion_utils::findNearestIndex(output, selected.position)).pose;
     result.stop_points.push_back(pose.position);
     planning_factor_interface_->add(
-      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP, SafetyFactorArray{});
+      smoothed_trajectory_points, ego_data.pose, pose, PlanningFactor::STOP,
+      diagnostic_evidence("uuid=" + entry.first + " min_stop_distance=" +
+        std::to_string(min_stop_distance)), true, 0.0, 0.0, "rear");
   }
 
   debug_publisher_->publish(create_debug_marker_array());

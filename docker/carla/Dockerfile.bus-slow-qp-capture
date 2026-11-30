@@ -1,0 +1,12 @@
+# Offline diagnostic derivative; capture is enabled only by an explicit run env.
+ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261125-solid-divider1
+FROM ${BASE_IMAGE} AS build
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer /opt/carla-bus-build/src/autoware_path_optimizer
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_path_optimizer \
+      --target autoware_path_optimizer -j2
+FROM ${BASE_IMAGE}
+COPY --from=build /opt/carla-bus-build/build/autoware_path_optimizer/libautoware_path_optimizer.so /opt/carla_overlay/lib/

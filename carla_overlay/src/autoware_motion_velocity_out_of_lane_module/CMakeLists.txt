@@ -15,6 +15,7 @@ if(BUILD_TESTING)
   ament_add_ros_isolated_gtest(test_${PROJECT_NAME}
     test/test_filter_predicted_objects.cpp
     test/test_stop_lifecycle.cpp
+    test/test_arrival_windows.cpp
   )
   target_link_libraries(test_${PROJECT_NAME}
     ${PROJECT_NAME}

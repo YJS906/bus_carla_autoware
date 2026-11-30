@@ -1,0 +1,44 @@
+{
+  "status": "images_built_not_running",
+  "reason": "Abrupt low-speed collapse persists under steady modest braking in 40-NPC candidate. Prior 25ms/1.5625ms tests reduced but did not eliminate it.",
+  "conditions": [
+    {
+      "world_step_s": 0.01,
+      "physics_step_s": 0.001,
+      "substeps": 10,
+      "image": "selfcar-2026-carla:realistic-20261125-world10-physics1000",
+      "image_id": "sha256:0d5fa102697a6f04db722be5dd17283c9c4e8730dc87e8cc928deb7a511db197"
+    },
+    {
+      "world_step_s": 0.01,
+      "physics_step_s": 0.000625,
+      "substeps": 16,
+      "image": "selfcar-2026-carla:realistic-20261125-world10-physics625",
+      "image_id": "sha256:40c01d05a3061df412ae7b513fadbf327ffd035a26523853bcbdae074e830260"
+    }
+  ],
+  "repetitions_each": 3,
+  "fixture": "Same empty road37 lane-2 Autoware 30km/h goal-stop fixture; at least5s stopped hold.",
+  "base_image": "selfcar-2026-carla:realistic-20261125-forwardcurvature1",
+  "forward_reference_curvature_only": false,
+  "preserved": [
+    "Mass, body, tires, braking/engine maps and coefficients",
+    "Autoware planner/controller timer configuration",
+    "Safety checks and thresholds"
+  ],
+  "measure": [
+    "All raw10ms kinematics and wheel telemetry",
+    "Every50ms sample phase for comparison, alongside raw extrema",
+    "Stopping error, tracking, actual brake, hazard diagnostics, exact validator input",
+    "Simulation/wall time and missed-frame coverage"
+  ],
+  "limitations": [
+    "This changes bridge update opportunities and sensor sample rate; not a pure internal solver change.",
+    "No current40-NPC trial parameter changes.",
+    "No adoption or final comfort acceptance without separate evidence."
+  ],
+  "tests": {
+    "timing_guards": 3,
+    "sampling_comparison": 3
+  }
+}

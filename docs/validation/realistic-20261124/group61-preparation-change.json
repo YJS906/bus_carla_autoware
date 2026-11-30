@@ -1,0 +1,24 @@
+{
+  "reason": "traffic40-nativeped1: second walker finishes approach852.65, bus stopped3.9216m before crossing860.65; unchanged5m release reserve blocks remaining group.",
+  "change": "Single-file sidewalk preparation0,0.8,1.6m behind common curb; advance physically to curb after predecessor release; enable native crossing only at curb; physical departure along surveyed sidewalk after full-body road clearance. Departure distances assigned by actual sidewalk arrival order, preventing an earlier finisher from blocking a later finisher with a farther goal.",
+  "unchanged": "Vehicle stopping-range release policy, group2s ordinal release spacing, full bodies, native collision/paint/sidewalk checks.",
+  "validation": "18 walker/manager unit tests pass. Native attempt9 PASS:3walkers x2cycles, all6crossings and6sidewalk exits,3157unique positions, zero post-cleanup road/paint failures, zero actors/controllers left. Prior8failed attempts preserved.",
+  "limitations": "Read-only native survey confirms all shifted curbs are sidewalk and opposite approaches clear; source approaches currently occupied by existing trial actors and correctly reject clearance. No actors moved/removed.",
+  "applied_to_running_trial": false,
+  "sha256": {
+    "tools/carla_bus_crossing_walkers.py": "f6b9b859842bdffa35a0fe5534b0704d2c1266db917afa0450cf4652ccf1ab49",
+    "tools/carla_bus_native_walker.py": "e65e54e773c9689cabaec3b421aac6181486de4ff6d3a14aea7969a5ba267f1f",
+    "tools/carla_bus_crossing_policy.py": "4f5d38f953caceec997d7f8acdfc7b37e8f9841d8f1bc51a3211e5eba641818c",
+    "tools/tests/test_carla_bus_crossing_walkers.py": "091ccf30ad69c59c9c5b100e7326522a44e8430a51e394ee8e44130aaced511e",
+    "tools/tests/test_carla_bus_native_walker.py": "dff71c41c2f0123802f076dd4d086a7d8c44edef54bc1905f1e65d5e0c23c163"
+  },
+  "limits": "Locomotion-only bench uses artificial route progress/readiness trigger with parked ego; does not validate Autoware yielding.",
+  "native_probe": {
+    "session": null,
+    "exit": 0,
+    "output": "log/realistic-20261125-traffic40-nativeped1/group61-prepared-two-cycles.json",
+    "log": "log/realistic-20261125-traffic40-nativeped1/group61-prepared-probe9.log"
+  },
+  "latest_root_cause": "Native ray audit found Poles around x19.0..19.4,y11.78 on west departure sidewalk. Actual stuck walker x19.410,y11.597. Arrival order alone did not fix this static obstruction.",
+  "latest_change": "Common centre crossing and single-file physical curb preparation; native crossing entry/exit clearance restored to original1.2m plus body radius; two-leg physical sidewalk departure via inner waypoint; west pole avoided using2.6m anchor/east1.5m."
+}

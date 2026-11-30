@@ -26,6 +26,7 @@ from .modules.carla_data_provider import CarlaDataProvider
 from .modules.carla_data_provider import GameTime
 from .modules.carla_wrapper import SensorReceivedNoData
 from .modules.carla_wrapper import SensorWrapper
+from .modules.physics_timing import rosa_substeps
 
 
 class SensorLoop(object):
@@ -161,10 +162,8 @@ class InitializeInterface(object):
             # 10 ms physics step even with constant pedals. A 5 ms step resolves
             # that numerical oscillation before velocity differentiation; keep
             # the 50 ms world/control tick and every measured-state guard.
-            physics_step = 0.005
-            steps = math.ceil(self.fixed_delta_seconds / physics_step - 1e-9)
-            if not 1 <= steps <= 16:
-                raise ValueError("Rosa physics requires 1..16 substeps of at most 5 ms")
+            physics_step = self.param_["rosa_physics_step_seconds"]
+            steps = rosa_substeps(self.fixed_delta_seconds, physics_step)
             settings.substepping = True
             settings.max_substep_delta_time = physics_step
             settings.max_substeps = steps

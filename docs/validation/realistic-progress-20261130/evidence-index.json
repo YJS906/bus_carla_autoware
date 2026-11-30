@@ -1,0 +1,134 @@
+[
+  {
+    "local_source": "log/vehicle-normalization-20261130/native-geometry.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/native-geometry.json",
+    "bytes": 4634,
+    "sha256": "5845e28b61c3729a7de5234c9ad9b3066b9280458a87422d6a082cd527bf14a5"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/asset-audit.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/asset-audit.json",
+    "bytes": 57789,
+    "sha256": "16f62dee7041dbbf948e1f149994c2a46bb81d4106688fbb61b4ef62c57c8ee8"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/asset-audit-physics.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/asset-audit-physics.json",
+    "bytes": 2967,
+    "sha256": "825bda7c939ecd3ea2634ba125e177928b57d35510acc75a45796a7aeb675ff7"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/profile-regeneration-check.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/profile-regeneration-check.json",
+    "bytes": 703,
+    "sha256": "e9b28ab0daa0b8c9b308c4b404866618da4b00a32f747d23be4fb9f63706700f"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-mass-comparison.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-mass-comparison.json",
+    "bytes": 7240,
+    "sha256": "ec4b02b719650261d0b746ad7715640c0defd43d4e7744e057c174c2650d1fb5"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-regression-summary.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-regression-summary.json",
+    "bytes": 1650,
+    "sha256": "aa7525a60da95c3d6ce36f2ab739c423e58f5d20796bdcbfb6c64ace59932761"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-replay-comparison.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-replay-comparison.json",
+    "bytes": 3279,
+    "sha256": "47e629914793338912953f563ad7d5ba732b2bb15d754c131eea3fadbfeaca7f"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-replay-sanity.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-replay-sanity.json",
+    "bytes": 1428,
+    "sha256": "fb18b424793c4cca47dcd2d4ff14f5d4a9cf5d8d918635a35939c25f11eb1aa7"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/baseline-state-sync-audit.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/baseline-state-sync-audit.json",
+    "bytes": 2405,
+    "sha256": "2f109b4da55dda5e5be633bbcd22ba07032bf8acf436a47ba14ca5880c5d8e9a"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/candidate-state-sync-audit.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/candidate-state-sync-audit.json",
+    "bytes": 678,
+    "sha256": "cca944a8a5a89e7de0aa4b0373d5bf8b081b408b7817905a9206f0d531eb3c4d"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/profile-tests.log",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/profile-tests.log",
+    "bytes": 452,
+    "sha256": "2c37fc646c9572bcdcfb0053b96e355115dace88f20756790a799ca86aa696aa"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/state-sync1-build.log",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/state-sync1-build.log",
+    "bytes": 3352,
+    "sha256": "c3e2e3ababfc60e375b582175220a4759a4ae73170895690f953ace806275345"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-mass1500.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-mass1500.json",
+    "bytes": 44954,
+    "sha256": "786c50d7d173c54d913b8ab31439e34c0e83598945d03d956a67bd92de5e89c9"
+  },
+  {
+    "local_source": "log/vehicle-normalization-20261130/braking-mass3520.json",
+    "published": "docs/validation/realistic-progress-20261130/vehicle/braking-mass3520.json",
+    "bytes": 45072,
+    "sha256": "e3d621d193d4442110836dc1f118dc8292be0a8f028eb2942ee24534525669fb"
+  },
+  {
+    "local_source": "log/realistic-20261125-traffic40-stop-horizon1/braking-continuity3-validation.json",
+    "published": "docs/validation/realistic-progress-20261130/realistic-20261125-traffic40-stop-horizon1/braking-continuity3-validation.json",
+    "bytes": 591,
+    "sha256": "1093d0678f5fb5dfde0b301175546bc9c60982be6ff0e500fa3f27b12d68dc3b"
+  },
+  {
+    "local_source": "log/realistic-20261125-traffic40-stop-horizon1/red541-controller-summary.json",
+    "published": "docs/validation/realistic-progress-20261130/realistic-20261125-traffic40-stop-horizon1/red541-controller-summary.json",
+    "bytes": 5233,
+    "sha256": "4737d0f513ffae80ad4d560fcce2489c8ed1873e4140156a502274e3e66bfb66"
+  },
+  {
+    "local_source": "log/realistic-20261125-traffic40-stop-horizon1/red541-smoother-replay-summary.json",
+    "published": "docs/validation/realistic-progress-20261130/realistic-20261125-traffic40-stop-horizon1/red541-smoother-replay-summary.json",
+    "bytes": 8498,
+    "sha256": "7b51552e9243646045a89d75c03c408330e65b2882f01a583d54b9f8af42b42a"
+  },
+  {
+    "local_source": "log/realistic-20261125-traffic40-stop-horizon1/early-lane-change-speed-summary.json",
+    "published": "docs/validation/realistic-progress-20261130/realistic-20261125-traffic40-stop-horizon1/early-lane-change-speed-summary.json",
+    "bytes": 12698,
+    "sha256": "2a73a481f54ecc275db8dc891c89b6cb8defed05d66561f5541b06c2c63a6f6e"
+  },
+  {
+    "local_source": "log/demo-20261126-current/green-entry-midintersection-stop.json",
+    "published": "docs/validation/realistic-progress-20261130/demo-20261126-current/green-entry-midintersection-stop.json",
+    "bytes": 4039,
+    "sha256": "6934356c9eb7e10d7bb29c1d8485396c3189ab0600756deb9a51743d43e91328"
+  },
+  {
+    "local_source": "log/demo-20261126-current/right-turn-stop-investigation.json",
+    "published": "docs/validation/realistic-progress-20261130/demo-20261126-current/right-turn-stop-investigation.json",
+    "bytes": 1758,
+    "sha256": "8b9682464af322458667970e4f77da89479a3ceefd4cb0e4298726f0225ede98"
+  },
+  {
+    "local_source": "log/demo-20261126-current/arrival-grouping-candidate.json",
+    "published": "docs/validation/realistic-progress-20261130/demo-20261126-current/arrival-grouping-candidate.json",
+    "bytes": 1573,
+    "sha256": "b4fda49456a63ddb491ef2c519130c5039d3fdf98c28bf94326779a94c637f2b"
+  },
+  {
+    "local_source": "log/realistic-20261125-traffic40-mpc-origin1/realistic-summary.json",
+    "published": "docs/validation/realistic-progress-20261130/realistic-20261125-traffic40-mpc-origin1/realistic-summary.json",
+    "bytes": 34031,
+    "sha256": "f696ff3c9d282160b43f098f4eb51440f44ec2f4838ea4c11bbc5411cd44ab8b"
+  }
+]

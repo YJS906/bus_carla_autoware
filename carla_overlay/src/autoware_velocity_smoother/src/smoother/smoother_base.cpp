@@ -35,6 +35,28 @@ namespace autoware::velocity_smoother
 
 namespace
 {
+size_t curvatureOriginIndex(
+  const TrajectoryPoints & points, const size_t span,
+  const geometry_msgs::msg::Point * origin)
+{
+  if (!origin || !std::isfinite(origin->x) || !std::isfinite(origin->y)) return 0;
+  const auto index = autoware::motion_utils::findNearestIndex(points, *origin);
+  // Keep the established estimate when a complete forward stencil is missing.
+  if (points.size() - index < 2 * span + 1) return 0;
+  return index;
+}
+
+std::vector<double> curvatureWithOrigin(
+  const TrajectoryPoints & points, const size_t span, const size_t origin)
+{
+  auto curvature = trajectory_utils::calcTrajectoryCurvatureFrom3Points(points, span);
+  if (origin == 0) return curvature;
+  const TrajectoryPoints forward(points.begin() + origin, points.end());
+  const auto ahead = trajectory_utils::calcTrajectoryCurvatureFrom3Points(forward, span);
+  std::copy(ahead.begin(), ahead.end(), curvature.begin() + origin);
+  return curvature;
+}
+
 TrajectoryPoints applyPreProcess(
   const TrajectoryPoints & input, const double interval, const bool use_resampling)
 {
@@ -270,6 +292,15 @@ TrajectoryPoints SmootherBase::applyLateralAccelerationFilter(
   [[maybe_unused]] const double a0, [[maybe_unused]] const bool enable_smooth_limit,
   const bool use_resampling, const double input_points_interval) const
 {
+  return applyLateralAccelerationFilterWithCurvatureOrigin(
+    input, v0, a0, enable_smooth_limit, use_resampling, input_points_interval, nullptr);
+}
+
+TrajectoryPoints SmootherBase::applyLateralAccelerationFilterWithCurvatureOrigin(
+  const TrajectoryPoints & input, const double v0, const double a0,
+  const bool enable_smooth_limit, const bool use_resampling,
+  const double input_points_interval, const geometry_msgs::msg::Point * origin) const
+{
   autoware_utils_debug::ScopedTimeTrack st(__func__, *time_keeper_);
 
   if (input.size() < 3) {
@@ -299,7 +330,8 @@ TrajectoryPoints SmootherBase::applyLateralAccelerationFilter(
     std::max(static_cast<int>((base_param_.curvature_calculation_distance) / points_interval), 1));
 
   // Calculate curvature assuming the trajectory points interval is constant
-  const auto curvature_v = trajectory_utils::calcTrajectoryCurvatureFrom3Points(output, idx_dist);
+  const auto curvature_origin = curvatureOriginIndex(output, idx_dist, origin);
+  const auto curvature_v = curvatureWithOrigin(output, idx_dist, curvature_origin);
 
   //  Decrease speed according to lateral G
   const size_t before_decel_index =
@@ -318,7 +350,9 @@ TrajectoryPoints SmootherBase::applyLateralAccelerationFilter(
 
   for (size_t i = 0; i < output.size(); ++i) {
     double curvature = 0.0;
-    const size_t start = i > after_decel_index ? i - after_decel_index : 0;
+    const size_t historical_start = i > after_decel_index ? i - after_decel_index : 0;
+    const size_t start = i >= curvature_origin
+      ? std::max(historical_start, curvature_origin) : historical_start;
     const size_t end = std::min(output.size(), i + before_decel_index + 1);
     for (size_t j = start; j < end; ++j) {
       if (j >= curvature_v.size()) return output;
@@ -343,6 +377,14 @@ TrajectoryPoints SmootherBase::applySteeringRateLimit(
   const TrajectoryPoints & input, const bool use_resampling,
   const double input_points_interval) const
 {
+  return applySteeringRateLimitWithCurvatureOrigin(
+    input, use_resampling, input_points_interval, nullptr);
+}
+
+TrajectoryPoints SmootherBase::applySteeringRateLimitWithCurvatureOrigin(
+  const TrajectoryPoints & input, const bool use_resampling,
+  const double input_points_interval, const geometry_msgs::msg::Point * origin) const
+{
   autoware_utils_debug::ScopedTimeTrack st(__func__, *time_keeper_);
 
   if (input.size() < 3) {
@@ -360,7 +402,8 @@ TrajectoryPoints SmootherBase::applySteeringRateLimit(
     std::max(static_cast<int>((base_param_.curvature_calculation_distance) / points_interval), 1));
 
   // Step1. Calculate curvature assuming the trajectory points interval is constant.
-  const auto curvature_v = trajectory_utils::calcTrajectoryCurvatureFrom3Points(output, idx_dist);
+  const auto curvature_origin = curvatureOriginIndex(output, idx_dist, origin);
+  const auto curvature_v = curvatureWithOrigin(output, idx_dist, curvature_origin);
 
   // Step2. Calculate steer rate for each trajectory point.
   std::vector<double> steer_rate_velocity_ratio_arr(output.size());
@@ -383,6 +426,8 @@ TrajectoryPoints SmootherBase::applySteeringRateLimit(
 
   // Step3. Remove noise by mean filter.
   for (size_t i = 1; i < steer_rate_velocity_ratio_arr.size() - 1; i++) {
+    // Do not mix a rewritten historical derivative into the first forward one.
+    if (i == curvature_origin) continue;
     steer_rate_velocity_ratio_arr.at(i) =
       (steer_rate_velocity_ratio_arr.at(i - 1) + steer_rate_velocity_ratio_arr.at(i) +
        steer_rate_velocity_ratio_arr.at(i + 1)) /
@@ -406,6 +451,7 @@ TrajectoryPoints SmootherBase::applySteeringRateLimit(
     }
 
     for (size_t k = 0; k < 2; k++) {
+      if (i < curvature_origin && i + k >= curvature_origin) continue;
       auto & velocity = output.at(i + k).longitudinal_velocity_mps;
       const float target_velocity = static_cast<float>(std::max(
         base_param_.min_curve_velocity,

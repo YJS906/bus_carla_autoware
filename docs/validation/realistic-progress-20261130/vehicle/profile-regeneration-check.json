@@ -1,0 +1,18 @@
+{
+  "source": "new stationary native measurement, physical assets unchanged",
+  "parameter_deltas_vs_installed_profile": {
+    "wheel_radius": 0.0,
+    "wheel_width": 0.0,
+    "wheel_base": -7.974473810179461e-07,
+    "wheel_tread": 1.0456958023041807e-05,
+    "front_overhang": 4.6223406471312956e-06,
+    "rear_overhang": -3.8248932661133495e-06,
+    "left_overhang": -6.177773173021706e-07,
+    "right_overhang": -6.657703806922655e-06,
+    "vehicle_height": 0.0,
+    "max_steer_angle": -7.093191991547343e-07
+  },
+  "maximum_abs_delta": 1.0456958023041807e-05,
+  "active_profile_changed": false,
+  "scope": "Generator candidate verified against existing geometry; no model normalization claimed."
+}

@@ -1,0 +1,4 @@
+{
+  "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/src/utils/drivable_area_expansion/footprints.cpp": "eaf7227bb88476fe0bbf0d9d6a7f56ab67cfcfe56434c52810e2eefab9dd6040",
+  "vtd_overlay/src/autoware_universe/planning/behavior_path_planner/autoware_behavior_path_planner_common/test/test_footprints.cpp": "106f745e805f1c3b6b1f1fd3dbc08b4add89b6102d1bcda003439e24543fc475"
+}

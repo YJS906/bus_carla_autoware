@@ -318,6 +318,7 @@ private:
     int solver_max_iterations;
     int solver_rho_interval;
     double solver_initial_rho;
+    double solver_relaxation_alpha;
     bool refine_until_footprint_valid;
     bool optimize_up_to_input_stop;
     bool anticipate_body_clearance;
@@ -378,6 +379,7 @@ private:
     autoware::osqp_interface::CSC_Matrix p_csc;
     autoware::osqp_interface::CSC_Matrix a_csc;
     int solution_status = 0;
+    std::vector<int> original_constraint_rows;
   };
   // Each refinement has a different reference frame. Reuse its own numerical
   // workspace across planning cycles instead of seeding it with another stage.
@@ -396,6 +398,7 @@ private:
   // previous data
   std::shared_ptr<std::vector<ReferencePoint>> prev_ref_points_ptr_{nullptr};
   std::vector<ReferencePoint> centering_ref_points_;
+  std::optional<geometry_msgs::msg::Pose> terminal_reference_pose_;
   std::shared_ptr<std::vector<TrajectoryPoint>> prev_optimized_traj_points_ptr_{nullptr};
   geometry_msgs::msg::Pose continuity_pose_;
   std::optional<geometry_msgs::msg::Pose> tracking_ramp_previous_pose_;

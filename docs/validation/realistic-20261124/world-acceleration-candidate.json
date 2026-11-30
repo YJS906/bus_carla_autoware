@@ -1,0 +1,89 @@
+{
+  "status": "candidate_not_deployed",
+  "bridge_tests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "pedestrian_locomotion": {
+    "success": true,
+    "ground_audit": {
+      "unique_positions": 4343,
+      "bad_samples": []
+    },
+    "remaining_walkers": [],
+    "remaining_controllers": [],
+    "limitations": "Actual manager, artificial progress/readiness release, stationary bus; not yielding proof.",
+    "crossings_completed": 10,
+    "sidewalk_exits_completed": 10,
+    "metadata_note": "Original probe purpose/locomotion text predates queue and two-leg departure; actual code hashes and probe script are authoritative. Reporting text corrected afterward without changing locomotion."
+  },
+  "prediction_replay": {
+    "sample_count": 90,
+    "mean_3s_error_m": 2.56244057709221,
+    "max_3s_error_m": 7.018882934670665,
+    "baseline_mean_3s_error_m": 4.446306338911171,
+    "limitations": "One recorded vehicle departure; first predicted branch only. No live planner/control or general safety validation. Candidate causal world-frame acceleration and integrated decay prediction; min velocity 0.1 m/s."
+  },
+  "source_sha256": {
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/ground_truth_objects.py": "55484c3a67dcb0e28ef78767a3fec1dcda49bf5ce5e9b804a68feb334586595d",
+    "carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_ros.py": "abd72dce30accb7ea2599faef6c937044dd7dd682e1452df5323b0a9867f05c6",
+    "carla_overlay/src/autoware_carla_interface/test/test_ground_truth_objects.py": "05b0943c864c7952ae8d7722ca3e7f243eabd0b143e55a7115278a4efad28aff",
+    "tools/carla_bus_crossing_walkers.py": "f1a97f0e608774ad1ab73c6115f25ac5530ad0bd92a962679d4fe94449d27043",
+    "tools/carla_bus_native_walker.py": "e65e54e773c9689cabaec3b421aac6181486de4ff6d3a14aea7969a5ba267f1f"
+  },
+  "image": {
+    "tag": "selfcar-2026-carla:realistic-20261125-prediction-candidate1",
+    "build_session": 85847,
+    "build_log": "log/realistic-20261125-traffic40-nativeped1/prediction-image-build.log",
+    "status": "built_not_deployed",
+    "activation": "Not running. Requires explicit /opt/prediction-overlay setup and acceleration parameters; defaults remain unchanged.",
+    "digest": "sha256:51e2a1c3c374ded89ce78f49d9734c2a98a5a7a516ff43b2e8bd8d11fb9930fe",
+    "build_exit_code": 0
+  },
+  "next_validation": [
+    "Preserve rejected acceleration candidates and held-out replay results; do not deploy enabled acceleration.",
+    "Analyze intersection stop-position and braking-feasibility timing for487.6..489s.",
+    "Resolve second-lap intersection/object/boundary/pedestrian deadlock from recorded evidence.",
+    "Run updated pedestrian queue with>=30city+10same-directionring and native signals after targeted fix; final3seedsx2laps remains unverified."
+  ],
+  "post_probe_instrumentation": {
+    "file": "tools/carla_bus_crossing_walkers.py",
+    "sha256": "34f70f561d7d8f9b8b361b123b05192cd801054aebebdfc3c5477dcca68d139e",
+    "tests_passed": 18,
+    "change": "Corrected locomotion description and added release eligibility/due/safety/vehicle-approach telemetry. Release decision unchanged; full simulator probe predates telemetry addition."
+  },
+  "image2": {
+    "tag": "selfcar-2026-carla:realistic-20261125-prediction-candidate2",
+    "digest": "sha256:b7f2b2c37c4661c0434c7262fa3a9d1c977f6f6ee2d7500a68612c46cd2486b8",
+    "status": "built_not_deployed",
+    "launch_test": "ros2 launch --show-args passed in isolated no-network container; false acceleration default, candidate predictor prefix verified",
+    "launch_log": "log/realistic-20261125-traffic40-nativeped1/prediction-candidate-launch-args.log"
+  },
+  "additional_case": {
+    "uuid": "948056ceef8d5be4975cd4f9d5efe61f",
+    "window": [
+      470,
+      502
+    ],
+    "selection": "Recorded motion inventory has both braking and turning; extracting full predictor fixture.",
+    "extract_session": 78421,
+    "status": "640 frames replayed; candidate2.5s decay rejected for live activation: braking3s mean1.82->5.70m, turning1.96->5.39m.",
+    "comparison": "log/realistic-20261125-traffic40-nativeped1/turn-brake-comparison.json"
+  },
+  "decay_calibration": {
+    "half_life_s": 0.7,
+    "source": "log/realistic-20261125-traffic40-nativeped1/acceleration-persistence-independent-actors.json",
+    "actors": 20,
+    "excludes_both_replay_vehicles": true,
+    "status": "Replay complete; rejected for live activation. Independent fitted0.7s improves departure but braking/turning still regress.",
+    "comparison_files": [
+      "log/realistic-20261125-traffic40-nativeped1/turn-brake-decay07-comparison.json",
+      "log/realistic-20261125-traffic40-nativeped1/departure-decay07-comparison.json"
+    ]
+  },
+  "activation_decision": {
+    "enable_vehicle_acceleration": false,
+    "reason": "General acceleration extrapolation overpredicts short acceleration pulses and stop duration through turning/braking. Neither2.5s nor independently fitted0.7s passes held-out motion replay. Runtime retains baseline prediction and original safety settings.",
+    "next": "Investigate intersection stop position/braking feasibility at487.6..489s using existing baseline predictions; separate late-stop planner issue from prediction quality."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "revision": "20261130-user-one-lap",
+  "final_laps": 1,
+  "final_traffic_vehicles_min": 40,
+  "city_vehicles_min": 30,
+  "ring_vehicles": 10,
+  "ring_direction": "ego direction, continuously circulating",
+  "pedestrians": "physical sidewalk to crosswalk, not waiting passengers",
+  "services": "existing stops, bell policy, 5-second dwell, automatic restart",
+  "speed": "normal sections up to 30 km/h; junction/station up to 20; city average target 10 excluding evidenced congestion; no empty-road crawl",
+  "safety": "zero collision, red entry, yield failure, body road departure, missed service, deadlock or manual driving intervention",
+  "comfort": "minimize unexplained hard stops; freeze measured thresholds before final run, retain necessary emergency braking",
+  "perception_scope": "GT objects/localization/signals; no sensor-perception claim",
+  "status": "audit and implementation in progress, no final pass",
+  "supersedes": "prior 3 seeds x 2 consecutive laps final acceptance; historical tests remain evidence"
+}

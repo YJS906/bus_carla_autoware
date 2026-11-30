@@ -1,0 +1,110 @@
+{
+  "note": "Diagnostic observations, not frozen acceptance thresholds. Sample derivative and native acceleration have different intervals. No calibration or safety limits modified.",
+  "events": [
+    {
+      "trial": "nativeped1",
+      "t": 138.450002063,
+      "speed_before": 0.695158205463359,
+      "speed_after": 0.5991770474149629,
+      "native_a": -11.720711914682589,
+      "sample_dt": 0.15000000300000238,
+      "finite_difference_a": -0.6398743741918099,
+      "brake_before": 0.08618215471506119,
+      "brake_after": 0.08627738058567047,
+      "phase": "DRIVING",
+      "progress_m": 117.40970322018907
+    },
+    {
+      "trial": "nativeped2",
+      "t": 86.850001294,
+      "speed_before": 0.6276380909975696,
+      "speed_after": 0.010960370561491484,
+      "native_a": -6.5331233304493965,
+      "sample_dt": 0.10000000200000159,
+      "finite_difference_a": -6.166777081025142,
+      "brake_before": 0.08631210774183273,
+      "brake_after": 0.08638721704483032,
+      "phase": "DRIVING",
+      "progress_m": 73.22519919787554
+    },
+    {
+      "trial": "nativeped2",
+      "t": 144.200002148,
+      "speed_before": 0.6619987814943051,
+      "speed_after": 0.19417981422094396,
+      "native_a": -8.400867871708718,
+      "sample_dt": 0.15000000200001296,
+      "finite_difference_a": -3.118793073571564,
+      "brake_before": 0.08620160073041916,
+      "brake_after": 0.08628664165735245,
+      "phase": "DRIVING",
+      "progress_m": 117.40952246560627
+    },
+    {
+      "trial": "nativeped2",
+      "t": 241.950003605,
+      "speed_before": 0.9104225789179393,
+      "speed_after": 0.632484874660463,
+      "native_a": -3.452071525111914,
+      "sample_dt": 0.15000000200001296,
+      "finite_difference_a": -1.8529180036774422,
+      "brake_before": 0.08181418478488922,
+      "brake_after": 0.08259984850883484,
+      "phase": "DRIVING",
+      "progress_m": 174.02979428793435
+    },
+    {
+      "trial": "nativeped3",
+      "t": 173.950002592,
+      "speed_before": 0.6288142880365012,
+      "speed_after": 0.011387087359720112,
+      "native_a": -9.212835993359704,
+      "sample_dt": 0.10000000200000159,
+      "finite_difference_a": -6.174271883282275,
+      "brake_before": 0.08616439998149872,
+      "brake_after": 0.08625148236751556,
+      "phase": "DRIVING",
+      "progress_m": 117.41389449046626
+    },
+    {
+      "trial": "nativeped3",
+      "t": 208.000003099,
+      "speed_before": 0.6294464237941507,
+      "speed_after": 0.011571226650729207,
+      "native_a": -9.223119984232287,
+      "sample_dt": 0.10000000200000159,
+      "finite_difference_a": -6.178751847859081,
+      "brake_before": 0.08557794988155365,
+      "brake_after": 0.08576814830303192,
+      "phase": "DRIVING",
+      "progress_m": 153.4015112007877
+    },
+    {
+      "trial": "nativeped3",
+      "t": 265.850003961,
+      "speed_before": 0.7159225939957372,
+      "speed_after": 0.19720161321479698,
+      "native_a": -9.334217501366526,
+      "sample_dt": 0.10000000200000159,
+      "finite_difference_a": -5.1872097040651255,
+      "brake_before": 0.08475743979215622,
+      "brake_after": 0.08507230132818222,
+      "phase": "DRIVING",
+      "progress_m": 174.5992490691308
+    },
+    {
+      "trial": "nativeped3",
+      "t": 387.000005766,
+      "speed_before": 0.9822098900790419,
+      "speed_after": 0.4935765532061994,
+      "native_a": -6.8133750483448345,
+      "sample_dt": 0.15000000200001296,
+      "finite_difference_a": -3.257555535717928,
+      "brake_before": 0.16474363207817078,
+      "brake_after": 0.22118762135505676,
+      "phase": "DRIVING",
+      "progress_m": 312.2216485462213
+    }
+  ],
+  "sampling_limit": "Legacy service speed sampled before separate actor acceleration/frame calls; samples can straddle frames. Actual speed drops remain evidence; exact per-frame acceleration correlation requires snapshot fields added for NEXT run after nativeped4. No running trial changed."
+}
