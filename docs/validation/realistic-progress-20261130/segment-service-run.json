@@ -195,9 +195,12 @@
   "native": {
     "frames": 25066,
     "expected": 25066,
-    "min_acc": -19.857097565446345,
+    "min_acc": -19.85709712011092,
     "frames_under_minus_3": 120,
-    "jerk_windows": 16643
+    "jerk_windows": 16643,
+    "min_jerk": -27.457165048468045,
+    "max_jerk": 29.003489112675297,
+    "flagged_jerk_windows": 715
   },
   "seed": 20261124,
   "bell_seed": 197,
@@ -220,5 +223,99 @@
       "bad_samples": []
     },
     "scope": "Native pedestrian movements with a parked bus and synthetic bus progress. The integrated trial tests actual bus clearance and yielding."
+  },
+  "planning_evidence": {
+    "matched_ros_simulation_time": true,
+    "ttc_debug": [
+      {
+        "time_s": 467.4,
+        "lanelet": 26226,
+        "object_xy_ros": [
+          -113.30734595609587,
+          84.28710633398966
+        ],
+        "predicted_object_conflict_s": [
+          26.200000000000003,
+          27.900000000000002
+        ],
+        "ego_debug_time_distance_pairs": [
+          [
+            27.38146537256302,
+            18.90000000000028
+          ],
+          [
+            37.38146537256371,
+            19.000000000000288
+          ]
+        ],
+        "predicted_entry_exit_xy": [
+          [
+            32.025701061238884,
+            84.18091111404792
+          ],
+          [
+            41.4714355078121,
+            84.13376678902651
+          ]
+        ]
+      },
+      {
+        "time_s": 584.25,
+        "lanelet": 23587,
+        "object_xy_ros": [
+          49.02426117295171,
+          200.6616679896345
+        ],
+        "predicted_object_conflict_s": [
+          7.0,
+          14.0
+        ],
+        "ego_debug_time_distance_pairs": [
+          [
+            5.0431859714570315,
+            10.001044366314497
+          ],
+          [
+            14.054944389710007,
+            25.91387032669527
+          ]
+        ],
+        "predicted_entry_exit_xy": [
+          [
+            36.6731209131815,
+            194.256438112528
+          ],
+          [
+            32.30980195641939,
+            180.47685510823692
+          ]
+        ]
+      }
+    ],
+    "events": [
+      {
+        "location_m": 404,
+        "cause": "intersection collision stop at zero distance",
+        "actor_observation": "At 467.4 s native actor 622 was about 150 m from the bus. Its position was within 0.3 m of the predicted object origin; the next closest actor was about 16 m away. A separate crosswalk stop was approximately 18 m ahead. Prediction of a later conflict is recorded; immediate collision necessity is unresolved."
+      },
+      {
+        "location_m": 435,
+        "cause": "path_optimizer outside_drivable_area at -0.92 m at 497.0 s; zero target followed before the control emergency",
+        "traffic_light": "approximately 24 m ahead, not the immediate stop target"
+      },
+      {
+        "location_m": 519,
+        "cause": "intersection and dynamic_obstacle_stop countermand progress",
+        "actor_observation": "At 584.25 s the nearest native origin match was actor 576. At 584.95 s dynamic_obstacle_stop reported the same UUID as intersection, with a fresh detection. A crossing conflict cannot be excluded."
+      },
+      {
+        "location_m": [
+          1415,
+          1679
+        ],
+        "cause": "planning trajectory publication frequency diagnostic",
+        "observation": "QP failures occurred before both diagnostics. The contribution of QP runtime to the delays requires independent timing."
+      }
+    ]
   }
 }
