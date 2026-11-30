@@ -216,6 +216,7 @@ MPTOptimizer::MPTParam::MPTParam(
   fix_ego_kinematic_state =
     node->declare_parameter<bool>("mpt.option.fix_ego_kinematic_state", false);
   solver_max_iterations = node->declare_parameter<int>("mpt.solver.max_iterations", 4000);
+  retry_inaccurate_solve = node->declare_parameter<bool>("mpt.solver.retry_inaccurate_solve", false);
   solver_rho_interval = node->declare_parameter<int>("mpt.solver.adaptive_rho_interval", 0);
   solver_initial_rho = node->declare_parameter<double>("mpt.solver.initial_rho", 0.1);
   rcl_interfaces::msg::ParameterDescriptor alpha_descriptor;
@@ -370,6 +371,7 @@ void MPTOptimizer::MPTParam::onParam(const std::vector<rclcpp::Parameter> & para
   update_param<int>(parameters, "mpt.option.refinement_iterations", refinement_iterations);
   update_param<bool>(parameters, "mpt.option.fix_ego_kinematic_state", fix_ego_kinematic_state);
   update_param<int>(parameters, "mpt.solver.max_iterations", solver_max_iterations);
+  update_param<bool>(parameters, "mpt.solver.retry_inaccurate_solve", retry_inaccurate_solve);
   update_param<int>(parameters, "mpt.solver.adaptive_rho_interval", solver_rho_interval);
   update_param<double>(parameters, "mpt.solver.initial_rho", solver_initial_rho);
   update_param<double>(parameters, "mpt.solver.relaxation_alpha", solver_relaxation_alpha);
@@ -580,6 +582,7 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectory(
     resetPreviousData();
   }
   previous_reference_frame_ = planner_data.header.frame_id;
+  numerical_retry_available_ = mpt_param_.retry_inaccurate_solve && planner_data.ego_vel > 0.1;
   // A stopped prefix can retain a fixed start from the moving approach. Once
   // that input stop is released, those historical equalities can make the
   // longer problem infeasible although the measured stopped pose is feasible.
@@ -2717,7 +2720,24 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
 
   // solve qp
   time_keeper_->start_track("solveOsqp");
-  const autoware::osqp_interface::OSQPResult osqp_result = workspace.solver->optimize();
+  auto osqp_result = workspace.solver->optimize();
+  // An iteration-limited numerical retry keeps exactly the same QP. Never retry an
+  // infeasibility certificate or publish the original inaccurate solution.
+  if (numerical_retry_available_ &&
+      (osqp_result.solution_status == 2 || osqp_result.solution_status == -2)) {
+    numerical_retry_available_ = false;
+    auto retry = std::make_unique<autoware::osqp_interface::OSQPInterface>(osqp_epsilon_);
+    retry->updateRhoInterval(25);
+    retry->updateRho(1000.0);
+    retry->initializeProblem(P_csc, A_csc, f, solver_lower, solver_upper);
+    retry->updateAlpha(1.8);
+    retry->updateMaxIter(std::min(7500, std::max(1, mpt_param_.solver_max_iterations)));
+    auto retry_result = retry->optimize();
+    if (retry_result.solution_status == 1) {
+      osqp_result = std::move(retry_result);
+      workspace.solver = std::move(retry);
+    }
+  }
   time_keeper_->comment(
     "stage=" + std::to_string(refinement_index_) +
     ", status=" + std::to_string(osqp_result.solution_status) +

@@ -1,0 +1,57 @@
+{
+  "scope": "Candidate numerical retry, opt-in. Closed-loop validation in progress.",
+  "baseline": "10/50/1.6 OSQP settings; only accept status 1. All costs, full footprint, bounds, tolerances and primary iteration limits retained.",
+  "retry": "Once per moving optimizeTrajectory invocation on solved-inaccurate or iteration-limit status; same QP, 1000/25/1.8, at most 7500 additional iterations. No retry for infeasibility certificates.",
+  "tests": "Six CTest suites passed",
+  "results": {
+    "cold-start-true": {
+      "inputs": 100,
+      "outputs": 100,
+      "zero_targets": 0,
+      "latency_p95_s": 0.048,
+      "max_latency_s": 0.076
+    },
+    "corner-42-true": {
+      "inputs": 260,
+      "outputs": 260,
+      "zero_targets": 44,
+      "latency_p95_s": 0.041,
+      "max_latency_s": 0.131
+    },
+    "emergency-warm-true": {
+      "inputs": 340,
+      "outputs": 340,
+      "zero_targets": 0,
+      "latency_p95_s": 0.053,
+      "max_latency_s": 0.72
+    },
+    "late-1678-true": {
+      "inputs": 310,
+      "outputs": 310,
+      "zero_targets": 30,
+      "latency_p95_s": 0.151,
+      "max_latency_s": 0.526
+    }
+  },
+  "controls": {
+    "rolling_lane_change_primary_only_zero_frames": 44,
+    "global_high_penalty_rolling_zero_frames": 0,
+    "global_high_penalty_on_road": "failed to produce startup trajectory within 30 s",
+    "previous_failure_next_solve_alternate_zero_frames": 41,
+    "moving_high_penalty_on_road": "stopped at 42.012 m for 120 s. Body corner about 0.186 m outside behavior-path bounds while physically over asphalt; retain safety stop. The failed setup has not been adopted."
+  },
+  "road_mesh_check": {
+    "attempt": "distributed-city-seed20261124",
+    "spatial_step_m": 2,
+    "perimeter_interval_at_most_m": 1,
+    "sampled_poses": 807,
+    "labels": {
+      "Roads": 23506,
+      "RoadLines": 704
+    },
+    "limitations": "Static surface query under sampled box edges. No continuous full-body or legal-corridor certification."
+  },
+  "source_dir": "log/optimizer-stop-recovery-20261130",
+  "restore_image": "selfcar-2026-carla:realistic-20261130-fixed-demo1",
+  "live_reproduction": "Current candidate runtime uses the fixed demo velocity smoother profile, candidate compiled library and deployed-path-optimizer.yaml with mpt.solver.retry_inaccurate_solve=true. Simulation/render restarted following a Vulkan server failure between trials."
+}

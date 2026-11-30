@@ -316,6 +316,7 @@ private:
     int refinement_iterations;
     bool fix_ego_kinematic_state;
     int solver_max_iterations;
+    bool retry_inaccurate_solve;
     int solver_rho_interval;
     double solver_initial_rho;
     double solver_relaxation_alpha;
@@ -384,6 +385,7 @@ private:
   // Each refinement has a different reference frame. Reuse its own numerical
   // workspace across planning cycles instead of seeding it with another stage.
   std::array<SolverWorkspace, 4> solver_workspaces_;
+  bool numerical_retry_available_ = false;
   size_t refinement_index_ = 0;
   std::string previous_reference_frame_;
   std::optional<geometry_msgs::msg::Pose> solved_input_stop_pose_;
