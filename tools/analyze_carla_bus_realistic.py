@@ -64,7 +64,7 @@ def summarize(run):
         'crossing_coverage':crossings.get('physical_crossings_complete'),
         'strict_goal_proven':False,
         'outstanding_evidence':['independent full-body road-boundary audit','cause classification for hard braking and low speed',
-                                'pedestrian yielding and restart audit','three seeds each two laps with >=40 vehicles']}
+                                'pedestrian yielding and restart audit','one full service lap with >=40 vehicles and evidenced interactions']}
 
 
 def main():

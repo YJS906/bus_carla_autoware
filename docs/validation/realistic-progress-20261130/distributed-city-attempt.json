@@ -1,0 +1,227 @@
+{
+  "status": "Failed, full route not completed",
+  "seed": 20261124,
+  "bell_seed": 197,
+  "progress_m": 1678.0659880915202,
+  "error": "RuntimeError('Stale input: trajectory')",
+  "completed_laps": 0,
+  "vehicle_count_min": 40,
+  "signal_entries": {
+    "Green": 11
+  },
+  "red_violations": 0,
+  "collision_counts": {
+    "bus": 0,
+    "traffic": 0,
+    "walkers": 0
+  },
+  "traffic_zone_audit": {
+    "audited_samples": 3816,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 3,
+    "ring_direction_mismatch_samples": 3
+  },
+  "passengers": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 3031.550045173,
+      "hold_sim_s": 5.100000076000015,
+      "longitudinal_error_m": -0.3249146368384826,
+      "lateral_error_m": -0.11894873508022086,
+      "speed_mps": 1.3446918936538744e-06,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 3291.100049041,
+      "hold_sim_s": 5.050000076000288,
+      "longitudinal_error_m": -0.2904566712341683,
+      "lateral_error_m": -0.06210491365991394,
+      "speed_mps": 1.544960320354245e-06,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 3784.350056391,
+      "hold_sim_s": 5.000000075000116,
+      "longitudinal_error_m": -0.2982861631798148,
+      "lateral_error_m": -0.06474290431393769,
+      "speed_mps": 1.2644556315111217e-06,
+      "road": 29,
+      "lane": -2
+    }
+  ],
+  "crossings_finished": [
+    {
+      "id": 341,
+      "crosswalk": 46
+    },
+    {
+      "id": 342,
+      "crosswalk": 55
+    },
+    {
+      "id": 344,
+      "crosswalk": 61
+    },
+    {
+      "id": 343,
+      "crosswalk": 61
+    },
+    {
+      "id": 345,
+      "crosswalk": 61
+    }
+  ],
+  "speeds": {
+    "urban_all": {
+      "seconds": 810.9000120830005,
+      "distance_m": 830.1470714906687,
+      "average_kmh": 3.6854475432669167
+    },
+    "urban_moving": {
+      "seconds": 547.350008157001,
+      "distance_m": 829.2019374757074,
+      "average_kmh": 5.453780817440489
+    },
+    "urban_stopped": {
+      "seconds": 263.5500039259996,
+      "distance_m": 0.9451340149613543,
+      "average_kmh": 0.012910196938628144
+    },
+    "urban_service": {
+      "seconds": 15.550000232000002,
+      "distance_m": 0.0636469693708932,
+      "average_kmh": 0.014734989473742632
+    },
+    "ring_all": {
+      "seconds": 209.60000312299962,
+      "distance_m": 842.8249524902493,
+      "average_kmh": 14.476000876700153
+    }
+  },
+  "peak_kmh": 29.807593425089433,
+  "hazard_message_count": 19,
+  "native_comfort": {
+    "frame_range": [
+      78281,
+      98690
+    ],
+    "frames": 20410,
+    "missing_frames": 0,
+    "min_accel": -19.39919182554198,
+    "frames_below_minus3": 73,
+    "jerk_min": -22.524543428912303,
+    "jerk_max": 29.33894698873973,
+    "windows_outside_thresholds": 498
+  },
+  "last_diagnostic": {
+    "level": 3,
+    "emergency": true,
+    "faults": [
+      {
+        "level": "\u0002",
+        "name": "/autoware/modes/pull_over",
+        "message": "",
+        "hardware_id": "",
+        "values": []
+      },
+      {
+        "level": "\u0002",
+        "name": "/autoware/modes/comfortable_stop",
+        "message": "",
+        "hardware_id": "",
+        "values": []
+      },
+      {
+        "level": "\u0002",
+        "name": "/autoware/modes/autonomous",
+        "message": "",
+        "hardware_id": "",
+        "values": []
+      },
+      {
+        "level": "\u0002",
+        "name": "/autoware/planning",
+        "message": "",
+        "hardware_id": "",
+        "values": []
+      },
+      {
+        "level": "\u0002",
+        "name": "/autoware/planning/topic_rate_check/trajectory",
+        "message": "",
+        "hardware_id": "",
+        "values": []
+      },
+      {
+        "level": "\u0002",
+        "name": "topic_state_monitor_scenario_planning_trajectory: planning_topic_status",
+        "message": "Error",
+        "hardware_id": "topic_state_monitor",
+        "values": [
+          {
+            "key": "topic",
+            "value": "/planning/trajectory"
+          },
+          {
+            "key": "status",
+            "value": "Timeout"
+          },
+          {
+            "key": "warn_rate",
+            "value": "5.00 [Hz]"
+          },
+          {
+            "key": "error_rate",
+            "value": "1.00 [Hz]"
+          },
+          {
+            "key": "timeout",
+            "value": "1.00 [s]"
+          },
+          {
+            "key": "measured_rate",
+            "value": "2.54 [Hz]"
+          },
+          {
+            "key": "now",
+            "value": "3967.00 [s]"
+          },
+          {
+            "key": "last_message_time",
+            "value": "3965.10 [s]"
+          }
+        ]
+      }
+    ],
+    "message_sim_time": 3967.100059114,
+    "observed_sim_time": 3967.100059114
+  },
+  "body_audit": "406 of 448 early city samples extended beyond native Driving lane strips, maximum 1.040 m\u00b2. Native road-mesh clearance unproven.",
+  "scope": "GT actors, localization and signals",
+  "report_sha256": "d26284887d5b21c089c6de094ba0e417d69031a1f2d61f371761e96c0e046f73",
+  "archive": "log/optimizer-stop-recovery-20261130/distributed-city-seed20261124",
+  "recording": "selfcar-carla-autoware:/tmp/distributed-seed-bag"
+}
