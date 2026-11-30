@@ -1,0 +1,148 @@
+{
+  "seed": 20261124,
+  "bag": "traffic40-fixed-seed-bag_1.mcap",
+  "forward_reference_curvature_only": false,
+  "samples": [
+    {
+      "sim_time": 1888.000028133,
+      "measured_kmh": -0.03025481477379799,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 10.523,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1889.200028151,
+      "measured_kmh": 0.657421875,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.752,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1890.400028169,
+      "measured_kmh": 4.627102375030518,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 10.146,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1891.600028187,
+      "measured_kmh": 5.065453863143921,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.609,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1892.800028204,
+      "measured_kmh": 4.579147052764893,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.518,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1894.000028222,
+      "measured_kmh": 4.487652397155762,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.442,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1895.20002824,
+      "measured_kmh": 4.436306762695312,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.162,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1896.400028258,
+      "measured_kmh": 4.36218638420105,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.388,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1897.600028276,
+      "measured_kmh": 4.291258049011231,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.168,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1898.800028294,
+      "measured_kmh": 4.229371976852417,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.321,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1900.000028312,
+      "measured_kmh": 4.1724391937255865,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.375,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1901.20002833,
+      "measured_kmh": 4.120931768417359,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.184,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1902.400028347,
+      "measured_kmh": 4.073763513565064,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.287,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    },
+    {
+      "sim_time": 1903.600028365,
+      "measured_kmh": 4.030823707580566,
+      "stages_kmh": {
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_raw": 30.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_external_velocity_limited": 20.0,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_lateral_acc_filtered": 9.084,
+        "/planning/scenario_planning/velocity_smoother/debug/trajectory_steering_rate_limited": 3.6
+      }
+    }
+  ],
+  "scope": "Nearest trajectory samples at localization updates. Profile change requires a fresh closed-loop trial."
+}
