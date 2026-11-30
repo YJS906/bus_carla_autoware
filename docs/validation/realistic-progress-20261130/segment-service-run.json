@@ -204,5 +204,21 @@
   "runtime": "selfcar-2026-carla:town05-city40-segment-test-20261130",
   "gt": true,
   "runtime_image_id": "sha256:e99ffe9bff7679d4319fa7142d5fe81e45b1f92b871e9e4c0c0c2aaba97c6000",
-  "scope": "Terminal reached and 4 services completed; group pedestrians 642 and 643 remained on sidewalk. Whole trial rejected."
+  "scope": "Terminal reached and 4 services completed; group pedestrians 642 and 643 remained on sidewalk. Whole trial rejected.",
+  "group_release_regression": {
+    "command_option": "--passed-group",
+    "seed": 20261124,
+    "crosswalk": 61,
+    "cycles": 2,
+    "walkers_per_cycle": 3,
+    "started": 6,
+    "finished": 6,
+    "starts_after_virtual_bus_passage": 4,
+    "collisions": [],
+    "ground_audit": {
+      "unique_positions": 2741,
+      "bad_samples": []
+    },
+    "scope": "Native pedestrian movements with a parked bus and synthetic bus progress. The integrated trial tests actual bus clearance and yielding."
+  }
 }

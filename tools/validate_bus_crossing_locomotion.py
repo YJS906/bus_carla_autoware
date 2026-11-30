@@ -22,10 +22,13 @@ def main():
     p.add_argument('--crossings',type=int,nargs='+',choices=(46,55,61),default=[46,55])
     p.add_argument('--group-size',type=int,choices=(1,3),default=1,
                    help='Before-arrival physical queue/departure bench; not moving-bus group release coverage')
+    p.add_argument('--passed-group',action='store_true',
+                   help='Advance the bench route progress beyond the crossing after the leader starts; bus remains parked')
     p.add_argument('--cycles',type=int,default=2)
     p.add_argument('--seed',type=int,default=20261124)
     p.add_argument('--output',type=Path,required=True)
     a=p.parse_args()
+    if a.passed_group and a.group_size != 3:p.error('--passed-group requires a group of three')
     if a.cycles<2:raise ValueError('At least a complete outward and return crossing is required')
     if a.output.exists():raise FileExistsError(a.output)
     root=Path(__file__).resolve().parents[1]
@@ -45,10 +48,10 @@ def main():
     manager=CrossingWalkers(node,inventory,a.seed)
     manager.cases=tuple((i,'before_arrival',a.group_size)for i in a.crossings)
     result={'success':False,'errors':[],'purpose':__doc__,'seed':a.seed,'cycles':a.cycles,
-            'crossings':a.crossings,'group_size':a.group_size,'ego_id':node.ego.id,'events':events,
+            'crossings':a.crossings,'group_size':a.group_size,'passed_group':a.passed_group,'ego_id':node.ego.id,'events':events,
             'source_sha256':{str(f.relative_to(root)):hashlib.sha256(f.read_bytes()).hexdigest()
                 for f in (Path(__file__),root/'tools/carla_bus_native_walker.py',
-                          root/'tools/carla_bus_crossing_walkers.py',inventory_path)}}
+                          root/'tools/carla_bus_crossing_walkers.py',root/'tools/carla_bus_crossing_policy.py',inventory_path)}}
     try:
         manager.spawn()
         for _ in range(20):world.wait_for_tick(5)
@@ -56,17 +59,26 @@ def main():
             for index in a.crossings:
                 group=[r for r in manager.rows if r['crossing']['native_index']==index]
                 row=group[0]
+                if a.passed_group:
+                    for member in group:
+                        member['mode']='before_arrival' if manager.rank(member)==0 else 'group'
                 node.progress_m=cycle*node.length+row['crossing']['route_distance_m']-70
                 start=world.get_snapshot().timestamp.elapsed_seconds
                 while not all(r['state']=='finished' and r['cycle']==cycle for r in group):
                     world.wait_for_tick(5)
                     if node.ego.get_velocity().length()>=.05:raise RuntimeError('Bus moved during locomotion-only bench')
                     manager.sample()
+                    if a.passed_group and (index,cycle) in manager.first:
+                        node.progress_m=cycle*node.length+row['crossing']['route_distance_m']+1.
                     if world.get_snapshot().timestamp.elapsed_seconds-start>100:
                         raise RuntimeError(f'Crossing bench timeout: {index}/{cycle}')
                 node.progress_m=cycle*node.length+row['crossing']['route_distance_m']+25
                 world.wait_for_tick(5);manager.sample()
         manager.validate_completion(a.cycles)
+        if a.passed_group:
+            starts=[e for e in manager.report['events'] if e['event']=='started' and e['route_gap_m']<0]
+            if len(starts)!=2*a.cycles*len(a.crossings):
+                raise RuntimeError('Expected both waiting members to enter after the bench progress passed')
         result['success']=True
     except Exception as error:
         result['errors'].append(repr(error))
