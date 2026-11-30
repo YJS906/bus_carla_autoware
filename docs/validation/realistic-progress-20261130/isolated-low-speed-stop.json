@@ -1,0 +1,139 @@
+{
+  "purpose": "open_loop_pedal_calibration_not_autoware_validation",
+  "target_road": "Town05_Opt road 37 lane -2, separate RPC port 2100",
+  "physics": {
+    "fixed_delta_seconds": 0.05,
+    "substepping": true,
+    "max_substep_delta_time": 0.005,
+    "max_substeps": 10
+  },
+  "mass_kg": 1500.0,
+  "observation_s": 10.0,
+  "cases": [
+    {
+      "pedal": 0.0,
+      "target_speed_mps": 0.7,
+      "mean_acceleration_mps2": -0.20137057716035006,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.11969197116946667,
+        "to_speed_mps": 0.002856846521941411,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -2.336702458130925
+      }
+    },
+    {
+      "pedal": 0.0001,
+      "target_speed_mps": 0.7,
+      "mean_acceleration_mps2": -0.3295284568325781,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.32079965879502514,
+        "to_speed_mps": 0.008817944998607427,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -6.239634182950559
+      }
+    },
+    {
+      "pedal": 0.001,
+      "target_speed_mps": 0.7,
+      "mean_acceleration_mps2": -0.3191863201128378,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.5167780736864517,
+        "to_speed_mps": 0.020387112361531533,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -9.92781907856237
+      }
+    },
+    {
+      "pedal": 0.005,
+      "target_speed_mps": 0.7,
+      "mean_acceleration_mps2": -0.3512001997220748,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.47822970249414626,
+        "to_speed_mps": 0.020291018478843074,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -9.158773543829703
+      }
+    },
+    {
+      "pedal": 0.08,
+      "target_speed_mps": 0.7,
+      "mean_acceleration_mps2": -0.6585178088497508,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.6323577646555767,
+        "to_speed_mps": 0.02840386965826598,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -12.07907771995393
+      }
+    },
+    {
+      "pedal": 0.0,
+      "target_speed_mps": 1.39,
+      "mean_acceleration_mps2": -0.4905286890891951,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.1209685349190266,
+        "to_speed_mps": 0.009254739911941146,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -2.234275866848404
+      }
+    },
+    {
+      "pedal": 0.0001,
+      "target_speed_mps": 1.39,
+      "mean_acceleration_mps2": -0.6209963494604477,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.459859422780759,
+        "to_speed_mps": 0.010332638333346545,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -8.99053555497883
+      }
+    },
+    {
+      "pedal": 0.001,
+      "target_speed_mps": 1.39,
+      "mean_acceleration_mps2": -0.6253924765329725,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.47760235005331547,
+        "to_speed_mps": 0.23286084179577274,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -4.894830092212202
+      }
+    },
+    {
+      "pedal": 0.005,
+      "target_speed_mps": 1.39,
+      "mean_acceleration_mps2": -0.580796221499162,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.479004332174099,
+        "to_speed_mps": 0.012812564507683224,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -9.323835214392345
+      }
+    },
+    {
+      "pedal": 0.08,
+      "target_speed_mps": 1.39,
+      "mean_acceleration_mps2": -0.8714695310378039,
+      "collisions": [],
+      "worst_braking_transition": {
+        "from_speed_mps": 0.6214051115955459,
+        "to_speed_mps": 0.18396835134318698,
+        "dt_s": 0.05000000074505806,
+        "acceleration_mps2": -8.748735074680866
+      }
+    }
+  ],
+  "cleanup": {
+    "actors_destroyed": true,
+    "original_world_settings_restored": true
+  },
+  "conclusion": "Coasting reached zero from both target bands with a peak deceleration within 3 m/s\u00b2. Every tested positive pedal produced a larger terminal impulse. Stopping distance increased when coasting. This does not validate a coasting strategy in traffic or on grades."
+}

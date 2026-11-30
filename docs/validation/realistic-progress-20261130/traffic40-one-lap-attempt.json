@@ -1,0 +1,237 @@
+{
+  "status": "Diagnostic failed; deliberately stopped after repeated green phases with no progress.",
+  "git": "3c28533364151ac908c5a16cb87270ce65a0ea54",
+  "seed": 20261124,
+  "requested_laps": 1,
+  "completed_laps": 0,
+  "progress_m": 1644.9501758728425,
+  "signal_entries": {
+    "Green": 9,
+    "Yellow": 1
+  },
+  "signal_violations": 0,
+  "collisions": {
+    "bus": 0,
+    "traffic": 0,
+    "walkers": 0
+  },
+  "unexpected_traffic_losses": [],
+  "zone_counts": {
+    "urban": 30,
+    "ring": 10
+  },
+  "service": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1632.450024325,
+      "hold_sim_s": 5.050000075000071,
+      "longitudinal_error_m": -0.3122600153763971,
+      "lateral_error_m": -0.1243610984600967,
+      "speed_mps": 7.918532040654883e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 2443.200036406,
+      "hold_sim_s": 5.0500000749998435,
+      "longitudinal_error_m": -0.28194879169943227,
+      "lateral_error_m": -0.06719083929247313,
+      "speed_mps": 1.979130435926357e-06,
+      "road": 29,
+      "lane": -2
+    }
+  ],
+  "restarts": [
+    {
+      "key": "0:S03",
+      "sim_time": 1639.400024428
+    },
+    {
+      "key": "0:S06",
+      "sim_time": 2449.850036505
+    }
+  ],
+  "crossings": [
+    {
+      "id": 246,
+      "crosswalk": 55,
+      "duration_s": 13.100000195205212
+    },
+    {
+      "id": 247,
+      "crosswalk": 61,
+      "duration_s": 19.650000292807817
+    },
+    {
+      "id": 248,
+      "crosswalk": 61,
+      "duration_s": 17.650000263005495
+    },
+    {
+      "id": 249,
+      "crosswalk": 61,
+      "duration_s": 20.65000030770898
+    }
+  ],
+  "first_crosswalk": {
+    "id": 245,
+    "eligible_due_samples": 14,
+    "safe": 0,
+    "stopped_vehicle_distance_min_m": 1.2066680602598554
+  },
+  "emergency_records": [
+    {
+      "time": 2339.000034853,
+      "faults": [
+        [
+          "controller_node_exe: control_state",
+          "emergency occurred due to "
+        ]
+      ]
+    },
+    {
+      "time": 2339.100034855,
+      "faults": [
+        [
+          "controller_node_exe: control_state",
+          "emergency occurred due to "
+        ]
+      ]
+    }
+  ],
+  "intersection": [
+    {
+      "sim_time": 2717.100040487,
+      "stage": "ego_ttc",
+      "lane_id": 34393.0,
+      "end_time_s": 21.96296979161352,
+      "distance_m": 33.020198464955705,
+      "end_xy": [
+        -50.58673893989718,
+        -14.229449777371899
+      ],
+      "arrival_samples": [
+        {
+          "distance_m": 0.0,
+          "time_s": 0.0,
+          "xy": [
+            -26.878466052348415,
+            0.8852599421798327
+          ]
+        },
+        {
+          "distance_m": 5.0000000000000675,
+          "time_s": 3.565695455881092,
+          "xy": [
+            -31.878451240820926,
+            0.8730896892581719
+          ]
+        },
+        {
+          "distance_m": 9.999916200348135,
+          "time_s": 6.6658085772164934,
+          "xy": [
+            -36.87793205698988,
+            0.8362601191879242
+          ]
+        },
+        {
+          "distance_m": 15.005344688482742,
+          "time_s": 10.267995457253303,
+          "xy": [
+            -41.79783504104934,
+            0.07598596542830349
+          ]
+        },
+        {
+          "distance_m": 20.00973145014153,
+          "time_s": 13.506284293347694,
+          "xy": [
+            -46.04932945822583,
+            -2.5145429336317813
+          ]
+        },
+        {
+          "distance_m": 25.014090111457502,
+          "time_s": 16.37113574411026,
+          "xy": [
+            -49.075256174295625,
+            -6.465407716307275
+          ]
+        },
+        {
+          "distance_m": 30.020224612686903,
+          "time_s": 19.801605344733982,
+          "xy": [
+            -50.472063612696275,
+            -11.233915406723447
+          ]
+        }
+      ]
+    },
+    {
+      "sim_time": 2717.100040487,
+      "stage": "object_ttc",
+      "lane_id": 34393.0,
+      "objects": [
+        {
+          "x": -26.959069874163877,
+          "y": 91.43426374167716,
+          "yaw": 3.140068054258155,
+          "length": 4.791779518127441,
+          "width": 2.163450002670288,
+          "speed_mps": 4.851889597866784,
+          "collision": 1.0,
+          "object_enter_s": 22.900000000000002,
+          "object_exit_s": 25.5,
+          "ego_start_s": 18.935902998850956,
+          "ego_start_m": 28.818629756601258,
+          "ego_end_s": 21.96296979161352,
+          "ego_end_m": 33.020198464955705,
+          "object_enter_x": -50.83270435346462,
+          "object_enter_y": -1.1825148662727059,
+          "object_exit_x": -50.593011911510565,
+          "object_exit_y": -13.795149510968526
+        },
+        {
+          "x": -9.776334981727445,
+          "y": 91.40921014590569,
+          "yaw": 3.1400368213536956,
+          "length": 4.791779518127441,
+          "width": 2.163450002670288,
+          "speed_mps": 5.428205669688446,
+          "collision": 1.0,
+          "object_enter_s": 23.6,
+          "object_exit_s": 25.5,
+          "ego_start_s": 19.657520807004097,
+          "ego_start_m": 29.82023527431782,
+          "ego_end_s": 21.96296979161352,
+          "ego_end_m": 33.020198464955705,
+          "object_enter_x": -50.83744241214934,
+          "object_enter_y": -0.9971959158125159,
+          "object_exit_x": -50.640948142707046,
+          "object_exit_y": -11.30891429141025
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "scope": "GT objects, localization and signals; map-based multi-path predictions. TTC stopped the bus at 1645 m. Presence of a prediction is not independent proof of danger or false positive."
+}
