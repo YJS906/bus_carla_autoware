@@ -300,6 +300,11 @@ class BusLap(BusValidation):
     def adjust_course_speed_cap(self, cap, reason):
         return cap, reason
 
+    def zone_speed_cap(self, road_id):
+        zone = (getattr(self.args, 'ring_speed_kmh', 20.) if road_id in (36, 37)
+                else getattr(self.args, 'urban_speed_kmh', 30.))
+        return min(self.args.speed_kmh, zone)
+
     def update_speed_limit(self, wp, rear):
         right = wp.transform.rotation.get_right_vector()
         delta = rear - wp.transform.location
@@ -310,9 +315,7 @@ class BusLap(BusValidation):
             wp.road_id, wp.lane_id, offset, yaw,
             self.get_clock().now().nanoseconds / 1e9,
             station_passed=self.has_passed_station('S04'))
-        zone_cap = (getattr(self.args, 'ring_speed_kmh', 20.) if wp.road_id in (36, 37)
-                    else getattr(self.args, 'urban_speed_kmh', 30.))
-        cap = min(self.args.speed_kmh, zone_cap)
+        cap = self.zone_speed_cap(wp.road_id)
         reason = 'route_speed_limits'
         if self.ring_policy and wp.road_id in (36, 37):
             cap = min(cap, self.ring_policy.cap_kmh(wp.s if wp.road_id == 37 else 0))
@@ -593,7 +596,8 @@ class BusLap(BusValidation):
                        traffic_light_state=str(light.get_state()) if light else None,
                        goal_distance_m=error, distance_m=distance, mode=self.last['mode'].mode, matches=[])
             row['zone'] = 'ring_road' if wp.road_id in (36, 37) else 'urban'
-            row['zone_cap_kmh'] = min(self.args.speed_kmh, 50. if row['zone']=='ring_road' else 30.)
+            row['zone_cap_kmh'] = self.zone_speed_cap(wp.road_id)
+            row['requested_cap_kmh'] = self.applied_cap
             right = wp.transform.rotation.get_right_vector()
             delta = rear-wp.transform.location
             row['lane_center_right_offset_m'] = delta.x*right.x+delta.y*right.y
