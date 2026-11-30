@@ -1,0 +1,633 @@
+{
+  "result": "error",
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "completed_laps": 0,
+  "minimum_traffic_count": 40,
+  "traffic_seed": 20261124,
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_crossing_count": 8,
+  "signal_violations": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 257.975003844,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": 0.07233703811246599,
+      "lateral_error_m": -0.11690121082647756,
+      "speed_mps": 7.868618859590522e-09,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 522.400007784,
+      "hold_sim_s": 5.02500007499998,
+      "longitudinal_error_m": -0.05774361147436561,
+      "lateral_error_m": -0.0740150143540139,
+      "speed_mps": 6.678319573200803e-08,
+      "road": 16,
+      "lane": 2
+    }
+  ],
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 625.4500093199999,
+      "distance_m": 582.2801695354945,
+      "average_kmh": 3.3515206316917547
+    },
+    "urban_moving": {
+      "seconds": 347.450005175,
+      "distance_m": 581.7905657705851,
+      "average_kmh": 6.028050095204913
+    },
+    "urban_stopped": {
+      "seconds": 278.00000414500005,
+      "distance_m": 0.4896037649093614,
+      "average_kmh": 0.006340192544581304
+    },
+    "urban_service": {
+      "seconds": 10.225000152999968,
+      "distance_m": 0.013122637880314869,
+      "average_kmh": 0.0046201951747915715
+    },
+    "ring_all": {
+      "seconds": 208.52500310699997,
+      "distance_m": 843.8470696218719,
+      "average_kmh": 14.568274333413793
+    }
+  },
+  "last_progress_m": 1428.1029658541836,
+  "hard_brake_episodes": 31,
+  "peak_deceleration_mps2": -8.835006534118559,
+  "hazard_messages": 228,
+  "mapped_curb": {
+    "pose": {
+      "position": {
+        "x": 33.01982879638672,
+        "y": -160.006103515625,
+        "z": -0.0036316202022135258
+      },
+      "orientation": {
+        "x": 2.424756745870111e-07,
+        "y": 1.684569448197144e-07,
+        "z": 0.5705581706540609,
+        "w": 0.8212571910795085
+      }
+    },
+    "body": [
+      [
+        33.60773420418169,
+        -152.4288438493262
+      ],
+      [
+        37.394052995981994,
+        -153.83859458349232
+      ],
+      [
+        33.8096384099657,
+        -163.46564139092982
+      ],
+      [
+        30.02331961816539,
+        -162.0558906567637
+      ],
+      [
+        33.60773420418169,
+        -152.4288438493262
+      ]
+    ],
+    "nearby_curbs": [
+      {
+        "id": "90001000",
+        "tags": {
+          "type": "curbstone",
+          "source": "carla_mesh_junction_road_edge_v1",
+          "name": "ring_exit_east_sidewalk"
+        },
+        "measured_footprint_distance_m": 0.0,
+        "length_inside_footprint_m": 0.3232850715363327,
+        "intersect": "LINESTRING (37.28833984375 -153.7992346663367, 37.28833984375 -154, 37.28833984375 -154.12251973787303)",
+        "nearest_vertex": [
+          37.28833984375,
+          -156.5
+        ]
+      }
+    ]
+  },
+  "physical_curb": {
+    "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+    "map": "Carla/Maps/Town05_Opt",
+    "frames": 1,
+    "step_m": 3.0,
+    "labels": {
+      "Roads": 29,
+      "Sidewalks": 1
+    },
+    "exceptions": [
+      {
+        "frame": 588800,
+        "xyz": [
+          37.30400085449219,
+          153.80506896972656,
+          -0.0036327133420854807
+        ],
+        "label": "Sidewalks",
+        "hits": [
+          [
+            "Sidewalks",
+            1.5335082935052924e-05
+          ],
+          [
+            "NONE",
+            -0.29999029636383057
+          ]
+        ]
+      }
+    ]
+  },
+  "approach_mesh": {
+    "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+    "map": "Carla/Maps/Town05_Opt",
+    "frames": 36,
+    "step_m": 0.12,
+    "labels": {
+      "RoadLines": 33,
+      "Roads": 1047
+    },
+    "exceptions": []
+  },
+  "comparison": {
+    "full": {
+      "sampled_minimum_m": 0.0,
+      "sampled_intersections": 706,
+      "sample_count": 799,
+      "by_rear_y": [
+        {
+          "time_s": 872.125012995,
+          "native_xy": [
+            32.17362594604492,
+            177.09942626953125
+          ],
+          "yaw_map": 90.24127197265625,
+          "speed_kmh": 8.153983051102685,
+          "clearance_m": 13.66466992256344,
+          "intersects": false
+        },
+        {
+          "time_s": 872.875013006,
+          "native_xy": [
+            32.16350173950195,
+            175.1376953125
+          ],
+          "yaw_map": 90.3472900390625,
+          "speed_kmh": 10.020584019992027,
+          "clearance_m": 11.769442671576405,
+          "intersects": false
+        },
+        {
+          "time_s": 873.700013019,
+          "native_xy": [
+            32.14931869506836,
+            172.8514862060547
+          ],
+          "yaw_map": 90.36920166015625,
+          "speed_kmh": 8.395731898078294,
+          "clearance_m": 9.596038011532553,
+          "intersects": false
+        },
+        {
+          "time_s": 874.875013036,
+          "native_xy": [
+            32.13735580444336,
+            170.93582153320312
+          ],
+          "yaw_map": 90.3325424194336,
+          "speed_kmh": 4.6123766248937486,
+          "clearance_m": 7.823690348668628,
+          "intersects": false
+        },
+        {
+          "time_s": 876.375013059,
+          "native_xy": [
+            32.12702178955078,
+            168.9099578857422
+          ],
+          "yaw_map": 90.28326416015625,
+          "speed_kmh": 4.9296046006354866,
+          "clearance_m": 6.042770405006429,
+          "intersects": false
+        },
+        {
+          "time_s": 880.025013113,
+          "native_xy": [
+            32.12236785888672,
+            167.00997924804688
+          ],
+          "yaw_map": 89.48699951171875,
+          "speed_kmh": 5.891387621249978,
+          "clearance_m": 4.5079837804465965,
+          "intersects": false
+        },
+        {
+          "time_s": 881.000013127,
+          "native_xy": [
+            32.17129898071289,
+            165.1400604248047
+          ],
+          "yaw_map": 87.30853271484375,
+          "speed_kmh": 7.4915970230484845,
+          "clearance_m": 3.1712494504508033,
+          "intersects": false
+        },
+        {
+          "time_s": 882.425013149,
+          "native_xy": [
+            32.33513641357422,
+            162.99603271484375
+          ],
+          "yaw_map": 83.66043853759766,
+          "speed_kmh": 3.598454405858317,
+          "clearance_m": 2.2110657191038,
+          "intersects": false
+        },
+        {
+          "time_s": 885.17501319,
+          "native_xy": [
+            32.6846923828125,
+            160.9630584716797
+          ],
+          "yaw_map": 72.60741424560547,
+          "speed_kmh": 4.42338232691539,
+          "clearance_m": 0.5614470215067371,
+          "intersects": false
+        },
+        {
+          "time_s": 886.800013214,
+          "native_xy": [
+            33.021453857421875,
+            160.00433349609375
+          ],
+          "yaw_map": 69.57843017578125,
+          "speed_kmh": 0.013603637949128965,
+          "clearance_m": 0.0,
+          "intersects": true
+        }
+      ]
+    },
+    "section": {
+      "sampled_minimum_m": 1.6133824088564643,
+      "sampled_intersections": 0,
+      "sample_count": 152,
+      "by_rear_y": [
+        {
+          "time_s": 1333.625019872,
+          "native_xy": [
+            32.165931701660156,
+            177.00917053222656
+          ],
+          "yaw_map": 90.43439483642578,
+          "speed_kmh": 8.16809140251478,
+          "clearance_m": 13.57836231728214,
+          "intersects": false
+        },
+        {
+          "time_s": 1334.400019884,
+          "native_xy": [
+            32.15083694458008,
+            174.97836303710938
+          ],
+          "yaw_map": 90.38976287841797,
+          "speed_kmh": 9.932151017331888,
+          "clearance_m": 11.619956150339961,
+          "intersects": false
+        },
+        {
+          "time_s": 1335.100019894,
+          "native_xy": [
+            32.14080047607422,
+            173.11268615722656
+          ],
+          "yaw_map": 90.19927978515625,
+          "speed_kmh": 9.122834721374627,
+          "clearance_m": 9.843330978418333,
+          "intersects": false
+        },
+        {
+          "time_s": 1336.87501992,
+          "native_xy": [
+            32.13780212402344,
+            170.9835205078125
+          ],
+          "yaw_map": 89.93675994873047,
+          "speed_kmh": 2.0396219340835366,
+          "clearance_m": 7.8584094412306875,
+          "intersects": false
+        },
+        {
+          "time_s": 1338.325019942,
+          "native_xy": [
+            32.1434440612793,
+            168.95346069335938
+          ],
+          "yaw_map": 89.69066619873047,
+          "speed_kmh": 7.2020439829836205,
+          "clearance_m": 6.0479971666858425,
+          "intersects": false
+        },
+        {
+          "time_s": 1339.125019954,
+          "native_xy": [
+            32.16062927246094,
+            167.0821990966797
+          ],
+          "yaw_map": 89.1795654296875,
+          "speed_kmh": 9.01200344236195,
+          "clearance_m": 4.514712107724847,
+          "intersects": false
+        },
+        {
+          "time_s": 1339.925019966,
+          "native_xy": [
+            32.201969146728516,
+            165.10263061523438
+          ],
+          "yaw_map": 88.240478515625,
+          "speed_kmh": 9.152772688150538,
+          "clearance_m": 3.217123026978436,
+          "intersects": false
+        },
+        {
+          "time_s": 1340.775019979,
+          "native_xy": [
+            32.29058837890625,
+            162.9822998046875
+          ],
+          "yaw_map": 86.70853424072266,
+          "speed_kmh": 8.206767508812236,
+          "clearance_m": 2.6341832279715334,
+          "intersects": false
+        },
+        {
+          "time_s": 1341.900019995,
+          "native_xy": [
+            32.4461669921875,
+            160.96456909179688
+          ],
+          "yaw_map": 84.14553833007812,
+          "speed_kmh": 4.554119865691934,
+          "clearance_m": 2.159792195814795,
+          "intersects": false
+        },
+        {
+          "time_s": 1342.90002001,
+          "native_xy": [
+            32.566993713378906,
+            159.9561004638672
+          ],
+          "yaw_map": 82.03556823730469,
+          "speed_kmh": 3.3434176612797666,
+          "clearance_m": 1.8301613416805174,
+          "intersects": false
+        }
+      ]
+    },
+    "prior_full": {
+      "sampled_minimum_m": 0.5420757270690454,
+      "sampled_intersections": 0,
+      "sample_count": 143,
+      "by_rear_y": [
+        {
+          "time_s": 818.350012194,
+          "native_xy": [
+            32.16716766357422,
+            176.94297790527344
+          ],
+          "yaw_map": 90.16366577148438,
+          "speed_kmh": 8.847826771210537,
+          "clearance_m": 13.514329924073092,
+          "intersects": false
+        },
+        {
+          "time_s": 819.100012205,
+          "native_xy": [
+            32.159393310546875,
+            174.96939086914062
+          ],
+          "yaw_map": 90.22691345214844,
+          "speed_kmh": 10.563363910267823,
+          "clearance_m": 11.60839541030677,
+          "intersects": false
+        },
+        {
+          "time_s": 819.700012214,
+          "native_xy": [
+            32.157798767089844,
+            173.2539825439453
+          ],
+          "yaw_map": 89.80036926269531,
+          "speed_kmh": 9.56345779270446,
+          "clearance_m": 9.968056477003168,
+          "intersects": false
+        },
+        {
+          "time_s": 820.900012232,
+          "native_xy": [
+            32.1820182800293,
+            170.89556884765625
+          ],
+          "yaw_map": 88.95843505859375,
+          "speed_kmh": 5.642743404473545,
+          "clearance_m": 7.742093074664427,
+          "intersects": false
+        },
+        {
+          "time_s": 821.975012248,
+          "native_xy": [
+            32.23896026611328,
+            168.77340698242188
+          ],
+          "yaw_map": 87.78227996826172,
+          "speed_kmh": 7.422129848460587,
+          "clearance_m": 5.782737997233369,
+          "intersects": false
+        },
+        {
+          "time_s": 823.000012263,
+          "native_xy": [
+            32.33460998535156,
+            166.92605590820312
+          ],
+          "yaw_map": 86.0578842163086,
+          "speed_kmh": 7.177220142806488,
+          "clearance_m": 4.122335805030451,
+          "intersects": false
+        },
+        {
+          "time_s": 825.350012298,
+          "native_xy": [
+            32.509761810302734,
+            164.99700927734375
+          ],
+          "yaw_map": 83.60139465332031,
+          "speed_kmh": 1.3802990655254301,
+          "clearance_m": 2.4959727391499595,
+          "intersects": false
+        },
+        {
+          "time_s": 827.325012328,
+          "native_xy": [
+            32.80369186401367,
+            163.0251007080078
+          ],
+          "yaw_map": 78.51622772216797,
+          "speed_kmh": 5.537512455129937,
+          "clearance_m": 1.1217494137258583,
+          "intersects": false
+        },
+        {
+          "time_s": 828.875012351,
+          "native_xy": [
+            33.26948928833008,
+            160.92234802246094
+          ],
+          "yaw_map": 78.02472686767578,
+          "speed_kmh": 3.7365819485693814,
+          "clearance_m": 0.597982319505661,
+          "intersects": false
+        },
+        {
+          "time_s": 829.775012364,
+          "native_xy": [
+            33.46941375732422,
+            159.94317626953125
+          ],
+          "yaw_map": 79.05410766601562,
+          "speed_kmh": 4.278850954512606,
+          "clearance_m": 0.5605794972675262,
+          "intersects": false
+        }
+      ]
+    }
+  },
+  "isolated_reserves": [
+    {
+      "tracking_reserve_m": "0.1",
+      "inputs": 110,
+      "outputs": 110,
+      "intersecting_poses_next20m": 0,
+      "stopped_targets": 0,
+      "lowest_clearance_m": 0.3881288264061446,
+      "near_failure": [
+        [
+          884.000013172,
+          0.48218684611472185,
+          false,
+          2.214233636856079
+        ],
+        [
+          884.100013174,
+          0.4812402815924912,
+          false,
+          2.214233636856079
+        ],
+        [
+          885.500013194,
+          0.4187247757676433,
+          false,
+          2.214233636856079
+        ]
+      ]
+    },
+    {
+      "tracking_reserve_m": "0.45",
+      "inputs": 110,
+      "outputs": 110,
+      "intersecting_poses_next20m": 56,
+      "stopped_targets": 86,
+      "lowest_clearance_m": 0.0,
+      "near_failure": [
+        [
+          884.000013172,
+          1.439622886098824,
+          false,
+          2.214233636856079
+        ],
+        [
+          884.100013174,
+          1.4394473661684017,
+          false,
+          2.214233636856079
+        ],
+        [
+          885.500013194,
+          1.4426000873558114,
+          false,
+          2.214233636856079
+        ]
+      ]
+    }
+  ],
+  "focused_section": {
+    "result": "section_completed",
+    "distance_m": 193.10181855718156,
+    "goal_error_m": 0.177354633808136,
+    "hazard_messages": 2,
+    "collisions": 0
+  },
+  "full_archive_sha256": "1ae72ee4e916c48a35bbcbc6d3135178a4419bba2783a2fa080c4acb2879f57f",
+  "braking_evidence": {
+    "previous_lap": {
+      "total": 50,
+      "peak_window_began_below_3_kmh": 49,
+      "whole_flagged_episode_below_3_kmh": 45,
+      "worst": {
+        "frame": 459585,
+        "episode_peak_speed_kmh": 16.928665685276314,
+        "maximum_kmh_in_second_before_episode": 17.308901601112566,
+        "minimum_mps2": -8.32054201172792,
+        "speed_before_kmh": 1.5071387365996218,
+        "speed_after_kmh": 0.009441174488596181,
+        "peak_brake_preceding_300ms": 0.800000011920929,
+        "source_sample_offset_s": 0.025,
+        "progress_m": 264.4508464909518,
+        "nearby_active_modules": [
+          "traffic_light",
+          "obstacle_slow_down",
+          "dynamic_obstacle_stop"
+        ]
+      }
+    },
+    "failed_run": {
+      "total": 31,
+      "peak_window_began_below_3_kmh": 27,
+      "whole_flagged_episode_below_3_kmh": 23,
+      "worst": {
+        "frame": 557092,
+        "episode_peak_speed_kmh": 2.230205321498913,
+        "maximum_kmh_in_second_before_episode": 9.347416397362453,
+        "minimum_mps2": -8.835006534118559,
+        "speed_before_kmh": 1.6256347067626462,
+        "speed_after_kmh": 0.035333530621305335,
+        "peak_brake_preceding_300ms": 0.800000011920929,
+        "source_sample_offset_s": -0.1,
+        "progress_m": 28.407350646336187,
+        "nearby_active_modules": [
+          "dynamic_obstacle_stop",
+          "traffic_light"
+        ]
+      }
+    }
+  }
+}
