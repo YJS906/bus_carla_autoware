@@ -1,0 +1,7 @@
+{
+  "pass": true,
+  "files_checked": 12,
+  "all_restored_sha256_match_manifest": true,
+  "native_runtime_map_unchanged": true,
+  "source_snapshot": "maps/Town05Bus-realistic-20261130"
+}

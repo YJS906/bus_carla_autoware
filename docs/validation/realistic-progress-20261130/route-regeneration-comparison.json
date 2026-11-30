@@ -1,0 +1,14 @@
+{
+  "old_length_m": 1998.634,
+  "regenerated_length_m": 1998.634,
+  "changes": [
+    {
+      "path": "/source_sha256/lanelet_map",
+      "old": "0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf",
+      "new": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
+    }
+  ],
+  "only_map_provenance_changed": true,
+  "old_stops_csv_sha256": "6fa33a34fa7933c710359ee6aabcf109367c010f279a58624d110c0e972db933",
+  "regenerated_stops_csv_sha256": "6fa33a34fa7933c710359ee6aabcf109367c010f279a58624d110c0e972db933"
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Full offline regeneration from current Town05Bus map before installation; no live map or route geometry changed.",
+  "old_map_sha256": "0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf",
+  "new_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "old_route_sha256": "962df694e9fa33ccdf8ae9e16040e373539711d7c993e1e00fb032fc999f4d9a",
+  "new_route_sha256": "0a720a5cf43e7284fc568bea821a9e742415c990094be1bf0a2291afc2f882af",
+  "all_non_provenance_route_fields_identical": true,
+  "all_stop_service_goal_fields_identical": true,
+  "stops_csv_byte_identical": true,
+  "route_length_m": 1998.634,
+  "generator_default_corrected": "Town05 -> Town05Bus",
+  "networkx_version": "3.4.2",
+  "networkx_wheel_sha256": "df5d4365b724cf81b8c6a7312509d0c22386097011ad1abe274afd5e9d3bbc5f"
+}

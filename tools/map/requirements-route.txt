@@ -1,0 +1,3 @@
+# Additional offline route-generator dependency for the CARLA/Autoware image.
+# CARLA 0.9.16, Shapely, Matplotlib and NumPy must already be installed.
+networkx==3.4.2

@@ -18,7 +18,7 @@
   "source_sha256": {
     "spec": "47c4635273de168b445570c035604e427d2a794d3dd5b0344016035c0e45a836",
     "xodr": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
-    "lanelet_map": "0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf"
+    "lanelet_map": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757"
   },
   "stops": [
     {

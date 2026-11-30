@@ -166,7 +166,7 @@ test_round_trip_preserves_yaw_and_pedestrian_destination (test_scenario_gui_back
 test_second_spawn_failure_rolls_back_first_owned_spawn (test_scenario_gui_backend.ScenarioTests.test_second_spawn_failure_rolls_back_first_owned_spawn) ... ok
 test_world_change_discards_old_ids_without_destroying_new_world_actors (test_scenario_gui_backend.ScenarioTests.test_world_change_discards_old_ids_without_destroying_new_world_actors) ... ok
 test_crosswalk_approach_is_rejected (test_town05_bus_route.BusRouteTest.test_crosswalk_approach_is_rejected) ... ok
-test_generated_data_matches_current_map_and_spec (test_town05_bus_route.BusRouteTest.test_generated_data_matches_current_map_and_spec) ... FAIL
+test_generated_data_matches_current_map_and_spec (test_town05_bus_route.BusRouteTest.test_generated_data_matches_current_map_and_spec) ... ok
 test_inner_lane_is_rejected (test_town05_bus_route.BusRouteTest.test_inner_lane_is_rejected) ... ok
 test_junction_is_rejected (test_town05_bus_route.BusRouteTest.test_junction_is_rejected) ... ok
 test_ring_reference_stays_in_first_lane (test_town05_bus_route.BusRouteTest.test_ring_reference_stays_in_first_lane) ... ok
@@ -174,18 +174,7 @@ test_saved_loop_has_no_reverse_samples_or_open_seams (test_town05_bus_route.BusR
 test_service_goal_progress_matches_regenerated_route (test_town05_bus_route.BusRouteTest.test_service_goal_progress_matches_regenerated_route) ... ok
 test_ten_distinct_stops_in_outer_urban_lanes (test_town05_bus_route.BusRouteTest.test_ten_distinct_stops_in_outer_urban_lanes) ... ok
 
-======================================================================
-FAIL: test_generated_data_matches_current_map_and_spec (test_town05_bus_route.BusRouteTest.test_generated_data_matches_current_map_and_spec)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/workspace/tools/tests/test_town05_bus_route.py", line 65, in test_generated_data_matches_current_map_and_spec
-    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),self.route['source_sha256'][key])
-AssertionError: 'a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757' != '0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf'
-- a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757
-+ 0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf
+Ran 175 tests in 0.925s
 
-
-----------------------------------------------------------------------
-Ran 175 tests in 0.935s
-
-FAILED (failures=1)
+OK

@@ -47,7 +47,8 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
 
 [변경 내용·완료 기준·시험 결과·실패·실행 및 복원 방법](docs/realistic-progress-20261130.txt) ·
 [측정 근거와 현재 상태](docs/validation/realistic-progress-20261130/status.json) ·
-[최신 완료 기준](docs/validation/realistic-progress-20261130/acceptance.json)
+[최신 완료 기준](docs/validation/realistic-progress-20261130/acceptance.json) ·
+[현재 검증 지도 스냅샷](maps/Town05Bus-realistic-20261130/README.txt)
 
 ## 이전 데모 저장 버전 — very_good-20261109
 

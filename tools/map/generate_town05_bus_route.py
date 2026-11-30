@@ -271,7 +271,7 @@ if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--carla-root',type=Path,default=Path('/home/a/CARLA/0.9.16'))
     parser.add_argument('--xodr',type=Path)
-    parser.add_argument('--lanelet-map',type=Path,default=Path('/home/a/autoware_data/maps/Town05/lanelet2_map.osm'))
+    parser.add_argument('--lanelet-map',type=Path,default=Path('/home/a/autoware_data/maps/Town05Bus/lanelet2_map.osm'))
     parser.add_argument('--spec',type=Path,default=ROOT/'config/carla/bus/town05_route_spec.json')
     parser.add_argument('--output',type=Path,default=ROOT/'scenarios/bus')
     args=parser.parse_args()

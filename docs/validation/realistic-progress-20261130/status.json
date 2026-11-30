@@ -112,5 +112,26 @@
     "Resolve verified low-speed physical brake collapse (-9.69 m/s2 in latest Autoware straight stop) and calibrate control before comfort thresholds are frozen.",
     "Validate signal/following/crosswalk/service short cases, then city30+ring10+pedestrians natural one-lap test."
   ],
-  "resume_dependency": "Editable bus assets and compatible Unreal cook pipeline, or a compatible validated replacement bus, are required."
+  "resume_dependency": "Editable bus assets and compatible Unreal cook pipeline, or a compatible validated replacement bus, are required.",
+  "post_checkpoint_route_regeneration": {
+    "map_snapshot": "maps/Town05Bus-realistic-20261130",
+    "route_length_m": 1998.634,
+    "route_and_stop_geometry_unchanged": true,
+    "stops_csv_identical": true,
+    "changed": "Map provenance and dependent service route hash only; generator default uses Town05Bus.",
+    "python_suite": {
+      "tests": 175,
+      "passed": 175,
+      "failures": 0
+    },
+    "evidence": [
+      "route-regeneration-comparison.json",
+      "route-provenance-installation.json",
+      "ros-python-tests.log"
+    ],
+    "snapshot_restore": {
+      "files_sha256_verified": 12,
+      "route_tests_passed": 8
+    }
+  }
 }

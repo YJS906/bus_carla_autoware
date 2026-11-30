@@ -1,0 +1,24 @@
+{
+  "scope": "Snapshot of the observed runtime map used in the recorded 2026-11-30 straight regressions. No full-route safety or geometry certification. Existing maps/Town05Bus historical snapshot is preserved.",
+  "files": {
+    "lanelet2_map.osm": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+    "map_projector_info.yaml": "a6fb6af33e164e61a075f9a79eeffa5eca3ead4435dc3de49e811525175b8307",
+    "bus_map_source.json": "f1739f16f7c34433bd56f24979acdedb2491cd8deb7fd07842bdf0d357b5f393",
+    "carla_bus_lane_seam_report.json": "5985bc44d92f9c00f1a69ef5357619f3118348888f7c4db0daccb5b6028b4b69",
+    "carla_bus_mesh_edge_report.json": "daa99cad57dd2153cda61cfaf98ecfb217fa5113c74165f65808c617b2f69132",
+    "carla_bus_road_edge_report.json": "242329dc300be124801ad2961d35e74e4111cd5bec93f2be2c5072962f82fc70",
+    "carla_bus_speed_report.json": "a2d5dbaf8aee88034eb7a5ce63d8c805a6b1bb45facd3f39ebd9bd411d61ed9b",
+    "carla_bus_straight_margin_report.json": "91b794aafba9249f2ff03b9b05b0c2b5959aebcd70a6552dbcf18b0f7aa7bef7",
+    "carla_lane_change_report.json": "ebe15eaed281d0ca3df73bbfe543ca9a1e4086ec1f7bf818b446eac06a166ce7",
+    "carla_map_report.json": "54229c6316d204fc6881aab3e9b621bb9e04428eace1802f47b97ddd76ad00ec",
+    "carla_stop_line_report.json": "f9701a9afafb6c6d4ea691f5cfe76630aaaca11d20db5fa15ea7bc18309c4c4d",
+    "carla_traffic_signals.json": "b31cc3f4a994b33646b6963593278879a95c5553fd1c4e2e1677f2562f1da875"
+  },
+  "external_files": {
+    "pointcloud_map.pcd": {
+      "sha256": "ac91aca5a37ad0e01ace3c9aef269b94afb280bf461884feba7c02bb76269a4a",
+      "bytes": 344193028
+    }
+  },
+  "route_sha256": "0a720a5cf43e7284fc568bea821a9e742415c990094be1bf0a2291afc2f882af"
+}

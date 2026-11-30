@@ -1,0 +1,9 @@
+{
+  "source": "carla_paved_body_margin_v3",
+  "map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "proof_sha256": "65bb488ceb807b93a4fb79ad0c410805b0321c51d0b7bc622a222b02721735a0",
+  "geometry_modified": false,
+  "routing_permissions_modified": false,
+  "boundary_count": 179,
+  "backup": "/home/a/autoware_data/maps/Town05Bus/backups/bus-straight-margins-20261104T141221865123Z"
+}
