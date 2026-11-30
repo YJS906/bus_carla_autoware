@@ -719,6 +719,8 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--distributed-city-routes', action='store_true',
+                        help='Distribute city NPC turns across legal branches near the course')
     parser.add_argument('--crossing-walkers', action='store_true',
                         help='Surveyed unsignalized crossing pedestrians; requires demand service')
     parser.add_argument('--demo-signal-timing', action='store_true',

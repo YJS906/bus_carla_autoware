@@ -32,6 +32,7 @@ class CourseTraffic:
         self.node = node
         self.actors = []
         self.actor_zones = {}
+        self.route_slots = {}
         self.zone_lanes = (zone_lane_sets(node.wmap)
                            if getattr(node.args,'ring_traffic_count',None) is not None else {})
         self.caps = {}
@@ -354,6 +355,23 @@ class CourseTraffic:
             in_ring=choice.road_id in RING_ROADS
             wrong_zone=(zone=='ring' and (not in_ring or choice.lane_id>=0)) or (zone=='urban' and in_ring)
             return (wrong_zone,self.route_distance(choice.transform.location))
+        def select_successor(choices):
+            if len(choices) == 1:
+                return choices[0]
+            if zone != 'urban' or not getattr(self.node.args, 'distributed_city_routes', False):
+                return min(choices, key=preference)
+            by_distance = [(self.route_distance(c.transform.location), c) for c in choices]
+            closest = min(d for d, _ in by_distance)
+            # The 65 m corridor is also used for initial city placement. Fall
+            # back to the nearest continuation outside it, so cars return.
+            nearby = [c for d, c in by_distance if d <= 65.]
+            if not nearby:
+                return next(c for d, c in by_distance if d == closest)
+            nearby.sort(key=lambda c: (lane_key(c), c.s))
+            # Stable per car and incoming lane across periodic TM refreshes.
+            key = f'{self.seed}/{self.route_slots[actor.id]}/{lane_key(wp)}'
+            return random.Random(key).choice(nearby)
+
         anchor = wp
         points = []
         reseed = resume_anchor_distance is not None and wp.is_junction
@@ -361,15 +379,14 @@ class CourseTraffic:
             choices = wp.next(resume_anchor_distance)
             if not choices:
                 raise RuntimeError('No native continuation for traffic handoff')
-            anchor = min(legal_choices(choices), key=preference)
+            anchor = select_successor(legal_choices(choices))
             points.append(anchor.transform.location)
         for _ in range(30):
             choices = wp.next(10.)
             if not choices:
                 break
             choices=legal_choices(choices)
-            wp = choices[0] if len(choices) == 1 else min(
-                choices, key=preference)
+            wp = select_successor(choices)
             # TM maps imported locations to its coarse waypoint cache. Inside a
             # junction, a nearby crossing/turning branch can be nearer than the
             # intended straight branch and introduce a disconnected steering
@@ -434,6 +451,7 @@ class CourseTraffic:
             self.actors.append(actor)
             if ring_target is not None:
                 self.actor_zones[actor.id]=zone
+                self.route_slots[actor.id]=len(self.actors)-1
                 zone_counts[zone]+=1
             occupied.append(t.location)
             sensor = n.world.spawn_actor(library.find('sensor.other.collision'),
@@ -463,6 +481,7 @@ class CourseTraffic:
                 initial_direction=direction, road=wp.road_id, lane=wp.lane_id, native_s=wp.s,
                 initial_xyz=xyz(t.location)))
         self.report['requested_count'] = target
+        self.report['distributed_city_routes'] = getattr(n.args, 'distributed_city_routes', False)
         if ring_target is not None:
             self.report['zone_assignment']=dict(self.actor_zones)
             self.report['initial_zone_counts']=zone_counts

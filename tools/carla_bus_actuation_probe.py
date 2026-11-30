@@ -15,8 +15,8 @@ import carla
 
 
 def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
-        mass_kg=None, brake_pedals=None, throttle_pedals=None):
-    client=carla.Client('127.0.0.1',2000);client.set_timeout(10)
+        mass_kg=None, brake_pedals=None, throttle_pedals=None, port=2000, observation_s=1.):
+    client=carla.Client('127.0.0.1',port);client.set_timeout(10)
     world=client.get_world()
     if world.get_map().name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
         raise RuntimeError('Town05 is required')
@@ -28,7 +28,7 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
         raise RuntimeError('Existing synchronous tick owner; refusing calibration')
     bus=sensor=None;collisions=[];active=[False]
     result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[],
-            'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
+            'rpc_port':port,'observation_s':observation_s,'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
     try:
         settings=world.get_settings();settings.synchronous_mode=True;settings.fixed_delta_seconds=.05
         world.apply_settings(settings)
@@ -85,7 +85,7 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
                 if not reached:raise RuntimeError('Bus failed to accelerate to calibration speed')
                 active[0]=True
                 before=len(collisions);samples=[]
-                for i in range(21):
+                for i in range(round(observation_s/settings.fixed_delta_seconds)+1):
                     snap=world.get_snapshot()
                     a=bus.get_acceleration();v=speed()
                     samples.append({'t':snap.timestamp.elapsed_seconds,'speed_mps':v,
@@ -133,7 +133,12 @@ if __name__=='__main__':
                         help='Diagnostic override on the owned probe only; never changes an ego or saved profile')
     parser.add_argument('--brake-pedals',type=float,nargs='*')
     parser.add_argument('--throttle-pedals',type=float,nargs='*')
+    parser.add_argument('--port',type=int,default=2000,help='RPC port of the empty calibration world')
+    parser.add_argument('--observation-s',type=float,default=1.,
+                        help='Sample duration per pedal after reaching target speed')
     args=parser.parse_args();args.output.parent.mkdir(parents=True,exist_ok=True)
+    if not 1<=args.port<=65535 or not .5<=args.observation_s<=10:
+        parser.error('Expected a valid RPC port and observation time from 0.5 to 10 seconds')
     if any(not math.isfinite(v) or not 0<v<=14 for v in args.speeds):
         parser.error('Calibration speeds must be in (0,14] m/s')
     if not 0<args.acceleration_pedal<=1:parser.error('Invalid acceleration pedal')
@@ -145,4 +150,4 @@ if __name__=='__main__':
     if args.brake_pedals==[] and args.throttle_pedals==[] and not args.extended:
         parser.error('At least one control case is required')
     run(args.output,args.speeds,args.acceleration_pedal,args.extended,
-        args.mass_kg,args.brake_pedals,args.throttle_pedals)
+        args.mass_kg,args.brake_pedals,args.throttle_pedals,args.port,args.observation_s)
