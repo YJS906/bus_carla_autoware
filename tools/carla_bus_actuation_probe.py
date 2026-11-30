@@ -15,7 +15,8 @@ import carla
 
 
 def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
-        mass_kg=None, brake_pedals=None, throttle_pedals=None, port=2000, observation_s=1.):
+        mass_kg=None, brake_pedals=None, throttle_pedals=None, port=2000, observation_s=1.,
+        vehicle_blueprint='vehicle.mitsubishi.fusorosa'):
     client=carla.Client('127.0.0.1',port);client.set_timeout(10)
     world=client.get_world()
     if world.get_map().name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
@@ -28,7 +29,7 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
         raise RuntimeError('Existing synchronous tick owner; refusing calibration')
     bus=sensor=None;collisions=[];active=[False]
     result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[],
-            'rpc_port':port,'observation_s':observation_s,'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
+            'vehicle_blueprint':vehicle_blueprint,'rpc_port':port,'observation_s':observation_s,'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}
     try:
         settings=world.get_settings();settings.synchronous_mode=True;settings.fixed_delta_seconds=.05
         world.apply_settings(settings)
@@ -38,7 +39,7 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
             'max_substeps':settings.max_substeps}
         native=world.get_map();wp=native.get_waypoint_xodr(37,-2,330)
         origin=wp.transform;origin.location.z+=.4
-        bp=world.get_blueprint_library().find('vehicle.mitsubishi.fusorosa')
+        bp=world.get_blueprint_library().find(vehicle_blueprint)
         bp.set_attribute('role_name','bus_actuation_probe')
         bus=world.spawn_actor(bp,origin)
         physics=bus.get_physics_control()
@@ -129,6 +130,8 @@ if __name__=='__main__':
     parser.add_argument('--speeds',type=float,nargs='+',default=[2.78,5.56])
     parser.add_argument('--acceleration-pedal',type=float,default=.65)
     parser.add_argument('--extended',action='store_true')
+    parser.add_argument('--vehicle-blueprint', choices=['vehicle.mitsubishi.fusorosa','vehicle.tesla.model3'],
+                        default='vehicle.mitsubishi.fusorosa',help='Vehicle used only in the empty calibration world')
     parser.add_argument('--mass-kg',type=float,
                         help='Diagnostic override on the owned probe only; never changes an ego or saved profile')
     parser.add_argument('--brake-pedals',type=float,nargs='*')
@@ -150,4 +153,4 @@ if __name__=='__main__':
     if args.brake_pedals==[] and args.throttle_pedals==[] and not args.extended:
         parser.error('At least one control case is required')
     run(args.output,args.speeds,args.acceleration_pedal,args.extended,
-        args.mass_kg,args.brake_pedals,args.throttle_pedals,args.port,args.observation_s)
+        args.mass_kg,args.brake_pedals,args.throttle_pedals,args.port,args.observation_s,args.vehicle_blueprint)

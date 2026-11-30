@@ -1,0 +1,317 @@
+{
+  "purpose": "Isolated Town05 road 37 lane -2 at s=330, same grade, native physics, no Autoware or traffic. Each case is a separate launch with 4 seconds of observation.",
+  "fixed_delta_seconds": 0.05,
+  "rpc_port": 2100,
+  "approach_throttle": 0.35,
+  "cases": {
+    "vehicle.mitsubishi.fusorosa": [
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.8583053247263812,
+          "to_speed_mps": 0.836864431958868,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.4288178489603814
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.7546150445448462,
+          "to_speed_mps": 0.01991908235297878,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -14.693919024880891
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.7649907021618101,
+          "to_speed_mps": 0.207078679800414,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -11.158240280957184
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.8034617669532302,
+          "to_speed_mps": 0.2847579187844458,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -10.374076808789898
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.4405582278290567,
+          "to_speed_mps": 1.3942290226259917,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.9265840902541221
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.158861277261602,
+          "to_speed_mps": 0.03585907145096137,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -22.46004378153208
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.2364535484404826,
+          "to_speed_mps": 0.4291948720838328,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -16.145173286551167
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.2026701307002825,
+          "to_speed_mps": 0.1819763679803301,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -20.413874950208605
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.8433607370488165,
+          "to_speed_mps": 1.795697019872242,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.9532743293265972
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.985888074156597,
+          "to_speed_mps": 0.024529815152872184,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -19.227164893567412
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.749730891280341,
+          "to_speed_mps": 0.02747088796427836,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -14.445199851071001
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.2270159076461176,
+          "to_speed_mps": 0.032906037233832244,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -23.882197052373236
+        }
+      }
+    ],
+    "vehicle.tesla.model3": [
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.7043920080527157,
+          "to_speed_mps": 1.6648952637674617,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.7899348739341345
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.7114595649987906,
+          "to_speed_mps": 0.0005095331606672174,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -14.21900042488285
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.723479104371553,
+          "to_speed_mps": 0.0004908014242862845,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -14.459765843478035
+        }
+      },
+      {
+        "target_speed_mps": 0.7,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.7512724026119159,
+          "to_speed_mps": 0.0004932939113291637,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -15.015581950262128
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.529725748386866,
+          "to_speed_mps": 1.494494437238049,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.7046262124765902
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.2785498614511066,
+          "to_speed_mps": 0.13763349597142296,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -22.818326969574105
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.409019876080923,
+          "to_speed_mps": 0.6414220089727386,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -15.3519571134017
+        }
+      },
+      {
+        "target_speed_mps": 1.39,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.496174705953313,
+          "to_speed_mps": 0.5966875944882425,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -17.989741961233367
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.0,
+        "worst_braking_transition": {
+          "from_speed_mps": 2.0189632904219423,
+          "to_speed_mps": 1.9730242007495404,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -0.9187817797571226
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.0001,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.1667688861798686,
+          "to_speed_mps": 0.006827051882321433,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -23.198836340261344
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.005,
+        "worst_braking_transition": {
+          "from_speed_mps": 0.943885557725885,
+          "to_speed_mps": 0.0005781400726429617,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -18.866148071937328
+        }
+      },
+      {
+        "target_speed_mps": 2.0,
+        "pedal": 0.1,
+        "worst_braking_transition": {
+          "from_speed_mps": 1.4742295822538038,
+          "to_speed_mps": 0.39022167951729003,
+          "dt_s": 0.05000000074505806,
+          "acceleration_mps2": -21.68015773167075
+        }
+      }
+    ]
+  },
+  "acceleration_fit_validation": {
+    "all": {
+      "overlapping_windows": 983,
+      "mean_abs_error_current_then_candidate_mps2": [
+        0.11484980158995599,
+        0.1698363252943121
+      ],
+      "median_abs_error_current_then_candidate_mps2": [
+        0.11366889901328614,
+        0.15147995614009485
+      ]
+    },
+    "2.5": {
+      "overlapping_windows": 452,
+      "mean_abs_error_current_then_candidate_mps2": [
+        0.1516036976287035,
+        0.163265294380745
+      ],
+      "median_abs_error_current_then_candidate_mps2": [
+        0.15622490226504882,
+        0.16943143958233203
+      ]
+    },
+    "2.0": {
+      "overlapping_windows": 353,
+      "mean_abs_error_current_then_candidate_mps2": [
+        0.04570373883777905,
+        0.18392775043998788
+      ],
+      "median_abs_error_current_then_candidate_mps2": [
+        0.04141814718603687,
+        0.1558931704010592
+      ]
+    },
+    "3.0": {
+      "overlapping_windows": 17,
+      "mean_abs_error_current_then_candidate_mps2": [
+        0.22488498726554934,
+        0.21612595866462053
+      ],
+      "median_abs_error_current_then_candidate_mps2": [
+        0.23045864895304113,
+        0.22089893628687607
+      ]
+    },
+    "1.5": {
+      "overlapping_windows": 161,
+      "mean_abs_error_current_then_candidate_mps2": [
+        0.15165229218324405,
+        0.15250035715278096
+      ],
+      "median_abs_error_current_then_candidate_mps2": [
+        0.14855103439499512,
+        0.14323424554006248
+      ]
+    }
+  },
+  "fit_scope": "983 overlapping half-second gear-1, brake-off road windows at supported throttle/speed after reference filtering. Bench fit uses speed-binned post-transition samples with interpolation. A response-model test only, never applied to route.",
+  "complete_lap_hard_braking_frames": {
+    "threshold_mps2": -3,
+    "count": 96,
+    "brake_in_current_or_previous_frame": 96,
+    "previous_speed_under_1_mps": 60,
+    "handbrake_frames": 0
+  }
+}

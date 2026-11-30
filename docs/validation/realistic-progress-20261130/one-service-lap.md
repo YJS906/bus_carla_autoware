@@ -33,3 +33,22 @@ scripts/carla/run_bus_city_demo "log/city40-lap-$(date +%Y%m%d-%H%M%S)" --headle
 ### 출발 앞차 추가 시험
 
 기본 시연에는 고정 배치와 기존 교통 신호를 사용한다. 별도 시험에서만 `--departure-lead`로 출발 차로 약 21.4m 앞에 승용차를 배치했다. 실제 앞차와 버스가 함께 움직인 관측이 있었지만 버스는 첫 커브 38.57m에서 주행 가능 영역 경계 판정으로 120초 동안 정지했다. 당시 앞차는 이미 떠났다. 이 회차에서는 정차 중 최적화 재시도를 여러 콜백으로 나누는 옵션도 함께 시험했으므로, 두 변경 중 하나만을 정지의 원인으로 특정할 수 없다. 이 조합은 기본 시연에 채택하지 않았다. 실패 기록은 `log/optimizer-stop-recovery-20261130/split-qp-lead-seed20261124/`에 보존했다.
+
+### 정차 직전 제동 충격의 비교 시험
+
+완주 회차에서 −3m/s²보다 강한 감속 96프레임을 다시 확인했다. 96개 모두 해당 프레임 또는 직전 프레임에 브레이크 입력이 있었고, 60개는 직전 속도가 1m/s 미만이었다. 주차 브레이크는 모두 해제돼 있었다.
+
+별도의 빈 Town05에서 같은 직선 구간·시간 간격·페달 입력으로 Fuso Rosa와 Model 3를 비교했다. 0.7m/s 이상까지 가속한 뒤 브레이크 0.0001을 줬을 때 Fuso Rosa는 50ms 동안 0.755→0.020m/s(−14.69m/s²), Model 3는 0.711→0.001m/s(−14.22m/s²)를 기록했다. 같은 조건에서 브레이크 0인 경우 4초 동안 가장 큰 감속은 각각 −0.43, −0.79m/s²였다. 이 실험은 주변 객체·신호나 Autoware 제동 명령 없이도 정차 직전의 충격을 재현했다. 노선의 각 정지 명령이 정당했는지는 별도로 판정해야 한다.
+
+저속 페달 응답 표도 별도로 측정했다. 완주 실측의 안정된 가속 페달 구간 983개(서로 겹치는 0.5초 창)에서 가속도 평균 절대 오차는 기존 표 0.115m/s², 시험용 추정 0.170m/s²여서 교체를 보류했다. [차종별 제동 및 가속도 오차](pedal-comparison.json)
+
+비교 측정은 다른 차량과 보행자가 없는 전용 Town05 서버에서 재현할 수 있다.
+
+```bash
+for vehicle in vehicle.mitsubishi.fusorosa vehicle.tesla.model3; do
+  /home/a/CARLA/venv-0.9.16/bin/python tools/carla_bus_actuation_probe.py \
+    --port 2100 --vehicle-blueprint "$vehicle" --speeds .7 1.39 2 \
+    --acceleration-pedal .35 --brake-pedals 0 .0001 .005 .1 --throttle-pedals \
+    --observation-s 4 --output "/tmp/stop-comparison-$vehicle.json"
+done
+```
