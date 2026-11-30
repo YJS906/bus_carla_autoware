@@ -333,5 +333,396 @@
       }
     ],
     "peak_kmh": 22.29051061090293
+  },
+  "isolated_rate_alarm_replay": {
+    "source": "normal-recording-full-lap.tar.zst, path_smoother/path at ROS 801\u2013809s and nearest measured odometry; no live actuation",
+    "optimizer_library_sha256": "bdce1abb842c30b16fcac3b3a2dfd6c4dd5062d75291fc11b8c2a8f8e9e65211",
+    "processing_tree_index": "Trees have no header. Input index means the active lockstep input when received.",
+    "runs": [
+      {
+        "file": "city40-qp-stall-tree.json",
+        "rho": 10.0,
+        "inputs": 80,
+        "outputs": 80,
+        "nonempty_optimizer_stop_messages": 39,
+        "zero_nearest_targets": 2,
+        "minimum_nearest_target_mps": 0.0,
+        "timing_samples": 79,
+        "max_ms": 494.4800109863281,
+        "p95_ms": 456.21099853515625,
+        "median_ms": 6.349999904632568,
+        "slow_processing_trees": [
+          {
+            "input_at_receipt": 42,
+            "total_ms": 494.511,
+            "solves": [
+              {
+                "ms": 42.474,
+                "result": "stage=0, status=-3, iterations=1475"
+              },
+              {
+                "ms": 32.934,
+                "result": "stage=0, status=-3, iterations=1475"
+              },
+              {
+                "ms": 386.117,
+                "result": "stage=0, status=1, iterations=17675"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 45,
+            "total_ms": 482.918,
+            "solves": [
+              {
+                "ms": 51.451,
+                "result": "stage=0, status=-3, iterations=1800"
+              },
+              {
+                "ms": 406.948,
+                "result": "stage=0, status=1, iterations=17600"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 48,
+            "total_ms": 272.908,
+            "solves": [
+              {
+                "ms": 52.684,
+                "result": "stage=0, status=-3, iterations=1800"
+              },
+              {
+                "ms": 195.585,
+                "result": "stage=0, status=1, iterations=9250"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 51,
+            "total_ms": 463.152,
+            "solves": [
+              {
+                "ms": 47.972,
+                "result": "stage=0, status=-3, iterations=1625"
+              },
+              {
+                "ms": 385.101,
+                "result": "stage=0, status=1, iterations=17050"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 54,
+            "total_ms": 456.241,
+            "solves": [
+              {
+                "ms": 53.323,
+                "result": "stage=0, status=-3, iterations=1725"
+              },
+              {
+                "ms": 377.035,
+                "result": "stage=0, status=1, iterations=17650"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 71,
+            "total_ms": 102.355,
+            "solves": [
+              {
+                "ms": 57.84,
+                "result": "stage=0, status=-3, iterations=1225"
+              },
+              {
+                "ms": 10.313,
+                "result": "stage=0, status=1, iterations=350"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "city40-qp-rho-100.json",
+        "rho": 100.0,
+        "inputs": 80,
+        "outputs": 80,
+        "nonempty_optimizer_stop_messages": 38,
+        "zero_nearest_targets": 2,
+        "minimum_nearest_target_mps": 0.0,
+        "timing_samples": 79,
+        "max_ms": 304.9259948730469,
+        "p95_ms": 183.61099243164062,
+        "median_ms": 6.1479997634887695,
+        "slow_processing_trees": [
+          {
+            "input_at_receipt": 42,
+            "total_ms": 217.55,
+            "solves": [
+              {
+                "ms": 57.402,
+                "result": "stage=0, status=-3, iterations=2000"
+              },
+              {
+                "ms": 35.476,
+                "result": "stage=0, status=-3, iterations=1650"
+              },
+              {
+                "ms": 98.19,
+                "result": "stage=0, status=1, iterations=4475"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 45,
+            "total_ms": 183.633,
+            "solves": [
+              {
+                "ms": 61.354,
+                "result": "stage=0, status=-3, iterations=2050"
+              },
+              {
+                "ms": 97.742,
+                "result": "stage=0, status=1, iterations=4500"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 48,
+            "total_ms": 304.949,
+            "solves": [
+              {
+                "ms": 59.38,
+                "result": "stage=0, status=-3, iterations=2100"
+              },
+              {
+                "ms": 222.02,
+                "result": "stage=0, status=1, iterations=10525"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 51,
+            "total_ms": 196.266,
+            "solves": [
+              {
+                "ms": 49.372,
+                "result": "stage=0, status=-3, iterations=1725"
+              },
+              {
+                "ms": 121.237,
+                "result": "stage=0, status=1, iterations=5075"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 54,
+            "total_ms": 176.131,
+            "solves": [
+              {
+                "ms": 57.551,
+                "result": "stage=0, status=-3, iterations=1950"
+              },
+              {
+                "ms": 95.116,
+                "result": "stage=0, status=1, iterations=4375"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "city40-qp-rho-300.json",
+        "rho": 300.0,
+        "inputs": 80,
+        "outputs": 80,
+        "nonempty_optimizer_stop_messages": 39,
+        "zero_nearest_targets": 2,
+        "minimum_nearest_target_mps": 0.0,
+        "timing_samples": 79,
+        "max_ms": 516.4140014648438,
+        "p95_ms": 204.8769989013672,
+        "median_ms": 5.927000045776367,
+        "slow_processing_trees": [
+          {
+            "input_at_receipt": 42,
+            "total_ms": 269.146,
+            "solves": [
+              {
+                "ms": 36.967,
+                "result": "stage=0, status=-3, iterations=1000"
+              },
+              {
+                "ms": 53.497,
+                "result": "stage=0, status=-3, iterations=2250"
+              },
+              {
+                "ms": 143.274,
+                "result": "stage=0, status=1, iterations=6250"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 45,
+            "total_ms": 193.198,
+            "solves": [
+              {
+                "ms": 30.171,
+                "result": "stage=0, status=-3, iterations=1000"
+              },
+              {
+                "ms": 133.482,
+                "result": "stage=0, status=1, iterations=5875"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 48,
+            "total_ms": 516.433,
+            "solves": [
+              {
+                "ms": 81.266,
+                "result": "stage=0, status=-3, iterations=2850"
+              },
+              {
+                "ms": 409.575,
+                "result": "stage=0, status=1, iterations=19375"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 51,
+            "total_ms": 204.898,
+            "solves": [
+              {
+                "ms": 55.328,
+                "result": "stage=0, status=-3, iterations=1625"
+              },
+              {
+                "ms": 122.134,
+                "result": "stage=0, status=1, iterations=6025"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 54,
+            "total_ms": 224.006,
+            "solves": [
+              {
+                "ms": 58.606,
+                "result": "stage=0, status=-3, iterations=1975"
+              },
+              {
+                "ms": 138.215,
+                "result": "stage=0, status=1, iterations=5875"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 57,
+            "total_ms": 108.277,
+            "solves": [
+              {
+                "ms": 64.691,
+                "result": "stage=0, status=-3, iterations=2275"
+              },
+              {
+                "ms": 14.284,
+                "result": "stage=0, status=1, iterations=425"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "city40-qp-rho-40.json",
+        "rho": 40.0,
+        "inputs": 80,
+        "outputs": 80,
+        "nonempty_optimizer_stop_messages": 38,
+        "zero_nearest_targets": 2,
+        "minimum_nearest_target_mps": 0.0,
+        "timing_samples": 79,
+        "max_ms": 231.40499877929688,
+        "p95_ms": 184.9429931640625,
+        "median_ms": 5.736999988555908,
+        "slow_processing_trees": [
+          {
+            "input_at_receipt": 42,
+            "total_ms": 231.432,
+            "solves": [
+              {
+                "ms": 52.998,
+                "result": "stage=0, status=-3, iterations=1875"
+              },
+              {
+                "ms": 41.478,
+                "result": "stage=0, status=-3, iterations=1450"
+              },
+              {
+                "ms": 107.227,
+                "result": "stage=0, status=1, iterations=5125"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 45,
+            "total_ms": 194.585,
+            "solves": [
+              {
+                "ms": 59.755,
+                "result": "stage=0, status=-3, iterations=1875"
+              },
+              {
+                "ms": 107.766,
+                "result": "stage=0, status=1, iterations=4975"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 48,
+            "total_ms": 148.303,
+            "solves": [
+              {
+                "ms": 47.027,
+                "result": "stage=0, status=-3, iterations=1650"
+              },
+              {
+                "ms": 76.233,
+                "result": "stage=0, status=1, iterations=3575"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 51,
+            "total_ms": 184.968,
+            "solves": [
+              {
+                "ms": 47.006,
+                "result": "stage=0, status=-3, iterations=1675"
+              },
+              {
+                "ms": 110.223,
+                "result": "stage=0, status=1, iterations=5125"
+              }
+            ]
+          },
+          {
+            "input_at_receipt": 54,
+            "total_ms": 212.515,
+            "solves": [
+              {
+                "ms": 65.673,
+                "result": "stage=0, status=-3, iterations=1975"
+              },
+              {
+                "ms": 122.482,
+                "result": "stage=0, status=1, iterations=5150"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

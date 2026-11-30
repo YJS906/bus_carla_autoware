@@ -20,7 +20,7 @@ from rclpy.parameter import Parameter, parameter_value_to_python
 from rclpy.parameter_client import AsyncParameterClient
 from autoware_planning_msgs.msg import Path as PathMessage, Trajectory
 from autoware_internal_planning_msgs.msg import PlanningFactorArray
-from autoware_internal_debug_msgs.msg import Float64Stamped
+from autoware_internal_debug_msgs.msg import Float64Stamped, ProcessingTimeTree
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
 from rosidl_runtime_py.set_message import set_message_fields
@@ -37,6 +37,8 @@ def main():
     p.add_argument('--param',action='append',default=[],help='Additional ROS parameter override name:=value')
     p.add_argument('--refinements',type=int,default=1)
     p.add_argument('--debug',action='store_true')
+    p.add_argument('--processing-tree', action='store_true',
+                   help='Record module timers and solver status for isolated lockstep analysis')
     p.add_argument('--center-offset',type=float)
     p.add_argument('--optimizer-prefix',type=Path,default=Path('/opt/carla_overlay'))
     p.add_argument('--params-file',type=Path,help='Recorded deployed optimizer parameters for faithful replay')
@@ -45,6 +47,7 @@ def main():
     p.add_argument('--lockstep',action='store_true',help='Wait for matching output for each fixture; require fixture clock and never skip inputs')
     a=p.parse_args()
     if a.lockstep and not a.use_fixture_clock:p.error('--lockstep requires --use-fixture-clock')
+    if a.processing_tree and not a.lockstep:p.error('--processing-tree requires --lockstep')
     if a.period <= 0: p.error('--period must be positive')
     if os.environ.get('ROS_DOMAIN_ID')!='211': raise RuntimeError('Use isolated ROS_DOMAIN_ID=211')
     captured=json.loads(a.fixture.read_text())
@@ -137,6 +140,14 @@ def main():
                 lambda message: result.setdefault('processing_time_history',[]).append({
                     'fixture_index':fixture_index[0],
                     'message':message_to_ordereddict(message)}),10)]
+        if a.processing_tree:
+            # The tree has no header or timestamp. Preserve the input active
+            # when received rather than labeling it with an inferred ROS stamp.
+            subscriptions.append(node.create_subscription(
+                ProcessingTimeTree, '/path_optimizer/debug/processing_time_detail_ms',
+                lambda message: result.setdefault('processing_trees', []).append({
+                    'received_during_fixture': fixture_index[0],
+                    'nodes': message_to_ordereddict(message)['nodes']}), 10))
         try:
             # The component executable's parameter-file precedence can leave
             # CLI -p overrides unapplied. Set and read them back before any
