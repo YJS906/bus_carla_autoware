@@ -83,5 +83,36 @@
     "last_detection_age_s": 0.0,
     "snapshot": "047-1.json",
     "scope": "Identifies the reported hazard after stopping. The initiating dynamic obstacle factor was not in the recorded bag."
+  },
+  "fixed_pose_corridor_comparison": {
+    "native_frame": 18238,
+    "time": 216.700003229,
+    "corner_xy_ros": [
+      -111.83883666992188,
+      -5.397892951965332
+    ],
+    "method": "Hold this native footprint at one pose and evaluate corner index 1 against each valid polygon from path_smoother/path left and right bounds. Positive signed distance inside; negative outside. The corner is from native_body_vertices_world[2].",
+    "comparisons": [
+      {
+        "time": 216.550003226,
+        "corner_clearance_m": 0.56,
+        "right_edge_m": 0.56
+      },
+      {
+        "time": 216.700003229,
+        "corner_clearance_m": -0.357,
+        "right_edge_m": 0.357
+      },
+      {
+        "time": 216.750003229,
+        "corner_clearance_m": -0.087,
+        "right_edge_m": 0.087
+      },
+      {
+        "time": 216.850003231,
+        "corner_clearance_m": 0.999,
+        "right_edge_m": 0.999
+      }
+    ]
   }
 }
