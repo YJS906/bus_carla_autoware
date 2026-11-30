@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Run the fixed Town05 service demonstration and preserve synchronized evidence."""
+import argparse
+import json
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+
+from run_bus_stop_calibration_suite import CONTAINER, TOPICS, recorder_command, wait_for_recorder
+
+ROOT = Path(__file__).resolve().parents[1]
+PLANNING = '/planning/scenario_planning/lane_driving'
+INTERSECTION = PLANNING + '/behavior_planning/behavior_velocity_planner/debug/intersection'
+CITY_TOPICS = TOPICS + [
+    PLANNING + '/motion_planning/path_smoother/path',
+    PLANNING + '/motion_planning/path_optimizer/trajectory',
+    '/planning/planning_validator/validation_status',
+    '/planning/planning_factors/path_optimizer',
+    '/planning/planning_factors/intersection',
+    '/planning/planning_factors/dynamic_obstacle_stop',
+    '/planning/planning_factors/crosswalk',
+    '/planning/planning_factors/traffic_light',
+    INTERSECTION + '/ego_ttc', INTERSECTION + '/object_ttc', '/rosout',
+]
+
+
+def run(directory, city_through_traffic):
+    directory.mkdir(parents=True, exist_ok=False)
+    image = subprocess.check_output(
+        ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
+    token = f'city_service_evidence_{time.time_ns()}'
+    recorder = recorder_command(image, directory, token, CITY_TOPICS)
+    native = [sys.executable, str(ROOT/'tools/carla_bus_native_comfort_probe.py'),
+              '--telemetry', '--output', str(directory/'native.jsonl')]
+    drive = [str(ROOT/'scripts/carla/run_bus_city_demo'), str(directory/'service'), '--headless']
+    if city_through_traffic:
+        drive.append('--city-through-traffic')
+    (directory/'commands.json').write_text(json.dumps(
+        {'recorder': recorder, 'native': native, 'service': drive}, indent=2) + '\n')
+    with (directory/'recorder.log').open('w') as bag_log, (directory/'native.log').open('w') as native_log:
+        bag = subprocess.Popen(recorder, stdout=bag_log, stderr=subprocess.STDOUT)
+        probe = None
+        try:
+            wait_for_recorder(bag, directory/'recorder.log', required=['/clock', '/localization/kinematic_state'])
+            probe = subprocess.Popen(native, stdout=native_log, stderr=subprocess.STDOUT)
+            for _ in range(100):
+                if probe.poll() is not None:
+                    raise RuntimeError('Native observer exited before departure; see native.log')
+                if (directory/'native.jsonl').exists() and (directory/'native.jsonl').stat().st_size:
+                    break
+                time.sleep(.1)
+            else:
+                raise RuntimeError('No native frames received before departure')
+            with (directory/'service.log').open('w') as service_log:
+                driver = subprocess.run(drive, stdout=service_log, stderr=subprocess.STDOUT)
+        finally:
+            if probe is not None and probe.poll() is None:
+                probe.send_signal(signal.SIGINT)
+            if bag.poll() is None:
+                subprocess.run(['docker','kill','--signal','SIGINT',token], check=False)
+            bag_code = bag.wait(timeout=60)
+            probe_code = probe.wait(timeout=30) if probe is not None else None
+    report = directory/'service/service.json'
+    if bag_code or probe_code not in (0, 130, -signal.SIGINT) or not (directory/'bag/metadata.yaml').is_file():
+        raise RuntimeError(f'Evidence collection failed (bag {bag_code}, native {probe_code}); see {directory}')
+    if report.is_file():
+        subprocess.run([sys.executable, str(ROOT/'tools/analyze_carla_bus_realistic.py'), str(report),
+                        '--output', str(directory/'offline.json')], check=True)
+        if not json.loads(report.read_bytes()).get('samples'):
+            print('No driving frames were recorded. See service.log for the departure failure.', file=sys.stderr)
+            return driver.returncode or 1
+        subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_comfort_windows.py'), str(report),
+                        str(directory/'native.jsonl'), str(directory/'comfort.json')], check=True)
+        subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_crosswalk_yield.py'), str(report),
+                        str(ROOT/'scenarios/bus/town05_bus_crosswalks.json'), str(directory/'native.jsonl'),
+                        str(directory/'crosswalk.json')], check=True)
+    return driver.returncode if report.is_file() else 1
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('--city-through-traffic', action='store_true')
+    args = parser.parse_args()
+    sys.exit(run(args.directory.resolve(), args.city_through_traffic))

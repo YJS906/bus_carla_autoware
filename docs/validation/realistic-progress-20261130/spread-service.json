@@ -1,0 +1,229 @@
+{
+  "source_sha256": "bf962fb2028c1aef5696d0bbb061c53ba8c3a404002a41b49e3e1a779f5202d8",
+  "run_completed": false,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1120.350016694,
+      "distance_m": 1029.6089119697572,
+      "average_kmh": 3.3084232854557123
+    },
+    "urban_moving": {
+      "seconds": 576.1500085840008,
+      "distance_m": 1028.2950253966264,
+      "average_kmh": 6.425170591467822
+    },
+    "urban_stopped": {
+      "seconds": 544.2000081099993,
+      "distance_m": 1.3138865731307305,
+      "average_kmh": 0.008691642030101837
+    },
+    "urban_service": {
+      "seconds": 20.65000030899995,
+      "distance_m": 0.07477799012713149,
+      "average_kmh": 0.013036356437261013
+    },
+    "ring_all": {
+      "seconds": 210.80000314099993,
+      "distance_m": 840.7899104971275,
+      "average_kmh": 14.358840762279607
+    }
+  },
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 387.850005779,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": -0.30049643400060727,
+      "lateral_error_m": -0.11842979387383556,
+      "speed_mps": 1.0538245326257926e-06,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 655.650009769,
+      "hold_sim_s": 5.050000074999957,
+      "longitudinal_error_m": -0.3880994719976327,
+      "lateral_error_m": -0.07813099268625007,
+      "speed_mps": 2.86324591043768e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 1116.250016633,
+      "hold_sim_s": 5.100000076000015,
+      "longitudinal_error_m": -0.22854995175279288,
+      "lateral_error_m": -0.06543071409573047,
+      "speed_mps": 6.581960844492141e-07,
+      "road": 29,
+      "lane": -2
+    },
+    {
+      "key": "0:S09",
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 1437.000021412,
+      "hold_sim_s": 5.100000076000015,
+      "longitudinal_error_m": -0.31128350803109023,
+      "lateral_error_m": -0.07352412725880078,
+      "speed_mps": 1.4076917938244962e-06,
+      "road": 23,
+      "lane": -2
+    }
+  ],
+  "minimum_traffic_count": 40,
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_violations": [],
+  "seed": 20261124,
+  "bell_seed": 197,
+  "route_progress_m": 1875.5086154514952,
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "crosswalk_yield": [
+    {
+      "crosswalk": 46,
+      "actor": 929,
+      "cycle": 0,
+      "frames": 278,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.721102571704,
+      "first_subsequent_bus_entry_s": 8476.694805684907,
+      "started": 8372.844804137421,
+      "finished": 8386.694804343802,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 90.00000134110451
+    },
+    {
+      "crosswalk": 55,
+      "actor": 930,
+      "cycle": 0,
+      "frames": 259,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 3.8329453047343556,
+      "first_subsequent_bus_entry_s": 8690.294808867795,
+      "started": 8672.294808599574,
+      "finished": 8685.194808791799,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 5.100000075995922
+    },
+    {
+      "crosswalk": 61,
+      "actor": 931,
+      "cycle": 0,
+      "frames": 321,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 39.7883170529998,
+      "first_subsequent_bus_entry_s": 9146.24481566198,
+      "started": 9100.944814986957,
+      "finished": 9116.944815225375,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 29.300000436604023
+    },
+    {
+      "crosswalk": 61,
+      "actor": 932,
+      "cycle": 0,
+      "frames": 321,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 32.059012867835044,
+      "first_subsequent_bus_entry_s": 9146.24481566198,
+      "started": 9108.29481509648,
+      "finished": 9124.294815334899,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 21.950000327080488
+    },
+    {
+      "crosswalk": 61,
+      "actor": 933,
+      "cycle": 0,
+      "frames": 324,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 20.89958608992208,
+      "first_subsequent_bus_entry_s": 9146.24481566198,
+      "started": 9115.694815206749,
+      "finished": 9131.844815447403,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 14.400000214576721
+    }
+  ],
+  "pedestrian_collisions": [],
+  "comfort": {
+    "acceleration_mps2": {
+      "windows": 15262,
+      "flagged": 59,
+      "minimum": -15.823919911117203,
+      "maximum": 11.384315469894466
+    },
+    "jerk_mps3": {
+      "windows": 15649,
+      "flagged": 616,
+      "minimum": -19.404274311514612,
+      "maximum": 24.193168902640295
+    }
+  },
+  "missing_frames": 0,
+  "emergency": [
+    {
+      "t": 683.650010187,
+      "diagnostics": [
+        "controller_node_exe: control_state"
+      ]
+    },
+    {
+      "t": 1245.200018554,
+      "diagnostics": [
+        "planning_validator: trajectory_validation_trajectory_shift"
+      ]
+    },
+    {
+      "t": 1269.100018911,
+      "diagnostics": [
+        "controller_node_exe: control_state"
+      ]
+    }
+  ],
+  "deadlock": {
+    "snapshot_time_s": 1577.1000235,
+    "bus_outside_current_path_corridor_m2": 0.0,
+    "distance_to_planner_boundary_stop_m": 0.7382,
+    "nearby_stopped_cars": [
+      {
+        "id": 916,
+        "bbox_gap_m": 1.374,
+        "within_half_m_of_final_pose_s": 116.6
+      },
+      {
+        "id": 906,
+        "bbox_gap_m": 2.898,
+        "within_half_m_of_final_pose_s": 113.2
+      }
+    ],
+    "limits": "Horizontal CARLA physical rectangles at a single instant. A currently contained bus pose does not establish feasibility of the rest of a turn."
+  },
+  "perception": "GT tracking, signals and localization with Autoware prediction/planning/control"
+}

@@ -51,6 +51,7 @@ from .modules import SensorRegistry
 from .modules.carla_data_provider import GameTime
 from .modules.carla_data_provider import CarlaDataProvider
 from .modules.ground_truth_objects import GroundTruthObjects
+from .modules.physics_timing import GroundTruthSampling
 from autoware_perception_msgs.msg import TrackedObjects
 from .modules.carla_utils import carla_location_to_ros_point
 from .modules.carla_utils import carla_rotation_to_ros_quaternion
@@ -86,6 +87,7 @@ class carla_ros2_interface(object):
             "max_real_delta_seconds": (rclpy.Parameter.Type.DOUBLE, None),
             "command_timeout_sec": (rclpy.Parameter.Type.DOUBLE, 0.5),
             "carla_perception_mode": (rclpy.Parameter.Type.STRING, "sensor"),
+            "ground_truth_sample_period_s": (rclpy.Parameter.Type.DOUBLE, 0.0),
             "ground_truth_range_m": (rclpy.Parameter.Type.DOUBLE, 150.0),
             "ground_truth_estimate_vehicle_acceleration": (rclpy.Parameter.Type.BOOL, False),
             # Sensor configuration parameters
@@ -317,6 +319,7 @@ class carla_ros2_interface(object):
         mode = self.param_values["carla_perception_mode"]
         if mode not in ("sensor", "ground_truth"):
             raise ValueError("carla_perception_mode must be sensor or ground_truth")
+        self.gt_sampling = GroundTruthSampling(self.param_values["ground_truth_sample_period_s"])
         self.ground_truth_publisher = None
         if mode == "ground_truth":
             self.ground_truth = GroundTruthObjects(
@@ -333,7 +336,7 @@ class carla_ros2_interface(object):
             )
 
     def publish_ground_truth(self):
-        if self.ground_truth_publisher is None:
+        if self.ground_truth_publisher is None or not self.gt_sampling.due(self.timestamp):
             return
         header = self.get_msg_header(frame_id="map")
         try:

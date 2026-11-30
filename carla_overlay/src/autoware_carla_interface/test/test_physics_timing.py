@@ -10,6 +10,15 @@ spec.loader.exec_module(module)
 
 
 class PhysicsTimingTest(unittest.TestCase):
+    def test_gt_keeps_20hz_on_fine_ticks_and_resumes_after_clock_reset(self):
+        gate = module.GroundTruthSampling(.05)
+        ticks = [i for i in range(101) if gate.due(i * .009999999776)]
+        self.assertEqual(ticks, list(range(0, 101, 5)))
+        self.assertTrue(gate.due(0.))
+        self.assertFalse(gate.due(.01))
+        with self.assertRaises(ValueError):
+            module.GroundTruthSampling(.051)
+
     def test_default_and_convergence_candidate_cover_same_world_tick(self):
         self.assertEqual(module.rosa_substeps(0.05, 0.005), 10)
         self.assertEqual(module.rosa_substeps(0.05, 0.003125), 16)

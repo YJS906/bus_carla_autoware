@@ -474,6 +474,9 @@ class BusLap(BusValidation):
             # sustained headroom above its unchanged 5 Hz warning threshold.
             started = time.monotonic()
             stable_since = None
+            longest_ready = 0.
+            last_check = started
+            unavailable_seconds = {}
             minimum_wait = 10. if not getattr(self, 'departure_checked', False) else 2.
             while time.monotonic() - started < 45.:
                 self.spin(.05)
@@ -486,17 +489,27 @@ class BusLap(BusValidation):
                             if t >= started and now-t <= 2.]
                 span = arrivals[-1]-arrivals[0] if len(arrivals)>1 else 0.
                 hz = (len(arrivals)-1)/span if span>0 else 0.
-                ready = (span>=1.5 and hz>=6. and now-received<.3 and
-                         now-self.actuation_received<1. and
-                         self.last['mode'].is_autonomous_mode_available)
+                checks = {'trajectory_history': span >= 1.5, 'trajectory_rate': hz >= 6.,
+                          'trajectory_fresh': now-received < .3,
+                          'actuation_fresh': now-self.actuation_received < 1.,
+                          'auto_available': self.last['mode'].is_autonomous_mode_available}
+                for check, available in checks.items():
+                    if not available:
+                        unavailable_seconds[check] = unavailable_seconds.get(check, 0.) + now-last_check
+                last_check = now
+                ready = all(checks.values())
                 stable_since = (stable_since or now) if ready else None
+                if stable_since is not None:
+                    longest_ready = max(longest_ready, now-stable_since)
                 if stable_since and now-stable_since>=2. and now-started>=minimum_wait:
                     self.event('departure_readiness', waited_wall_s=now-started,
                                trajectory_rate_wall_hz=hz, stable_wall_s=now-stable_since)
                     self.departure_checked = True
                     break
             else:
-                self.event('departure_readiness_failed', trajectory_rate_wall_hz=hz)
+                self.event('departure_readiness_failed', trajectory_rate_wall_hz=hz,
+                           longest_ready_wall_s=longest_ready,
+                           unavailable_wall_s=unavailable_seconds, final_checks=checks)
                 raise RuntimeError('Planning did not sustain departure readiness; inspect rates and diagnostics')
         self.until(lambda: self.last['mode'].is_autonomous_mode_available, 30, 'AUTO available')
         self.until(lambda: time.monotonic()-self.actuation_received<1, 10, 'actuation')

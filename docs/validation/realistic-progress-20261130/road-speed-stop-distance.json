@@ -1,0 +1,155 @@
+{
+  "closed_loop_straight": {
+    "success": true,
+    "max_speed_mps": 8.293346721602171,
+    "travel_distance_m": 478.9968135908148,
+    "final_goal_error_m": 0.2871618866920471,
+    "stop_hold_s": 5.009999888017774,
+    "collisions": [],
+    "duration_wall_s": 85.08448171899909,
+    "duration_sim_s": 83.59999813139439
+  },
+  "hazard_messages": 839,
+  "emergency_messages": 0,
+  "comfort": {
+    "acceleration_mps2": {
+      "windows": 7610,
+      "flagged": 5,
+      "minimum": -3.0325372062244327,
+      "maximum": 24.489154862538093
+    },
+    "jerk_mps3": {
+      "windows": 7655,
+      "flagged": 79,
+      "minimum": -39.05902846839452,
+      "maximum": 44.33471952026094
+    }
+  },
+  "open_loop_same_fuso": {
+    "50ms": [
+      {
+        "target_speed_mps": 2.78,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 1.600000023841858,
+          "distance_m": 2.8012346597852864,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 2.78,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 0.5000000074505806,
+          "distance_m": 0.9813511517320029,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 5.56,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 2.500000037252903,
+          "distance_m": 7.119611860845731,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 5.56,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 0.9000000134110451,
+          "distance_m": 3.0267114060514855,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 8.33,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 3.1000000461935997,
+          "distance_m": 11.732706806713946,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 8.33,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 1.2500000186264515,
+          "distance_m": 5.604401274275671,
+          "confirmed_hold_s": 0.5000000074505806
+        },
+        "collisions": []
+      }
+    ],
+    "10ms625": [
+      {
+        "target_speed_mps": 2.78,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 2.1699999514967203,
+          "distance_m": 2.946458602517224,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 2.78,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 0.6199999861419201,
+          "distance_m": 1.010356908669179,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 5.56,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 3.1199999302625656,
+          "distance_m": 7.2692102026396155,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 5.56,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 1.0199999772012234,
+          "distance_m": 3.03202836652334,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 8.33,
+        "pedal": 0.15,
+        "sustained_stop": {
+          "time_s": 3.7499999161809683,
+          "distance_m": 12.028549736412087,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      },
+      {
+        "target_speed_mps": 8.33,
+        "pedal": 1.0,
+        "sustained_stop": {
+          "time_s": 1.3499999698251486,
+          "distance_m": 5.699653471901447,
+          "confirmed_hold_s": 0.4999999888241291
+        },
+        "collisions": []
+      }
+    ]
+  },
+  "scope": "Straight calibration with no NPC or pedestrians; sustained stop measured below 0.1 m/s planar for 0.5 s. Open-loop distances exclude reaction and perception time. Dedicated UE process exited abnormally on termination after both completed reports restored the original world settings."
+}

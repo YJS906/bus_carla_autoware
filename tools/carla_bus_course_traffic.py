@@ -16,7 +16,7 @@ from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, 
 from carla_bus_following import (
     FollowingSpeedRecovery, planning_footprint_local_corners, predictive_following_speed_limit)
 from carla_bus_signal_timing import SignalTimingProfile
-from carla_bus_traffic_zones import RING_ROADS, lane_key, zone_lane_sets
+from carla_bus_traffic_zones import RING_ROADS, lane_key, through_exit, zone_lane_sets
 
 
 # (road, same-direction lane/s, opposite-direction lane/s). Native legal lanes.
@@ -33,6 +33,7 @@ class CourseTraffic:
         self.actors = []
         self.actor_zones = {}
         self.route_slots = {}
+        self.through_vehicles = set()
         self.zone_lanes = (zone_lane_sets(node.wmap)
                            if getattr(node.args,'ring_traffic_count',None) is not None else {})
         self.caps = {}
@@ -368,6 +369,10 @@ class CourseTraffic:
             nearby = [c for d, c in by_distance if d <= 65.]
             if not nearby:
                 return next(c for d, c in by_distance if d == closest)
+            if actor.id in self.through_vehicles:
+                straight = through_exit(wp, nearby)
+                if straight is not None:
+                    return straight
             nearby.sort(key=lambda c: (lane_key(c), c.s))
             # Stable per car and incoming lane across periodic TM refreshes.
             key = f'{self.seed}/{self.route_slots[actor.id]}/{lane_key(wp)}'
@@ -475,6 +480,9 @@ class CourseTraffic:
             if ring_target is not None:
                 self.actor_zones[actor.id]=zone
                 self.route_slots[actor.id]=len(self.actors)-1
+                if (zone == 'urban' and getattr(n.args, 'city_through_traffic', False)
+                        and zone_counts['urban'] % 3 != 2):
+                    self.through_vehicles.add(actor.id)
                 zone_counts[zone]+=1
             occupied.append(t.location)
             sensor = n.world.spawn_actor(library.find('sensor.other.collision'),
@@ -507,6 +515,7 @@ class CourseTraffic:
             raise RuntimeError('Reserved departure lead could not be placed before driving')
         self.report['requested_count'] = target
         self.report['distributed_city_routes'] = getattr(n.args, 'distributed_city_routes', False)
+        self.report['city_through_vehicle_ids'] = sorted(self.through_vehicles)
         if ring_target is not None:
             self.report['zone_assignment']=dict(self.actor_zones)
             self.report['initial_zone_counts']=zone_counts
@@ -681,6 +690,12 @@ class CourseTraffic:
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,
                        desired_speed_kmh=applied_cap, following_ceiling_kmh=cap,
                        recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
+            if dense and distance < 40. and actual_speed_kmh < 1.:
+                row['in_signal_trigger'] = actor.is_at_traffic_light()
+                if row['in_signal_trigger']:
+                    signal = actor.get_traffic_light()
+                    row['signal_id'] = signal.id if signal is not None else None
+                    row['signal_state'] = str(actor.get_traffic_light_state())
             assigned=getattr(self,'actor_zones',{}).get(actor.id)
             if assigned:
                 row['assigned_zone']=assigned

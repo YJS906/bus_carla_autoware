@@ -12,3 +12,21 @@ def rosa_substeps(world_step, physics_step):
     if not 1 <= count <= 16:
         raise ValueError("Rosa physics requires 1..16 substeps covering the world tick")
     return count
+
+
+class GroundTruthSampling:
+    """Keep the 20 Hz city-demo observation cadence on a finer physics clock."""
+
+    def __init__(self, period):
+        if not math.isfinite(period) or not 0 <= period <= .05:
+            raise ValueError('Ground-truth sample period must be between 0 and 50 ms')
+        self.period = period
+        self.last = None
+
+    def due(self, stamp):
+        if not math.isfinite(stamp):
+            raise ValueError('Invalid ground-truth timestamp')
+        if self.last is not None and 0 <= stamp - self.last < self.period - 1e-7:
+            return False
+        self.last = stamp
+        return True

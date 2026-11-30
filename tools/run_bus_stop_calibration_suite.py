@@ -25,20 +25,21 @@ TOPICS=['/clock','/localization/kinematic_state','/localization/acceleration',
 SETUP='source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && '
 
 
-def recorder_command(image, directory, token):
+def recorder_command(image, directory, token, topics=TOPICS):
     """One owned recorder, writing compressed MCAP directly to the host."""
     return ['docker','run','--rm','--name',token,'--network','host','--ipc','host',
             '-e','RMW_IMPLEMENTATION=rmw_cyclonedds_cpp',
             '-e','CYCLONEDDS_URI=file:///home/aw/cyclonedds.xml',
             '-v',str(directory.resolve())+':/recorded','--entrypoint','bash',image,
             '-lc',SETUP+f'exec ros2 bag record --storage-preset-profile zstd_fast '
-            f'--node-name {token} -o /recorded/bag '+' '.join(TOPICS)]
+            f'--node-name {token} -o /recorded/bag '+' '.join(topics)]
 
 
-def wait_for_recorder(process, logfile, timeout=30):
+def wait_for_recorder(process, logfile, timeout=30, required=None):
     deadline=time.monotonic()+timeout
-    required=['/clock','/system/emergency/hazard_status',
-              '/planning/scenario_planning/velocity_smoother/trajectory']
+    if required is None:
+        required=['/clock','/system/emergency/hazard_status',
+                  '/planning/scenario_planning/velocity_smoother/trajectory']
     while time.monotonic()<deadline:
         if process.poll() is not None:
             raise RuntimeError('Recorder exited before calibration; inspect recorder.log')

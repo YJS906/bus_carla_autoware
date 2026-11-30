@@ -6,6 +6,25 @@ def lane_key(waypoint):
     return waypoint.road_id, waypoint.section_id, waypoint.lane_id
 
 
+def through_exit(incoming, choices):
+    """Prefer a legal straight continuation when its junction exit is unambiguous."""
+    straight = []
+    for choice in choices:
+        exit_wp = choice
+        for _ in range(20):
+            if not exit_wp.is_junction:
+                delta = abs((exit_wp.transform.rotation.yaw - incoming.transform.rotation.yaw
+                             + 180.) % 360. - 180.)
+                if delta <= 20.:
+                    straight.append((delta, lane_key(choice), choice.s, choice))
+                break
+            following = exit_wp.next(3.)
+            if len(following) != 1:
+                break
+            exit_wp = following[0]
+    return min(straight, key=lambda item: item[:3])[-1] if straight else None
+
+
 def continuing_lanes(graph, allowed):
     """Keep lanes with an infinite legal continuation inside the allowed set.
 
@@ -36,9 +55,13 @@ def add_course_traffic_arguments(parser):
                         help='Reserve this many same-direction continuous ring vehicles; remainder urban')
     parser.add_argument('--distributed-city-routes', action='store_true',
                         help='Distribute city NPC turns across legal branches near the course')
+    parser.add_argument('--city-through-traffic', action='store_true',
+                        help='Two of every three urban vehicles prefer legal straight junction exits')
 
 
 def validate_course_traffic_arguments(parser, args):
+    if args.city_through_traffic and (not args.distributed_city_routes or args.ring_traffic_count is None):
+        parser.error('--city-through-traffic requires distributed city routes and a ring count')
     if args.ring_traffic_count is not None and (not args.with_traffic or
             args.traffic_count is None or not 0 <= args.ring_traffic_count <= args.traffic_count):
         parser.error('--ring-traffic-count requires traffic-count and must lie within it')
