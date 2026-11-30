@@ -12,5 +12,52 @@
   "comfort": "minimize unexplained hard stops; freeze measured thresholds before final run, retain necessary emergency braking",
   "perception_scope": "GT objects/localization/signals; no sensor-perception claim",
   "status": "audit and implementation in progress, no final pass",
-  "supersedes": "prior 3 seeds x 2 consecutive laps final acceptance; historical tests remain evidence"
+  "supersedes": "prior 3 seeds x 2 consecutive laps final acceptance; historical tests remain evidence",
+  "scenario": "Reproducible moderate city demonstration, fixed seed 20261124. One fully evidenced service lap.",
+  "final_trial_review": {
+    "freeze": "Applies to fresh trials after the 2026-11-30 diagnostic seed run. Unresolved excursions preclude a comfort pass.",
+    "reference": {
+      "scope": "Empty traffic baseline including the known duplicate-recorder stop. Native frames with forward speed above 0.1 m/s within each evaluation window.",
+      "frame_range": [
+        21101,
+        44687
+      ],
+      "accel_samples": 16807,
+      "raw_accel_mps2": {
+        "min": -18.709,
+        "p01": -2.107,
+        "p05": -1.117,
+        "median": -0.005,
+        "p95": 0.966,
+        "p99": 1.19,
+        "max": 11.349
+      },
+      "jerk_samples": 16996,
+      "jerk_two_adjacent_250ms_windows_mps3": {
+        "min": -24.325,
+        "p01": -3.073,
+        "p05": -1.764,
+        "median": 0.001,
+        "p95": 1.231,
+        "p99": 2.129,
+        "max": 24.363
+      },
+      "longest_stopped_episodes_s": [
+        105.7500015757978,
+        49.05000073090196,
+        38.90000057965517,
+        26.850000400096178,
+        23.70000035315752,
+        21.800000324845314,
+        16.20000024139881,
+        9.900000147521496,
+        8.100000120699406,
+        7.9500001184642315
+      ]
+    },
+    "acceleration": "Flag any consecutive 50 ms native-frame forward speed derivative below -3.0 m/s² while moving (either speed >0.1 m/s). This is the normal bus PID lower acceleration bound. Inspect individual impulses even near zero speed.",
+    "jerk": "Flag jerk below -3.1 or above +2.2 m/s³ over two adjacent 250 ms velocity intervals, from native forward velocity. Limits round the reference p01/p99 outwards to 0.1. Also report raw-frame extrema and frame gaps.",
+    "long_stop": "Review every continuous stop below 0.1 m/s lasting 10 simulated seconds (twice the 5 s scheduled dwell). Determine reason throughout, including release. More than 10 s continuously stopped after all verified reasons clear is a failure.",
+    "classification": "Group contiguous flagged samples per event; preserve raw extrema. For every event examine hazard, geometry, commands and physical response. A signal or scheduled stop explains the stop, not an excessive impulse. Emergency risk evidence must include a time-coincident conflict and the response. Any unexplained hard brake, hesitation or emergency fails."
+  }
 }
