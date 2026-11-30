@@ -68,5 +68,308 @@
     "total_distance_m": 65.59305743594632,
     "collisions": [],
     "hazard_events": []
+  },
+  "stop_onset": {
+    "first_dynamic_factor": {
+      "t": 1179.15001757,
+      "module": "dynamic_obstacle_stop",
+      "kind": "forward",
+      "evidence": "forward min_stop_distance=0.919687 collision_to_ego=-2.221774 can_stop_before_limit=0 collision_xy=-183.093346,-85.015824 selected_stop_xy=-180.485309,-83.823998 uuid=4b4a2ebcc6fe5866997b3df699863e8b collision_detected=1 last_detection_age=0.000000",
+      "distances": [
+        0.9196832776069641
+      ],
+      "xy": [
+        [
+          -180.48583439870333,
+          -83.82509565053596
+        ]
+      ]
+    },
+    "actor": 2492,
+    "namespace": "bca12a38-09d0-4a21-b412-0d2e36d94771",
+    "npc_measurements": [
+      {
+        "sim_time": 1179.12501757,
+        "id": 2492,
+        "speed_kmh": 19.554675141713243,
+        "xyz": [
+          -184.17041015625,
+          113.78689575195312,
+          0.05729415640234947
+        ],
+        "signal_state": null,
+        "road": 42,
+        "lane": -2
+      },
+      {
+        "sim_time": 1181.000017598,
+        "id": 2492,
+        "speed_kmh": 5.827436911610487,
+        "xyz": [
+          -184.47190856933594,
+          105.38497924804688,
+          0.05760738253593445
+        ],
+        "signal_state": null,
+        "road": 42,
+        "lane": -2
+      },
+      {
+        "sim_time": 1181.900017611,
+        "id": 2492,
+        "speed_kmh": 2.277736911494505e-05,
+        "xyz": [
+          -184.47621154785156,
+          105.04806518554688,
+          0.057315099984407425
+        ],
+        "signal_state": null,
+        "road": 42,
+        "lane": -2
+      },
+      {
+        "sim_time": 1184.950017657,
+        "id": 2492,
+        "speed_kmh": 6.105634935007362,
+        "xyz": [
+          -184.4924774169922,
+          103.81011199951172,
+          0.0571676604449749
+        ],
+        "signal_state": null,
+        "road": 623,
+        "lane": -1
+      },
+      {
+        "sim_time": 1189.925017731,
+        "id": 2492,
+        "speed_kmh": 0.0002679876932885829,
+        "xyz": [
+          -184.53805541992188,
+          90.2135009765625,
+          0.05116569250822067
+        ],
+        "signal_state": null,
+        "road": 693,
+        "lane": -2
+      }
+    ],
+    "stage_records_at_1180s": {
+      "control": [
+        1180.000017583,
+        0.0
+      ],
+      "ego": [
+        1180.000017583,
+        2.766278672218323
+      ],
+      "optimizer": [
+        1180.025017583,
+        29.99999885559082,
+        29.99999885559082,
+        61.00936279883635
+      ],
+      "final": [
+        1179.950017582,
+        2.690449833869934,
+        0.0,
+        0.364456174705733
+      ]
+    },
+    "stage_records_at_1187s": {
+      "control": [
+        1187.000017687,
+        0.0
+      ],
+      "ego": [
+        1187.000017687,
+        3.879937548845192e-06
+      ],
+      "optimizer": [
+        1187.025017688,
+        0.0,
+        0.0,
+        0
+      ],
+      "final": [
+        1186.950017686,
+        0.0,
+        0.0,
+        0
+      ]
+    },
+    "units": "ego/control samples [s,km/h]; plan samples [s,km/h,minimum target km/h within 10m,distance to next zero m]",
+    "scope": "First actual braking and later stationary optimizer rejection are separate. No proof the bus could have safely ignored the incoming actor."
+  },
+  "parked_offline_bicycle_sweep": {
+    "frame_note": "Frozen path, exact bicycle arcs, no steering lag, static polygon only; no executable clearance or traffic certification.",
+    "hard_margin_m": 0.12,
+    "initial_body_boundary_distance_m": 0.15133680925788937,
+    "resolution_m": 0.05,
+    "horizon_m": 12.0,
+    "fixed_steering_deg_to_max_valid_arc_m": {
+      "-59": 0.2,
+      "-58": 0.25,
+      "-57": 0.25,
+      "-56": 0.25,
+      "-55": 0.25,
+      "-54": 0.25,
+      "-53": 0.25,
+      "-52": 0.25,
+      "-51": 0.25,
+      "-50": 0.25,
+      "-49": 0.25,
+      "-48": 0.25,
+      "-47": 0.25,
+      "-46": 0.25,
+      "-45": 0.25,
+      "-44": 0.25,
+      "-43": 0.25,
+      "-42": 0.25,
+      "-41": 0.25,
+      "-40": 0.25,
+      "-39": 0.25,
+      "-38": 0.25,
+      "-37": 0.3,
+      "-36": 0.3,
+      "-35": 0.3,
+      "-34": 0.3,
+      "-33": 0.3,
+      "-32": 0.25,
+      "-31": 0.2,
+      "-30": 0.2,
+      "-29": 0.2,
+      "-28": 0.15,
+      "-27": 0.15,
+      "-26": 0.15,
+      "-25": 0.15,
+      "-24": 0.1,
+      "-23": 0.1,
+      "-22": 0.1,
+      "-21": 0.1,
+      "-20": 0.1,
+      "-19": 0.1,
+      "-18": 0.1,
+      "-17": 0.05,
+      "-16": 0.05,
+      "-15": 0.05,
+      "-14": 0.05,
+      "-13": 0.05,
+      "-12": 0.05,
+      "-11": 0.05,
+      "-10": 0.05,
+      "-9": 0.05,
+      "-8": 0.05,
+      "-7": 0.05,
+      "-6": 0.05,
+      "-5": 0.05,
+      "-4": 0.05,
+      "-3": 0.05,
+      "-2": 0.05,
+      "-1": 0.05,
+      "0": 0.05,
+      "1": 0.05,
+      "2": 0.05,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0,
+      "32": 0,
+      "33": 0,
+      "34": 0,
+      "35": 0,
+      "36": 0,
+      "37": 0,
+      "38": 0,
+      "39": 0,
+      "40": 0,
+      "41": 0,
+      "42": 0,
+      "43": 0,
+      "44": 0,
+      "45": 0,
+      "46": 0,
+      "47": 0,
+      "48": 0,
+      "49": 0,
+      "50": 0,
+      "51": 0,
+      "52": 0,
+      "53": 0,
+      "54": 0,
+      "55": 0,
+      "56": 0,
+      "57": 0,
+      "58": 0,
+      "59": 0
+    }
+  },
+  "offline_replay": {
+    "stock": {
+      "inputs": 90,
+      "published": 90,
+      "stopped_nearest_points": 0,
+      "max_pose_match_m": 0.3117045885676834,
+      "last_velocity_mps": 8.333333015441895
+    },
+    "hold": {
+      "inputs": 90,
+      "published": 90,
+      "stopped_nearest_points": 0,
+      "max_pose_match_m": 0.31171303545357343,
+      "last_velocity_mps": 8.333333015441895
+    },
+    "fixed": {
+      "inputs": 90,
+      "published": 90,
+      "stopped_nearest_points": 0,
+      "max_pose_match_m": 0.3117130354533169,
+      "last_velocity_mps": 8.333333015441895
+    },
+    "parked_hold": {
+      "inputs": 40,
+      "published": 40,
+      "stopped_nearest_points": 40,
+      "max_pose_match_m": 0.48599780957839295,
+      "last_velocity_mps": 0.0
+    },
+    "parked_fixed": {
+      "inputs": 40,
+      "published": 40,
+      "stopped_nearest_points": 40,
+      "max_pose_match_m": 0.48599780957839295,
+      "last_velocity_mps": 0.0
+    }
+  },
+  "offline_modes": {
+    "stock": "original OSQP",
+    "hold": "PIQP and stationary reference continuity",
+    "fixed": "isolated experiment comparing full fixed body Euclidean clearance against 0.12m; not deployed",
+    "scope": "Replayed motion optimizer only. The stored upstream path has no downstream dynamic-obstacle stop."
   }
 }
