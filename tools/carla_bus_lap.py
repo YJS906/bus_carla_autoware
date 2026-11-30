@@ -34,6 +34,7 @@ from carla_closed_loop_validation import speed, xyz, DeferredRosMessage, perceiv
 from carla_bus_signal_audit import SignalAudit
 from carla_bus_ring_policy import RingPolicy
 from carla_bus_route_policy import CentralUrbanMergePolicy, station_exit_preferences
+from carla_bus_traffic_zones import add_course_traffic_arguments, validate_course_traffic_arguments
 from carla_bus_course_traffic import CourseTraffic
 
 
@@ -670,6 +671,7 @@ def main():
     parser.add_argument('--preflight', action='store_true')
     parser.add_argument('--with-traffic', action='store_true',
                         help='Spawn owned route traffic; remove it on exit')
+    add_course_traffic_arguments(parser)
     parser.add_argument('--traffic-count', type=int,
                         help='Number of route vehicles (1..160); default uses the 16-car layout')
     parser.add_argument('--traffic-layout', choices=['course','following','opposing'], default='course',
@@ -688,6 +690,7 @@ def main():
                         help='Diagnostic section start; only S01 can produce lap_completed')
     parser.add_argument('--end-anchor', help='End a diagnostic section early; never a full lap')
     args = parser.parse_args()
+    validate_course_traffic_arguments(parser, args)
     if not 0 < args.speed_kmh <= 50:
         parser.error('speed-kmh must be in (0,50]')
     for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.)]:

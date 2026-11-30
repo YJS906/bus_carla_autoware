@@ -84,6 +84,9 @@ record = {
         ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
          '/opt/carla_overlay/lib/libautoware_behavior_velocity_intersection_module.so'],
         text=True).split()[0],
+    'runtime_path_optimizer_library_sha256': subprocess.check_output(
+        ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
+         '/opt/carla_overlay/lib/libautoware_path_optimizer.so'],text=True).split()[0],
     'runtime_path_optimizer_config_sha256': subprocess.check_output(
         ['docker', 'exec', 'selfcar-carla-autoware', 'sha256sum',
          '/opt/autoware/autoware_launch/share/autoware_launch/config/planning/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml'],

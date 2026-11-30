@@ -27,3 +27,20 @@ def zone_lane_sets(wmap):
     return {
         'urban':continuing_lanes(graph,{k for k in graph if k[0] not in RING_ROADS}),
         'ring':continuing_lanes(graph,{k for k in graph if k[0] in RING_ROADS and k[2]<0})}
+
+
+def add_course_traffic_arguments(parser):
+    parser.add_argument('--traffic-seed', type=int, default=20261103,
+                        help='Seed for traffic placement and Traffic Manager decisions')
+    parser.add_argument('--ring-traffic-count', type=int,
+                        help='Reserve this many same-direction continuous ring vehicles; remainder urban')
+    parser.add_argument('--distributed-city-routes', action='store_true',
+                        help='Distribute city NPC turns across legal branches near the course')
+
+
+def validate_course_traffic_arguments(parser, args):
+    if args.ring_traffic_count is not None and (not args.with_traffic or
+            args.traffic_count is None or not 0 <= args.ring_traffic_count <= args.traffic_count):
+        parser.error('--ring-traffic-count requires traffic-count and must lie within it')
+    if not 0 <= args.traffic_seed <= 4294967295:
+        parser.error('--traffic-seed must be in [0,4294967295]')

@@ -21,6 +21,7 @@ from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ClearRoute, SetRoutePoints
 from rosidl_runtime_py.convert import message_to_ordereddict
 
+from carla_bus_traffic_zones import add_course_traffic_arguments, validate_course_traffic_arguments
 from carla_bus_lap import BusLap
 from carla_closed_loop_validation import speed, xyz
 from carla_bus_service_policy import ServicePolicy, acceptance_distance, route_progress
@@ -707,10 +708,7 @@ def main():
     parser.add_argument('--traffic-layout', choices=['course', 'following', 'opposing'], default='course')
     parser.add_argument('--traffic-count', type=int,
                         help='Requested vehicles near the bus route (1..160), with --with-traffic')
-    parser.add_argument('--traffic-seed', type=int, default=20261103,
-                        help='Seed for traffic placement and Traffic Manager decisions')
-    parser.add_argument('--ring-traffic-count', type=int,
-                        help='Reserve this many same-direction continuous ring vehicles; remainder urban')
+    add_course_traffic_arguments(parser)
     parser.add_argument('--traffic-green-seconds', type=float,
                         help='Fixed mapped-signal green duration for this owned scenario; restored on cleanup')
     parser.add_argument('--manual-engage', action='store_true',
@@ -721,8 +719,6 @@ def main():
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
     parser.add_argument('--departure-lead', action='store_true',
                         help='Stage one city sedan on the S01 lane and join normal traffic at departure')
-    parser.add_argument('--distributed-city-routes', action='store_true',
-                        help='Distribute city NPC turns across legal branches near the course')
     parser.add_argument('--crossing-walkers', action='store_true',
                         help='Surveyed unsignalized crossing pedestrians; requires demand service')
     parser.add_argument('--demo-signal-timing', action='store_true',
@@ -744,13 +740,9 @@ def main():
                         help='Station approach/pass ceiling; requested stops still require full stop (max20)')
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
-    if args.ring_traffic_count is not None and (not args.with_traffic or
-            args.traffic_count is None or not 0 <= args.ring_traffic_count <= args.traffic_count):
-        parser.error('--ring-traffic-count requires traffic-count and must lie within it')
+    validate_course_traffic_arguments(parser, args)
     if args.crossing_walkers and (not args.demand_service or args.demo_signal_timing):
         parser.error('--crossing-walkers requires demand service without demo signals')
-    if not 0 <= args.traffic_seed <= 4294967295:
-        parser.error('--traffic-seed must be in [0,4294967295]')
     if args.demo_signal_timing and (not args.demand_service or args.traffic_green_seconds is not None):
         parser.error('--demo-signal-timing requires --demand-service without fixed green override')
     for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.),

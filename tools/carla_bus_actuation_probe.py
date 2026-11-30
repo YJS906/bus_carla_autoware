@@ -21,12 +21,14 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
     world=client.get_world()
     if world.get_map().name.rsplit('/',1)[-1] not in ('Town05','Town05_Opt'):
         raise RuntimeError('Town05 is required')
-    actors=world.get_actors()
-    if actors.filter('vehicle.*') or actors.filter('walker.pedestrian.*'):
-        raise RuntimeError('Calibration requires an empty world; no actors will be removed')
     original=world.get_settings()
     if original.synchronous_mode:
         raise RuntimeError('Existing synchronous tick owner; refusing calibration')
+    # A newly connected client can have an empty dynamic actor cache until its first tick.
+    world.wait_for_tick(10)
+    actors=world.get_actors()
+    if actors.filter('vehicle.*') or actors.filter('walker.pedestrian.*'):
+        raise RuntimeError('Calibration requires an empty world; no actors will be removed')
     bus=sensor=None;collisions=[];active=[False]
     result={'purpose':'open_loop_pedal_calibration_not_autoware_validation','cases':[],
             'vehicle_blueprint':vehicle_blueprint,'rpc_port':port,'observation_s':observation_s,'mass_override_kg':mass_kg,'changes_adopted_for_ego':False}

@@ -238,7 +238,10 @@ class Validation(Node):
         self.result['ego_id'] = self.ego.id
         self.result['map_name'] = self.world.get_map().name
         self.result['world_id'] = self.world_id
-        self.result['fixed_delta_seconds'] = self.world.get_settings().fixed_delta_seconds
+        settings = self.world.get_settings()
+        self.result['fixed_delta_seconds'] = settings.fixed_delta_seconds
+        self.result['physics_substeps'] = dict(enabled=settings.substepping,
+            seconds=settings.max_substep_delta_time, maximum=settings.max_substeps)
         self.result['requested_input_mode'] = args.input_mode
         self.original_transform = self.ego.get_transform()
         self.wmap = self.world.get_map()
