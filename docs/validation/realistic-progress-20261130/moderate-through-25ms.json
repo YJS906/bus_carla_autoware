@@ -191,5 +191,38 @@
   },
   "archive": "log/optimizer-stop-recovery-20261130/moderate-through-25ms.tar.zst",
   "restore": "zstd -dc moderate-through-25ms.tar.zst | tar -xf -",
-  "prior_container_scratch_archive": "The diagnostic copy of traffic40-fixed-seed-bag_5.mcap in /tmp/traffic40-fixed-seed-bag is losslessly archived with gzip. Run gzip -dk on its .gz before using that scratch bag."
+  "prior_container_scratch_archive": "The diagnostic copy of traffic40-fixed-seed-bag_5.mcap in /tmp/traffic40-fixed-seed-bag is losslessly archived with gzip. Run gzip -dk on its .gz before using that scratch bag.",
+  "emergency_analysis": [
+    {
+      "sim_time_s": 766.2,
+      "progress_m": 1501.6,
+      "first_stop_source": "intersection: collision stop, 0 m. The smoothed behavior path previously had its first zero about 28 m ahead.",
+      "object_gt_xy_m": [
+        45.47,
+        -84.94
+      ],
+      "object_speed_mps": 1.37,
+      "predicted_object_occupancy_s": [
+        4.7,
+        7.0
+      ],
+      "ego_conflict_window_s": [
+        2.72,
+        5.41
+      ],
+      "ego_conflict_distance_m": [
+        6.4,
+        13.0
+      ],
+      "outcome": "A predicted time overlap justified yielding. The zero target was placed at the moving bus. The retained final trajectory stop was already 1.67 m behind at 766.925 s. The longitudinal controller emitted two emergency messages. Actual counterfactual collision is unverified."
+    },
+    {
+      "sim_time_s": 966.35,
+      "ego_speed_kmh": 0.0,
+      "source": "trajectory validation",
+      "reported_lateral_shift_m": 0.50379359,
+      "reported_longitudinal_shift_m": 0.0,
+      "outcome": "The planner produced a discontinuous trajectory while stationary during the merge deadlock. The validator rejected it. This event did not represent emergency deceleration of a moving bus."
+    }
+  ]
 }
