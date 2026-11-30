@@ -21,6 +21,19 @@ class Actor:
 
 
 class CrossingWalkersTest(unittest.TestCase):
+    def test_group_spacing_uses_observed_progress_in_each_direction(self):
+        actor = Actor(carla.Location(14., 2.))
+        snapshot = SimpleNamespace(find=lambda _: actor)
+        row = dict(actor=actor, state='crossing',
+                   path=[carla.Location(10., 2.), carla.Location(20., 2.)])
+        self.assertFalse(CrossingWalkers.predecessor_has_space(row, snapshot))
+        actor.location.x = 16.
+        self.assertTrue(CrossingWalkers.predecessor_has_space(row, snapshot))
+        row['path'].reverse()
+        self.assertFalse(CrossingWalkers.predecessor_has_space(row, snapshot))
+        row['state'] = 'leaving'
+        self.assertTrue(CrossingWalkers.predecessor_has_space(row, snapshot))
+
     def test_departure_goals_follow_arrival_order_not_spawn_order(self):
         walkers=CrossingWalkers(SimpleNamespace(world=None,result={}),{},1)
         rows=[dict(actor=SimpleNamespace(id=i),crossing={'native_index':61},cycle=0) for i in range(3)]

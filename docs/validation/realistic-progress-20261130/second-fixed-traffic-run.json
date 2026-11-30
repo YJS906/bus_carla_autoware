@@ -1,0 +1,116 @@
+{
+  "run_completed": false,
+  "completed_laps": 0,
+  "source_sha256": "665d545887a8b75e811d491fe12489da6e5a2b9cb56330aa0e1300f13c9c83eb",
+  "minimum_traffic_count": 40,
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "signal_violations": [],
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 604.1000090020001,
+      "distance_m": 718.8819340180255,
+      "average_kmh": 4.284017420791536
+    },
+    "urban_moving": {
+      "seconds": 450.1500067120003,
+      "distance_m": 718.2684619850479,
+      "average_kmh": 5.744232865913317
+    },
+    "urban_stopped": {
+      "seconds": 153.95000228999982,
+      "distance_m": 0.6134720329775973,
+      "average_kmh": 0.014345562103722093
+    },
+    "urban_service": {
+      "seconds": 15.6500002329999,
+      "distance_m": 0.06366475543472916,
+      "average_kmh": 0.014644927549697017
+    },
+    "ring_all": {
+      "seconds": 208.9000031129999,
+      "distance_m": 844.447934416763,
+      "average_kmh": 14.552477350878345
+    }
+  },
+  "seed": 20261124,
+  "bell_seed": 197,
+  "progress_m": 1565.811351958184,
+  "pedestrian_error": {
+    "event": "motion_failure",
+    "sim_time": 3569.9947325693793,
+    "id": 439,
+    "crosswalk": 61,
+    "cycle": 0,
+    "state": "finished",
+    "xyz": [
+      40.496315002441406,
+      15.181807518005371,
+      1.4249844551086426
+    ],
+    "error": "Discontinuous pedestrian motion: dt=0.150000002, distance=1.067345, limit=0.295000, previous=(39.68783950805664, 15.80027961730957, 1.1039152145385742), current=(40.496315002441406, 15.181807518005371, 1.4249844551086426)"
+  },
+  "pedestrian_overlap_reports": [],
+  "stops": [
+    "S03",
+    "S05",
+    "S06"
+  ],
+  "archived_bag": "log/optimizer-stop-recovery-20261130/1905-rosbag.tar.zst",
+  "raw_trials": "log/optimizer-stop-recovery-20261130/fixed-traffic-hazard-recheck",
+  "stopped_and_route_cleared": {
+    "stop_verified": true,
+    "test_speed_limit_clear_sent": true,
+    "route_cleared": true,
+    "errors": [],
+    "waiting_passengers_removed": true
+  },
+  "post_change_isolated_bench": {
+    "success": true,
+    "seed": 20261124,
+    "cycles": 2,
+    "crossings": [
+      61
+    ],
+    "group_size": 3,
+    "errors": [],
+    "remaining_walkers": [],
+    "remaining_controllers": [],
+    "ground_audit": {
+      "unique_positions": 2696,
+      "bad_samples": []
+    },
+    "release_times": [
+      {
+        "cycle": 0,
+        "id": 139,
+        "time": 11.791675132000819
+      },
+      {
+        "cycle": 0,
+        "id": 140,
+        "time": 18.541675232583657
+      },
+      {
+        "cycle": 0,
+        "id": 141,
+        "time": 25.94167534285225
+      },
+      {
+        "cycle": 1,
+        "id": 141,
+        "time": 45.84167563938536
+      },
+      {
+        "cycle": 1,
+        "id": 140,
+        "time": 52.641675740713254
+      },
+      {
+        "cycle": 1,
+        "id": 139,
+        "time": 60.091675851726905
+      }
+    ]
+  }
+}

@@ -18,6 +18,7 @@ from carla_bus_crossing_walkers import CrossingWalkers
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--port',type=int,default=2000,help='CARLA RPC port for the isolated locomotion bench')
     p.add_argument('--crossings',type=int,nargs='+',choices=(46,55,61),default=[46,55])
     p.add_argument('--group-size',type=int,choices=(1,3),default=1,
                    help='Before-arrival physical queue/departure bench; not moving-bus group release coverage')
@@ -30,7 +31,7 @@ def main():
     root=Path(__file__).resolve().parents[1]
     inventory_path=root/'scenarios/bus/town05_bus_crosswalks.json'
     inventory=json.loads(inventory_path.read_text())
-    client=carla.Client('127.0.0.1',2000);client.set_timeout(10)
+    client=carla.Client('127.0.0.1',a.port);client.set_timeout(10)
     world=client.get_world();world.wait_for_tick(5)
     vehicles=list(world.get_actors().filter('vehicle.*'))
     if len(vehicles)!=1 or vehicles[0].attributes.get('role_name')!='ego_vehicle' or vehicles[0].get_velocity().length()>=.05:
@@ -38,7 +39,7 @@ def main():
     if list(world.get_actors().filter('walker.*')) or list(world.get_actors().filter('controller.ai.walker')):
         raise RuntimeError('Existing pedestrians/controllers would contaminate the isolated bench')
     events=[]
-    node=SimpleNamespace(args=SimpleNamespace(host='127.0.0.1',port=2000),world=world,carla=client,
+    node=SimpleNamespace(args=SimpleNamespace(host='127.0.0.1',port=a.port),world=world,carla=client,
                          result={},ego=vehicles[0],length=2500.,progress_m=-1000.,
                          event=lambda name,**kw:events.append(dict(event=name,**kw)))
     manager=CrossingWalkers(node,inventory,a.seed)

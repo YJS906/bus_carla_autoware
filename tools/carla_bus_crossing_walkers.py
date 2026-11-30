@@ -165,6 +165,22 @@ class CrossingWalkers:
     def rank(self,row):
         return row['ordinal'] if row['cycle']%2==0 else row['count']-1-row['ordinal']
 
+    @staticmethod
+    def predecessor_has_space(row, snapshot):
+        if row is None or row['state'] in ('leaving', 'finished'):
+            return True
+        if row['state'] != 'crossing':
+            return False
+        # Native walkers can take different times to cover the same road.
+        # Wait for the preceding person to reach its midpoint before entry.
+        state = snapshot.find(row['actor'].id)
+        if state is None:
+            return False
+        pos = state.get_transform().location
+        start, end = row['path']
+        dx, dy = end.x - start.x, end.y - start.y
+        return (pos.x-start.x)*dx + (pos.y-start.y)*dy >= (dx*dx+dy*dy)/2
+
     def departure_distance(self,row):
         key=(row['crossing']['native_index'],row['cycle'])
         order=self.departure_order.setdefault(key,[])
@@ -255,6 +271,8 @@ class CrossingWalkers:
                 due=0 < gap <= 80 and moving_approach_window(
                     footprint(self.node.ego).distance(area), self.node.ego.get_velocity().length(),
                     release_lead_s=2.*(row['count']-1) if row['mode']=='group' else 0.)
+            if due and predecessor is not None:
+                due = self.predecessor_has_space(predecessor, snapshot)
             release_eligible = motion.state in ('preparing','ready')
             release_approaches = self.approaches(c,vehicles,gap) if release_eligible and due else None
             release_safe = safe_to_enter(release_approaches) if release_approaches is not None else None
