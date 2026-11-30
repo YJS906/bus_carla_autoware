@@ -851,7 +851,7 @@ void expand_drivable_area(
   const bool trace_stages = trace_directory && *trace_directory && (capture_outside ||
     (trace_ego.x > -110.0 && trace_ego.x < -90.0 && trace_ego.y > -6.0 && trace_ego.y < 0.0));
   std::vector<Point> trace_margin, trace_expanded, trace_preserved;
-  std::vector<Point> trace_road_left, trace_road_right;
+  std::vector<Point> trace_road_left, trace_road_right, trace_right_preserved;
   MultiPolygon2d trace_reference;
   std::vector<Pose> full_path_poses;
   full_path_poses.reserve(path.points.size());
@@ -942,7 +942,10 @@ void expand_drivable_area(
   if (trace_stages) trace_expanded = path.left_bound;
   preserve_lane_envelope(path.left_bound, left_before_verified_margin, full_path_poses);
   preserve_lane_envelope(path.right_bound, right_before_verified_margin, full_path_poses);
-  if (trace_stages) trace_preserved = path.left_bound;
+  if (trace_stages) {
+    trace_preserved = path.left_bound;
+    trace_right_preserved = path.right_bound;
+  }
   if (!uncrossable_polygons.empty()) {
     // Compute the road-only ceiling independently; it is never published by
     // itself. Object predictions are subtracted from every proposed addition.
@@ -1098,6 +1101,7 @@ void expand_drivable_area(
         write_points('L', trace_preserved);
         write_points('F', path.left_bound);
         write_points('o', right_before_verified_margin);
+        write_points('l', trace_right_preserved);
         write_points('f', path.right_bound);
         write_points('C', trace_road_left);
         write_points('c', trace_road_right);

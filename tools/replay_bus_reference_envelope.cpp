@@ -37,9 +37,10 @@ int main(int argc, char **argv) {
   for(const auto & item:polygons['B']) objects.push_back(item.second);
   for(const auto & item:polygons['V']) references.push_back(item.second);
   if (last_reference && !references.empty()) references = {references.back()};
-  // Right replay uses the recorded final right bound. It can diagnose another
-  // conservative restoration, but is not the original pre-restoration input.
-  const char input_kind=right ? 'f' : 'L';
+  // Older captures only have the final right bound. Preserve their diagnostic
+  // replay and identify it in the output so it cannot be mistaken for an exact input.
+  const bool legacy_right = right && !points.count('l');
+  const char input_kind = right ? (legacy_right ? 'f' : 'l') : 'L';
   auto bound=points[input_kind];
   const auto started = std::chrono::steady_clock::now();
   const bool success=preserve_free_reference_envelope(bound,points[right ? 'c' : 'C'],path,references,objects);
@@ -47,5 +48,5 @@ int main(int argc, char **argv) {
     std::chrono::steady_clock::now() - started).count();
   std::ofstream output(argv[2]);if (!output) return 2;output<<std::setprecision(17);
   for(const auto & p:bound) output<<"F,"<<p.x<<','<<p.y<<','<<p.z<<'\n';
-  std::cout<<"success="<<success<<" function_ms="<<elapsed_ms<<" input_points="<<points[input_kind].size()<<" output_points="<<bound.size()<<'\n';
+  std::cout<<"success="<<success<<" input_stage="<<(legacy_right ? "final" : "before_restoration")<<" function_ms="<<elapsed_ms<<" input_points="<<points[input_kind].size()<<" output_points="<<bound.size()<<'\n';
 }
