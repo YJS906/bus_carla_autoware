@@ -213,5 +213,110 @@
       ]
     }
   },
-  "units": "control [s,km/h,m/s2]; ego [s,km/h]; trajectory [s,target km/h,min target km/h in 10m,distance to next zero m]"
+  "units": "control [s,km/h,m/s2]; ego [s,km/h]; trajectory [s,target km/h,min target km/h in 10m,distance to next zero m]",
+  "pid_contributions": [
+    {
+      "sim_time": 788.000011742,
+      "current_speed_mps": 3.605546236038208,
+      "target_speed_mps": 5.705318450927734,
+      "raw_velocity_error_mps": 2.0696194171905518,
+      "filtered_error_mps": 1.9014891386032104,
+      "p_acceleration_mps2": 1.9014891386032104,
+      "i_acceleration_mps2": 0.5093469619750977,
+      "feedforward_mps2": 0.47951531410217285,
+      "jerk_limited_acceleration_mps2": 0.4577730596065521,
+      "slope_rad": 0.0,
+      "published_acceleration_mps2": 0.4577730596065521
+    },
+    {
+      "sim_time": 789.000011757,
+      "current_speed_mps": 4.163754940032959,
+      "target_speed_mps": 6.2909746170043945,
+      "raw_velocity_error_mps": 2.077265739440918,
+      "filtered_error_mps": 2.1698005199432373,
+      "p_acceleration_mps2": 2.1698005199432373,
+      "i_acceleration_mps2": 0.72100830078125,
+      "feedforward_mps2": 0.6422237157821655,
+      "jerk_limited_acceleration_mps2": 1.4577730894088745,
+      "slope_rad": 0.0,
+      "published_acceleration_mps2": 1.4577730894088745
+    },
+    {
+      "sim_time": 790.000011771,
+      "current_speed_mps": 5.839211940765381,
+      "target_speed_mps": 6.875293731689453,
+      "raw_velocity_error_mps": 1.0150861740112305,
+      "filtered_error_mps": 1.4073230028152466,
+      "p_acceleration_mps2": 1.4073230028152466,
+      "i_acceleration_mps2": 0.9090691208839417,
+      "feedforward_mps2": 0.2580842971801758,
+      "jerk_limited_acceleration_mps2": 2.0,
+      "slope_rad": 0.0,
+      "published_acceleration_mps2": 2.0
+    },
+    {
+      "sim_time": 791.000011786,
+      "current_speed_mps": 7.461305618286133,
+      "target_speed_mps": 6.959699630737305,
+      "raw_velocity_error_mps": -0.5282931327819824,
+      "filtered_error_mps": -0.1777651607990265,
+      "p_acceleration_mps2": -0.1777651607990265,
+      "i_acceleration_mps2": 0.9655081629753113,
+      "feedforward_mps2": 0.5502011179924011,
+      "jerk_limited_acceleration_mps2": 1.3379441499710083,
+      "slope_rad": -1.635638727748301e-05,
+      "published_acceleration_mps2": 1.3377835750579834
+    },
+    {
+      "sim_time": 792.000011801,
+      "current_speed_mps": 8.541062355041504,
+      "target_speed_mps": 7.877891540527344,
+      "raw_velocity_error_mps": -0.7384028434753418,
+      "filtered_error_mps": -0.6546099185943604,
+      "p_acceleration_mps2": -0.6546099185943604,
+      "i_acceleration_mps2": 0.9137589335441589,
+      "feedforward_mps2": 0.8734309077262878,
+      "jerk_limited_acceleration_mps2": 1.1325799226760864,
+      "slope_rad": -0.00035626921453513205,
+      "published_acceleration_mps2": 1.1290849447250366
+    },
+    {
+      "sim_time": 792.400011807,
+      "current_speed_mps": 8.801739692687988,
+      "target_speed_mps": 8.154460906982422,
+      "raw_velocity_error_mps": -0.6756629943847656,
+      "filtered_error_mps": -0.6505462527275085,
+      "p_acceleration_mps2": -0.6505462527275085,
+      "i_acceleration_mps2": 0.8875346183776855,
+      "feedforward_mps2": 0.4893571436405182,
+      "jerk_limited_acceleration_mps2": 0.7263454794883728,
+      "slope_rad": -0.0006241996306926012,
+      "published_acceleration_mps2": 0.7202221155166626
+    },
+    {
+      "sim_time": 792.700011812,
+      "current_speed_mps": 8.873289108276367,
+      "target_speed_mps": 8.276200294494629,
+      "raw_velocity_error_mps": -0.6129379272460938,
+      "filtered_error_mps": -0.6233313083648682,
+      "p_acceleration_mps2": -0.6233313083648682,
+      "i_acceleration_mps2": 0.8684327006340027,
+      "feedforward_mps2": 0.21174757182598114,
+      "jerk_limited_acceleration_mps2": 0.45684897899627686,
+      "slope_rad": -0.0007977825007401407,
+      "published_acceleration_mps2": 0.44902274012565613
+    }
+  ],
+  "short_R03_R05_cruise_27_kmh": {
+    "success": true,
+    "result": "section_completed",
+    "total_distance_m": 585.0368429951423,
+    "collisions": [],
+    "hazard_events": [],
+    "peak_kmh": 27.25370894647933,
+    "duration_s": 144.9000021590001,
+    "actual_average_kmh": 14.535076628028158,
+    "traffic_count": 40,
+    "npc_collisions": []
+  }
 }

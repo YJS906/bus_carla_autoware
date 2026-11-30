@@ -29,7 +29,7 @@ CITY_TOPICS = TOPICS + [
 ]
 
 
-def run(directory, city_through_traffic, smooth_npc_red_approaches=False):
+def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None):
     directory.mkdir(parents=True, exist_ok=False)
     image = subprocess.check_output(
         ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
@@ -42,6 +42,8 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False):
         drive.append('--city-through-traffic')
     if smooth_npc_red_approaches:
         drive.append('--smooth-npc-red-approaches')
+    if ring_speed_kmh is not None:
+        drive.extend(['--ring-speed-kmh', str(ring_speed_kmh)])
     (directory/'commands.json').write_text(json.dumps(
         {'recorder': recorder, 'native': native, 'service': drive}, indent=2) + '\n')
     with (directory/'recorder.log').open('w') as bag_log, (directory/'native.log').open('w') as native_log:
@@ -89,5 +91,10 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('--city-through-traffic', action='store_true')
     parser.add_argument('--smooth-npc-red-approaches', action='store_true')
+    parser.add_argument('--ring-speed-kmh', type=float,
+                        help='Ring cruise target in km/h, up to the demonstration ceiling of 30')
     args = parser.parse_args()
-    sys.exit(run(args.directory.resolve(), args.city_through_traffic, args.smooth_npc_red_approaches))
+    if args.ring_speed_kmh is not None and not 0 < args.ring_speed_kmh <= 30:
+        parser.error('Ring speed must be positive and no greater than 30 km/h')
+    sys.exit(run(args.directory.resolve(), args.city_through_traffic,
+                 args.smooth_npc_red_approaches, args.ring_speed_kmh))
