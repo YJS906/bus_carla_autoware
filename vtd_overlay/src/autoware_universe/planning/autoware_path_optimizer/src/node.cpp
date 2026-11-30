@@ -327,15 +327,25 @@ void PathOptimizer::onPath(const Path::ConstSharedPtr path_ptr)
   const auto & twist = ego_odom_ptr->twist.twist;
   const bool settled = boundary_settled_stop_.update(
     now().seconds(), std::hypot(twist.linear.x, twist.linear.y), twist.angular.z);
+  // Prolonged QP failure also publishes a stopped trajectory, but it need not
+  // report a nearby boundary violation. Restricting a cold retry to near_stop
+  // leaves that episode permanently anchored to its failed history even when
+  // a fresh constrained solve from the measured stopped pose is feasible.
+  // Moving vehicles retain continuity; a retry never bypasses any constraint
+  // or either footprint check in generate_full_trajectory.
+  const bool optimization_failure = is_optimization_failed_;
+  const bool recovery_needed = near_stop || optimization_failure;
   const bool eligible = enable_drivable_area_recovery_ && enable_outside_drivable_area_stop_ &&
     !enable_skip_optimization_ && std::isfinite(planner_data.ego_vel) &&
-    settled && near_stop;
+    settled && recovery_needed;
   // A boundary violation far ahead is not the same stopped episode. Keeping
-  // that far violation latched would consume the retry for a later corner.
-  if (drivable_area_recovery_.update(now().seconds(), near_stop, eligible)) {
+  // that far violation alone latched would consume the retry for a later corner.
+  if (drivable_area_recovery_.update(now().seconds(), recovery_needed, eligible)) {
     full_traj_points = generate_full_trajectory(true);
     RCLCPP_WARN(
-      get_logger(), "Boundary-stop recovery: cold optimization %s; all boundary checks retained",
+      get_logger(), "Cold optimization (%s): %s; all boundary checks retained",
+      optimization_failure ? "optimization failure" : "boundary stop",
+      is_optimization_failed_ ? "optimizer still failed" :
       debug_data_ptr_->stop_pose_by_drivable_area ? "still outside drivable area" : "passed");
   }
 

@@ -1,0 +1,20 @@
+{
+  "candidate_image": "selfcar-2026-carla:realistic-20261130-optimizer-stop-recovery1",
+  "image_id": "sha256:7967e15f1a22d1d944c1363020d7bdafcf718104e0bec08d1400bea84976c6df",
+  "tests": 42,
+  "test_failures": 0,
+  "ctest_targets": 6,
+  "old_runtime_new_regression_test": "expected failure: no cold retry after settled sustained optimization failure",
+  "candidate_regression_test": "pass: none while moving, one after settled stop, persistent failed solve stays stopped",
+  "replay_frames": 8,
+  "recorded_trajectory_exactly_equal_to_original_optimizer_cold_replay": true,
+  "runtime_check_passed": true,
+  "actual_driving": "in progress; not a completion claim",
+  "scope": "No bus dimensions, physical asset, hard/tracking clearance or safety predicates changed.",
+  "source_hashes": {
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/node.cpp": "f9ab64de715aa0d4cfffdd1d4180989b1ec81bf7053990ce617774d6044b8cc9",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/src/mpt_optimizer.cpp": "2a67d6ddd34b81ee415bf1e395ae101ccac6e5580cb58d30b3785e99c1140103",
+    "vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer/test/test_path_optimizer_node_interface.cpp": "4669b1c8a78b2132df825474dd87aca7d3af22648c5ec699c483f3040a0082ac",
+    "docker/carla/Dockerfile.bus-optimizer-stop-recovery": "5ce9efb9cebeeb072edfdcc1fa41b22e11070a5c3eda5cfe8b25bc85d7e855e4"
+  }
+}

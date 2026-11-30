@@ -20,6 +20,7 @@
 #include <autoware_test_utils/autoware_test_utils.hpp>
 
 #include <gtest/gtest.h>
+#include <rcl_interfaces/msg/log.hpp>
 
 #include <chrono>
 #include <memory>
@@ -220,6 +221,98 @@ TEST(PlanningModuleInterfaceTest, CachedGeometryUsesCurrentVelocityAndBounds)
       EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
     }
   }
+  executor.remove_node(target);
+  executor.remove_node(io);
+  rclcpp::shutdown();
+}
+
+TEST(PlanningModuleInterfaceTest, SustainedOptimizerFailureRetriesOnlyOnceAfterSettledStop)
+{
+  rclcpp::init(0, nullptr);
+  const auto test_dir = ament_index_cpp::get_package_share_directory("autoware_test_utils");
+  const auto package = ament_index_cpp::get_package_share_directory("autoware_path_optimizer");
+  rclcpp::NodeOptions options;
+  options.arguments({"--ros-args", "--params-file", test_dir + "/config/test_vehicle_info.param.yaml",
+    "--params-file", test_dir + "/config/test_common.param.yaml", "--params-file",
+    test_dir + "/config/test_nearest_search.param.yaml", "--params-file",
+    package + "/config/path_optimizer.param.yaml"});
+  // Force a real unsuccessful solve in an otherwise wide corridor. This is a
+  // numerical-failure fixture, not a claimed reproduction of the missing
+  // pre-failure history from the Town05 1416 m stop.
+  options.parameter_overrides({{"mpt.use_acados", false},
+    {"mpt.option.fix_ego_kinematic_state", true}, {"mpt.solver.max_iterations", 1},
+    {"mpt.collision_free_constraints.option.hard_footprint_constraint", true},
+    {"option.enable_drivable_area_recovery", true},
+    {"option.enable_outside_drivable_area_stop", true},
+    {"option.use_footprint_polygon_for_outside_drivable_area_check", true}});
+  auto target = std::make_shared<autoware::path_optimizer::PathOptimizer>(options);
+  EXPECT_EQ(target->get_parameter("mpt.solver.max_iterations").as_int(), 1);
+  auto io = std::make_shared<rclcpp::Node>("optimizer_failure_recovery_test");
+  auto path_pub = io->create_publisher<autoware_planning_msgs::msg::Path>(
+    "/path_optimizer/input/path", 1);
+  auto odom_pub = io->create_publisher<nav_msgs::msg::Odometry>(
+    "/path_optimizer/input/odometry", 1);
+  size_t outputs = 0;
+  size_t cold_retries = 0;
+  auto log_sub = io->create_subscription<rcl_interfaces::msg::Log>(
+    "/rosout", rclcpp::RosoutQoS(), [&](const rcl_interfaces::msg::Log & log) {
+      if (log.name == "path_optimizer" && log.msg.find("cold optimization") != std::string::npos) {
+        ++cold_retries;
+      }
+      if (log.name == "path_optimizer" && log.msg.find("Cold optimization") != std::string::npos) {
+        ++cold_retries;
+      }
+    });
+  auto sub = io->create_subscription<autoware_planning_msgs::msg::Trajectory>(
+    "/path_optimizer/output/path", 1, [&](const autoware_planning_msgs::msg::Trajectory & message) {
+      ++outputs;
+      for (const auto & point : message.points) {
+        // A cold retry of a still-unsolved problem must never authorize motion.
+        EXPECT_FLOAT_EQ(point.longitudinal_velocity_mps, 0.0);
+      }
+    });
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(target);
+  executor.add_node(io);
+  nav_msgs::msg::Odometry odom;
+  odom.pose.pose.orientation.w = 1.0;
+  autoware_planning_msgs::msg::Path path;
+  path.header.frame_id = "map";
+  for (int x = -40; x <= 140; ++x) {
+    autoware_planning_msgs::msg::PathPoint point;
+    point.pose.position.x = x;
+    point.pose.position.y = 1.0;
+    point.pose.orientation.w = 1.0;
+    point.longitudinal_velocity_mps = 2.0;
+    path.points.push_back(point);
+    auto bound = point.pose.position;
+    bound.y = 10.0;
+    path.left_bound.push_back(bound);
+    bound.y = -10.0;
+    path.right_bound.push_back(bound);
+  }
+  const auto publish_for = [&](double seconds, double speed) {
+    const auto deadline = std::chrono::steady_clock::now() +
+      std::chrono::duration<double>(seconds);
+    while (std::chrono::steady_clock::now() < deadline) {
+      path.header.stamp = io->now();
+      odom.header.stamp = path.header.stamp;
+      odom.twist.twist.linear.x = speed;
+      odom_pub->publish(odom);
+      executor.spin_some();
+      path_pub->publish(path);
+      executor.spin_some();
+      std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    executor.spin_some();
+  };
+  publish_for(4.0, 0.5);
+  EXPECT_GT(outputs, 0U);
+  EXPECT_EQ(cold_retries, 0U);  // No reset under a moving vehicle.
+  publish_for(1.6, 0.0);
+  EXPECT_EQ(cold_retries, 1U);  // No boundary stop was required to trigger it.
+  publish_for(1.5, 0.0);
+  EXPECT_EQ(cold_retries, 1U);  // A persistent failure cannot cause a retry loop.
   executor.remove_node(target);
   executor.remove_node(io);
   rclcpp::shutdown();

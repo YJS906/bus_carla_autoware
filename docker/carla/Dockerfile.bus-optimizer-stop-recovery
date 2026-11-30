@@ -1,0 +1,21 @@
+# Extend the existing stopped-only cold retry to sustained optimizer failures.
+ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261130-state-sync1
+FROM ${BASE_IMAGE} AS compile
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# Derived runtime images copy libraries without updating their retained build
+# trees. Replace the entire package so incremental builds cannot mix versions.
+COPY vtd_overlay/src/autoware_universe/planning/autoware_path_optimizer /opt/carla-bus-build/src/autoware_path_optimizer
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cmake --build /opt/carla-bus-build/build/autoware_path_optimizer -j2
+
+FROM compile AS build
+RUN source /opt/ros/jazzy/setup.bash && source /opt/autoware/setup.bash && \
+    source /opt/selfcar_overlay/setup.bash && source /opt/carla_overlay/setup.bash && \
+    cd /opt/carla-bus-build/build/autoware_path_optimizer && \
+    LD_LIBRARY_PATH=${PWD}:${LD_LIBRARY_PATH} ROS_DOMAIN_ID=213 \
+      ctest --output-on-failure -R '^test_(footprint_constraint|osqp_sparsity|optimized_resampling|state_equation_frames|boundary_cold_retry|autoware_path_optimizer)$'
+
+FROM ${BASE_IMAGE}
+COPY --from=build /opt/carla-bus-build/build/autoware_path_optimizer/libautoware_path_optimizer.so /opt/carla_overlay/lib/

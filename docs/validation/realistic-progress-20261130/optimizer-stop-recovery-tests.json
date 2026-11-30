@@ -1,0 +1,38 @@
+[
+  {
+    "file": "test_optimized_resampling.gtest.xml",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0
+  },
+  {
+    "file": "test_state_equation_frames.gtest.xml",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0
+  },
+  {
+    "file": "test_autoware_path_optimizer.gtest.xml",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0
+  },
+  {
+    "file": "test_osqp_sparsity.gtest.xml",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0
+  },
+  {
+    "file": "test_boundary_cold_retry.gtest.xml",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0
+  },
+  {
+    "file": "test_footprint_constraint.gtest.xml",
+    "tests": 14,
+    "failures": 0,
+    "errors": 0
+  }
+]
