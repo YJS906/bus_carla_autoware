@@ -702,5 +702,10 @@
     "total_distance_m": 1.570550262928009
   },
   "archive": "log/optimizer-stop-recovery-20261130/underbody-fixed-city-lap.tar.zst",
-  "fixed_seed_does_not_guarantee_identical_dynamics": true
+  "fixed_seed_does_not_guarantee_identical_dynamics": true,
+  "rate_diagnostic": {
+    "threshold_hz": 5,
+    "reference": "ROS bag /clock and recorded topic arrival times in 4.5-second windows around the alarms. At 769.2 and 793.0 s even the smoothed path input exhibited long gaps (up to 0.33 and 0.25 s). Around 957.7 s it produced 45 messages with no gap >0.24 s. The three alarms cannot all be attributed to one downstream step.",
+    "known_limitation": "No stage-specific processing time trace was captured to establish a computational root cause."
+  }
 }
