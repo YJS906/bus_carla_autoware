@@ -5,9 +5,10 @@ ARG BASE_IMAGE=selfcar-2026-carla:realistic-20261125-intersectiontrace2
 FROM ${BASE_IMAGE}
 ARG ROSA_PHYSICS_STEP_SECONDS=0.005
 ARG CARLA_WORLD_STEP_SECONDS=0.05
+ARG CARLA_REAL_TICK_SECONDS=0.05
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/carla_autoware.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/carla_autoware.py
 COPY carla_overlay/src/autoware_carla_interface/src/autoware_carla_interface/modules/physics_timing.py /opt/carla_overlay/lib/python3.12/site-packages/autoware_carla_interface/modules/physics_timing.py
 COPY docker/carla/install_physics_timing_parameter.py /opt/realistic-validation/install_physics_timing_parameter.py
-RUN python3 /opt/realistic-validation/install_physics_timing_parameter.py "${ROSA_PHYSICS_STEP_SECONDS}" "${CARLA_WORLD_STEP_SECONDS}"
+RUN python3 /opt/realistic-validation/install_physics_timing_parameter.py "${ROSA_PHYSICS_STEP_SECONDS}" "${CARLA_WORLD_STEP_SECONDS}" "${CARLA_REAL_TICK_SECONDS}"
