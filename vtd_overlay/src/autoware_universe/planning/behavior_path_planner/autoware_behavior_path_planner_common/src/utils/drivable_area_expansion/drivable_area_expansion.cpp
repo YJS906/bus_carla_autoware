@@ -591,6 +591,7 @@ void preserve_lane_envelope(
     }
     return true;
   };
+  bool clipped_cap = false;
   if (!boost::geometry::is_valid(after) && simple_open_expansion()) {
     // A sampled endpoint can double back across the artificial closing cap.
     // Clip that loop at its exact intersection, as for open-boundary loops in
@@ -604,7 +605,10 @@ void preserve_lane_envelope(
       if (clipped.size() < 3) break;
       const auto cap = front ? extended_spine.front().position : extended_spine.back().position;
       const auto endpoint = front ? clipped.front() : clipped.back();
-      for (size_t offset = 1; offset + 1 < clipped.size(); ++offset) {
+      // A simple open boundary may weave across the same artificial cap more
+      // than once. Trim through its last crossing from this endpoint, otherwise
+      // the remaining crossing still invalidates the entire half corridor.
+      for (size_t offset = clipped.size() - 2; offset > 0; --offset) {
         const size_t i = front ? offset : clipped.size() - 2 - offset;
         const auto crossing = autoware_utils::intersect(cap, endpoint, clipped[i], clipped[i+1]);
         if (!crossing) continue;
@@ -622,6 +626,7 @@ void preserve_lane_envelope(
     if (boost::geometry::is_valid(candidate)) {
       expanded = std::move(clipped);
       after = candidate;
+      clipped_cap = true;
     }
   }
   if (!boost::geometry::is_valid(after)) {
@@ -651,9 +656,19 @@ void preserve_lane_envelope(
     boost::geometry::area(before) - area_roundoff(before),
     boost::geometry::area(after) - area_roundoff(after));
   const auto valid_union = [&]() {
-    return merged.size() == 1 && merged.front().inners().empty() &&
-           boost::geometry::is_valid(merged.front()) &&
-           boost::geometry::area(merged.front()) + area_roundoff(merged.front()) >= minimum_union_area;
+    if (merged.size() != 1 || !merged.front().inners().empty() ||
+        !boost::geometry::is_valid(merged.front()) ||
+        boost::geometry::area(merged.front()) + area_roundoff(merged.front()) < minimum_union_area) {
+      return false;
+    }
+    if (clipped_cap) {
+      std::vector<Polygon2d> lost;
+      boost::geometry::difference(before, merged.front(), lost);
+      for (const auto & piece : lost) {
+        if (boost::geometry::area(piece) > area_roundoff(before)) return false;
+      }
+    }
+    return true;
   };
   if (!valid_union()) {
     // Both inputs share the centre path and its goal endpoint. Double-precision

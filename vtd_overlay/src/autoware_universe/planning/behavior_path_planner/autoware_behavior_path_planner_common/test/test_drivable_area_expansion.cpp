@@ -1637,10 +1637,11 @@ TEST(DrivableAreaExpansion, SharedEndpointUsesExactPublishedCoordinateBeforeVali
   }
 }
 
-TEST(DrivableAreaExpansion, RecordedRingCapBacktracksDoNotCancelDistantShoulder)
+TEST(DrivableAreaExpansion, RecordedCapBacktracksDoNotCancelDistantExpansion)
 {
   using namespace autoware::behavior_path_planner::drivable_area_expansion;
-  for (const auto * filename : {"ring_start_cap_backtrack.csv", "ring_end_cap_backtrack.csv"}) {
+  for (const auto * filename : {"ring_start_cap_backtrack.csv", "ring_end_cap_backtrack.csv",
+                                "s05_double_cap_crossing.csv"}) {
     SCOPED_TRACE(filename);
     const auto file = std::filesystem::path(__FILE__).parent_path().parent_path() /
       "test_data" / filename;
@@ -1669,9 +1670,18 @@ TEST(DrivableAreaExpansion, RecordedRingCapBacktracksDoNotCancelDistantShoulder)
       return std::numeric_limits<double>::quiet_NaN();
     };
     const double proposed = lateral_at(expanded, 100.0);
-    ASSERT_GT(proposed-lateral_at(original,100.0),1.19);
+    ASSERT_GT(std::abs(proposed-lateral_at(original,100.0)),1.19);
     preserve_lane_envelope(expanded, original, poses);
     EXPECT_NEAR(lateral_at(expanded,100.0),proposed,1e-6);
+    if (std::string(filename) == "s05_double_cap_crossing.csv") {
+      // Both bounds overhang the recorded centerline. Close both half polygons
+      // at the shared overhang caps measured independently from the fixture.
+      Pose start, end;
+      start.position.x = 36.38269712563232; start.position.y = 72.79347563373514;
+      end.position.x = 39.138314662018644; end.position.y = 175.82177236281012;
+      poses.insert(poses.begin(), start);
+      poses.push_back(end);
+    }
     const auto half = [&](const std::vector<Point> & bound) {
       Polygon2d p;
       for (const auto & q : bound) p.outer().emplace_back(q.x,q.y);

@@ -375,5 +375,46 @@
       "previous_stamp_s": 1725.275025708,
       "same_body_outside_previous_m2": 0.0
     }
-  ]
+  ],
+  "third_pre_fix_drive": {
+    "result": "section_completed",
+    "stage_capture": {
+      "file": "stages-85-575001275.csv",
+      "position": [
+        36.74009323120117,
+        101.76079559326172
+      ],
+      "object_polygon_count": 0,
+      "O": 1.3039136402101252,
+      "M": 1.3039136402101252,
+      "X": 3.857865005195077,
+      "L": 1.3039136402101252,
+      "F": 1.3039136402101252
+    },
+    "stage_labels": {
+      "O": "original",
+      "M": "after mapped margin",
+      "X": "after expansion",
+      "L": "after lane envelope preservation",
+      "F": "published left bound"
+    },
+    "units": "signed lateral meters at rear overhang in measured base_link frame",
+    "first_optimizer_stop_s": 85.625001275,
+    "first_cap_intersection_map_xy": [
+      31.498587125712977,
+      76.43119106504294
+    ],
+    "second_cap_intersection_map_xy": [
+      31.774071723127708,
+      76.22600842764949
+    ]
+  },
+  "regression": {
+    "runtime_original_sha256": "e426926ac0853feb2f180d8f8b6ebb7202ab456d8f03f3b558967eb42aa42a3b",
+    "runtime_candidate_sha256": "70bb5f3016af2b202434a2e8480537f41208751736ea732c0879e2ad87f49b2a",
+    "old_library_on_new_fixture_lateral_error_m": 2.6467429255785433,
+    "first_candidate_original_half_loss_m2": 0.16554603816823033,
+    "final_suite_passed": 57,
+    "preexisting_disabled": 1
+  }
 }
