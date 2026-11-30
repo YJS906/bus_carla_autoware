@@ -110,14 +110,15 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
                 bus.set_target_velocity(carla.Vector3D())
                 bus.set_target_angular_velocity(carla.Vector3D())
                 for _ in range(round(1.5/world_step)):tick(0,1)
+                before=len(collisions)
+                active[0]=True
                 reached=False
                 for _ in range(round(20/world_step)):
                     tick(acceleration_pedal)
                     if speed()>=target:
                         reached=True;break
                 if not reached:raise RuntimeError('Bus failed to accelerate to calibration speed')
-                active[0]=True
-                before=len(collisions);samples=[]
+                samples=[]
                 for i in range(round(observation_s/settings.fixed_delta_seconds)+1):
                     snap=world.get_snapshot()
                     a=bus.get_acceleration();velocity=bus.get_velocity()
