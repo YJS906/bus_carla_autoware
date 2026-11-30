@@ -1,0 +1,379 @@
+{
+  "case": "S05 to R02, zero surrounding cars and walkers, normal signals, Autoware full bus geometry",
+  "result": "section_completed",
+  "total_m": 210.48850309866793,
+  "goal_error_m": 0.314931720495224,
+  "signal_states": [
+    "Green",
+    "Green",
+    "Green"
+  ],
+  "collisions": [],
+  "factor_time_s": 1724.625025698,
+  "factor": {
+    "module": "path_optimizer",
+    "is_driving_forward": true,
+    "control_points": [
+      {
+        "pose": {
+          "position": {
+            "x": 36.68532356540137,
+            "y": 100.9863192813939,
+            "z": 1.52587890625e-05
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.6955983983611731,
+            "w": 0.7184308374487908
+          }
+        },
+        "velocity": 0.0,
+        "shift_length": 0.0,
+        "distance": -1.0004619359970093
+      }
+    ],
+    "behavior": 3,
+    "detail": "outside_drivable_area",
+    "safety_factors": {
+      "header": {
+        "stamp": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "frame_id": ""
+      },
+      "factors": [],
+      "is_safe": false,
+      "detail": ""
+    }
+  },
+  "emergency_times_s": [
+    1725.100025705,
+    1726.000025719,
+    1726.10002572
+  ],
+  "vehicle_samples": [
+    {
+      "time_s": 1724.425025695,
+      "progress_m": 48.60311115105287,
+      "kmh": 16.290052994256015,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1724.525025697,
+      "progress_m": 49.05487475116388,
+      "kmh": 16.262327292200638,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1724.625025698,
+      "progress_m": 49.50622389037744,
+      "kmh": 16.239475057883002,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1724.7250257,
+      "progress_m": 49.95731851775781,
+      "kmh": 16.22775082626687,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1724.825025701,
+      "progress_m": 50.4077618153824,
+      "kmh": 16.189334123873305,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1724.950025703,
+      "progress_m": 50.85617176015512,
+      "kmh": 16.082116698885365,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1725.050025705,
+      "progress_m": 51.300131175114075,
+      "kmh": 15.879436457149591,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1725.150025706,
+      "progress_m": 51.84466782529489,
+      "kmh": 15.486689757953705,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1725.250025708,
+      "progress_m": 52.26781821568147,
+      "kmh": 14.982566609285694,
+      "brake": 0.38209885358810425
+    },
+    {
+      "time_s": 1725.350025709,
+      "progress_m": 52.66625032146112,
+      "kmh": 13.73235211473397,
+      "brake": 0.4234468936920166
+    },
+    {
+      "time_s": 1725.450025711,
+      "progress_m": 53.02533039767877,
+      "kmh": 12.274193887649876,
+      "brake": 0.5125848054885864
+    },
+    {
+      "time_s": 1725.550025712,
+      "progress_m": 53.34191423971788,
+      "kmh": 10.68058707155928,
+      "brake": 0.6414744257926941
+    },
+    {
+      "time_s": 1725.675025714,
+      "progress_m": 53.61231780369417,
+      "kmh": 8.960860494180848,
+      "brake": 0.7314634323120117
+    },
+    {
+      "time_s": 1725.775025716,
+      "progress_m": 53.83395459075109,
+      "kmh": 7.145036003766882,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1725.875025717,
+      "progress_m": 54.007109898520866,
+      "kmh": 5.420871098550092,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1725.975025719,
+      "progress_m": 54.13442324419157,
+      "kmh": 3.7855029066431807,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1726.10002572,
+      "progress_m": 54.23256554771797,
+      "kmh": 1.8599590806803088,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1726.200025722,
+      "progress_m": 54.25849682223634,
+      "kmh": 0.008813571432693573,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1726.300025723,
+      "progress_m": 54.26269271495403,
+      "kmh": 0.042267807218693255,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1726.400025725,
+      "progress_m": 54.27233146308572,
+      "kmh": 0.05407025670487093,
+      "brake": 0.800000011920929
+    },
+    {
+      "time_s": 1726.500025726,
+      "progress_m": 54.28003367912606,
+      "kmh": 0.08041946998624531,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1726.625025728,
+      "progress_m": 54.28595157052041,
+      "kmh": 0.02491053218563447,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1726.72502573,
+      "progress_m": 54.29335816242383,
+      "kmh": 0.3128084996236623,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1726.800025731,
+      "progress_m": 54.309146359941224,
+      "kmh": 0.7179739114418664,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1726.925025733,
+      "progress_m": 54.33595504463301,
+      "kmh": 1.1548432668153352,
+      "brake": 0.0
+    },
+    {
+      "time_s": 1727.050025735,
+      "progress_m": 54.38607635573135,
+      "kmh": 1.7170056603379438,
+      "brake": 0.0
+    }
+  ],
+  "measured_bus_at_path_updates": [
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.300025694,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.553047180175781
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.400025695,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.531652450561523,
+      "previous_stamp_s": 1724.300025694,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.500025697,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.520134925842285,
+      "previous_stamp_s": 1724.400025695,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.600025698,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 2.4655739157575867,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.7898741752201418
+      },
+      "speed_mps": 4.514154434204102,
+      "previous_stamp_s": 1724.500025697,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.7000257,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.5087809562683105,
+      "previous_stamp_s": 1724.600025698,
+      "same_body_outside_previous_m2": 2.114697096105024
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.800025701,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.504464626312256,
+      "previous_stamp_s": 1724.7000257,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1724.900025703,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.484416484832764,
+      "previous_stamp_s": 1724.800025701,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1725.075025705,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.3928632736206055,
+      "previous_stamp_s": 1724.900025703,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1725.175025707,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.3016133308410645,
+      "previous_stamp_s": 1725.075025705,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1725.275025708,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 4.161618709564209,
+      "previous_stamp_s": 1725.175025707,
+      "same_body_outside_previous_m2": 0.0
+    },
+    {
+      "topic": "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path",
+      "stamp_s": 1725.37502571,
+      "odometry_delta_s": 0.0,
+      "body_outside_m2": 0.0,
+      "corner_outside_m": {
+        "front_left": 0.0,
+        "front_right": 0.0,
+        "rear_right": 0.0,
+        "rear_left": 0.0
+      },
+      "speed_mps": 3.814366579055786,
+      "previous_stamp_s": 1725.275025708,
+      "same_body_outside_previous_m2": 0.0
+    }
+  ]
+}

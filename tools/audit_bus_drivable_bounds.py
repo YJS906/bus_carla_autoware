@@ -10,7 +10,7 @@ from pathlib import Path
 import rosbag2_py
 from rclpy.serialization import deserialize_message
 from rosidl_runtime_py.utilities import get_message
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 import yaml
 
 
@@ -78,6 +78,13 @@ def compare(odometry, paths, corners):
                 continue
             body = footprint(odom.pose.pose, corners)
             row['body_outside_m2'] = body.difference(corridor).area
+            row['corner_outside_m'] = {
+                label: corridor.distance(Point(x, y))
+                for label, (x, y) in zip(
+                    ('front_left', 'front_right', 'rear_right', 'rear_left'),
+                    body.exterior.coords)
+            }
+            row['speed_mps'] = odom.twist.twist.linear.x
             if previous is not None:
                 row['previous_stamp_s'] = previous[0]
                 row['same_body_outside_previous_m2'] = body.difference(previous[1]).area
