@@ -3,6 +3,7 @@
 
 #include "autoware/behavior_path_lane_change_module/scene.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/target_landing.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/measured_curb.hpp"
 
 #include <autoware_utils/geometry/geometry.hpp>
 
@@ -151,6 +152,34 @@ TEST(TargetLanding, AppliesOnlyToNewAvoidanceAndCannotBeBypassedBySlowing)
     EXPECT_FALSE(normal.rejected(false, 1.27));
   }
   rclcpp::shutdown();
+}
+TEST(MeasuredCurb, ChecksTheForwardManeuverAndTheHeightOfTheSurveyedEdge)
+{
+  lanelet::LaneletMap map;
+  lanelet::LineString3d edge{90001000, {
+    lanelet::Point3d{1, 37.28833984375, -156.5, 0.0},
+    lanelet::Point3d{2, 37.28833984375, -153.5, 0.0}}};
+  edge.attributes()["type"] = "curbstone";
+  edge.attributes()["source"] = "carla_mesh_junction_road_edge_v1";
+  map.add(edge);
+  const auto bus = autoware::vehicle_info_utils::createVehicleInfo(
+    0.63, 0.3, 5.630101408, 2.616679731, 1.676063419, 2.966520224,
+    0.784613153, 0.638955511, 4.252848148, 1.033062474);
+  autoware_internal_planning_msgs::msg::PathWithLaneId path;
+  path.points.resize(2);
+  auto & measured = path.points[0].point.pose;
+  measured.position.x = 33.0198326;
+  measured.position.y = -160.006104;
+  measured.orientation = autoware_utils::create_quaternion_from_yaw(69.5783157 * std::acos(-1.0) / 180.0);
+  path.points[1].point.pose = measured;
+  path.points[1].point.pose.position.x -= 1.0;
+  const auto hit = [&](size_t first) {
+    return utils::lane_change::crossed_measured_curb(path, first, 1, map, bus);
+  };
+  EXPECT_EQ(hit(0), edge.id());
+  EXPECT_FALSE(hit(1));
+  measured.position.z = 8.0;
+  EXPECT_FALSE(hit(0));
 }
 }  // namespace
 }  // namespace autoware::behavior_path_planner

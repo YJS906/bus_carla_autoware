@@ -24,6 +24,7 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
   src/utils/intersection_exit.cpp
   src/utils/exit_lane_change.cpp
   src/utils/translated_curve.cpp
+  src/utils/measured_curb.cpp
   src/utils/target_landing.cpp
 )
 

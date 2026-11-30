@@ -387,7 +387,7 @@ class BusLap(BusValidation):
         pose.orientation.z, pose.orientation.w = math.sin(yaw/2), math.cos(yaw/2)
         return pose
 
-    def initialise(self):
+    def initialise(self, before_traffic=None):
         self.until(lambda: 'mode' in self.last and 'odom' in self.last, 30, 'initial ROS state')
         self.stop()
         self.call(self.clear_client, ClearRoute.Request(), 'clear_old_route')
@@ -428,6 +428,8 @@ class BusLap(BusValidation):
         self.spin(.5)
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
+        if before_traffic is not None:
+            before_traffic()
         if getattr(self.args, 'with_traffic', False):
             self.course_traffic = CourseTraffic(self)
             # Initialise the selected signal scenario before NPCs start moving.

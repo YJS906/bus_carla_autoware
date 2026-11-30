@@ -20,6 +20,7 @@
 #include "autoware/behavior_path_lane_change_module/utils/current_lane_follower.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/path.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/stationary_preparation.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/measured_curb.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/target_landing.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/utils.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/static_drivable_area.hpp"
@@ -374,6 +375,7 @@ std::pair<bool, bool> NormalLaneChange::getSafePath(LaneChangePath & safe_path) 
 
   if (
     valid_paths.empty() && terminal_lane_change_path_ &&
+    !crossesMeasuredCurb(*terminal_lane_change_path_) &&
     !hasNarrowAvoidanceLanding(*terminal_lane_change_path_)) {
     valid_paths.push_back(terminal_lane_change_path_.value());
   }
@@ -1516,7 +1518,7 @@ bool NormalLaneChange::get_path_using_frenet(
           }
           if (utils::lane_change::starts_before_intersection_exit(
                 common_data_ptr_, candidate_path_opt->info.lane_changing_start)) continue;
-          if (hasNarrowAvoidanceLanding(*candidate_path_opt)) continue;
+          if (crossesMeasuredCurb(*candidate_path_opt) || hasNarrowAvoidanceLanding(*candidate_path_opt)) continue;
           bool accepted = false;
           try {
             accepted = check_candidate_path_safety(*candidate_path_opt, target_objects);
@@ -1641,7 +1643,7 @@ bool NormalLaneChange::get_path_using_path_shifter(
         // cannot widen the target; keep searching other geometries/targets instead.
         if (utils::lane_change::starts_before_intersection_exit(
               common_data_ptr_, candidate_path.info.lane_changing_start)) continue;
-        if (hasNarrowAvoidanceLanding(candidate_path)) continue;
+        if (crossesMeasuredCurb(candidate_path) || hasNarrowAvoidanceLanding(candidate_path)) continue;
 
         // A curvature-speed failure is a new speed target, not proof that the geometry cannot
         // be followed. Regenerate preparation AND lateral geometry with reachable braking.
@@ -1683,6 +1685,24 @@ bool NormalLaneChange::get_path_using_path_shifter(
 
   RCLCPP_DEBUG(logger_, "No safety path found.");
   return false;
+}
+
+bool NormalLaneChange::crossesMeasuredCurb(const LaneChangePath & candidate) const
+{
+  const auto & points = candidate.path.points;
+  if (points.size() < 2 || !getRouteHandler()) return false;
+  const auto map = getRouteHandler()->getLaneletMapPtr();
+  if (!map) return false;
+  const auto first = motion_utils::findNearestIndex(points, getEgoPosition());
+  const auto last = motion_utils::findNearestIndex(points, candidate.info.lane_changing_end.position);
+  const auto curb = utils::lane_change::crossed_measured_curb(
+    candidate.path, first, last, *map, planner_data_->parameters.vehicle_info);
+  if (curb) {
+    RCLCPP_INFO_THROTTLE(
+      logger_, clock_, 3000, "Reject lane change at surveyed curb %lld",
+      static_cast<long long>(*curb));
+  }
+  return curb.has_value();
 }
 
 bool NormalLaneChange::hasNarrowAvoidanceLanding(const LaneChangePath & candidate_path) const
@@ -1840,7 +1860,8 @@ std::optional<PathWithLaneId> NormalLaneChange::compute_terminal_lane_change_pat
     if (
       !utils::lane_change::starts_before_intersection_exit(
         common_data_ptr_, terminal_lane_change_path_->info.lane_changing_start) &&
-      !hasNarrowAvoidanceLanding(*terminal_lane_change_path_) &&
+      !crossesMeasuredCurb(*terminal_lane_change_path_) &&
+    !hasNarrowAvoidanceLanding(*terminal_lane_change_path_) &&
       isStaticObstaclePathSafe(*terminal_lane_change_path_))
       return terminal_lane_change_path_->path;
     terminal_lane_change_path_.reset();

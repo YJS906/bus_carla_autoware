@@ -130,7 +130,7 @@ bool NormalLaneChange::replanAfterDrivableAreaStop()
         target_lanes, candidate->info.lane_changing_end,
         planner_data_->parameters.vehicle_info))
       continue;
-    if (!fit_corridor(*candidate)) continue;
+    if (!fit_corridor(*candidate) || crossesMeasuredCurb(*candidate)) continue;
     if (exit_prepare && utils::lane_change::starts_before_intersection_exit(
           planning_data, candidate->info.lane_changing_start)) continue;
     if (

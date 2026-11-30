@@ -341,10 +341,9 @@ class BusDemandService(BusLoopService):
     def run(self):
         self.planning_speed_profile = PlanningSpeedProfile(self)
         self.planning_speed_profile.activate()
-        self.initialise()
+        self.maneuver_profile = StationManeuverProfile(self)
+        self.initialise(before_traffic=self.maneuver_profile.activate)
         self.prepare_demo_signals()
-        self.maneuver_profile=StationManeuverProfile(self)
-        self.maneuver_profile.activate()
         self.passengers=WaitingPassengers(self.world,self.course,self.waiting_counts,self.event)
         self.result['passengers']=self.passengers.records
         self.passengers.spawn();self.sample_passengers(force=True)

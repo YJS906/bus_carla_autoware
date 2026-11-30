@@ -246,7 +246,7 @@ bool NormalLaneChange::updateApprovedPath()
     if (utils::lane_change::is_intersecting_no_lane_change_lines(
           common_data_ptr_, candidate->info.length, candidate->shifted_path.path.points))
       continue;
-    if (!isStaticObstaclePathSafe(*candidate)) continue;
+    if (crossesMeasuredCurb(*candidate) || !isStaticObstaclePathSafe(*candidate)) continue;
     if (utils::lane_change::has_overtaking_turn_lane_object(
           common_data_ptr_, filtered_objects_.target_lane_trailing))
       continue;
