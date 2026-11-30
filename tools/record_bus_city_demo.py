@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PLANNING = '/planning/scenario_planning/lane_driving'
 INTERSECTION = PLANNING + '/behavior_planning/behavior_velocity_planner/debug/intersection'
 CITY_TOPICS = TOPICS + [
+    PLANNING + '/behavior_planning/behavior_path_planner/debug/total_time/processing_time_ms',
+    PLANNING + '/motion_planning/path_optimizer/debug/processing_time_ms',
     '/control/trajectory_follower/longitudinal/diagnostic',
     PLANNING + '/motion_planning/path_smoother/path',
     PLANNING + '/motion_planning/path_optimizer/trajectory',
