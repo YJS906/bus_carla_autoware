@@ -416,5 +416,99 @@
     "first_candidate_original_half_loss_m2": 0.16554603816823033,
     "final_suite_passed": 57,
     "preexisting_disabled": 1
-  }
+  },
+  "section_comparison": [
+    {
+      "run": "previous",
+      "result": "section_completed",
+      "distance_m": 210.47680155469652,
+      "goal_error_m": 0.36012738943099976,
+      "signal_states": [
+        "Green",
+        "Green",
+        "Green"
+      ],
+      "collisions": [],
+      "hazard_messages": 5,
+      "optimizer_stop_observed": true,
+      "urban_average_kmh": 5.707238416845006,
+      "conflict_window_progress_m": [
+        48,
+        58
+      ],
+      "window_seconds": 3.9500000590001036,
+      "window_minimum_kmh": 0.0027415056439440396,
+      "window_maximum_kmh": 20.464251217849814,
+      "window_peak_brake_command": 0.800000011920929
+    },
+    {
+      "run": "previous_recorded",
+      "result": "section_completed",
+      "distance_m": 210.48850309866793,
+      "goal_error_m": 0.314931720495224,
+      "signal_states": [
+        "Green",
+        "Green",
+        "Green"
+      ],
+      "collisions": [],
+      "hazard_messages": 3,
+      "optimizer_stop_observed": true,
+      "urban_average_kmh": 5.603013076425129,
+      "conflict_window_progress_m": [
+        48,
+        58
+      ],
+      "window_seconds": 4.800000070999886,
+      "window_minimum_kmh": 0.008813571432693573,
+      "window_maximum_kmh": 16.350334390704777,
+      "window_peak_brake_command": 0.800000011920929
+    },
+    {
+      "run": "stage_traced",
+      "result": "section_completed",
+      "distance_m": 210.43964651790702,
+      "goal_error_m": 0.3148803412914276,
+      "signal_states": [
+        "Green",
+        "Green",
+        "Green"
+      ],
+      "collisions": [],
+      "hazard_messages": 1,
+      "optimizer_stop_observed": true,
+      "urban_average_kmh": 5.076182748252406,
+      "conflict_window_progress_m": [
+        48,
+        58
+      ],
+      "window_seconds": 4.8000000709999995,
+      "window_minimum_kmh": 0.001495417345074762,
+      "window_maximum_kmh": 15.999012095516713,
+      "window_peak_brake_command": 0.800000011920929
+    },
+    {
+      "run": "candidate",
+      "result": "section_completed",
+      "distance_m": 210.43048910607376,
+      "goal_error_m": 0.3097982406616211,
+      "signal_states": [
+        "Green",
+        "Green",
+        "Green"
+      ],
+      "collisions": [],
+      "hazard_messages": 0,
+      "optimizer_stop_observed": false,
+      "urban_average_kmh": 6.1646075056225005,
+      "conflict_window_progress_m": [
+        48,
+        58
+      ],
+      "window_seconds": 2.2250000340000042,
+      "window_minimum_kmh": 11.456495683078384,
+      "window_maximum_kmh": 17.3419256605824,
+      "window_peak_brake_command": 0.002639245241880417
+    }
+  ]
 }
