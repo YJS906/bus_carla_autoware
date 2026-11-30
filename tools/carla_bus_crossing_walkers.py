@@ -50,7 +50,9 @@ def sidewalk_approach(world, curb, opposite):
 
 
 class CrossingWalkers:
-    cases=((46,'approaching',1),(55,'before_arrival',1),(61,'group',3))
+    # Crosswalk 46 borders a signal queue. Give its walker an earlier opportunity
+    # while keeping the approaching-bus case at the next surveyed crossing.
+    cases=((46,'before_arrival',1),(55,'approaching',1),(61,'group',3))
     def __init__(self,node,inventory,seed):
         self.node=node;self.world=node.world;self.rows=[];self.last=-math.inf
         self.client=getattr(node,'carla',None);self.nav_pump=None
