@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run against the already launched Town05 Fuso Rosa Autoware stack.
+set -euo pipefail
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+output="${1:-$here/../../log/city-demo-$(date +%Y%m%d-%H%M%S)}"
+if (( $# )); then shift; fi
+if [[ -e "$output" ]]; then
+  echo "Choose an unused output directory: $output" >&2
+  exit 1
+fi
+exec "$here/run_bus_service" "$output" \
+  --demand-service --auto-start --laps 1 \
+  --with-traffic --traffic-layout course --traffic-count 40 --ring-traffic-count 10 \
+  --traffic-seed 20261124 --crossing-walkers --random-bell-seed 197 \
+  --passenger-stops S03:2,S06:1,S09:2 \
+  --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 \
+  --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20 "$@"
