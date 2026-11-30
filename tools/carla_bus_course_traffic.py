@@ -16,7 +16,7 @@ from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, 
 from carla_bus_following import (
     FollowingSpeedRecovery, planning_footprint_local_corners, predictive_following_speed_limit)
 from carla_bus_signal_timing import SignalTimingProfile
-from carla_bus_traffic_zones import RING_ROADS, lane_key, through_exit, zone_lane_sets
+from carla_bus_traffic_zones import RING_ROADS, RedSignalApproaches, lane_key, through_exit, zone_lane_sets
 
 
 # (road, same-direction lane/s, opposite-direction lane/s). Native legal lanes.
@@ -76,6 +76,13 @@ class CourseTraffic:
         self.tm_log = None
         self.zero_target_brake_fix = False
         self.signal_timing = None
+        self.red_approaches = None
+        if getattr(node.args, 'smooth_npc_red_approaches', False):
+            self.red_approaches = RedSignalApproaches(node.world.get_actors().filter('traffic.traffic_light'))
+            self.report['npc_red_approach'] = dict(
+                indexed_lanes=len(self.red_approaches.stops),
+                deceleration_mps2=self.red_approaches.deceleration_mps2,
+                handoff_speed_mps=self.red_approaches.handoff_speed_mps)
         helper = Path('/opt/carla-bus/bin/carla_bus_traffic_manager')
         if helper.is_file():
             self.start_owned_traffic_manager(helper)
@@ -676,8 +683,13 @@ class CourseTraffic:
             if cap < nominal_cap - .1:
                 self.report['following_cap_samples'] += 1
             actual_speed_kmh = speed(actor) * 3.6
-            recovered_cap = self.recover_speed_ceiling(actor, cap, now, actual_speed_kmh)
-            if recovered_cap < cap - .01:
+            approach = None
+            if self.red_approaches is not None:
+                box = actor.bounding_box
+                approach = self.red_approaches.approach(wp, box.location.x + box.extent.x, nominal_cap)
+            traffic_cap = min(cap, approach['ceiling_kmh']) if approach else cap
+            recovered_cap = self.recover_speed_ceiling(actor, traffic_cap, now, actual_speed_kmh)
+            if recovered_cap < traffic_cap - .01:
                 self.report['following_recovery_limited_samples'] += 1
             lead = self.report.get('departure_lead')
             if lead and actor.id == lead['id'] and lead['released_sim_time'] is None:
@@ -690,6 +702,8 @@ class CourseTraffic:
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,
                        desired_speed_kmh=applied_cap, following_ceiling_kmh=cap,
                        recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
+            if approach:
+                row['red_approach'] = approach
             if dense and distance < 40. and actual_speed_kmh < 1.:
                 row['in_signal_trigger'] = actor.is_at_traffic_light()
                 if row['in_signal_trigger']:

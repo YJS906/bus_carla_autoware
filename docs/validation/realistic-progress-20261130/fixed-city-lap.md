@@ -97,3 +97,7 @@ S05→R02 빈 도로 시험을 같은 설정으로 재실행하고 평활 경로
 재빌드에는 PIQP v0.8.0의 커밋 `846fe8faaafb2e94349651db04a7f744006f80e4`를 사용했다. 기존 Autoware 빌드 환경에서 `autoware_path_optimizer` 패키지의 CMake에 `-DCARLA_BUS_PIQP_INCLUDE_DIR=/절대경로/piqp/include`를 전달한다. 이 인자를 빈 값으로 설정하면 기존 백엔드로 빌드한다. [PIQP 원본 소스](https://github.com/PREDICT-EPFL/piqp/tree/846fe8faaafb2e94349651db04a7f744006f80e4)
 
 이번 완주를 재현할 때에는 로컬 `log/optimizer-stop-recovery-20261130/interior-optimizer-snapshot-20261201-004337/original/libautoware_path_optimizer.so`를 사용한다. SHA-256은 `bdce1abb842c30b16fcac3b3a2dfd6c4dd5062d75291fc11b8c2a8f8e9e65211`이다. 후속 시험용 바이너리는 같은 디렉터리의 `candidate`에 있고 SHA-256은 `1fdd417ff4dcd362b02f6e741a8251c5f8512d8556b0ad2627dfcd64968d32e0`이다. 컨테이너 안의 경로는 `/opt/carla_overlay/lib/libautoware_path_optimizer.so`이다. 운행 종료 후 스택을 정지하고 해당 라이브러리를 복원한 뒤 다시 시작한다.
+
+두 종방향 제어 비상 상태는 교차 차량과 맞은편 차량의 접근에서 각각 발생했다. 당시 예측 객체 UUID를 같은 브리지 세션의 CARLA 차량 2383·2331과 대조했다. 교차로 계획기가 버스의 현재 위치에 정지 목표를 넣자 버스는 그 목표를 각각 1.60m, 1.55m 지난 시점에 비상 상태로 들어갔다. 두 상대 차량은 17~18km/h로 접근해 각각 2~3초 뒤 자기 신호의 적색에서 실제로 정지했다. [상대 차량 궤적·신호·정지 목표](intersection-stop-overshoots.json)
+
+후속 교통 설정 `--smooth-npc-red-approaches`는 각 주변 차량이 자기 진행 차로에 있는 적색 신호에 접근할 때 일찍 감속하도록 Traffic Manager의 목표 속도를 제한한다. 기준 감속은 1m/s²이고 신호 가까이에서는 기존 Traffic Manager가 정지·재출발을 맡는다. 버스와의 거리나 상대 방향은 이 계산에 들어가지 않는다. 이 옵션은 앞서 기록한 완주에 사용하지 않았다.

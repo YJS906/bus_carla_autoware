@@ -1,9 +1,42 @@
 """Native directed lane topology for traffic that remains in its assigned zone."""
+import math
+
+
 RING_ROADS = frozenset((36, 37, 2344, 38, 12, 34, 35, 2035))
 
 
 def lane_key(waypoint):
     return waypoint.road_id, waypoint.section_id, waypoint.lane_id
+
+
+class RedSignalApproaches:
+    """NPC speed ceilings on the directed lane of a native red stop waypoint."""
+    deceleration_mps2 = 1.0
+    handoff_speed_mps = 1.0
+
+    def __init__(self, lights):
+        self.stops = {}
+        for light in lights:
+            for waypoint in light.get_stop_waypoints():
+                self.stops.setdefault(lane_key(waypoint), []).append((waypoint.s, light))
+
+    def approach(self, waypoint, front_extent, nominal_kmh):
+        # OpenDRIVE positive lanes travel towards decreasing reference s.
+        direction = -1 if waypoint.lane_id > 0 else 1
+        nearest = None
+        for stop_s, light in self.stops.get(lane_key(waypoint), ()):
+            distance = direction * (stop_s - waypoint.s)
+            if distance < 0 or (nearest and distance >= nearest[0]):
+                continue
+            nearest = distance, light
+        if nearest is None:
+            return None
+        distance, light = nearest
+        free_distance = max(0., distance - front_extent)
+        cap = 3.6 * math.sqrt(self.handoff_speed_mps**2 + 2 * self.deceleration_mps2 * free_distance)
+        if cap >= nominal_kmh or str(light.get_state()) != 'Red':
+            return None
+        return dict(light_id=light.id, front_distance_m=distance-front_extent, ceiling_kmh=cap)
 
 
 def through_exit(incoming, choices):
@@ -55,6 +88,8 @@ def add_course_traffic_arguments(parser):
                         help='Reserve this many same-direction continuous ring vehicles; remainder urban')
     parser.add_argument('--distributed-city-routes', action='store_true',
                         help='Distribute city NPC turns across legal branches near the course')
+    parser.add_argument('--smooth-npc-red-approaches', action='store_true',
+                        help='Ease NPC speed before native red signals on their own approach lanes')
     parser.add_argument('--city-through-traffic', action='store_true',
                         help='Two of every three urban vehicles prefer legal straight junction exits')
 

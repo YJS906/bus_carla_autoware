@@ -1,0 +1,441 @@
+{
+  "cases": [
+    {
+      "diagnostic_time": 1707.7,
+      "intersection_factor_time": 1706.850025434,
+      "actor": {
+        "id": 2383,
+        "type": "vehicle.tesla.model3",
+        "initial_direction": "same",
+        "road": 52,
+        "lane": -2,
+        "native_s": 18.000000000000004,
+        "initial_xyz": [
+          -120.70735168457031,
+          57.861663818359375,
+          0.25
+        ]
+      },
+      "namespace": "b2cc888d-c922-40cd-aef7-72b74ebd82f3",
+      "safety_factor": {
+        "detail": "collision stop",
+        "behavior": 3,
+        "control": [
+          {
+            "x": -28.99182877858336,
+            "y": 0.8801158984808318,
+            "d": 0.0
+          }
+        ],
+        "objects": [
+          {
+            "id": "7eff710ea1ee5a1c9e8b505ba389dc0e",
+            "xy": [
+              [
+                -43.51943526242902,
+                -26.330139117162428
+              ]
+            ],
+            "safe": false,
+            "ttc_start": 3.9000000953674316,
+            "ttc_end": 6.099999904632568
+          }
+        ]
+      },
+      "first_pid_emergency": {
+        "t": 1707.600025445,
+        "speed": 2.061441659927368,
+        "target": 0.0,
+        "nearest": 0.0,
+        "state": 3.0,
+        "pedal_accel": -0.8411208987236023,
+        "stopping": 0.0,
+        "emergency": 0.0,
+        "dist": -1.5983424186706543
+      },
+      "npc_observations": [
+        {
+          "sim_time": 1703.825025388,
+          "id": 2383,
+          "road": 40,
+          "lane": 2,
+          "xyz": [
+            -43.60905838012695,
+            42.14774703979492,
+            0.057294003665447235
+          ],
+          "yaw_deg": -89.6273422241211,
+          "speed_kmh": 19.550471763782877,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 1705.050025407,
+          "id": 2383,
+          "road": 40,
+          "lane": 2,
+          "xyz": [
+            -43.56241989135742,
+            35.35868453979492,
+            0.057294003665447235
+          ],
+          "yaw_deg": -89.6155776977539,
+          "speed_kmh": 19.550452976812835,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 1705.800025418,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.53676986694336,
+            31.289302825927734,
+            0.05730678513646126
+          ],
+          "yaw_deg": -89.66487884521484,
+          "speed_kmh": 19.33623578058382,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 1706.925025435,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.5192756652832,
+            25.610158920288086,
+            0.057313572615385056
+          ],
+          "yaw_deg": -89.9378662109375,
+          "speed_kmh": 17.890213967236654,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": 23.308139846831732
+        },
+        {
+          "sim_time": 1707.850025448,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.53300857543945,
+            21.041139602661133,
+            0.05731479451060295
+          ],
+          "yaw_deg": -90.3191146850586,
+          "speed_kmh": 16.75162195074604,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": 18.36182771640242
+        },
+        {
+          "sim_time": 1708.925025464,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.56220626831055,
+            17.776655197143555,
+            0.05758773535490036
+          ],
+          "yaw_deg": -90.55538940429688,
+          "speed_kmh": 3.5499348908882555,
+          "brake": 1.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": 15.15532933416228
+        },
+        {
+          "sim_time": 1710.025025481,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.56380844116211,
+            17.651926040649414,
+            0.05729358643293381
+          ],
+          "yaw_deg": -90.57086181640625,
+          "speed_kmh": 3.3565290038463196e-06,
+          "brake": 1.0,
+          "signal_id": 104,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 15.033745888675934
+        },
+        {
+          "sim_time": 1710.950025495,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.56380844116211,
+            17.65192413330078,
+            0.05729160085320473
+          ],
+          "yaw_deg": -90.57086181640625,
+          "speed_kmh": 5.438672058315918e-07,
+          "brake": 1.0,
+          "signal_id": 104,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 14.892384821580114
+        },
+        {
+          "sim_time": 1712.750025521,
+          "id": 2383,
+          "road": 18,
+          "lane": 2,
+          "xyz": [
+            -43.56380844116211,
+            17.65192413330078,
+            0.05729160085320473
+          ],
+          "yaw_deg": -90.57086181640625,
+          "speed_kmh": 7.664680742227516e-06,
+          "brake": 1.0,
+          "signal_id": 104,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 14.491089106153373
+        }
+      ]
+    },
+    {
+      "diagnostic_time": 2011.5,
+      "intersection_factor_time": 2011.125029968,
+      "actor": {
+        "id": 2331,
+        "type": "vehicle.audi.a2",
+        "initial_direction": "opposite",
+        "road": 14,
+        "lane": -1,
+        "native_s": 18.000000000000004,
+        "initial_xyz": [
+          30.57912826538086,
+          -117.61981964111328,
+          0.2500152587890625
+        ]
+      },
+      "namespace": "b2cc888d-c922-40cd-aef7-72b74ebd82f3",
+      "safety_factor": {
+        "detail": "collision stop",
+        "behavior": 3,
+        "control": [
+          {
+            "x": -184.5678399468838,
+            "y": -11.82668606932791,
+            "d": 0.0
+          }
+        ],
+        "objects": [
+          {
+            "id": "16dfbb576ee257eaaf43580df681e22d",
+            "xy": [
+              [
+                -191.5853586358834,
+                23.387762294527512
+              ]
+            ],
+            "safe": false,
+            "ttc_start": 4.5,
+            "ttc_end": 6.599999904632568
+          }
+        ]
+      },
+      "first_pid_emergency": {
+        "t": 2011.450029972,
+        "speed": 3.8861045837402344,
+        "target": 0.0,
+        "nearest": 0.0,
+        "state": 3.0,
+        "pedal_accel": -0.9454180598258972,
+        "stopping": 0.0,
+        "emergency": 0.0,
+        "dist": -1.5489144325256348
+      },
+      "npc_observations": [
+        {
+          "sim_time": 2008.125029923,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58848571777344,
+            -38.36825180053711,
+            0.04781123995780945
+          ],
+          "yaw_deg": 89.9400863647461,
+          "speed_kmh": 19.057625362178694,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 2009.100029937,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58547973632812,
+            -33.33918762207031,
+            0.04781123995780945
+          ],
+          "yaw_deg": 89.93644714355469,
+          "speed_kmh": 19.05766036618575,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 2009.95002995,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58547973632812,
+            -28.862462997436523,
+            0.04814262315630913
+          ],
+          "yaw_deg": 89.93644714355469,
+          "speed_kmh": 18.562149205497533,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": null
+        },
+        {
+          "sim_time": 2010.900029964,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.5850372314453,
+            -24.11031150817871,
+            0.04809387028217316
+          ],
+          "yaw_deg": 89.93746185302734,
+          "speed_kmh": 17.43770095713804,
+          "brake": 0.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": 27.779111375115413
+        },
+        {
+          "sim_time": 2012.125029982,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.582763671875,
+            -19.160375595092773,
+            0.052436333149671555
+          ],
+          "yaw_deg": 89.93268585205078,
+          "speed_kmh": 5.999394627189824,
+          "brake": 1.0,
+          "signal_id": null,
+          "signal_state": null,
+          "in_signal_trigger": null,
+          "bbox_clearance_m": 18.727316445269494
+        },
+        {
+          "sim_time": 2012.950029995,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58274841308594,
+            -18.79473114013672,
+            0.04804748296737671
+          ],
+          "yaw_deg": 89.93521118164062,
+          "speed_kmh": 0.0029891617197185375,
+          "brake": 1.0,
+          "signal_id": 120,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 18.32775608800177
+        },
+        {
+          "sim_time": 2014.150030013,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58274841308594,
+            -18.794559478759766,
+            0.047819022089242935
+          ],
+          "yaw_deg": 89.9352035522461,
+          "speed_kmh": 0.0,
+          "brake": 1.0,
+          "signal_id": 120,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 18.32860370511255
+        },
+        {
+          "sim_time": 2015.025030026,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58274841308594,
+            -18.794559478759766,
+            0.047819022089242935
+          ],
+          "yaw_deg": 89.9352035522461,
+          "speed_kmh": 0.0,
+          "brake": 1.0,
+          "signal_id": 120,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 18.328859892809156
+        },
+        {
+          "sim_time": 2017.250030059,
+          "id": 2331,
+          "road": 44,
+          "lane": 1,
+          "xyz": [
+            -191.58274841308594,
+            -18.794559478759766,
+            0.047819022089242935
+          ],
+          "yaw_deg": 89.9352035522461,
+          "speed_kmh": 0.0,
+          "brake": 1.0,
+          "signal_id": 120,
+          "signal_state": "Red",
+          "in_signal_trigger": true,
+          "bbox_clearance_m": 16.292696651933277
+        }
+      ]
+    }
+  ],
+  "scope": "Same bridge namespace and UUIDv5 actor match. Red signal verified at the later native stop. This does not prove the bus could safely ignore the earlier approach."
+}

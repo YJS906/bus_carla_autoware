@@ -29,7 +29,7 @@ CITY_TOPICS = TOPICS + [
 ]
 
 
-def run(directory, city_through_traffic):
+def run(directory, city_through_traffic, smooth_npc_red_approaches=False):
     directory.mkdir(parents=True, exist_ok=False)
     image = subprocess.check_output(
         ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
@@ -40,6 +40,8 @@ def run(directory, city_through_traffic):
     drive = [str(ROOT/'scripts/carla/run_bus_city_demo'), str(directory/'service'), '--headless']
     if city_through_traffic:
         drive.append('--city-through-traffic')
+    if smooth_npc_red_approaches:
+        drive.append('--smooth-npc-red-approaches')
     (directory/'commands.json').write_text(json.dumps(
         {'recorder': recorder, 'native': native, 'service': drive}, indent=2) + '\n')
     with (directory/'recorder.log').open('w') as bag_log, (directory/'native.log').open('w') as native_log:
@@ -86,5 +88,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--city-through-traffic', action='store_true')
+    parser.add_argument('--smooth-npc-red-approaches', action='store_true')
     args = parser.parse_args()
-    sys.exit(run(args.directory.resolve(), args.city_through_traffic))
+    sys.exit(run(args.directory.resolve(), args.city_through_traffic, args.smooth_npc_red_approaches))
