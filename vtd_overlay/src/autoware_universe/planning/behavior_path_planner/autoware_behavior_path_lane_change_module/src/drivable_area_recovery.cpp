@@ -135,6 +135,27 @@ bool DrivableAreaRecovery::shouldReplan(
   return true;
 }
 
+bool DrivableAreaRecovery::shouldRefitForObject(
+  const std::string & object, bool stopped, double distance)
+{
+  const auto now = node_.now().seconds();
+  const bool stopped_near_object_stop = stopped && std::isfinite(distance) &&
+    node_.get_parameter(prefix + "enabled").as_bool() && distance <= parameter("stop_distance");
+  if (object != object_ || !stopped_near_object_stop) {
+    object_timer_.reset();
+    last_object_attempt_.reset();
+    object_ = object;
+  }
+  if (!object_timer_.update(now, stopped_near_object_stop && !object.empty(),
+        parameter("duration"), parameter("message_timeout"))) return false;
+  const auto interval = parameter("retry_interval");
+  if (!std::isfinite(interval) || interval <= 0.0) return false;
+  if (last_object_attempt_ && now >= *last_object_attempt_ && now - *last_object_attempt_ < interval)
+    return false;
+  last_object_attempt_ = now;
+  return true;
+}
+
 void DrivableAreaRecovery::onReplanned()
 {
   std_msgs::msg::Header request;
@@ -149,6 +170,8 @@ void DrivableAreaRecovery::onReplanned()
     timer_.reset();
   }
   // Reset only for a path produced after this replacement, not a queued old input.
+  object_timer_.reset();
+  last_object_attempt_.reset();
   reset_publisher_->publish(request);
 }
 
@@ -161,5 +184,8 @@ void DrivableAreaRecovery::reset()
   accept_after_.reset();
   interrupted_ = false;
   timer_.reset();
+  object_timer_.reset();
+  object_.clear();
+  last_object_attempt_.reset();
 }
 }  // namespace autoware::behavior_path_planner

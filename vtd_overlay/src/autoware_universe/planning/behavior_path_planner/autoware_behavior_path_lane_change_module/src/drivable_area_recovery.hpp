@@ -21,6 +21,7 @@ public:
   bool shouldReplan(
     bool eligible, double speed, const geometry_msgs::msg::Pose & ego, const Path & path);
   bool hasActiveStop(const geometry_msgs::msg::Pose & ego, const Path & path);
+  bool shouldRefitForObject(const std::string & object, bool stopped, double distance);
   void onReplanned();
   void reset();
 
@@ -37,6 +38,9 @@ private:
   std::optional<double> accept_after_;
   bool interrupted_{false};
   ObstacleStopRecoveryTimer timer_;
+  ObstacleStopRecoveryTimer object_timer_;
+  std::string object_;
+  std::optional<double> last_object_attempt_;
 };
 }  // namespace autoware::behavior_path_planner
 #endif

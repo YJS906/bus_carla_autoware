@@ -1,0 +1,195 @@
+{
+  "result": "error",
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
+  "completed_laps": 0,
+  "traffic_seed": 20261124,
+  "minimum_traffic_count": 40,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 864.1500128770001,
+      "distance_m": 831.4554189628038,
+      "average_kmh": 3.4637961738850778
+    },
+    "urban_moving": {
+      "seconds": 475.8750070909999,
+      "distance_m": 830.8195084286854,
+      "average_kmh": 6.28515930816959
+    },
+    "urban_stopped": {
+      "seconds": 388.2750057860002,
+      "distance_m": 0.6359105341184659,
+      "average_kmh": 0.005896021862628533
+    },
+    "urban_service": {
+      "seconds": 15.525000229000042,
+      "distance_m": 0.02311537530431451,
+      "average_kmh": 0.005360086948023968
+    },
+    "ring_all": {
+      "seconds": 211.275003148,
+      "distance_m": 844.7744658439337,
+      "average_kmh": 14.39445287764489
+    }
+  },
+  "bus_collisions": [],
+  "signal_violations": [],
+  "service_events": [
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "sim_time": 111.675001664,
+      "hold_sim_s": 5.100000076000001,
+      "longitudinal_error_m": 0.06251527989855024,
+      "lateral_error_m": -0.1239292527281498,
+      "speed_mps": 2.4319688411854245e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "sim_time": 370.025005513,
+      "hold_sim_s": 5.075000074999991,
+      "longitudinal_error_m": -0.012742436306437805,
+      "lateral_error_m": -0.05952315999025079,
+      "speed_mps": 2.0984485039726144e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 793.575011825,
+      "hold_sim_s": 5.000000075000003,
+      "longitudinal_error_m": 0.08325388191120743,
+      "lateral_error_m": -0.06068012970246923,
+      "speed_mps": 4.0772934239885644e-07,
+      "road": 29,
+      "lane": -2
+    }
+  ],
+  "peak_kmh": 29.787480035433333,
+  "world_step_s": 0.025,
+  "pedestrian_crossings": [
+    {
+      "crosswalk": 46,
+      "actor": 1233,
+      "cycle": 0,
+      "frames": 553,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.38700370419378,
+      "first_subsequent_bus_entry_s": 10298.079819771869,
+      "started": 10195.804818247852,
+      "finished": 10209.604818453488,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 88.47500131838024
+    },
+    {
+      "crosswalk": 55,
+      "actor": 1234,
+      "cycle": 0,
+      "frames": 525,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 1.5672418096353735,
+      "first_subsequent_bus_entry_s": 10504.654822850076,
+      "started": 10490.55482263997,
+      "finished": 10503.654822835175,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 1.0000000149011612
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1235,
+      "cycle": 0,
+      "frames": 644,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 39.4801115081298,
+      "first_subsequent_bus_entry_s": 10968.279829758627,
+      "started": 10877.829828410817,
+      "finished": 10893.904828650353,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 74.37500110827386
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1236,
+      "cycle": 0,
+      "frames": 705,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 30.040146229687743,
+      "first_subsequent_bus_entry_s": 10968.279829758627,
+      "started": 10885.204828520713,
+      "finished": 10902.804828782973,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 65.47500097565353
+    },
+    {
+      "crosswalk": 61,
+      "actor": 1237,
+      "cycle": 0,
+      "frames": 733,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 16.92616544565724,
+      "first_subsequent_bus_entry_s": 10968.279829758627,
+      "started": 10892.904828635452,
+      "finished": 10911.204828908143,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 57.075000850483775
+    }
+  ],
+  "emergency_messages": 3,
+  "comfort": {
+    "acceleration_mps2": {
+      "windows": 26647,
+      "flagged": 77,
+      "minimum": -8.87192309472397,
+      "maximum": 16.030393979714713
+    },
+    "jerk_mps3": {
+      "windows": 27252,
+      "flagged": 846,
+      "minimum": -22.508603745977663,
+      "maximum": 26.79682673757424
+    }
+  },
+  "stop": {
+    "progress_m": 1678.714,
+    "factor": "lane_change_right / static obstacle on lane-change path",
+    "published_path_lateral_distance_from_rear_axle_m": 0.68,
+    "geometry_method": "Planar footprint comparison of published downstream behavior path vs stationary GT boxes. Sampled every 0.1 m for 22 m, using tangent orientation and measured asymmetric overhangs. Not an internal UUID trace.",
+    "opposing_actors": [
+      {
+        "id": 1220,
+        "measured_stationary_clearance_m": 0.686,
+        "projected_min_clearance_m": 0.0
+      },
+      {
+        "id": 1194,
+        "measured_stationary_clearance_m": 0.822,
+        "projected_min_clearance_m": 0.0
+      }
+    ],
+    "run_passed": false
+  },
+  "archive": "log/optimizer-stop-recovery-20261130/moderate-through-25ms.tar.zst",
+  "restore": "zstd -dc moderate-through-25ms.tar.zst | tar -xf -",
+  "prior_container_scratch_archive": "The diagnostic copy of traffic40-fixed-seed-bag_5.mcap in /tmp/traffic40-fixed-seed-bag is losslessly archived with gzip. Run gzip -dk on its .gz before using that scratch bag."
+}

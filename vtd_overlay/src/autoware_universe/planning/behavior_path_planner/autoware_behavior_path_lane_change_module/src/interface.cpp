@@ -136,9 +136,18 @@ void LaneChangeInterface::updateData()
       module_type_->isValidPath() && planner_data_ && planner_data_->operation_mode &&
       planner_data_->operation_mode->mode == OperationModeState::AUTONOMOUS &&
       planner_data_->operation_mode->is_autoware_control_enabled;
-    if (drivable_area_recovery_->shouldReplan(
+    const auto stop = normal->getStopPose();
+    const auto ego = normal->getEgoPose();
+    const bool object_stop = stop && stop->detail.rfind("static obstacle on lane-change path ", 0) == 0;
+    const double stop_distance = object_stop
+      ? std::hypot(stop->pose.position.x - ego.position.x, stop->pose.position.y - ego.position.y)
+      : std::numeric_limits<double>::infinity();
+    const bool refit = drivable_area_recovery_->shouldRefitForObject(
+      object_stop ? stop->detail : "", eligible && std::abs(normal->getEgoVelocity()) <= 0.1,
+      stop_distance);
+    if ((drivable_area_recovery_->shouldReplan(
           eligible, module_type_->getEgoVelocity(), module_type_->getEgoPose(),
-          module_type_->getLaneChangePath().path) && normal->replanAfterDrivableAreaStop()) {
+          module_type_->getLaneChangePath().path) || refit) && normal->replanAfterDrivableAreaStop()) {
       drivable_area_recovery_->onReplanned();
       post_process_safety_status_ = {};
     }

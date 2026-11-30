@@ -87,6 +87,24 @@ protected:
   int reset_count{0};
 };
 
+TEST_F(BoundaryFeedback, SameLocalObjectMustHoldBusAtStopBeforeRefit)
+{
+  auto sample = [&](int step, const char * object, bool settled, double distance) {
+    EXPECT_EQ(rcl_set_ros_time_override(node->get_clock()->get_clock_handle(),
+      100000000000LL + step * 250000000LL), RCL_RET_OK);
+    return recovery->shouldRefitForObject(object, settled, distance);
+  };
+  for (int i = 0; i < 40; ++i) EXPECT_FALSE(sample(i, "first", true, 0.7));
+  EXPECT_FALSE(sample(40, "changed", true, 0.7));
+  for (int i = 41; i < 80; ++i) EXPECT_FALSE(sample(i, "changed", true, 0.7));
+  EXPECT_FALSE(sample(80, "changed", true, 8.0));
+  for (int i = 81; i < 121; ++i) EXPECT_FALSE(sample(i, "changed", true, 0.7));
+  EXPECT_TRUE(sample(121, "changed", true, 0.7));
+  EXPECT_FALSE(sample(122, "changed", true, 0.7));
+  EXPECT_FALSE(sample(123, "changed", false, 0.7));
+  EXPECT_EQ(reset_count, 0);
+}
+
 TEST_F(BoundaryFeedback, TenSecondsThenRateLimitedReplanWithoutResetUntilReplacement)
 {
   for (int i = 0; i < 40; ++i) EXPECT_FALSE(tick(100.0 + i * 0.25));

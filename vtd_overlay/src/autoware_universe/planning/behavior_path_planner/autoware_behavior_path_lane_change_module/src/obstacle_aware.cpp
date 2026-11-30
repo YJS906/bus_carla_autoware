@@ -16,6 +16,7 @@
 #include <autoware_utils/geometry/boost_polygon_utils.hpp>
 
 #include <boost/geometry/algorithms/difference.hpp>
+#include <autoware_utils_uuid/uuid_helper.hpp>
 
 #include <algorithm>
 #include <array>
@@ -98,7 +99,10 @@ void NormalLaneChange::stop_for_static_obstacle(PathWithLaneId & path)
   const auto stop_arc = collision.valid ? collision.collision_arc -
                                             lane_change_parameters_->trajectory_safety.stop_margin
                                         : ego_arc;
-  set_stop_pose(std::max(ego_arc, stop_arc), path, "static obstacle on lane-change path");
+  const std::string detail = collision.valid && collision.object_id
+    ? "static obstacle on lane-change path " + autoware_utils_uuid::to_hex_string(*collision.object_id)
+    : "invalid lane-change collision geometry";
+  set_stop_pose(std::max(ego_arc, stop_arc), path, detail);
 }
 
 bool NormalLaneChange::updateApprovedPath()
