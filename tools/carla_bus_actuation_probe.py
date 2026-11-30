@@ -14,6 +14,25 @@ import statistics
 import carla
 
 
+def measured_stop(samples, hold_s=.5, speed_limit_mps=.1):
+    """First sustained stop; distance follows the observed actor positions."""
+    distance = 0.
+    arrival = None
+    for index, sample in enumerate(samples):
+        if index:
+            previous = samples[index - 1]
+            distance += math.hypot(sample['x'] - previous['x'], sample['y'] - previous['y'])
+        if sample['planar_speed_mps'] > speed_limit_mps:
+            arrival = None
+            continue
+        if arrival is None:
+            arrival = (sample['t'], distance)
+        if sample['t'] - arrival[0] >= hold_s - 1e-7:
+            return {'time_s': arrival[0] - samples[0]['t'], 'distance_m': arrival[1],
+                    'confirmed_hold_s': sample['t'] - arrival[0]}
+    return None
+
+
 def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
         mass_kg=None, brake_pedals=None, throttle_pedals=None, port=2000, observation_s=1.,
         vehicle_blueprint='vehicle.mitsubishi.fusorosa', world_step=.05, physics_step=None):
@@ -101,8 +120,10 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
                 before=len(collisions);samples=[]
                 for i in range(round(observation_s/settings.fixed_delta_seconds)+1):
                     snap=world.get_snapshot()
-                    a=bus.get_acceleration();v=speed()
+                    a=bus.get_acceleration();velocity=bus.get_velocity()
+                    v=velocity.x*forward.x+velocity.y*forward.y+velocity.z*forward.z
                     samples.append({'t':snap.timestamp.elapsed_seconds,'speed_mps':v,
+                        'planar_speed_mps':math.hypot(velocity.x,velocity.y),
                         'acceleration_mps2':a.x*forward.x+a.y*forward.y+a.z*forward.z,
                         'gear':bus.get_control().gear,'x':bus.get_location().x,'y':bus.get_location().y})
                     tick(pedal if kind=='throttle' else 0,pedal if kind=='brake' else 0)
@@ -115,6 +136,8 @@ def run(output, speeds=(2.78,5.56), acceleration_pedal=.65, extended=False,
                 record={'kind':kind,'pedal':pedal,'target_speed_mps':target,
                         'mean_acceleration_mps2':statistics.mean(values) if values else None,
                         'samples':samples,'collisions':collisions[before:]}
+                if kind == 'brake':
+                    record['sustained_stop'] = measured_stop(samples)
                 # Include terminal low-speed behaviour in the diagnostic report;
                 # the moving-only fit above intentionally cannot describe it.
                 transitions=[{'from_speed_mps':a['speed_mps'],'to_speed_mps':b['speed_mps'],
