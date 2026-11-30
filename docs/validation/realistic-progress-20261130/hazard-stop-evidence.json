@@ -1,0 +1,87 @@
+{
+  "candidate_events": [
+    {
+      "sim_time": 216.6,
+      "trajectory_time": 216.500003226,
+      "origin_time": 216.6,
+      "speed_mps": 2.0949579391626982,
+      "traffic_samples_in_5s": 18,
+      "actors_by_minimum_clearance": [
+        {
+          "actor_id": 154,
+          "min_clearance_m": 5.074,
+          "offset_s": 0.15
+        },
+        {
+          "actor_id": 160,
+          "min_clearance_m": 20.734,
+          "offset_s": 0.15
+        },
+        {
+          "actor_id": 228,
+          "min_clearance_m": 24.558,
+          "offset_s": 0.15
+        }
+      ]
+    },
+    {
+      "sim_time": 1375.35,
+      "trajectory_time": 1375.250020492,
+      "origin_time": 1375.35,
+      "speed_mps": 2.933675727475505,
+      "traffic_samples_in_5s": 17,
+      "actors_by_minimum_clearance": [
+        {
+          "actor_id": 188,
+          "min_clearance_m": 7.005,
+          "offset_s": 4.85
+        },
+        {
+          "actor_id": 222,
+          "min_clearance_m": 7.521,
+          "offset_s": 4.85
+        },
+        {
+          "actor_id": 198,
+          "min_clearance_m": 10.152,
+          "offset_s": 4.85
+        }
+      ]
+    },
+    {
+      "sim_time": 1382.45,
+      "trajectory_time": 1382.350020598,
+      "origin_time": 1382.45,
+      "speed_mps": 2.502666730041202,
+      "traffic_samples_in_5s": 16,
+      "actors_by_minimum_clearance": [
+        {
+          "actor_id": 188,
+          "min_clearance_m": 2.18,
+          "offset_s": 4.95
+        },
+        {
+          "actor_id": 222,
+          "min_clearance_m": 6.848,
+          "offset_s": 3.85
+        },
+        {
+          "actor_id": 198,
+          "min_clearance_m": 10.128,
+          "offset_s": 3.65
+        }
+      ]
+    }
+  ],
+  "method": "Counterfactual rear axle advances at observed speed on the preceding published trajectory for five seconds. Native NPC positions and headings observed after the real bus slowed are used at their own sample times. Rear-axle origin and speed are linearly interpolated from surrounding service samples. Distances compare the configured asymmetric ego envelope and each native NPC box. No extrapolation of new NPC responses, pedestrians, possible signal violations or continuous collision checking.",
+  "later_stop_snapshot": {
+    "sim_time": 1386.850020665,
+    "object_uuid": "5fb002f9b6395fe88f003c4db8badb07",
+    "actor": 188,
+    "model": "vehicle.tesla.model3",
+    "collision_to_ego_m": 0.01897,
+    "last_detection_age_s": 0.0,
+    "snapshot": "047-1.json",
+    "scope": "Identifies the reported hazard after stopping. The initiating dynamic obstacle factor was not in the recorded bag."
+  }
+}
