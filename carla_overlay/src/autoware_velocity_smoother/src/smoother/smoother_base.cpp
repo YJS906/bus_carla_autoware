@@ -40,7 +40,12 @@ size_t curvatureOriginIndex(
   const geometry_msgs::msg::Point * origin)
 {
   if (!origin || !std::isfinite(origin->x) || !std::isfinite(origin->y)) return 0;
-  const auto index = autoware::motion_utils::findNearestIndex(points, *origin);
+  if (points.size() < 2) return 0;
+  // Velocity resampling uses a zero-order hold. The segment containing the
+  // rear axle supplies its speed, even when the following vertex is closer.
+  auto index = autoware::motion_utils::findNearestSegmentIndex(points, *origin);
+  const auto & next = points[index + 1].pose.position;
+  if (std::hypot(next.x - origin->x, next.y - origin->y) < 1e-6) ++index;
   // Keep the established estimate when a complete forward stencil is missing.
   if (points.size() - index < 2 * span + 1) return 0;
   return index;

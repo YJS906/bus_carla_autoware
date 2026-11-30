@@ -794,6 +794,15 @@ TEST_F(RecordedJerkReference, ForwardFiltersIgnoreReplannedPastWithoutChangingFu
      input,0.,0.,false,false,.1,&origin);
  const auto output=smoother->applySteeringRateLimitWithCurvatureOrigin(lateral,false,.1,&origin);
  for(size_t i=40;i<170;++i) EXPECT_FLOAT_EQ(output[i].longitudinal_velocity_mps,5.5);
+ // Resampling takes the velocity of point 40 along the whole segment.
+ auto between = origin;
+ between.x += .075;
+ const auto between_lateral = smoother->applyLateralAccelerationFilterWithCurvatureOrigin(
+     input, 0., 0., false, false, .1, &between);
+ const auto between_output = smoother->applySteeringRateLimitWithCurvatureOrigin(
+     between_lateral, false, .1, &between);
+ EXPECT_FLOAT_EQ(between_output.at(40).longitudinal_velocity_mps, 5.5);
+ EXPECT_FLOAT_EQ(between_output.at(170).longitudinal_velocity_mps, 0.);
  for(size_t i=170;i<input.size();++i) EXPECT_FLOAT_EQ(output[i].longitudinal_velocity_mps,0.);
  for(size_t i=0;i<input.size();++i) EXPECT_EQ(output[i].pose,input[i].pose);
  auto changed=input;

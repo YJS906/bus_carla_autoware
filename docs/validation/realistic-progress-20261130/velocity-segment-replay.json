@@ -1,0 +1,43 @@
+{
+  "fixed_city": {
+    "frames": 25,
+    "time_s": [
+      2507.400037363,
+      2509.800037398
+    ],
+    "mean_planned_speed_kmh_before": 1.64504,
+    "mean_planned_speed_kmh_after": 1.65348,
+    "max_nearest_stop_location_difference_m": 0.0003234134670479138,
+    "changed_stop_presence_frames": 0,
+    "candidate_changes_final_speed_frames": 3
+  },
+  "independent_city": {
+    "frames": 149,
+    "time_s": [
+      286.900004275,
+      301.800004497
+    ],
+    "mean_planned_speed_kmh_before": 4.335557046979866,
+    "mean_planned_speed_kmh_after": 5.689127516778523,
+    "max_nearest_stop_location_difference_m": 0.0024586785214795273,
+    "changed_stop_presence_frames": 0,
+    "candidate_changes_final_speed_frames": 131
+  },
+  "test": "Same ROS inputs per replay pair, runtime JerkFiltered parameters. Six output stages per frame. Matched geometry observation from native simulator and plan trace at 2507.5 s. Frozen-input results do not measure closed-loop travel speed or comfort.",
+  "fixed_traffic_trace_observation": {
+    "t": 2507.500037364,
+    "dist": 0.03251924855548083,
+    "nearest": 51,
+    "segment": 50,
+    "nearest_v": 20.0,
+    "segment_v": 3.6,
+    "back": 3.6,
+    "forward": 3.6,
+    "next_v": 20.0
+  },
+  "recording_incident": {
+    "run": "spaced-group-full-seed20261124",
+    "progress_m": 235.22804747532118,
+    "result": "Duplicate rosbag2_recorder name triggered an emergency. Later watchdog stopped the trial after 120 s without progress. Ineligible for speed/comfort or complete-lap acceptance."
+  }
+}
