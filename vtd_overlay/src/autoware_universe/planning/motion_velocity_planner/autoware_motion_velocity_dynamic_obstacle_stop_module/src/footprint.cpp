@@ -174,6 +174,7 @@ autoware_utils::Polygon2d project_to_pose(
 
 void make_ego_footprint_rtree(EgoData & ego_data, const PlannerParam & params)
 {
+  ego_data.trajectory_footprints.clear();
   for (const auto & p : ego_data.trajectory)
     ego_data.trajectory_footprints.push_back(
       autoware_utils::to_footprint(
@@ -184,11 +185,39 @@ void make_ego_footprint_rtree(EgoData & ego_data, const PlannerParam & params)
     ego_data.trajectory_height_ranges.push_back(sphere_height_range(
       point.pose, params.ego_bounding_center, params.ego_bounding_radius, ego_data.height_padding));
   }
+  // Velocity planning also receives poses from the already travelled approach.
+  // Keep a past footprint only if it could touch the remaining bus corridor.
+  // Each box contains the entire centre segment plus the body at ANY yaw,
+  // including the rear swing and the existing stopping buffer. Include the
+  // measured pose and retain history near a returning or overlapping route.
+  const double radius = std::hypot(
+    std::max(params.ego_longitudinal_offset, params.ego_rear_offset),
+    params.ego_lateral_offset) + params.stop_distance_buffer;
+  std::vector<BoxIndexPair> future_boxes;
+  auto previous = ego_data.pose.position;
+  bool valid = std::isfinite(radius) && radius > 0.0 &&
+    std::isfinite(previous.x) && std::isfinite(previous.y) &&
+    ego_data.first_trajectory_idx < ego_data.trajectory.size();
+  for (size_t i = ego_data.first_trajectory_idx; valid && i < ego_data.trajectory.size(); ++i) {
+    const auto & point = ego_data.trajectory[i].pose.position;
+    valid = std::isfinite(point.x) && std::isfinite(point.y);
+    if (valid) {
+      future_boxes.emplace_back(autoware_utils::Box2d{
+        {std::min(point.x, previous.x) - radius, std::min(point.y, previous.y) - radius},
+        {std::max(point.x, previous.x) + radius, std::max(point.y, previous.y) + radius}}, i);
+    }
+    previous = point;
+  }
+  const Rtree remaining(future_boxes);
   std::vector<BoxIndexPair> rtree_nodes;
   rtree_nodes.reserve(ego_data.trajectory_footprints.size());
   for (auto i = 0UL; i < ego_data.trajectory_footprints.size(); ++i) {
     const auto box =
       boost::geometry::return_envelope<autoware_utils::Box2d>(ego_data.trajectory_footprints[i]);
+    if (valid && i < ego_data.first_trajectory_idx &&
+        remaining.qbegin(boost::geometry::index::intersects(box)) == remaining.qend()) {
+      continue;
+    }
     rtree_nodes.emplace_back(box, i);
   }
   ego_data.rtree = Rtree(rtree_nodes);

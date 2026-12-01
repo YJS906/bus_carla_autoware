@@ -21,7 +21,8 @@ class ContinuingLanesTest(unittest.TestCase):
 class RedSignalApproachesTest(unittest.TestCase):
     @staticmethod
     def lane(lane_id, s):
-        return SimpleNamespace(road_id=44, section_id=0, lane_id=lane_id, s=s)
+        return SimpleNamespace(road_id=44, section_id=0, lane_id=lane_id, s=s,
+                               is_junction=False, previous=lambda _: [])
 
     def test_red_slows_own_approach_until_tm_handoff_on_both_directions(self):
         for lane_id in (1, -1):
@@ -38,6 +39,20 @@ class RedSignalApproachesTest(unittest.TestCase):
             for state in ('Green', 'Yellow'):
                 light.get_state.return_value = state
                 self.assertIsNone(query(3.))
+
+    def test_signal_before_road_seam_requires_a_unique_continuation(self):
+        stop = self.lane(-2, 1.)
+        upstream = self.lane(-2, 30.)
+        upstream.road_id = 16
+        stop.previous = lambda _: [upstream]
+        upstream.next = lambda _: [stop]
+        light = Mock(id=137)
+        light.get_stop_waypoints.return_value = [stop]
+        light.get_state.return_value = 'Red'
+        policy = RedSignalApproaches([light])
+        self.assertEqual(policy.approach(upstream, 1., 20.)['front_distance_m'], 1.)
+        upstream.next = lambda _: [stop, self.lane(-1, 1.)]
+        self.assertIsNone(RedSignalApproaches([light]).approach(upstream, 1., 20.))
 
 
 if __name__=='__main__':unittest.main()

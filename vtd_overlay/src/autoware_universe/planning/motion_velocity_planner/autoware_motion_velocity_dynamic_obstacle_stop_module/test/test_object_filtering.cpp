@@ -724,3 +724,38 @@ TEST(TestObjectFiltering, RearGuardAppliesExistingStopBufferBeforePhysicalInters
   predictions = make_forward_footprints(objects, params, 0.0);
   EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
 }
+
+TEST(TestObjectFiltering, PastCrossingMustStillBeReachableByTheFullBus)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.3;
+  params.ego_rear_offset = 3.0;
+  params.ego_lateral_offset = 2.1;
+  params.stop_distance_buffer = 0.5;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  for (int x = -35; x <= 20; ++x) {
+    autoware_planning_msgs::msg::TrajectoryPoint point;
+    point.pose = ego.pose;
+    point.pose.position.x = x;
+    ego.trajectory.push_back(point);
+  }
+  ego.first_trajectory_idx = 35;
+  geometry_msgs::msg::Pose crossing;
+  crossing.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  const auto intersects = [&](const double x) {
+    autoware_utils::Polygon2d area{
+      {{x-0.5,-3.}, {x-0.5,3.}, {x+0.5,3.}, {x+0.5,-3.}, {x-0.5,-3.}}, {}};
+    return bool(find_closest_collision_point(ego, crossing, area));
+  };
+  make_ego_footprint_rtree(ego, params);
+  EXPECT_FALSE(intersects(-24.0));
+  EXPECT_TRUE(intersects(-2.0));
+  EXPECT_TRUE(intersects(12.0));
+
+  auto revisit = ego.trajectory.front();
+  ego.trajectory.push_back(revisit);
+  make_ego_footprint_rtree(ego, params);
+  EXPECT_TRUE(intersects(-24.0));
+}

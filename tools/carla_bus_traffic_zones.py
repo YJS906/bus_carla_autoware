@@ -19,6 +19,34 @@ class RedSignalApproaches:
         for light in lights:
             for waypoint in light.get_stop_waypoints():
                 self.stops.setdefault(lane_key(waypoint), []).append((waypoint.s, light))
+                self.index_upstream(waypoint, light)
+
+    def index_upstream(self, waypoint, light):
+        # The same city approach can change OpenDRIVE road IDs a few metres
+        # before its red line. Carry the distance across unique directed
+        # continuations, stopping at a junction or a choice of exits.
+        # The fastest surrounding traffic is capped at 40 km/h; include
+        # the front overhang when searching for a braking approach.
+        step = 2.0
+        reach = (40.0 / 3.6) ** 2 / (2 * self.deceleration_mps2) + 5.0
+        seen = {lane_key(waypoint)}
+        for index in range(1, math.ceil(reach / step) + 1):
+            predecessors = waypoint.previous(step)
+            if len(predecessors) != 1 or predecessors[0].is_junction:
+                return
+            before = predecessors[0]
+            successors = before.next(step)
+            if len(successors) != 1 or lane_key(successors[0]) != lane_key(waypoint):
+                return
+            key = lane_key(before)
+            if key != lane_key(waypoint):
+                if key in seen:
+                    return
+                seen.add(key)
+                sign = -1 if before.lane_id > 0 else 1
+                virtual_stop_s = before.s + sign * index * step
+                self.stops.setdefault(key, []).append((virtual_stop_s, light))
+            waypoint = before
 
     def approach(self, waypoint, front_extent, nominal_kmh):
         # OpenDRIVE positive lanes travel towards decreasing reference s.
