@@ -1,0 +1,102 @@
+{
+  "gui_lap_before_change": {
+    "source_sha256": "277e0ddba8d35250a80cd4fc0f717dcac569d6a602d511e627cc3156b5c62eee",
+    "completed_laps": 1,
+    "minimum_traffic_count": 40,
+    "traffic_zone_audit": {
+      "audited_samples": 4301,
+      "minimum_actual_count": {
+        "urban": 30,
+        "ring": 9
+      },
+      "assignment_mismatch_samples": 9,
+      "ring_direction_mismatch_samples": 7
+    },
+    "signal_crossing_count": 14,
+    "signal_violations": [],
+    "crossing_coverage": true,
+    "speed_statistics": {
+      "urban_all": {
+        "seconds": 999.7500148979962,
+        "distance_m": 1165.4518850205804,
+        "average_kmh": 4.19667589252516
+      },
+      "urban_moving": {
+        "seconds": 631.8250094130199,
+        "distance_m": 1164.6774105362128,
+        "average_kmh": 6.636075836608005
+      },
+      "urban_stopped": {
+        "seconds": 367.9250054849763,
+        "distance_m": 0.774474484367488,
+        "average_kmh": 0.007577925126474736
+      },
+      "urban_service": {
+        "seconds": 20.950000312019256,
+        "distance_m": 0.025193896959535778,
+        "average_kmh": 0.004329261465561616
+      },
+      "ring_all": {
+        "seconds": 211.92500315800135,
+        "distance_m": 844.6042468742008,
+        "average_kmh": 14.347411789255526
+      }
+    },
+    "bus_collisions": [],
+    "npc_collisions": [],
+    "hazard_messages": 6,
+    "service_stops": 4
+  },
+  "sections": [
+    {
+      "run": "log/optimizer-stop-recovery-20261130/dec01-s04-s05-retry/section/lap.json",
+      "sha256": "ad18c903e0bddf62430bebd6adf7325e76a38359be8ec3f1f6029e64673eb404",
+      "status": "section_completed",
+      "distance_m": 167.7039507027959,
+      "seed": 20261124,
+      "bus_collisions": 0,
+      "hazard_messages": 3,
+      "turn_samples": 150,
+      "turn_minimum_kmh": 0.003067779145327138,
+      "npc_red_approach_summary": {
+        "indexed_lanes": 111,
+        "deceleration_mps2": 1.0,
+        "handoff_speed_mps": 1.0
+      }
+    },
+    {
+      "run": "log/optimizer-stop-recovery-20261130/dec01-s04-s05-deployed/section/lap.json",
+      "sha256": "313a3b9b5814209cc6f627668b9413bf677fe6f6052bc76b55a76be0c807c8ab",
+      "status": "section_completed",
+      "distance_m": 167.76097898190164,
+      "seed": 20261124,
+      "bus_collisions": 0,
+      "hazard_messages": 0,
+      "turn_samples": 146,
+      "turn_minimum_kmh": 3.9170318000277478,
+      "npc_red_approach_summary": {
+        "indexed_lanes": 143,
+        "deceleration_mps2": 1.0,
+        "handoff_speed_mps": 1.0
+      }
+    }
+  ],
+  "turn_window": "Native rear axle coordinates. 23 < x < 33 and -15 < y < 3 in both runs. Initial traffic seed held, signal and object arrival times can differ.",
+  "previous_deadlock": {
+    "progress_m": 1870.46,
+    "body_outside_planner_m2": [
+      0.077714,
+      3.194844
+    ],
+    "static_road_samples_at_each_outside_shape": 49,
+    "method": "Area from recorded full planar body and synchronized published corridor. Each static probe checked all ray layers at the representative interior point and 48 perimeter locations; all included Roads. Also an unclassified surface at z=0.7 m. This does not certify traversability or clear a predicted object."
+  },
+  "deployment": {
+    "runtime": "/opt/selfcar_overlay/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so",
+    "backup": "log/optimizer-stop-recovery-20261130/dec01-dynamic-snapshot-20261201-152444",
+    "source_commit": "abfaa05",
+    "original_sha256": "7e7ca4fe6c856642d8c31e425fadae31267d808365f6dcfb4afa9e3d0ca5f84b",
+    "candidate_sha256": "863974fcdffa5779c7139e87dde056989fd72cb518ef5385c335e0de64701601"
+  },
+  "scenario": "CARLA ground-truth objects, map-based predictions and simulated signals; Autoware planning and control."
+}
