@@ -1,0 +1,227 @@
+{
+  "signal_crossing": {
+    "event": "signal_stop_line_crossing",
+    "sim_time": 180.11667606,
+    "group_id": 36025,
+    "opendrive_id": "2390",
+    "stop_line_id": 36012,
+    "frame": 3131858,
+    "state": "Green",
+    "previous_state": "Green",
+    "phase_transition": false,
+    "violation": false,
+    "front_xy": [
+      -129.0965118408203,
+      -13.498851776123047
+    ]
+  },
+  "range_after_crossing_s": [
+    -1,
+    20
+  ],
+  "diagnostic_count": 700,
+  "intersection_stops": 23,
+  "intersection_factors": [
+    [
+      197.900010321,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          4.0,
+          8.600000381469727,
+          [
+            [
+              -137.8514602441716,
+              -2.8854189957651473
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.000010326,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          4.0,
+          8.800000190734863,
+          [
+            [
+              -137.528891381455,
+              -2.884629233757063
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.133343666,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          4.0,
+          8.800000190734863,
+          [
+            [
+              -137.21564008896198,
+              -2.8838605311708636
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.200010336,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          3.799999952316284,
+          8.5,
+          [
+            [
+              -136.89721791096576,
+              -2.883098021205223
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.283343674,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          3.700000047683716,
+          8.300000190734863,
+          [
+            [
+              -136.57243463448043,
+              -2.8823365222447204
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.383343679,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          3.5999999046325684,
+          8.399999618530273,
+          [
+            [
+              -136.25231012483994,
+              -2.8815613899606207
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.500010352,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          3.5,
+          8.300000190734863,
+          [
+            [
+              -135.93590064701056,
+              -2.8807908469261094
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      198.58334369,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "9bdd5920200d552caed72550cfd95216",
+          3.4000000953674316,
+          8.100000381469727,
+          [
+            [
+              -135.61587553986746,
+              -2.880024742955887
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  "pid_first_last": [
+    [
+      179.133342675,
+      "pid",
+      0.7108288407325745,
+      0.0,
+      21.600786209106445,
+      0.6862063407897949
+    ],
+    [
+      200.100010436,
+      "pid",
+      -4.035422662695964e-09,
+      2.0,
+      3.656797087359109e-15,
+      9.288354807512889e-12
+    ]
+  ],
+  "crosswalk_factor_count": 178,
+  "first_stop_seconds_after_crossing": 17.783334260999993,
+  "reported_entry_range_s": [
+    2.299999952316284,
+    4.0
+  ],
+  "boundary_stop": {
+    "progress_m": 179.133,
+    "current_body_outside_m2": 0.0,
+    "first_mpt_sample_outside_distance_from_nearest_m": 1.03,
+    "first_mpt_sample_outside_m2": 0.0309,
+    "first_output_sample_outside_distance_from_nearest_m": 0.5,
+    "first_output_sample_outside_m2": 0.0389,
+    "termination": "No progress for 120 seconds without a verified current traffic stop"
+  }
+}
