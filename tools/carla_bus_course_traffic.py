@@ -82,7 +82,8 @@ class CourseTraffic:
             self.report['npc_red_approach'] = dict(
                 indexed_lanes=len(self.red_approaches.stops),
                 deceleration_mps2=self.red_approaches.deceleration_mps2,
-                handoff_speed_mps=self.red_approaches.handoff_speed_mps)
+                stopping_gap_m=self.red_approaches.stopping_gap_m,
+                response_time_s=self.red_approaches.response_time_s)
         helper = Path('/opt/carla-bus/bin/carla_bus_traffic_manager')
         if helper.is_file():
             self.start_owned_traffic_manager(helper)
@@ -686,7 +687,7 @@ class CourseTraffic:
             approach = None
             if self.red_approaches is not None:
                 box = actor.bounding_box
-                approach = self.red_approaches.approach(wp, box.location.x + box.extent.x, nominal_cap)
+                approach = self.red_approaches.approach(wp, box.location.x + box.extent.x, nominal_cap, actor.id)
             traffic_cap = min(cap, approach['ceiling_kmh']) if approach else cap
             recovered_cap = self.recover_speed_ceiling(actor, traffic_cap, now, actual_speed_kmh)
             if recovered_cap < traffic_cap - .01:

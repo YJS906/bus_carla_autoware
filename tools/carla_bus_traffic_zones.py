@@ -12,10 +12,12 @@ def lane_key(waypoint):
 class RedSignalApproaches:
     """NPC speed ceilings on the directed lane of a native red stop waypoint."""
     deceleration_mps2 = 1.0
-    handoff_speed_mps = 1.0
+    stopping_gap_m = 1.5
+    response_time_s = 0.5
 
     def __init__(self, lights):
         self.stops = {}
+        self.active_red = {}
         for light in lights:
             for waypoint in light.get_stop_waypoints():
                 self.stops.setdefault(lane_key(waypoint), []).append((waypoint.s, light))
@@ -48,7 +50,7 @@ class RedSignalApproaches:
                 self.stops.setdefault(key, []).append((virtual_stop_s, light))
             waypoint = before
 
-    def approach(self, waypoint, front_extent, nominal_kmh):
+    def approach(self, waypoint, front_extent, nominal_kmh, actor_id=None):
         # OpenDRIVE positive lanes travel towards decreasing reference s.
         direction = -1 if waypoint.lane_id > 0 else 1
         nearest = None
@@ -57,14 +59,25 @@ class RedSignalApproaches:
             if distance < 0 or (nearest and distance >= nearest[0]):
                 continue
             nearest = distance, light
-        if nearest is None:
+        if nearest is None or str(nearest[1].get_state()) != 'Red':
+            self.active_red.pop(actor_id, None)
             return None
         distance, light = nearest
-        free_distance = max(0., distance - front_extent)
-        cap = 3.6 * math.sqrt(self.handoff_speed_mps**2 + 2 * self.deceleration_mps2 * free_distance)
-        if cap >= nominal_kmh or str(light.get_state()) != 'Red':
+        gap = distance - front_extent
+        # If the front had already crossed when red was first observed,
+        # leave junction clearance to TM. A vehicle already approaching on
+        # red must continue to hold if its front edges across the line.
+        if gap < 0 and self.active_red.get(actor_id) != light.id:
             return None
-        return dict(light_id=light.id, front_distance_m=distance-front_extent, ceiling_kmh=cap)
+        free = max(0.0, gap - self.stopping_gap_m)
+        a = self.deceleration_mps2
+        response = a * self.response_time_s
+        cap = 3.6 * (math.sqrt(response**2 + 2 * a * free) - response)
+        if cap >= nominal_kmh:
+            return None
+        if actor_id is not None:
+            self.active_red[actor_id] = light.id
+        return dict(light_id=light.id, front_distance_m=gap, ceiling_kmh=cap)
 
 
 def through_exit(incoming, choices):

@@ -24,16 +24,18 @@ class RedSignalApproachesTest(unittest.TestCase):
         return SimpleNamespace(road_id=44, section_id=0, lane_id=lane_id, s=s,
                                is_junction=False, previous=lambda _: [])
 
-    def test_red_slows_own_approach_until_tm_handoff_on_both_directions(self):
+    def test_red_stops_the_approaching_front_on_both_directions(self):
         for lane_id in (1, -1):
             light = Mock(id=120)
             light.get_state.return_value = 'Red'
             light.get_stop_waypoints.return_value = [self.lane(lane_id, 25.)]
             policy = RedSignalApproaches([light])
-            query = lambda distance: policy.approach(self.lane(lane_id, 25.+lane_id*distance), 2., 20.)
+            query = lambda distance: policy.approach(self.lane(lane_id, 25.+lane_id*distance), 2., 20., 11)
             self.assertIsNone(query(25.))
             self.assertGreater(query(10.)['ceiling_kmh'], query(5.)['ceiling_kmh'])
-            self.assertEqual(query(1.)['ceiling_kmh'], 3.6)
+            self.assertEqual(query(3.)['ceiling_kmh'], 0.)
+            self.assertEqual(query(1.)['ceiling_kmh'], 0.)
+            self.assertIsNone(policy.approach(self.lane(lane_id, 25.+lane_id), 2., 20., 12))
             self.assertIsNone(query(-1.))
             self.assertIsNone(policy.approach(self.lane(-lane_id, 25.), 2., 20.))
             for state in ('Green', 'Yellow'):
