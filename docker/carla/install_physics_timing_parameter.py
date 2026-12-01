@@ -14,8 +14,8 @@ if not 0 <= gt_period <= .05:
     raise ValueError('Ground-truth sampling must retain at least the 20 Hz baseline')
 if not math.isfinite(real_tick) or real_tick <= 0:
     raise ValueError('Wall clock tick interval must be finite and positive')
-if world_step not in (0.01, 0.025, 0.05):
-    raise ValueError('Diagnostic world step must be 10, 25 or 50 ms')
+if world_step not in (0.01, 1 / 60, 0.025, 0.05):
+    raise ValueError('Diagnostic world frequency must be 20, 40, 60 or 100 Hz')
 if not math.isfinite(step) or not 0 < step <= 0.005 or math.ceil(world_step / step - 1e-9) > 16:
     raise ValueError('Unsupported Rosa physics step for the selected world tick')
 default_arg = f'\n  <arg name="rosa_physics_step_seconds" default="{step}"/>'

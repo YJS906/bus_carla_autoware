@@ -1,0 +1,71 @@
+{
+  "method": "Sim-clock-aligned command and native equivalent front-wheel angle. First-order response and explicit transport delay on 60 Hz grid. Changing samples meet abs(angle rate) >0.018 rad/s on either signal. Fixed old and candidate scored on three consecutive time windows; grid-best included separately.",
+  "candidate": {
+    "input_delay_s": 0.03,
+    "steer_tau_s": 0.22,
+    "controller_period_s": 0.03
+  },
+  "existing": {
+    "input_delay_s": 0.24,
+    "steer_tau_s": 0.27
+  },
+  "vehicle_command": [
+    {
+      "duration_s": 114.27780063337744,
+      "changing_samples": 3272,
+      "old_rms_rad": 0.0479945333733205,
+      "candidate_rms_rad": 0.0031929871415082418,
+      "best_rms_rad": 0.0023249715686212984,
+      "best_delay_s": 0.02,
+      "best_tau_s": 0.22000000000000008
+    },
+    {
+      "duration_s": 114.27780063337747,
+      "changing_samples": 1728,
+      "old_rms_rad": 0.041945837490915454,
+      "candidate_rms_rad": 0.0028161603228689506,
+      "best_rms_rad": 0.0019499391031256809,
+      "best_delay_s": 0.02,
+      "best_tau_s": 0.22000000000000008
+    },
+    {
+      "duration_s": 114.27780063337747,
+      "changing_samples": 5323,
+      "old_rms_rad": 0.03717644992352332,
+      "candidate_rms_rad": 0.002249349047624607,
+      "best_rms_rad": 0.0016698954938913916,
+      "best_delay_s": 0.02,
+      "best_tau_s": 0.22000000000000008
+    }
+  ],
+  "mpc_before_command_gate": [
+    {
+      "duration_s": 62.0444568533573,
+      "changing_samples": 1151,
+      "old_rms_rad": 0.03669173449420966,
+      "candidate_rms_rad": 0.0034841710867227174,
+      "best_rms_rad": 0.00348417108672271,
+      "best_delay_s": 0.03,
+      "best_tau_s": 0.22000000000000008
+    },
+    {
+      "duration_s": 62.04445685335725,
+      "changing_samples": 1076,
+      "old_rms_rad": 0.04566867602369952,
+      "candidate_rms_rad": 0.007882580420157515,
+      "best_rms_rad": 0.0075462581179938796,
+      "best_delay_s": 0.03,
+      "best_tau_s": 0.2400000000000001
+    },
+    {
+      "duration_s": 62.0444568533573,
+      "changing_samples": 2793,
+      "old_rms_rad": 0.10595723167195797,
+      "candidate_rms_rad": 0.09752599777848155,
+      "best_rms_rad": 0.0938501012511132,
+      "best_delay_s": 0.0,
+      "best_tau_s": 0.3500000000000002
+    }
+  ],
+  "limitation": "At 457.62\u2013463.80 sim seconds routing after S05 happened with the bus disengaged. MPC commanded up to approximately -1 rad while the gated command was zero. The raw MPC series includes this interval; a response model does not predict a command withheld by the gate."
+}

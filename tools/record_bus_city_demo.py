@@ -17,6 +17,7 @@ CITY_TOPICS = TOPICS + [
     PLANNING + '/behavior_planning/behavior_path_planner/debug/total_time/processing_time_ms',
     PLANNING + '/motion_planning/path_optimizer/debug/processing_time_ms',
     '/control/trajectory_follower/longitudinal/diagnostic',
+    '/vehicle/status/steering_status', '/control/trajectory_follower/control_cmd',
     PLANNING + '/motion_planning/path_smoother/path',
     PLANNING + '/motion_planning/path_optimizer/trajectory',
     '/planning/planning_validator/validation_status',
