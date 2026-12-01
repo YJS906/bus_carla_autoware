@@ -600,8 +600,16 @@ def panel(args, channel):
             channel.commands.put(dict(action='bell',source=source))
     bell = ttk.Button(frame, text='하차벨  ·  Space', style='Bell.TButton', command=lambda: send_bell('button'))
     bell.pack(fill='x', ipady=15, pady=8)
-    start = ttk.Button(frame, text='RViz에서 AUTO를 눌러 출발' if args.manual_engage else '시범 운행 출발',
-                       command=lambda: channel.commands.put('start'))
+    restart_requested = False
+    def start_drive():
+        nonlocal restart_requested
+        if args.panel_replay and channel.done.is_set() and channel.snapshot()['phase'] == 'DONE':
+            restart_requested = True
+            root.destroy()
+        else:
+            channel.commands.put('start')
+    start = ttk.Button(frame, text='RViz에서 AUTO를 눌러 출발' if args.manual_engage else '시험 운행 출발',
+                       command=start_drive)
     start.pack(fill='x', ipady=6, pady=4)
     def request_stop():
         if not args.cleaning:
@@ -664,7 +672,9 @@ def panel(args, channel):
             bell.configure(text='자동 시험 · 수동 입력 잠금' if automatic_test else '하차벨  ·  Space')
         bell.state(['!disabled'] if not automatic_test and not stale and (s.get('accepting') or s.get('requested')) and
                    phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING') else ['disabled'])
-        start.state(['!disabled'] if phase == 'READY' and not stale and not args.manual_engage else ['disabled'])
+        ready = phase == 'READY' and not stale and not args.manual_engage
+        replay = args.panel_replay and phase == 'DONE' and channel.done.is_set()
+        start.state(['!disabled'] if ready or replay else ['disabled'])
         finished_loop = args.continuous and phase == 'DONE'
         next_stop = '검증 종료' if finished_loop else s.get('next_stop', 'S10 · 서부 남단')
         lines = [f"상태: {labels.get(phase, phase)}", f"다음: {next_stop}",
@@ -693,7 +703,7 @@ def panel(args, channel):
     refresh()
     root.mainloop()
     worker.join()
-    return result[0]
+    return 75 if restart_requested else result[0]
 
 
 def main():
@@ -703,6 +713,7 @@ def main():
     parser.add_argument('--map-dir', type=Path, default=Path('/home/aw/autoware_data/maps/Town05Bus'))
     parser.add_argument('--headless', action='store_true')
     parser.add_argument('--auto-start', action='store_true')
+    parser.add_argument('--panel-replay', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--with-traffic', action='store_true',
                         help='Spawn owned moving vehicles along the full course')
     parser.add_argument('--traffic-layout', choices=['course', 'following', 'opposing'], default='course')

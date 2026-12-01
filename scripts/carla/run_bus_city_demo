@@ -8,10 +8,32 @@ if [[ -e "$output" ]]; then
   echo "Choose an unused output directory: $output" >&2
   exit 1
 fi
-exec "$here/run_bus_service" "$output" \
-  --demand-service --auto-start --laps 1 \
+# Interactive mode waits for the first click. A later click on the completed
+# panel starts a fresh process so passengers, traffic, and reports are independent.
+panel=false
+options=()
+for arg in "$@"; do
+  if [[ "$arg" == --button-start ]]; then panel=true; else options+=("$arg"); fi
+done
+start_options=(--auto-start)
+if "$panel"; then start_options=(--panel-replay); fi
+run_lap() {
+  "$here/run_bus_service" "$output" \
+  --demand-service "${start_options[@]}" --laps 1 \
   --with-traffic --traffic-layout course --traffic-count 40 --ring-traffic-count 10 --distributed-city-routes \
   --traffic-seed 20261124 --crossing-walkers --random-bell-seed 197 \
   --passenger-stops S03:2,S06:1,S09:2 \
   --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 30 \
-  --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20 "$@"
+  --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20 "${options[@]}"
+}
+
+base_output=$output
+lap=1
+while true; do
+  if run_lap; then exit 0; else status=$?; fi
+  if ! "$panel" || [[ $status -ne 75 ]]; then exit "$status"; fi
+  ((++lap))
+  output="${base_output}-run-$lap"
+  if [[ -e "$output" ]]; then echo "Output already exists: $output" >&2; exit 1; fi
+  start_options=(--auto-start --panel-replay)
+done
