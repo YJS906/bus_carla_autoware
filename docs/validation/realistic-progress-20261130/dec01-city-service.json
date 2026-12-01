@@ -43,6 +43,8 @@
   "bus_collisions": [],
   "npc_collisions": [],
   "peak_kmh": 27.836088091635094,
+  "result": "demand_service_validation_completed",
+  "error": null,
   "directory": "log/optimizer-stop-recovery-20261130/dec01-city-service",
   "bell_seed": 197,
   "report_source": "CARLA actor ground truth, map-based prediction, simulated signals and Autoware planning and control.",

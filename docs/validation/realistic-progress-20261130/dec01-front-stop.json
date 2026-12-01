@@ -43,6 +43,8 @@
   "bus_collisions": [],
   "npc_collisions": [],
   "peak_kmh": 27.023461166530776,
+  "result": "error",
+  "error": "RuntimeError('No progress for 120 seconds without a verified current traffic stop')",
   "directory": "log/optimizer-stop-recovery-20261130/dec01-front-stop",
   "bell_seed": 197,
   "report_source": "CARLA actor ground truth, map-based prediction, simulated signals and Autoware planning and control.",

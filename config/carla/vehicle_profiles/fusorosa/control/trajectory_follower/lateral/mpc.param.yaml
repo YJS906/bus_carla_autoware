@@ -58,8 +58,8 @@
 
     # -- vehicle model --
     vehicle_model_type: "kinematics" # vehicle model type for mpc prediction. option is kinematics, kinematics_no_delay, and dynamics
-    input_delay: 0.24                # steering input delay time for delay compensation
-    vehicle_model_steer_tau: 0.27     # steering dynamics time constant (1d approximation) [s]
+    input_delay: 0.03                # {OVERRIDE: one controller period from Rosa steering command to measured response}
+    vehicle_model_steer_tau: 0.22     # {OVERRIDE: measured first-order response of the CARLA Rosa front wheels in seconds}
     steer_rate_lim_dps_list_by_curvature: [60.0, 60.0, 60.0]            # {OVERRIDE: VTD IONIQ 6 fixed 1.047 rad/s steering slew limit}
     curvature_list_for_steer_rate_lim: [0.001, 0.002, 0.01]              # curvature list for steering angle rate limit interpolation in ascending order [/m]
     steer_rate_lim_dps_list_by_velocity: [60.0, 60.0, 60.0]             # {OVERRIDE: VTD IONIQ 6 fixed 1.047 rad/s steering slew limit}
