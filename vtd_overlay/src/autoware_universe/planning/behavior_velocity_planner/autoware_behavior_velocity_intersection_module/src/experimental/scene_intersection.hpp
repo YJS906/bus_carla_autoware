@@ -99,6 +99,7 @@ public:
       bool use_object_signal_stop_prediction{false};
       double collision_detection_hold_time;
       double min_predicted_path_confidence;
+      double vehicle_stop_horizon;
       TargetType target_type;
       struct VelocityProfile
       {

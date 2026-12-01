@@ -14,6 +14,7 @@
 
 #include "autoware/behavior_velocity_intersection_module/util.hpp"
 #include "scene_intersection.hpp"
+#include "vehicle_stop_horizon.hpp"
 #include "autoware/behavior_velocity_intersection_module/signal_stop_prediction.hpp"
 
 #include <autoware/behavior_velocity_planner_common/utilization/boost_geometry_helper.hpp>  // for toGeomPoly
@@ -335,6 +336,20 @@ void IntersectionModule::updateObjectInfoManagerCollision(
       const auto object_enter_exit_time = object_passage_interval.interval_time;
       const auto object_enter_time = std::get<0>(object_enter_exit_time);
       const auto object_exit_time = std::get<1>(object_enter_exit_time);
+
+      using Classification = autoware_perception_msgs::msg::ObjectClassification;
+      if (label == Classification::CAR || label == Classification::TRUCK ||
+          label == Classification::BUS || label == Classification::TRAILER) {
+        const auto now = clock_->now();
+        const double age = (now - rclcpp::Time(
+          planner_data.predicted_objects->header.stamp, now.get_clock_type())).seconds();
+        if (can_defer_vehicle_passage(
+              object_enter_time, age, planner_param_.collision_detection.vehicle_stop_horizon,
+              planner_data.current_velocity->twist.linear.x, planner_param_.common.max_accel,
+              planner_param_.common.max_jerk, planner_param_.common.delay_response_time)) {
+          continue;  // Other branches and other actors still need to be checked.
+        }
+      }
 
       if (const auto initial_passage_index = object_passage_interval.interval_position.first;
           check_if_path_is_overtaking_ego(

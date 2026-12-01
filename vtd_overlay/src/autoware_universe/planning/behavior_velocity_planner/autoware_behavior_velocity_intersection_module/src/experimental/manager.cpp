@@ -151,6 +151,10 @@ IntersectionModuleManager::IntersectionModuleManager(rclcpp::Node & node)
       node, ns + ".collision_detection.consider_wrong_direction_vehicle");
     ip.collision_detection.collision_detection_hold_time = get_or_declare_parameter<double>(
       node, ns + ".collision_detection.collision_detection_hold_time");
+    const auto horizon_name = ns + ".collision_detection.vehicle_stop_horizon";
+    ip.collision_detection.vehicle_stop_horizon = node.has_parameter(horizon_name)
+      ? node.get_parameter(horizon_name).as_double()
+      : node.declare_parameter<double>(horizon_name, 0.0);
     ip.collision_detection.min_predicted_path_confidence = get_or_declare_parameter<double>(
       node, ns + ".collision_detection.min_predicted_path_confidence");
 

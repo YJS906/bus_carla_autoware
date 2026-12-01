@@ -1,0 +1,82 @@
+{
+  "run": "dec01-steering-service",
+  "intersection_lanelet": 25352,
+  "green_line_crossing_sim_s": 237.016,
+  "ego_prediction": [
+    {
+      "time_s": 0.0,
+      "distance_m": 0.0,
+      "map_x": -128.5593520340012,
+      "map_y": 18.49469593927121
+    },
+    {
+      "time_s": 5.015917247775467,
+      "distance_m": 10.199702883448346,
+      "map_x": -128.1299356194975,
+      "map_y": 8.321098666028325
+    },
+    {
+      "time_s": 10.06618942451935,
+      "distance_m": 17.209480664768854,
+      "map_x": -124.7767711869761,
+      "map_y": 2.2626191162332026
+    },
+    {
+      "time_s": 20.50684718865749,
+      "distance_m": 17.90958032154428,
+      "map_x": -124.27927110483328,
+      "map_y": 1.7701778840968516
+    },
+    {
+      "time_s": 30.507006948859548,
+      "distance_m": 18.0095819191463,
+      "map_x": -124.20625822727885,
+      "map_y": 1.701844588887431
+    }
+  ],
+  "concurrent_factors": [
+    [
+      238.133345752,
+      "crosswalk",
+      "",
+      [
+        17.677228927612305
+      ],
+      [
+        [
+          "ccff196a68a95b2e8ca2a355882ea209",
+          13.188185691833496,
+          13.188185691833496,
+          [
+            [
+              -113.60897064208984,
+              7.107039451599121
+            ]
+          ]
+        ]
+      ]
+    ],
+    [
+      238.166679088,
+      "intersection",
+      "collision stop",
+      [
+        0.0
+      ],
+      [
+        [
+          "b1ab4c30a11a59ba9e9227cf55b69ac7",
+          28.100000381469727,
+          30.0,
+          [
+            [
+              -191.57996242925987,
+              19.617767331615806
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  "interpretation": "The crosswalk module planned a stop 17.68 m ahead. Ego prediction then spends about 20 s near 18 m. One Audi forecast intersects that occupied region at 28.1-30 s. The intersection planner requests a stop at the current position. Crosswalk user priority and actual future conflict must be checked separately."
+}
