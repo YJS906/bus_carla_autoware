@@ -1,0 +1,351 @@
+{
+  "reference_report": "log/bus-autoware-restart-20261109-150638/service.json",
+  "candidate_report": "log/optimizer-stop-recovery-20261130/dec01-4s-repeat/service/service.json",
+  "method": "Compare moving rear-axle positions on matching five-metre sections of the Town05 route.",
+  "minimum_speed_mps": 1.0,
+  "common": {
+    "bins": 289,
+    "reference": {
+      "signed_right_mean_m": -0.016312291306521277,
+      "absolute_mean_m": 0.24783499474866,
+      "absolute_p95_m": 0.7029588792456835
+    },
+    "candidate": {
+      "signed_right_mean_m": 0.0128376115889022,
+      "absolute_mean_m": 0.25395226856549913,
+      "absolute_p95_m": 0.7596005156318002
+    }
+  },
+  "by_lane": [
+    {
+      "road": 0,
+      "lane": -1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.7774868917537374,
+        "absolute_mean_m": 0.7774868917537374,
+        "absolute_p95_m": 1.3490910133017207
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5714350209507388,
+        "absolute_mean_m": 0.5714350209507388,
+        "absolute_p95_m": 0.5751413430038096
+      }
+    },
+    {
+      "road": 0,
+      "lane": 1,
+      "bins": 11,
+      "reference": {
+        "signed_right_mean_m": 0.1654734246750174,
+        "absolute_mean_m": 0.1654734246750174,
+        "absolute_p95_m": 0.47729223465753573
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.572008146489356,
+        "absolute_mean_m": 0.572008146489356,
+        "absolute_p95_m": 0.5739772265538093
+      }
+    },
+    {
+      "road": 1,
+      "lane": 1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.4953623856371163,
+        "absolute_mean_m": 0.4953623856371163,
+        "absolute_p95_m": 0.5220716435204594
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5512430981436359,
+        "absolute_mean_m": 0.5512430981436359,
+        "absolute_p95_m": 0.5761111437005666
+      }
+    },
+    {
+      "road": 5,
+      "lane": -2,
+      "bins": 6,
+      "reference": {
+        "signed_right_mean_m": -0.6700069009178392,
+        "absolute_mean_m": 0.6700069009178392,
+        "absolute_p95_m": 0.8479239266813058
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.6339339845677536,
+        "absolute_mean_m": 0.6339339845677536,
+        "absolute_p95_m": 0.8889767365356288
+      }
+    },
+    {
+      "road": 5,
+      "lane": -1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.8504098704604648,
+        "absolute_mean_m": 0.8504098704604648,
+        "absolute_p95_m": 1.2970498059139124
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.9488649876939104,
+        "absolute_mean_m": 0.9488649876939104,
+        "absolute_p95_m": 1.4025117726120888
+      }
+    },
+    {
+      "road": 8,
+      "lane": 2,
+      "bins": 7,
+      "reference": {
+        "signed_right_mean_m": -0.6262051410143741,
+        "absolute_mean_m": 0.6262051410143741,
+        "absolute_p95_m": 0.7799454560478303
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.4033940497553818,
+        "absolute_mean_m": 0.4033940497553818,
+        "absolute_p95_m": 0.8052670618172342
+      }
+    },
+    {
+      "road": 13,
+      "lane": 1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.5595241554553263,
+        "absolute_mean_m": 0.5595241554553263,
+        "absolute_p95_m": 0.5919513738517884
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5705049751943491,
+        "absolute_mean_m": 0.5705049751943491,
+        "absolute_p95_m": 0.5752248526974502
+      }
+    },
+    {
+      "road": 14,
+      "lane": 1,
+      "bins": 2,
+      "reference": {
+        "signed_right_mean_m": 1.2293050797055207,
+        "absolute_mean_m": 1.2293050797055207,
+        "absolute_p95_m": 1.4483259898836653
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5751862887084016,
+        "absolute_mean_m": 0.5751862887084016,
+        "absolute_p95_m": 0.5763929214658035
+      }
+    },
+    {
+      "road": 16,
+      "lane": 2,
+      "bins": 5,
+      "reference": {
+        "signed_right_mean_m": -0.510575709293845,
+        "absolute_mean_m": 0.510575709293845,
+        "absolute_p95_m": 0.5498546911677525
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.6887917657589891,
+        "absolute_mean_m": 0.6887917657589891,
+        "absolute_p95_m": 1.3833400522697477
+      }
+    },
+    {
+      "road": 22,
+      "lane": -2,
+      "bins": 9,
+      "reference": {
+        "signed_right_mean_m": -0.2596341298506418,
+        "absolute_mean_m": 0.2596341298506418,
+        "absolute_p95_m": 0.6853463098439703
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.27671448358754613,
+        "absolute_mean_m": 0.27671448358754613,
+        "absolute_p95_m": 0.8590973034826166
+      }
+    },
+    {
+      "road": 23,
+      "lane": -2,
+      "bins": 7,
+      "reference": {
+        "signed_right_mean_m": -0.6092652875119439,
+        "absolute_mean_m": 0.6092652875119439,
+        "absolute_p95_m": 0.7085390100802031
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.6046716573192686,
+        "absolute_mean_m": 0.6046716573192686,
+        "absolute_p95_m": 0.7237149867118026
+      }
+    },
+    {
+      "road": 26,
+      "lane": 1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.6967240379690993,
+        "absolute_mean_m": 0.6967240379690993,
+        "absolute_p95_m": 0.820542897102012
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5984087661153887,
+        "absolute_mean_m": 0.5984087661153887,
+        "absolute_p95_m": 0.656951723425105
+      }
+    },
+    {
+      "road": 27,
+      "lane": -1,
+      "bins": 3,
+      "reference": {
+        "signed_right_mean_m": 0.6380107297038987,
+        "absolute_mean_m": 0.6380107297038987,
+        "absolute_p95_m": 0.6769046541014704
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.6243484705277338,
+        "absolute_mean_m": 0.6243484705277338,
+        "absolute_p95_m": 0.6528235151127176
+      }
+    },
+    {
+      "road": 28,
+      "lane": -2,
+      "bins": 6,
+      "reference": {
+        "signed_right_mean_m": -0.3489315637419128,
+        "absolute_mean_m": 0.3489315637419128,
+        "absolute_p95_m": 0.36863257526293464
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.39339146093595856,
+        "absolute_mean_m": 0.39339146093595856,
+        "absolute_p95_m": 0.44658100058182504
+      }
+    },
+    {
+      "road": 29,
+      "lane": -2,
+      "bins": 5,
+      "reference": {
+        "signed_right_mean_m": -0.5681480394692725,
+        "absolute_mean_m": 0.5681480394692725,
+        "absolute_p95_m": 0.6891832504319191
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.5253895221230945,
+        "absolute_mean_m": 0.5253895221230945,
+        "absolute_p95_m": 0.6579046593113416
+      }
+    },
+    {
+      "road": 29,
+      "lane": -1,
+      "bins": 4,
+      "reference": {
+        "signed_right_mean_m": 0.7849679533385051,
+        "absolute_mean_m": 0.7849679533385051,
+        "absolute_p95_m": 1.1883955094557637
+      },
+      "candidate": {
+        "signed_right_mean_m": 1.0180808641966206,
+        "absolute_mean_m": 1.0180808641966206,
+        "absolute_p95_m": 1.504237232092084
+      }
+    },
+    {
+      "road": 36,
+      "lane": -1,
+      "bins": 3,
+      "reference": {
+        "signed_right_mean_m": 0.5764963581069456,
+        "absolute_mean_m": 0.5764963581069456,
+        "absolute_p95_m": 0.634769862746866
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.6936651475917147,
+        "absolute_mean_m": 0.6936651475917147,
+        "absolute_p95_m": 0.8871310966519197
+      }
+    },
+    {
+      "road": 37,
+      "lane": -1,
+      "bins": 164,
+      "reference": {
+        "signed_right_mean_m": 0.0423408832305857,
+        "absolute_mean_m": 0.04870351864669406,
+        "absolute_p95_m": 0.21211215482618265
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.04902738743815374,
+        "absolute_mean_m": 0.05327897696891758,
+        "absolute_p95_m": 0.2373689995619735
+      }
+    },
+    {
+      "road": 40,
+      "lane": -2,
+      "bins": 8,
+      "reference": {
+        "signed_right_mean_m": -0.4865080631436422,
+        "absolute_mean_m": 0.4865080631436422,
+        "absolute_p95_m": 0.6865459055877292
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.5910864558005196,
+        "absolute_mean_m": 0.5910864558005196,
+        "absolute_p95_m": 1.3918292210411602
+      }
+    },
+    {
+      "road": 43,
+      "lane": -2,
+      "bins": 13,
+      "reference": {
+        "signed_right_mean_m": -0.46692673899884496,
+        "absolute_mean_m": 0.46692673899884496,
+        "absolute_p95_m": 0.7234302428095375
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.28011972462713547,
+        "absolute_mean_m": 0.28011972462713547,
+        "absolute_p95_m": 0.8192585230060205
+      }
+    },
+    {
+      "road": 44,
+      "lane": -2,
+      "bins": 13,
+      "reference": {
+        "signed_right_mean_m": -0.39947576296958354,
+        "absolute_mean_m": 0.39947576296958354,
+        "absolute_p95_m": 0.6805377482094073
+      },
+      "candidate": {
+        "signed_right_mean_m": -0.3338800085227341,
+        "absolute_mean_m": 0.3338800085227341,
+        "absolute_p95_m": 0.667110471271003
+      }
+    },
+    {
+      "road": 49,
+      "lane": -1,
+      "bins": 3,
+      "reference": {
+        "signed_right_mean_m": 0.46971647357544777,
+        "absolute_mean_m": 0.46971647357544777,
+        "absolute_p95_m": 0.5109633912427712
+      },
+      "candidate": {
+        "signed_right_mean_m": 0.5771206361981678,
+        "absolute_mean_m": 0.5771206361981678,
+        "absolute_p95_m": 0.620036100747933
+      }
+    }
+  ]
+}
