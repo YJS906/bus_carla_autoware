@@ -1,0 +1,179 @@
+{
+  "source_sha256": "899475964d81b9f4167ecf4f9482b2713ff5d4f401f7f6e8d8a11a058176b7b6",
+  "completed_laps": 0,
+  "speed_statistics": {
+    "urban_all": {
+      "seconds": 1084.1500161550002,
+      "distance_m": 1023.4072298798039,
+      "average_kmh": 3.398299103138654
+    },
+    "urban_moving": {
+      "seconds": 557.2000083040007,
+      "distance_m": 1022.8053372451104,
+      "average_kmh": 6.608218160817929
+    },
+    "urban_stopped": {
+      "seconds": 526.9500078509996,
+      "distance_m": 0.6018926346935132,
+      "average_kmh": 0.00411199061127889
+    },
+    "urban_service": {
+      "seconds": 20.625000308000153,
+      "distance_m": 0.023229639543842495,
+      "average_kmh": 0.004054627932557913
+    },
+    "ring_all": {
+      "seconds": 216.72500322899987,
+      "distance_m": 844.3980779580183,
+      "average_kmh": 14.026222334101723
+    }
+  },
+  "traffic_seed": 20261124,
+  "traffic_zone_audit": {
+    "audited_samples": 4585,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 9
+    },
+    "assignment_mismatch_samples": 4,
+    "ring_direction_mismatch_samples": 3
+  },
+  "signal_crossing_count": 13,
+  "signal_violations": [],
+  "bus_collisions": [],
+  "npc_collisions": [],
+  "peak_kmh": 27.023461166530776,
+  "directory": "log/optimizer-stop-recovery-20261130/dec01-front-stop",
+  "bell_seed": 197,
+  "report_source": "CARLA actor ground truth, map-based prediction, simulated signals and Autoware planning and control.",
+  "service": [
+    {
+      "station": "S03",
+      "seconds": 5.125000076000106,
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ]
+    },
+    {
+      "station": "S05",
+      "seconds": 5.0250000739999905,
+      "reasons": [
+        "bell"
+      ]
+    },
+    {
+      "station": "S06",
+      "seconds": 5.075000074999934,
+      "reasons": [
+        "waiting_passengers"
+      ]
+    },
+    {
+      "station": "S09",
+      "seconds": 5.000000074000127,
+      "reasons": [
+        "waiting_passengers"
+      ]
+    }
+  ],
+  "pedestrians": [
+    {
+      "crosswalk": 46,
+      "actor": 3320,
+      "cycle": 0,
+      "frames": 553,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 44.43763370238559,
+      "first_subsequent_bus_entry_s": 76805.68081081234,
+      "started": 76685.18080901675,
+      "finished": 76698.98080922238,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 106.7000015899539
+    },
+    {
+      "crosswalk": 55,
+      "actor": 3321,
+      "cycle": 0,
+      "frames": 525,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 0.9985191055902917,
+      "first_subsequent_bus_entry_s": 77058.08081457339,
+      "started": 77044.38081436924,
+      "finished": 77057.48081456445,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 0.6000000089406967
+    },
+    {
+      "crosswalk": 61,
+      "actor": 3322,
+      "cycle": 0,
+      "frames": 689,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 34.601023824318176,
+      "first_subsequent_bus_entry_s": 77464.35582062736,
+      "started": 77422.03081999667,
+      "finished": 77439.23082025297,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 25.125000374391675
+    },
+    {
+      "crosswalk": 61,
+      "actor": 3323,
+      "cycle": 0,
+      "frames": 715,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 20.96039060227239,
+      "first_subsequent_bus_entry_s": 77464.35582062736,
+      "started": 77431.03082013078,
+      "finished": 77448.88082039676,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 15.47500023059547
+    },
+    {
+      "crosswalk": 61,
+      "actor": 3324,
+      "cycle": 0,
+      "frames": 745,
+      "missing_frames": 0,
+      "overlapping_frames": 0,
+      "min_clearance_m": 4.805883050529268,
+      "first_subsequent_bus_entry_s": 77464.35582062736,
+      "started": 77438.78082024626,
+      "finished": 77457.38082052342,
+      "road_crossing_covered": true,
+      "seconds_from_exit_to_bus_entry": 6.975000103935599
+    }
+  ],
+  "hazard_messages": [
+    1682.500025071,
+    1761.100026242,
+    1772.100026406,
+    1773.000026419,
+    1773.100026421
+  ],
+  "acceleration_episodes": 34,
+  "acceleration_min": -8.506830593387223,
+  "peak_below_3_kmh": 34,
+  "jerk_episodes": 90,
+  "native_missing": 0,
+  "native_observed": 52036,
+  "ring_observations": 45850,
+  "ring_anomalies": [],
+  "surface_sample": {
+    "Roads": 17787,
+    "RoadLines": 633
+  },
+  "surface_frames": 614,
+  "surface_method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+  "clear_urban_straight_windows": {
+    "windows": [],
+    "total_time_s": 0,
+    "total_distance_m": 0
+  },
+  "strict_goal_proven": false
+}

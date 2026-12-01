@@ -1,0 +1,89 @@
+{
+  "description": "Same isolated stock Fuso at about 0.7 m/s. Each tick uses 16 physics substeps. Every 50 ms window checked. No safety or controller thresholds changed.",
+  "cases": [
+    {
+      "hz": 40,
+      "pedal": 0.0,
+      "minimum_acceleration_50ms": -0.41275323209663206,
+      "sustained_stop": null
+    },
+    {
+      "hz": 40,
+      "pedal": 0.0001,
+      "minimum_acceleration_50ms": -3.193254076813928,
+      "sustained_stop": null
+    },
+    {
+      "hz": 40,
+      "pedal": 0.08,
+      "minimum_acceleration_50ms": -3.668357346077443,
+      "sustained_stop": {
+        "time_s": 1.0250000152736902,
+        "distance_m": 0.4821096520388716,
+        "confirmed_hold_s": 0.5000000074505806
+      }
+    },
+    {
+      "hz": 40,
+      "pedal": 0.3,
+      "minimum_acceleration_50ms": -5.688246033924351,
+      "sustained_stop": {
+        "time_s": 0.37500000558793545,
+        "distance_m": 0.18374846697404892,
+        "confirmed_hold_s": 0.5000000074505806
+      }
+    },
+    {
+      "hz": 40,
+      "pedal": 1.0,
+      "minimum_acceleration_50ms": -8.003013078708198,
+      "sustained_stop": {
+        "time_s": 0.20000000298023224,
+        "distance_m": 0.10243623915155955,
+        "confirmed_hold_s": 0.5000000074505806
+      }
+    },
+    {
+      "hz": 60,
+      "pedal": 0.0,
+      "minimum_acceleration_50ms": -0.396806218362451,
+      "sustained_stop": null
+    },
+    {
+      "hz": 60,
+      "pedal": 0.0001,
+      "minimum_acceleration_50ms": -0.3676479076983874,
+      "sustained_stop": null
+    },
+    {
+      "hz": 60,
+      "pedal": 0.08,
+      "minimum_acceleration_50ms": -2.5636098380504806,
+      "sustained_stop": {
+        "time_s": 1.200000062584877,
+        "distance_m": 0.5256224733577769,
+        "confirmed_hold_s": 0.5000000260770321
+      }
+    },
+    {
+      "hz": 60,
+      "pedal": 0.3,
+      "minimum_acceleration_50ms": -4.284766873791731,
+      "sustained_stop": {
+        "time_s": 0.4333333559334278,
+        "distance_m": 0.20092688759117125,
+        "confirmed_hold_s": 0.5000000260770321
+      }
+    },
+    {
+      "hz": 60,
+      "pedal": 1.0,
+      "minimum_acceleration_50ms": -8.217625596331063,
+      "sustained_stop": {
+        "time_s": 0.20000001043081284,
+        "distance_m": 0.10923753237685618,
+        "confirmed_hold_s": 0.5000000260770321
+      }
+    }
+  ]
+}
