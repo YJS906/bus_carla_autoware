@@ -1,0 +1,46 @@
+{
+  "nearest_velocity_mps": 0.0,
+  "nearest_yaw_error_deg": -2.699127690511779,
+  "preserve_input_bounds": "true",
+  "optimized_trajectory": false,
+  "factors": [
+    {
+      "module": "path_optimizer",
+      "is_driving_forward": true,
+      "control_points": [
+        {
+          "pose": {
+            "position": {
+              "x": -116.9993427240469,
+              "y": -2.1758718955351366,
+              "z": -6.133130515233266E-8
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.11903006512084859,
+              "w": 0.9928906503726009
+            }
+          },
+          "velocity": 0.0,
+          "shift_length": 0.0,
+          "distance": 3.266995906829834
+        }
+      ],
+      "behavior": 3,
+      "detail": "outside_drivable_area",
+      "safety_factors": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "factors": [],
+        "is_safe": false,
+        "detail": ""
+      }
+    }
+  ]
+}

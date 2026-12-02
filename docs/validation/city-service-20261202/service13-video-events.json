@@ -1,0 +1,189 @@
+{
+  "start_video_s": 9.2,
+  "end_video_s": 1152.7,
+  "service": [
+    {
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "hold_s": 5.000000260999968,
+      "completed_video_s": 95.0,
+      "restart_video_s": 104.6
+    },
+    {
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "hold_s": 5.100000266000052,
+      "completed_video_s": 363.7,
+      "restart_video_s": 374.2
+    },
+    {
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "hold_s": 5.0833335990000705,
+      "completed_video_s": 771.1,
+      "restart_video_s": 780.5
+    },
+    {
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "hold_s": 5.116666934000023,
+      "completed_video_s": 1030.8,
+      "restart_video_s": 1039.8
+    }
+  ],
+  "signal_lines": [
+    {
+      "group": 35817,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 61.0
+    },
+    {
+      "group": 36025,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 166.8
+    },
+    {
+      "group": 36249,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 242.0
+    },
+    {
+      "group": 36265,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 301.8
+    },
+    {
+      "group": 36153,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 381.0
+    },
+    {
+      "group": 36599,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 414.4
+    },
+    {
+      "group": 36473,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 436.7
+    },
+    {
+      "group": 36615,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 677.7
+    },
+    {
+      "group": 36537,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 740.4
+    },
+    {
+      "group": 36281,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 803.4
+    },
+    {
+      "group": 36217,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 873.5
+    },
+    {
+      "group": 35897,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 947.7
+    },
+    {
+      "group": 36377,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 996.1
+    }
+  ],
+  "crossings": [
+    {
+      "crosswalk": 46,
+      "actor": 408,
+      "entry_video_s": 83.6,
+      "exit_video_s": 97.4,
+      "subsequent_bus_entry_video_s": 187.0,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 55,
+      "actor": 409,
+      "entry_video_s": 390.9,
+      "exit_video_s": 403.8,
+      "subsequent_bus_entry_video_s": 405.1,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 410,
+      "entry_video_s": 763.6,
+      "exit_video_s": 782.5,
+      "subsequent_bus_entry_video_s": 804.1,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 411,
+      "entry_video_s": 772.1,
+      "exit_video_s": 792.1,
+      "subsequent_bus_entry_video_s": 804.1,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 412,
+      "entry_video_s": 781.2,
+      "exit_video_s": 801.3,
+      "subsequent_bus_entry_video_s": 804.1,
+      "overlapping_frames": 0,
+      "observed": true
+    }
+  ],
+  "departure_lead_id": null,
+  "departure_lead": {}
+}

@@ -1,0 +1,122 @@
+{
+  "ring-regression": {
+    "success": true,
+    "result": "section_completed",
+    "error": null,
+    "road": 37,
+    "lane": -1,
+    "distance_m": 590.8491869604061,
+    "rear_xyz": [
+      -19.621959686279297,
+      201.9617919921875,
+      0.4278215765953064
+    ],
+    "collisions": 0,
+    "hazards": 0
+  },
+  "s03-s04-approach20": {
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds; inspect recorded planning factors')",
+    "road": 1094,
+    "lane": -1,
+    "distance_m": 57.757138961722376,
+    "rear_xyz": [
+      -118.86212158203125,
+      2.188366651535034,
+      -0.0036514459643512964
+    ],
+    "collisions": 0,
+    "hazards": 0,
+    "/planning/scenario_planning/lane_driving/behavior_planning/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.49998999999999716,
+      "nearest_target_mps": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/mpt_traj": {
+      "nearest_target_mps": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.49998999999999716,
+      "nearest_target_mps": 0.0
+    }
+  },
+  "s03-s04-retry": {
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds; inspect recorded planning factors')",
+    "road": 1094,
+    "lane": -1,
+    "distance_m": 56.83350637144508,
+    "rear_xyz": [
+      -119.26879119873047,
+      1.512233018875122,
+      -0.003656497225165367
+    ],
+    "collisions": 0,
+    "hazards": 0,
+    "/planning/scenario_planning/lane_driving/behavior_planning/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.5307308330310744,
+      "nearest_target_mps": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/mpt_traj": {
+      "nearest_target_mps": 0.0
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.5307308330310744,
+      "nearest_target_mps": 0.0
+    }
+  },
+  "s03-s04-through": {
+    "success": false,
+    "result": "error",
+    "error": "RuntimeError('No progress for 120 seconds; inspect recorded planning factors')",
+    "road": 987,
+    "lane": -1,
+    "distance_m": 55.93519863325719,
+    "rear_xyz": [
+      -120.14376068115234,
+      1.2289748191833496,
+      -0.003651954000815749
+    ],
+    "collisions": 0,
+    "hazards": 0,
+    "/planning/scenario_planning/lane_driving/behavior_planning/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.49999000000000315,
+      "nearest_target_mps": 8.333333015441895
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_optimizer/debug/mpt_traj": {
+      "nearest_target_mps": 8.333333015441895
+    },
+    "/planning/scenario_planning/lane_driving/motion_planning/path_smoother/path": {
+      "valid_polygon": true,
+      "outside_m2": 0.0,
+      "clearance_m": 0.49999000000000315,
+      "nearest_target_mps": 8.333333015441895
+    }
+  },
+  "s09-s10-retry": {
+    "success": true,
+    "result": "section_completed",
+    "error": null,
+    "road": 43,
+    "lane": -2,
+    "distance_m": 65.64339565273804,
+    "rear_xyz": [
+      -185.0919647216797,
+      43.08359909057617,
+      0.05180249363183975
+    ],
+    "collisions": 0,
+    "hazards": 0
+  }
+}

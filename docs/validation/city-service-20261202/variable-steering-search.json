@@ -1,0 +1,18 @@
+{
+  "scope": "Sampled fixed corridor; variable steering, unchecked between poses, no collision/actuator model. A beam search failure is not proof a path is impossible.",
+  "step_m": 0.05,
+  "furthest_arc_m": 0.55,
+  "steering_deg": [
+    -4,
+    6,
+    16,
+    26,
+    36,
+    46,
+    56,
+    56,
+    56,
+    56,
+    51
+  ]
+}

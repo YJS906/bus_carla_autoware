@@ -1,0 +1,189 @@
+[
+  {
+    "progress_m": 32.03388091475297,
+    "sim_s": 1052.383388219,
+    "peak": {
+      "start_frame": 69395,
+      "end_frame": 69398,
+      "start_speed_kmh": 0.893173609437754,
+      "end_speed_kmh": 0.0072703672875325705,
+      "acceleration_mps2": -4.921684678612341,
+      "end_brake": 0.4476260244846344
+    },
+    "active_stop_modules": [
+      "dynamic_obstacle_stop",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 11.742988586425781,
+    "npc_kmh": 15.42874864797954,
+    "direction": "crossing",
+    "id": 348
+  },
+  {
+    "progress_m": 232.1062480898801,
+    "sim_s": 1272.33339969,
+    "peak": {
+      "start_frame": 82593,
+      "end_frame": 82596,
+      "start_speed_kmh": 0.7202114127589547,
+      "end_speed_kmh": 0.019929037082200524,
+      "acceleration_mps2": -3.890457642648635,
+      "end_brake": 0.27656471729278564
+    },
+    "active_stop_modules": [
+      "intersection",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 41.39691925048828,
+    "npc_kmh": 0.0,
+    "direction": null,
+    "id": 338
+  },
+  {
+    "progress_m": 399.67237940922706,
+    "sim_s": 1411.416740277,
+    "peak": {
+      "start_frame": 90944,
+      "end_frame": 90947,
+      "start_speed_kmh": 0.8345780829299749,
+      "end_speed_kmh": 0.015244795315340154,
+      "acceleration_mps2": -4.551851597859082,
+      "end_brake": 0.40844017267227173
+    },
+    "active_stop_modules": [
+      "crosswalk",
+      "intersection",
+      "lane_change_left",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 30.41851234436035,
+    "npc_kmh": 1.387633487462821,
+    "direction": "crossing",
+    "id": 384
+  },
+  {
+    "progress_m": 1358.3546192051783,
+    "sim_s": 1693.550088325,
+    "peak": {
+      "start_frame": 107875,
+      "end_frame": 107878,
+      "start_speed_kmh": 15.671276211526813,
+      "end_speed_kmh": 15.101879369457253,
+      "acceleration_mps2": -3.163315789275334,
+      "end_brake": 0.20142173767089844
+    },
+    "active_stop_modules": [
+      "behavior_path_planner",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 19.103586196899414,
+    "npc_kmh": 18.321329695540154,
+    "direction": "same",
+    "id": 370
+  },
+  {
+    "progress_m": 1360.5914407426403,
+    "sim_s": 1694.050088351,
+    "peak": {
+      "start_frame": 107908,
+      "end_frame": 107911,
+      "start_speed_kmh": 9.664749855268788,
+      "end_speed_kmh": 9.109781395137496,
+      "acceleration_mps2": -3.0831581118405182,
+      "end_brake": 0.3594300150871277
+    },
+    "active_stop_modules": [
+      "behavior_path_planner",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 18.800439834594727,
+    "npc_kmh": 14.588617232869092,
+    "direction": "same",
+    "id": 370
+  },
+  {
+    "progress_m": 1584.2740033385667,
+    "sim_s": 1845.150096232,
+    "peak": {
+      "start_frame": 116961,
+      "end_frame": 116964,
+      "start_speed_kmh": 0.7565620126711112,
+      "end_speed_kmh": 0.02284709873656204,
+      "acceleration_mps2": -4.076193966303051,
+      "end_brake": 0.2733233869075775
+    },
+    "active_stop_modules": [
+      "behavior_path_planner",
+      "dynamic_obstacle_stop",
+      "obstacle_cruise",
+      "obstacle_stop",
+      "path_optimizer"
+    ],
+    "nearest_centre_distance_m": 11.298458099365234,
+    "npc_kmh": 11.811964614380823,
+    "direction": "crossing",
+    "id": 366
+  },
+  {
+    "progress_m": 1591.0599965447386,
+    "sim_s": 1857.516763543,
+    "peak": {
+      "start_frame": 117702,
+      "end_frame": 117705,
+      "start_speed_kmh": 0.858145697009127,
+      "end_speed_kmh": 0.011035078124438538,
+      "acceleration_mps2": -4.706170104914936,
+      "end_brake": 0.3958163261413574
+    },
+    "active_stop_modules": [
+      "behavior_path_planner",
+      "dynamic_obstacle_stop",
+      "traffic_light"
+    ],
+    "nearest_centre_distance_m": 11.487739562988281,
+    "npc_kmh": 1.7156539532052586e-05,
+    "direction": "same",
+    "id": 366
+  },
+  {
+    "progress_m": 1827.0522021286993,
+    "sim_s": 2040.966773111,
+    "peak": {
+      "start_frame": 128715,
+      "end_frame": 128718,
+      "start_speed_kmh": 0.7442114211927414,
+      "end_speed_kmh": 0.01978577151052776,
+      "acceleration_mps2": -4.024586942678964,
+      "end_brake": 0.36985594034194946
+    },
+    "active_stop_modules": [
+      "dynamic_obstacle_stop",
+      "path_optimizer"
+    ],
+    "nearest_centre_distance_m": 12.519789695739746,
+    "npc_kmh": 14.900766252576524,
+    "direction": "crossing",
+    "id": 352
+  },
+  {
+    "progress_m": 1867.0515657927556,
+    "sim_s": 2082.183441927,
+    "peak": {
+      "start_frame": 131181,
+      "end_frame": 131184,
+      "start_speed_kmh": 0.7090320096855586,
+      "end_speed_kmh": 0.018689814652503477,
+      "acceleration_mps2": -3.835234416850306,
+      "end_brake": 0.26783159375190735
+    },
+    "active_stop_modules": [
+      "obstacle_cruise",
+      "obstacle_stop",
+      "path_optimizer"
+    ],
+    "nearest_centre_distance_m": 17.400758743286133,
+    "npc_kmh": 2.789499209985474e-06,
+    "direction": "crossing",
+    "id": 350
+  }
+]

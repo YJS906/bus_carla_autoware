@@ -45,3 +45,48 @@ docker exec selfcar-carla-autoware bash -lc 'source /opt/ros/jazzy/setup.bash &&
 road 0의 1차로에서 종전 GitHub 기준 37b530a와 공통인 5m 단위 11구간의 후축 우측 평균 편차는 0.165m에서 0.595m로 증가했다. 이전 경로/실행 비교에서는 지도 기준 0.024m, 최적화 경로 0.573m, 후축 0.572m였다. 차선 폭 3.50m, 해당 차로 왼쪽 실선에서 중앙까지 1.75m, 후축 기준 실제 최대 왼쪽 돌출 2.093m다. 차체와 0.12m 여유를 실선 안쪽에 두려면 직선 정렬 시 후축은 최소 0.463m 오른쪽에 있어야 한다. 이 제약에서 정확한 중앙 복귀는 물리적으로 불가능하다. 차체 중앙·후축은 구분해야 하며, 정렬 시 평면 외곽 중앙은 후축보다 약 0.073m 왼쪽이다. 설치 모델의 경계 상자 3.944m, 충돌 광선 측정 차체 단면 약 3.18m, 바퀴를 포함한 보수적 전체 폭 4.040m이며 축간거리 5.630m다. 순정 차량과의 비교 자료와 센서 설정은 기존 차량 정합성 기록을 참조한다. 단순히 계획기 폭을 줄여서는 이 조건을 해소할 수 없다.
 
 같은 조건의 실패 영상과 제어점, 프레임별 제동은 각각 로컬 log/city-service13-full-20261202/drive.mp4, delay.json, comfort.json에 보존했다. 일부 서버 프레임 이후 녹화가 계속되어 영상의 운행 종료는 19:12.7이다. 구간시험 로그는 log/city13-turn-distributed-20261202/lap.json에 있다.
+
+## 앞차 출발, 차체 위치, 회전 재검증
+
+같은 교통·하차벨 시드에서 출발 전에 같은 차로에 앞차를 배치하고 Traffic Manager 대기열을 운행 시작 16초 후 해제했다. 영상 00:26.0에 앞차와 버스가 멈췄을 때 두 차체의 간격은 4.44m였다. 00:36.5에 앞차 5.78km/h, 버스 2.30km/h로 재출발했다. S03을 서비스했으나 노선 188.15m에서 120초 무진행으로 종료했다. 이때 현재 차체에서 발행된 경계까지 0.037m였다. 도심 전체 1.89km/h, 이동 중 5.07km/h였다. 이 시험의 앞차 증거는 1,867m 시험과 다른 운행에서 얻었다. [앞차 정지·재출발 영상](departure-queue.mp4) · [동기화한 장면 시각](video-events.json) · [사유별 시간](queue-delay.json)
+
+1,867m 시험에서 55번 횡단보도의 보행자는 영상 06:30.9에 진입해 06:43.8에 이탈했다. 버스는 06:45.1에 진입했다. 영상 17:31.8의 정지 전후에 버스가 같은 위치에 있는 동안 발행된 가상 주행 경계가 바뀌었다. ROS 2084.80초에는 차체 바깥에 0.539m 여유가 있었으나 2085.20·2085.60초에는 각각 0.637·0.868m²가 최신 경계 밖에 놓였다. 아스팔트 이탈을 측정한 값과는 구분한다. 5cm 간격의 조향 변경 탐색에서도 이 고정 경계에서 발견된 최장 전진은 0.55m였다. 가능한 모든 조향·시간 변화를 배제한 결과는 아니다. [보행자 양보](crosswalk55.mp4) · [마지막 코너](s09-stop.mp4) · [장면 시각](service13-video-events.json) · [정지·서행 사유별 시간](delay.json) · [경계 변경](last-turn-mesh.json) · [제동 9회의 물리 프레임](brake-joined.json)
+
+지도·계획·차량 대조에는 기록 수신 시각 이전에 도착한 0.5초 이내의 계획 경로만 사용했다. road 0, lane 1, 이동 중 대응 표본 84개의 우측 편차 중앙값은 평활 기준 경로 0.015m, 최적화 경로 0.603m, 물리 후축 0.602m, CARLA 차체 경계 상자 중심 0.481m였다. 버스는 계획을 따라갔으며 쏠림은 경로 최적화 단계에서 생겼다. 센서 실측에서 IMU·GNSS는 액터 좌표 x −2.615m에, 라이다는 x 0m·z 4.491m에 있었다. 기존 설정에서 교차로 시야 가림 검사와 차선 변경의 선택적 target-lane 검사가 꺼져 있었다. 본 시험은 GT 기반이며 가려진 보행자 센서 인식 성능을 다루지 않았다. [차체·경로 프레임](road0-alignment.json) · [센서 배치](sensors.json)
+
+커밋 c959f6a에서 연속한 두 경로 표본 사이의 버스 외곽을 연결한 후 원래의 물리 경계·장애물 제약으로 주행 가능 영역을 제한했다. 적용 라이브러리로 C++ 시험 57개 통과, 기존 비활성 시험 1개였다. S09→S10 별도 시험은 65.64m를 통과했다. 같은 짧은 코너의 CARLA x −179~−175m 통과 시간은 기존 11.37초에서 7.13초로 줄었으나 순간 정지가 남았다. S03→S04에서는 분산 교통 56.83m, 직진 선호 교통 55.94m에서 각각 120초 무진행으로 중단됐다. 후자의 정지 자세 자체는 발행된 주행 경계에서 0.500m 떨어져 있었고 최적화기의 고정 상태 제약 529번은 하한에서 0.0170m 벗어났다. 이 관측만으로 도로가 물리적으로 막혔다고 결론내릴 수 없다. 다음 도심 재개 지점은 해당 자세의 선형화한 미래 차체 제약을 정확한 폴리곤 여유와 대조하는 것이다. [구간 결과](turn-section-results.json) · [제약 로그](through-fixed-state.log) · [실행 모듈](swept-loaded-modules.json)
+
+같은 수정본으로 별도 순환로 590.85m 회귀 시험을 통과했다. 횡이동 중 최저 속도는 회피 19.41km/h, 복귀 18.76km/h였다. 사고차 최소 간격 0.513m, 충돌·비상 진단 0건이었다. 회피 당시 2차로 후방 차량은 60.82m 뒤에서 23.38km/h, 3차로 차량은 29.10km/h였다. [회귀 측정값](ring-regression.json)
+
+### 운행 재현과 라이브러리 복원
+
+앞차 시험은 기록 명령에 `--departure-queue-seconds 16`을 추가하고 분산 배치를 위해 `--city-through-traffic`을 생략했다. 모든 전체 운행의 실제 옵션과 입력 해시는 각 `log/<시험>/commands.json`, `service/inputs.json`에 있다. 검증 전의 작업 트리와 무관한 기존 파일은 보존했다. 시뮬레이터의 시점과 렌더링 프레임은 `drive.mp4.frames.csv`로 대응시킨다. 구간 시험 원본은 `log/city-swept-boundary-20261202/`에 있다.
+
+소스 기준점과 실행 중 바이너리는 별도로 복원한다. 다음 명령은 주행이 종료된 상태에서 사용한다. CARLA 월드를 새로 시작한 뒤 Autoware·신호·관찰 컨테이너를 시작하면 이전 bridge ego가 남지 않는다. 두 ego가 남아 있던 초기 구간 시험 두 건은 출발 전 검증이 차단했고 기록을 보존했다.
+
+```bash
+LIB=libautoware_behavior_path_planner_common.so
+B=log/city-swept-boundary-20261202
+sha256sum "$B/original/$LIB" "$B/$LIB"
+docker cp "$B/original/$LIB" "selfcar-carla-autoware:/opt/carla_overlay/lib/$LIB.restore"
+docker exec selfcar-carla-autoware mv "/opt/carla_overlay/lib/$LIB.restore" "/opt/carla_overlay/lib/$LIB"
+```
+
+원본 SHA-256은 70bb5f3016af2b202434a2e8480537f41208751736ea732c0879e2ad87f49b2a, 후보는 4a9fb55ccfc38d747e10c57990cf64af869ed0cc3b12ae6496a6b72a303e936c다. 재시작 후 위의 ROS 명령으로 원래 추종 여유 0.10m를 확인하고, `docker exec -i selfcar-carla-autoware python3 < tools/carla_loaded_planning_modules.py`로 실제 매핑 해시를 확인한다. 보관된 모델은 CARLA용으로 패키징된 런타임 에셋이다. 실제 폭에 맞게 차체·차륜·충돌체·센서를 함께 교정하려면 편집 가능한 원본 또는 CARLA 0.9.16용으로 제작된 버스 에셋이 필요하다.
+
+마지막으로 S03→S04의 속도 상한을 20km/h로 맞추고 CARLA Traffic Manager의 기본 적색 접근으로 시험했다. road 1094, lane −1, 57.76m에서 120초 무진행으로 종료했다. 세 짧은 시험 모두 충돌·비상 진단 0건이며 후보를 도심 시연 통과로 승격하지 않았다.
+
+직진 선호 시험의 입력을 독립 ROS 도메인 211의 실제 최적화기에서 배포 설정(반복 3회, 추종 여유 0.13m)으로 재생했다. CARLA에 명령을 보내지 않았다. 라이브에서 관찰한 529번 행 충돌이 같은 수치로 재현됐다. 문제의 지점은 **현재 고정된 후축 자세 기준 오른쪽 뒤 모서리**다. 실제 차체 모서리 ROS 좌표는 (−123.6301, −1.8904), 비교식은 −0.297759 대 하한 −0.280760이었다. 결과는 최적화 궤적 없음, 최종 속도 0, 정지 사유 outside_drivable_area였다. 같은 폴리곤의 전체 차체 여유는 0.500m였고, 조향을 바꾼 단순 운동학 탐색에서는 정지 위치에서 5m 전방까지 5cm 간격의 자세를 찾았다. 이는 조향기 추종·동적 차량을 검증한 주행 경로가 아니다. 이 사례에서는 도로 폭만으로 정지를 설명할 수 없다. 재개 시 고정된 오른쪽 뒤 모서리를 경로 중심선의 종방향 샘플에 대응시키는 근사를 먼저 대조하고, 실제 경계 위반·미래 차체 간격의 음성 대조군을 함께 재생한다. [같은 수치의 최적화기 추적](s03-fixed-corner.log) · [재생 결과](s03-replay.json) · [S03 입력](s03-through-fixture.json.gz) · [S09 입력](s09-frozen-fixture.json.gz)
+
+이번 전체 시험에서 녹색 정상 진입 후 통과 도중 신호가 바뀐 장면과 출구가 막힌 장면을 각각 독립 입증하지 못했다. 앞차 증거·횡단 증거도 동일한 완주 기록에 모이지 않았다. 급제동 9회 중 7회는 0.9km/h 미만의 정지 직전, 두 건은 1,358–1,361m의 주행 중에 발생했다. 두 건에서 제어기 가속도 명령은 각각 −1.64 및 −2.60m/s²였다. 이 기록만으로 긴급제동이 필요했던 9건으로 분류할 수 없다.
+
+다른 머신에서 정지 자세를 재생하려면 해당 입력의 gzip을 풀고, 위에 기록한 기준 실행 이미지·라이브러리와 차량 제원을 사용한다. ROS 환경과 작업 디렉터리가 로드된 별도 프로세스에서 다음을 실행한다.
+
+```bash
+D=docs/validation/city-service-20261202
+gzip -dc "$D/s03-through-fixture.json.gz" > /tmp/s03-through-fixture.json
+ROS_DOMAIN_ID=211 CARLA_MPT_FIXED_TRACE=1 python3 tools/replay_bus_optimizer.py \
+  --fixture /tmp/s03-through-fixture.json --output /tmp/city-s03-replay.json \
+  --params-file "$D/deployed-path-optimizer.yaml" --preserve-bounds true \
+  --refinements 3 --param mpt.clearance.tracking_clearance_from_road:=0.13
+```

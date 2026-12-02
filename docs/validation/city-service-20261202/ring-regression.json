@@ -1,0 +1,68 @@
+{
+  "success": true,
+  "result": "section_completed",
+  "distance_m": 590.8491869604061,
+  "collisions": 0,
+  "hazard_messages": 0,
+  "ring_incident": {
+    "incident_actors": [
+      {
+        "id": 845,
+        "model": "vehicle.audi.a2",
+        "road": 37,
+        "lane": -1,
+        "native_s": 451.0,
+        "center_offset_right_m": -0.48,
+        "yaw_offset_deg": 4.0
+      },
+      {
+        "id": 846,
+        "model": "vehicle.tesla.model3",
+        "road": 37,
+        "lane": -1,
+        "native_s": 457.0,
+        "center_offset_right_m": -0.48,
+        "yaw_offset_deg": -7.0
+      }
+    ],
+    "passed_actor_ids": [
+      845,
+      846
+    ],
+    "min_body_gap_m": 0.5126176127810484,
+    "second_lane_entry_s": 360.9029159545898,
+    "returned_to_first_s": 714.1755547523499,
+    "planner_profile": {
+      "lane_change.trajectory.min_lane_changing_velocity": 5.0,
+      "lane_change.obstacle_aware.min_lane_changing_velocity": 5.0,
+      "lane_change.trajectory.minimum_lane_change_length": 65.0
+    },
+    "lane_change_speeds": {
+      "outbound": {
+        "samples": 51,
+        "minimum_kmh": 19.413841990328017,
+        "mean_kmh": 19.477718655555368
+      },
+      "return": {
+        "samples": 51,
+        "minimum_kmh": 18.75857623548004,
+        "mean_kmh": 19.50799467171455
+      }
+    },
+    "adjacent_traffic": {
+      "lane_two_approaching_from_behind": {
+        "id": 847,
+        "distance_m": 60.8242805315894,
+        "vehicle_kmh": 23.38456978703356,
+        "bus_s": 450.8490829467773
+      },
+      "lane_three_through_traffic": {
+        "id": 855,
+        "distance_m": 47.31697602827939,
+        "vehicle_kmh": 29.104177811257376,
+        "bus_s": 314.75309371948237
+      }
+    },
+    "maneuver_emergency_messages": 0
+  }
+}

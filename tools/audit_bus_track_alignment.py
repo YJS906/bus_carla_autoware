@@ -61,14 +61,25 @@ def audit(directory, route, road, lane):
                          origin=origin, normal=normal, rear=rear, body=body))
     reader = rosbag2_py.SequentialReader()
     reader.open(rosbag2_py.StorageOptions(uri=str(directory/'bag'),storage_id='mcap'),rosbag2_py.ConverterOptions('',''))
-    types = {t.name:get_message(t.type) for t in reader.get_all_topics_and_types() if t.name in TOPICS}
+    types = {t.name:get_message(t.type) for t in reader.get_all_topics_and_types() if t.name in TOPICS or t.name=='/clock'}
     reader.set_filter(rosbag2_py.StorageFilter(topics=list(types)))
     stamps=[r['t'] for r in rows]
+    clock = None
     while rows and reader.has_next():
         name, raw, _ = reader.read_next()
+        if name=='/clock':
+            stamp=deserialize_message(raw,types[name]).clock
+            clock=stamp.sec+stamp.nanosec*1e-9
+            if clock>stamps[-1]+.5:
+                break
+            continue
+        if clock is None:
+            continue
+        if bisect_left(stamps,clock) == bisect_left(stamps,clock+.5):
+            continue
         msg = deserialize_message(raw,types[name])
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-        first, last = bisect_left(stamps,stamp),bisect_left(stamps,stamp+.5)
+        first, last = bisect_left(stamps,max(stamp,clock)),bisect_left(stamps,stamp+.5)
         if first==last:
             continue
         points = [(p.pose.position.x,-p.pose.position.y) for p in msg.points]
