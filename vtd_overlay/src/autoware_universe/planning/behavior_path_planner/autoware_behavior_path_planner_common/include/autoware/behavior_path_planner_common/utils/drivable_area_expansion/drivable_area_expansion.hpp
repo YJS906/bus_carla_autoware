@@ -35,6 +35,10 @@ void expand_drivable_area(
   PathWithLaneId & path,
   const std::shared_ptr<const autoware::behavior_path_planner::PlannerData> planner_data);
 
+void clip_stationary_adjacent_vehicles(
+  PathWithLaneId & path, const PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params);
+
 /// @brief Restore any original lane area lost when joining expanded boundary vertices.
 void preserve_lane_envelope(
   std::vector<Point> & expanded, const std::vector<Point> & original,

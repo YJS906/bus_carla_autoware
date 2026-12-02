@@ -1697,3 +1697,49 @@ TEST(DrivableAreaExpansion, RecordedCapBacktracksDoNotCancelDistantExpansion)
     EXPECT_LT(loss,1e-6);
   }
 }
+
+TEST(DrivableAreaExpansion, AdjacentQueueUsesExistingObjectMarginOnlyOnItsOwnDeck)
+{
+  using namespace autoware::behavior_path_planner::drivable_area_expansion;
+  DrivableAreaExpansionParameters params;
+  params.object_exclusion.exclude_static = true;
+  params.object_exclusion.left_offset = params.object_exclusion.right_offset = 0.75;
+  params.vehicle_info.max_lateral_offset_m = 2.1;
+  params.vehicle_info.min_lateral_offset_m = -1.95;
+  params.vehicle_info.max_height_offset_m = 4.25;
+
+  PathWithLaneId original;
+  for (int x = 0; x <= 60; x += 2) {
+    PathPointWithLaneId point;
+    point.point.pose.orientation.w = 1.;
+    point.point.pose.position.x = x;
+    point.point.pose.position.z = 10.;
+    original.points.push_back(point);
+    auto edge = point.point.pose.position;
+    edge.y = 5.;
+    original.left_bound.push_back(edge);
+    edge.y = -5.;
+    original.right_bound.push_back(edge);
+  }
+  PredictedObjects objects;
+  auto & car = objects.objects.emplace_back();
+  auto & label = car.classification.emplace_back();
+  label.label = label.CAR;
+  car.shape.type = car.shape.BOUNDING_BOX;
+  car.shape.dimensions.x = 4.8;
+  car.shape.dimensions.y = 2.16;
+  car.shape.dimensions.z = 1.5;
+  auto & pose = car.kinematics.initial_pose_with_covariance.pose;
+  pose.orientation.w = 1.;
+  pose.position.x = 40.;
+  pose.position.y = 3.5;
+  for (double height : {0.75, 10.75}) {
+    pose.position.z = height;
+    auto path = original;
+    clip_stationary_adjacent_vehicles(path, objects, params);
+    EXPECT_EQ(path.right_bound, original.right_bound);
+    const auto inner = std::min_element(path.left_bound.begin(), path.left_bound.end(),
+      [](const auto & a, const auto & b) {return a.y < b.y;});
+    EXPECT_NEAR(inner->y, height < 1. ? 5. : 3.5 - 1.08 - 0.75, 1e-8);
+  }
+}

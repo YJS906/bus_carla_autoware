@@ -21,6 +21,8 @@
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/reference_envelope.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/types.hpp"
 
+#include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/static_drivable_area.hpp"
+
 #include <autoware/interpolation/linear_interpolation.hpp>
 #include <autoware/motion_utils/resample/resample.hpp>
 #include <autoware/motion_utils/trajectory/interpolation.hpp>
@@ -851,6 +853,58 @@ void add_bound_points(
   }
 }
 
+// Expansion limits alone cannot protect an object already inside the original
+// multi-lane corridor. Expose stationary parallel vehicles to the path optimizer
+// before the longitudinal stop planner has to intervene.
+void clip_stationary_adjacent_vehicles(
+  PathWithLaneId & path, const autoware_perception_msgs::msg::PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params)
+{
+  if (!params.object_exclusion.exclude_static || path.points.size() < 2 ||
+      path.left_bound.size() < 2 || path.right_bound.size() < 2) return;
+  using Classification = autoware_perception_msgs::msg::ObjectClassification;
+  std::vector<DrivableAreaInfo::Obstacle> obstacles;
+  const auto & margins = params.object_exclusion;
+  for (const auto & object : objects.objects) {
+    if (object.classification.empty() || object.shape.type != object.shape.BOUNDING_BOX) continue;
+    const auto label = object.classification.front().label;
+    if (label != Classification::CAR && label != Classification::BUS &&
+        label != Classification::TRUCK && label != Classification::TRAILER) continue;
+    const auto & k = object.kinematics;
+    const auto & velocity = k.initial_twist_with_covariance.twist.linear;
+    if (std::hypot(velocity.x, velocity.y, velocity.z) >= 0.1) continue;
+    const auto & pose = k.initial_pose_with_covariance.pose;
+    const auto & size = object.shape.dimensions;
+    if (!(size.x > 0 && size.y > 0 && size.z > 0)) continue;
+    const auto index = autoware::motion_utils::findNearestIndex(path.points, pose.position);
+    const auto & reference = path.points[index].point.pose;
+    const auto dz = pose.position.z - reference.position.z;
+    if (dz - size.z / 2 > params.vehicle_info.max_height_offset_m ||
+        dz + size.z / 2 < params.vehicle_info.min_height_offset_m) continue;
+    const double yaw = tf2::getYaw(reference.orientation);
+    if (std::cos(tf2::getYaw(pose.orientation) - yaw) < std::cos(M_PI / 12.)) continue;
+    const double dx = pose.position.x - reference.position.x;
+    const double dy = pose.position.y - reference.position.y;
+    const double lateral = -dx * std::sin(yaw) + dy * std::cos(yaw);
+    const double side = lateral > 0 ? params.vehicle_info.max_lateral_offset_m :
+                                     -params.vehicle_info.min_lateral_offset_m;
+    const double half_width = size.y * 0.5;
+    // Only carve a side obstruction close enough to intrude into the planned
+    // body margin. In-lane lead vehicles retain their normal following policy.
+    if (std::abs(lateral) < side || std::abs(lateral) > side + half_width +
+        std::max(margins.left_offset, margins.right_offset) + size.x * std::sin(M_PI / 12.) / 2)
+      continue;
+    const auto front = size.x / 2 + margins.front_offset;
+    const auto rear = -size.x / 2 - margins.rear_offset;
+    const auto left = half_width + margins.left_offset;
+    const auto right = -half_width - margins.right_offset;
+    Polygon2d body;
+    body.outer() = {{front,left},{front,right},{rear,right},{rear,left},{front,left}};
+    obstacles.push_back({pose, create_footprint(pose, body), lateral > 0});
+  }
+  utils::extractObstaclesFromDrivableArea(path, obstacles);
+}
+
 void expand_drivable_area(
   PathWithLaneId & path,
   const std::shared_ptr<const autoware::behavior_path_planner::PlannerData> planner_data)
@@ -1084,6 +1138,7 @@ void expand_drivable_area(
       path.left_bound = before_left; path.right_bound = before_right;
     }
   }
+  clip_stationary_adjacent_vehicles(path, *planner_data->dynamic_object, params);
   const auto expand_ms = stop_watch.toc("expand");
 
   bool record_stages = trace_stages;

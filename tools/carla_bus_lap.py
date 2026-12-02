@@ -724,7 +724,11 @@ def main():
     parser.add_argument('--end-anchor', help='End a diagnostic section early; never a full lap')
     parser.add_argument('--ring-collision-scene', action='store_true',
                         help='Run the road 37 first-lane incident, bypass and return')
+    parser.add_argument('--ring-incident-queue', action='store_true',
+                        help='Start two ordinary Traffic Manager cars upstream of the incident')
     args = parser.parse_args()
+    if args.ring_incident_queue and not args.ring_collision_scene:
+        parser.error('--ring-incident-queue requires --ring-collision-scene')
     if args.ring_collision_scene and (
             args.start_anchor != 'R03' or args.end_anchor != 'R05' or args.preflight):
         parser.error('The incident scenario requires --start-anchor R03 and --end-anchor R05')

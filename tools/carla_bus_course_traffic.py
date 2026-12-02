@@ -446,9 +446,10 @@ class CourseTraffic:
             if getattr(n.args, 'ring_collision_scene', False) and ring_target == 10:
                 # Keep the accident queue in lane one while normal traffic circulates
                 # in the adjacent lanes. The bus starts at s=200 on road 37.
+                first_lane_slots = (400, 425) if getattr(n.args, 'ring_incident_queue', False) else (568, 765)
                 slots = [(-2, 12), (-2, 690), (-2, 536), (-2, 725),
                          (-3, 75), (-3, 153), (-3, 332), (-3, 620),
-                         (-1, 568), (-1, 765)]
+                         (-1, first_lane_slots[0]), (-1, first_lane_slots[1])]
                 self.dense_candidates = [wp for wp in self.dense_candidates
                                          if wp.road_id not in RING_ROADS]
                 self.dense_candidates.extend(n.wmap.get_waypoint_xodr(37, lane, s)

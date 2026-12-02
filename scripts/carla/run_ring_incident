@@ -3,8 +3,9 @@
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 output="${1:-$here/../../log/ring-incident-$(date +%Y%m%d-%H%M%S)}"
+if (( $# )); then shift; fi
 if [[ -e "$output" ]]; then echo "Choose a new output directory: $output" >&2; exit 1; fi
 exec "$here/run_bus_lap" "$output" --start-anchor R03 --end-anchor R05 \
   --ring-collision-scene --speed-kmh 20 --ring-speed-kmh 20 \
   --with-traffic --traffic-layout course --traffic-count 40 --ring-traffic-count 10 \
-  --distributed-city-routes --city-through-traffic --smooth-npc-red-approaches --traffic-seed 20261124
+  --distributed-city-routes --city-through-traffic --smooth-npc-red-approaches --traffic-seed 20261124 "$@"

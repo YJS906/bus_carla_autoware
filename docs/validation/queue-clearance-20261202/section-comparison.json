@@ -1,0 +1,55 @@
+{
+  "baseline": {
+    "success": false,
+    "error": "RuntimeError('No progress for 120 seconds; inspect recorded planning factors')",
+    "distance_m": 229.84017100169922,
+    "last_road_s": 427.818525314331,
+    "queue_ids": [
+      1595,
+      1597
+    ],
+    "closest_clearance_m_id_ego_s_ego_kmh_target_kmh": [
+      0.3284359975219117,
+      1595,
+      427.81371498107904,
+      0.034718324815715455,
+      0.0001291791565892424
+    ],
+    "speed_min_queue_section_kmh": 0.0,
+    "lane_change": null,
+    "emergency_messages": 3,
+    "collisions": []
+  },
+  "candidate": {
+    "success": true,
+    "error": null,
+    "distance_m": 590.875867878111,
+    "last_road_s": 780.032817363739,
+    "queue_ids": [
+      1683,
+      1685
+    ],
+    "closest_clearance_m_id_ego_s_ego_kmh_target_kmh": [
+      0.9955707218340882,
+      1685,
+      446.09219360351557,
+      15.109943455685194,
+      0.0
+    ],
+    "speed_min_queue_section_kmh": 5.555046669264214,
+    "lane_change": {
+      "outbound": {
+        "samples": 53,
+        "minimum_kmh": 19.537233640038355,
+        "mean_kmh": 19.580458638239588
+      },
+      "return": {
+        "samples": 54,
+        "minimum_kmh": 17.24970765984265,
+        "mean_kmh": 17.970838114137376
+      }
+    },
+    "emergency_messages": 0,
+    "collisions": []
+  }
+}
