@@ -52,7 +52,7 @@ class JunctionApproachTests(unittest.TestCase):
         try:from carla_bus_demand_service import BusDemandService
         except ModuleNotFoundError as exc:self.skipTest(str(exc))
         n=SimpleNamespace(ego=object(),args=SimpleNamespace(station_slow_kmh=10.),demands=[],stop_index=0,
-                          progress_m=40,junction_approach_policy=self.policy())
+                          progress_m=40,junction_approach_policy=self.policy(),diagnostic_paths={})
         with patch('carla_bus_demand_service.speed',return_value=1.):
             self.assertEqual(BusDemandService.adjust_course_speed_cap(n,20,'route'),(10.,'junction_cautious_approach'))
             self.assertEqual(BusDemandService.adjust_course_speed_cap(n,2,'route')[0],2)
@@ -61,5 +61,18 @@ class JunctionApproachTests(unittest.TestCase):
             self.assertEqual(BusDemandService.adjust_course_speed_cap(n,2,'route')[0],2)
             n.progress_m=100;n.demands=[SimpleNamespace(distance_m=105)]
             self.assertEqual(BusDemandService.adjust_course_speed_cap(n,20,'route'),(10.,'station_slow_approach_or_pass'))
+            n.demands=[]
+            now = SimpleNamespace(nanoseconds=10**9)
+            n.get_clock=lambda:SimpleNamespace(now=lambda:now)
+            stamp=SimpleNamespace(sec=1,nanosec=0)
+            point=SimpleNamespace(distance=23.)
+            stop=SimpleNamespace(behavior=3,STOP=3,control_points=[point])
+            n.diagnostic_paths['/planning/planning_factors/traffic_light']=SimpleNamespace(
+                header=SimpleNamespace(stamp=stamp),factors=[stop])
+            for distance, expected in [(36.,30.),(23.,20.),(15.,15.),(-1.,30.)]:
+                point.distance=distance
+                self.assertEqual(BusDemandService.adjust_course_speed_cap(n,30,'route')[0],expected)
+            point.distance=5.;now.nanoseconds+=400000000
+            self.assertEqual(BusDemandService.adjust_course_speed_cap(n,30,'route')[0],30.)
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,11 @@
+{
+  "method": "Static Town05 collision mesh sampled below recorded bottom perimeter, max edge spacing 1m. No interior or between-frame claim.",
+  "map": "Carla/Maps/Town05_Opt",
+  "frames": 2465,
+  "step_m": 0.5,
+  "labels": {
+    "Roads": 71531,
+    "RoadLines": 2419
+  },
+  "exceptions": []
+}

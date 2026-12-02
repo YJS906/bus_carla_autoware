@@ -58,7 +58,7 @@ def test_station_and_junction_caps_preserve_the_lowest_limit(
     demand=StopDemand('0:S02','S02',100.,waiting=1)
     node=SimpleNamespace(ego=object(),args=SimpleNamespace(station_slow_kmh=station_cap),
                          demands=[demand],stop_index=0,progress_m=60.,
-                         junction_approach_policy=SimpleNamespace(
+                         diagnostic_paths={}, junction_approach_policy=SimpleNamespace(
                              cap=lambda p:junction_cap,phase=lambda p:'traversal'))
     with patch('carla_bus_demand_service.speed',return_value=30./3.6):
         cap,_=BusDemandService.adjust_course_speed_cap(node,global_cap,'urban')

@@ -14,7 +14,8 @@ import yaml
 
 from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, perceived_object_count
 from carla_bus_following import (
-    FollowingSpeedRecovery, planning_footprint_local_corners, predictive_following_speed_limit)
+    FollowingSpeedRecovery, following_speed_limit, planning_footprint_local_corners,
+    predictive_following_speed_limit)
 from carla_bus_signal_timing import SignalTimingProfile
 from carla_bus_traffic_zones import RING_ROADS, RedSignalApproaches, lane_key, through_exit, zone_lane_sets
 
@@ -452,8 +453,17 @@ class CourseTraffic:
                          (-1, first_lane_slots[0]), (-1, first_lane_slots[1])]
                 self.dense_candidates = [wp for wp in self.dense_candidates
                                          if wp.road_id not in RING_ROADS]
-                self.dense_candidates.extend(n.wmap.get_waypoint_xodr(37, lane, s)
-                                             for lane, s in reversed(slots))
+                ring_slots = [(37, lane, s) for lane, s in slots]
+                if getattr(n.args, 'demand_service', False):
+                    # The service bus reaches the incident after several urban
+                    # stops. Spread through traffic around the entire directed
+                    # loop at departure so both outer lanes do not start as a
+                    # single platoon on the west side of Town05.
+                    ring_slots = [(37, -2, 125), (37, -2, 510), (38, -2, 95), (34, -2, 115),
+                                  (37, -3, 180), (37, -3, 545), (38, -3, 160), (34, -3, 175),
+                                  (37, -1, 568), (37, -1, 765)]
+                self.dense_candidates.extend(n.wmap.get_waypoint_xodr(*slot)
+                                             for slot in reversed(ring_slots))
             if getattr(n.args, 'departure_lead', False):
                 # S01 is road 44, lane -2, s=30. Stage the sedan on the same
                 # straight before any bus motion; TM owns its entire drive.
@@ -676,9 +686,23 @@ class CourseTraffic:
         rows = []
         self.prune_missing_actors(now)
         route_updates = 0
+        # Use the same native observations for each follower and its leader.
+        # Signed OpenDRIVE progress orders cars on one directed lane only.
+        states = {}
+        city_lanes = {}
         for actor in self.actors:
             t = actor.get_transform()
             wp = n.wmap.get_waypoint(t.location)
+            states[actor.id] = (t, wp, actor.get_velocity(), polygon(actor))
+            if self.actor_zones.get(actor.id) == 'urban' and not wp.is_junction:
+                city_lanes.setdefault(lane_key(wp), []).append(
+                    (wp.s if wp.lane_id < 0 else -wp.s, actor.id))
+        city_leaders = {}
+        for lane in city_lanes.values():
+            lane.sort()
+            city_leaders.update((a[1], b[1]) for a, b in zip(lane, lane[1:]))
+        for actor in self.actors:
+            t, wp, velocity, car_body = states[actor.id]
             dense = self.dense_candidates is not None
             nominal_cap = self.incident_traffic_cap(wp, (30. if dense else 40.) if wp.road_id == 37 else 20.)
             if (dense and route_updates < 4 and actor.id not in self.following_holds and
@@ -688,7 +712,6 @@ class CourseTraffic:
                 self.next_route_refresh[actor.id] = now + (30. if refreshed else 1.)
                 route_updates += 1
             f = t.get_forward_vector()
-            velocity = actor.get_velocity()
             car_yaw_rate = math.radians(actor.get_angular_velocity().z)
             forecast_velocity = (velocity.x, velocity.y)
             if actor.id in self.following_holds or actor.id in self.resume_checks:
@@ -699,7 +722,7 @@ class CourseTraffic:
                 departure_speed = min(nominal_cap / 3.6, max(2., math.hypot(*forecast_velocity)))
                 forecast_velocity = (departure_speed * f.x, departure_speed * f.y)
             cap = nominal_cap if abs(t.location.z - ego_t.location.z) >= 2 else 3.6 * predictive_following_speed_limit(
-                polygon(actor), following_ego_vertices, (f.x, f.y), (ef.x, ef.y),
+                car_body, following_ego_vertices, (f.x, f.y), (ef.x, ef.y),
                 (t.location.x, t.location.y), (ego_t.location.x, ego_t.location.y),
                 forecast_velocity, (bus_velocity.x, bus_velocity.y),
                 car_yaw_rate, bus_yaw_rate, nominal_cap / 3.6,
@@ -711,7 +734,15 @@ class CourseTraffic:
             if self.red_approaches is not None:
                 box = actor.bounding_box
                 approach = self.red_approaches.approach(wp, box.location.x + box.extent.x, nominal_cap, actor.id)
-            traffic_cap = min(cap, approach['ceiling_kmh']) if approach else cap
+            approach_cap = min(cap, approach['ceiling_kmh']) if approach else cap
+            traffic_cap = approach_cap
+            leader_id = city_leaders.get(actor.id)
+            if leader_id is not None:
+                leader, _, lead_velocity, lead_body = states[leader_id]
+                heading = leader.get_forward_vector()
+                traffic_cap = 3.6 * following_speed_limit(
+                    car_body, lead_body, (f.x, f.y), (heading.x, heading.y),
+                    (lead_velocity.x, lead_velocity.y), traffic_cap / 3.6)
             recovered_cap = self.recover_speed_ceiling(actor, traffic_cap, now, actual_speed_kmh)
             if recovered_cap < traffic_cap - .01:
                 self.report['following_recovery_limited_samples'] += 1
@@ -731,6 +762,9 @@ class CourseTraffic:
                        recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
             if approach:
                 row['red_approach'] = approach
+            if leader_id is not None and traffic_cap < approach_cap - .01:
+                row['city_leader_id'] = leader_id
+                row['city_following_ceiling_kmh'] = traffic_cap
             if dense and distance < 40. and actual_speed_kmh < 1.:
                 row['in_signal_trigger'] = actor.is_at_traffic_light()
                 if row['in_signal_trigger']:

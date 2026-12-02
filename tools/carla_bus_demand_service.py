@@ -181,6 +181,22 @@ class BusDemandService(BusLoopService):
             cap = junction_cap
             reason = ('junction_bounded_traversal' if self.junction_approach_policy.phase(self.progress_m) == 'traversal'
                       else 'junction_cautious_approach')
+        signal = self.diagnostic_paths.get('/planning/planning_factors/traffic_light')
+        if signal:
+            stamp = signal.header.stamp
+            age = (self.get_clock().now().nanoseconds - stamp.sec * 10**9 - stamp.nanosec) / 1e9
+            if 0 <= age <= .35:
+                distance = min((point.distance for factor in signal.factors
+                                if factor.behavior == factor.STOP
+                                for point in factor.control_points if point.distance >= 0),
+                               default=float('inf'))
+                # At 30 km/h a comfortable 1 m/s² stop needs 35 m. Start
+                # reducing the service ceiling while that stop is still ahead.
+                # Autoware controls the final braking distance and release.
+                if distance <= 35.:
+                    approach = 15. if distance <= 20. else 20.
+                    if approach < cap:
+                        cap, reason = approach, 'planned_signal_stop_approach'
         return cap,reason
 
     def select_goal(self):

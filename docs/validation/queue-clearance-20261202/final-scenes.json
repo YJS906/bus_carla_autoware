@@ -1,0 +1,236 @@
+{
+  "start_video_s": 21.1,
+  "end_video_s": 1334.2,
+  "service": [
+    {
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "hold_s": 5.133333600999322,
+      "completed_video_s": 166.1,
+      "restart_video_s": 176.6
+    },
+    {
+      "station": "S05",
+      "reasons": [
+        "bell"
+      ],
+      "boarded": 0,
+      "hold_s": 5.183333603000392,
+      "completed_video_s": 499.2,
+      "restart_video_s": 508.5
+    },
+    {
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "hold_s": 5.050000262999674,
+      "completed_video_s": 957.8,
+      "restart_video_s": 967.9
+    },
+    {
+      "station": "S09",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "hold_s": 5.166666936000183,
+      "completed_video_s": 1217.2,
+      "restart_video_s": 1227.2
+    }
+  ],
+  "signal_lines": [
+    {
+      "group": 35817,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 132.3
+    },
+    {
+      "group": 36025,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 239.2
+    },
+    {
+      "group": 36249,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 373.7
+    },
+    {
+      "group": 36265,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 436.3
+    },
+    {
+      "group": 36153,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 511.4
+    },
+    {
+      "group": 36599,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 543.1
+    },
+    {
+      "group": 36473,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 583.3
+    },
+    {
+      "group": 36615,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 823.7
+    },
+    {
+      "group": 36537,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 929.1
+    },
+    {
+      "group": 36281,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 990.9
+    },
+    {
+      "group": 36217,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 1064.7
+    },
+    {
+      "group": 35897,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 1139.5
+    },
+    {
+      "group": 36377,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 1187.5
+    },
+    {
+      "group": 35993,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 1305.1
+    }
+  ],
+  "crossings": [
+    {
+      "crosswalk": 46,
+      "actor": 2476,
+      "entry_video_s": 154.7,
+      "exit_video_s": 168.6,
+      "subsequent_bus_entry_video_s": 267.7,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 55,
+      "actor": 2477,
+      "entry_video_s": 510.6,
+      "exit_video_s": 523.8,
+      "subsequent_bus_entry_video_s": 528.7,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2478,
+      "entry_video_s": 937.4,
+      "exit_video_s": 958.0,
+      "subsequent_bus_entry_video_s": 991.6,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2479,
+      "entry_video_s": 946.7,
+      "exit_video_s": 967.6,
+      "subsequent_bus_entry_video_s": 991.6,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 61,
+      "actor": 2480,
+      "entry_video_s": 956.5,
+      "exit_video_s": 977.3,
+      "subsequent_bus_entry_video_s": 991.6,
+      "overlapping_frames": 0,
+      "observed": true
+    }
+  ],
+  "departure_lead_id": 2391,
+  "departure_lead": {
+    "approaching": {
+      "video_s": 24.6,
+      "sim_s": 5582.600291155,
+      "bus_kmh": 9.076929581171372,
+      "lead_kmh": 0.0,
+      "body_gap_m": 10.822903249999733
+    },
+    "stopped": {
+      "video_s": 28.7,
+      "sim_s": 5586.666958034,
+      "bus_kmh": 0.004262196766090738,
+      "lead_kmh": 0.0,
+      "body_gap_m": 4.447866595763044
+    },
+    "moving_again": {
+      "video_s": 39.0,
+      "sim_s": 5596.983625238,
+      "bus_kmh": 2.1617269575488938,
+      "lead_kmh": 5.210440991065113,
+      "body_gap_m": 6.17415711371946
+    }
+  },
+  "outbound_request": 705.3,
+  "first_car": 733.5,
+  "old_bridge_stop": 744.4,
+  "returned": 791.2,
+  "adjacent_traffic": {
+    "lane_two_approaching_from_behind": {
+      "id": 2399,
+      "distance_m": 16.623784709538135,
+      "vehicle_kmh": 13.873918366739291,
+      "bus_s": 450.6111450195312
+    },
+    "lane_three_through_traffic": {
+      "id": 2405,
+      "distance_m": 78.62610127634244,
+      "vehicle_kmh": 29.10416285016498,
+      "bus_s": 314.6492948532104
+    }
+  }
+}
