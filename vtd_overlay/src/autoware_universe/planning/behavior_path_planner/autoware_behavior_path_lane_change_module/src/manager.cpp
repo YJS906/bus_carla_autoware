@@ -415,6 +415,13 @@ void LaneChangeModuleManager::updateModuleParams(const std::vector<rclcpp::Param
 
   auto p = parameters_;
 
+  double obstacle_speed = p->obstacle_min_lane_changing_velocity;
+  update_param<double>(
+    parameters, "lane_change.obstacle_aware.min_lane_changing_velocity", obstacle_speed);
+  if (std::isfinite(obstacle_speed) && obstacle_speed > 0.0) {
+    p->obstacle_min_lane_changing_velocity = obstacle_speed;
+  }
+
   {
     const std::string ns = "lane_change.";
     auto time_limit = p->time_limit;

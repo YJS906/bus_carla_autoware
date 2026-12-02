@@ -1562,13 +1562,24 @@ bool NormalLaneChange::get_path_using_path_shifter(
 
   auto search_metrics = prepare_metrics;
   size_t curvature_feedback_count = 0;
+  // A retimed path can pass every safety check yet crawl for the entire shift.
+  // Keep it available while the existing search budget permits a smoother alternative.
+  std::optional<size_t> fallback_index;
+  double fallback_velocity = 0.0;
+  const double preferred_velocity = std::min(
+    getEgoVelocity(), lane_change_parameters_->trajectory.min_lane_changing_velocity);
+  const auto finish_search = [&]() {
+    if (!fallback_index) return false;
+    candidate_paths.push_back(LaneChangePath(candidate_paths.at(*fallback_index)));
+    return true;
+  };
 
   // Exhaust the preferred speed-holding candidates before considering an accelerating
   // merge. Both passes share the original time budget and the same safety checks.
   for (const bool acceleration_fallback : {false, true}) {
     for (size_t preparation_index = 0; preparation_index < search_metrics.size(); ++preparation_index) {
       const auto prep_metric = search_metrics[preparation_index];
-      if (stop_watch_.toc(__func__) >= lane_change_parameters_->time_limit) return false;
+      if (stop_watch_.toc(__func__) >= lane_change_parameters_->time_limit) return finish_search();
       if (!acceleration_fallback && needs_acceleration_fallback(common_data_ptr_, prep_metric, 0.0))
         continue;
       const auto debug_print = [&](const std::string & s) {
@@ -1618,7 +1629,7 @@ bool NormalLaneChange::get_path_using_path_shifter(
           continue;
         if (stop_watch_.toc(__func__) >= lane_change_parameters_->time_limit) {
           RCLCPP_DEBUG(logger_, "Time limit reached and no safe path was found.");
-          return false;
+          return finish_search();
         }
 
         debug_metrics.lc_metrics.emplace_back(lc_metric, -1);
@@ -1675,7 +1686,18 @@ bool NormalLaneChange::get_path_using_path_shifter(
         if (!accepted) accepted = adapt_candidate_speed(candidate_path, target_objects);
         candidate_paths.push_back(candidate_path);
         debug_metrics.lc_metrics.back().second = static_cast<int>(candidate_paths.size()) - 1;
-        if (accepted) return true;
+        if (accepted) {
+          const double velocity = std::min(
+            candidate_path.info.velocity.lane_changing,
+            candidate_path.info.terminal_lane_changing_velocity);
+          if (velocity + calculation::eps >= preferred_velocity) return true;
+          if (!fallback_index || velocity > fallback_velocity) {
+            fallback_index = candidate_paths.size() - 1;
+            fallback_velocity = velocity;
+          }
+          // Try the remaining shift lengths before a slower preparation.
+          continue;
+        }
         if (retry_with_braking) break;
 
         debug_print_lat("Reject: sampled path is not safe.");
@@ -1683,8 +1705,7 @@ bool NormalLaneChange::get_path_using_path_shifter(
     }
   }
 
-  RCLCPP_DEBUG(logger_, "No safety path found.");
-  return false;
+  return finish_search();
 }
 
 bool NormalLaneChange::crossesMeasuredCurb(const LaneChangePath & candidate) const

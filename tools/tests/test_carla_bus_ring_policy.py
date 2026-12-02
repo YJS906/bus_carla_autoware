@@ -2,7 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from carla_bus_ring_policy import RingPolicy
+from types import SimpleNamespace
+from carla_bus_ring_policy import RingPolicy, RingCollisionScene
 
 
 class RingPolicyTest(unittest.TestCase):
@@ -37,6 +38,44 @@ class RingPolicyTest(unittest.TestCase):
         self.assertEqual(p.cap_kmh(40), 20)
         self.assertEqual(p.cap_kmh(400), 20)
         self.assertEqual(p.cap_kmh(700), 20)
+
+
+class RingIncidentTest(unittest.TestCase):
+    def setUp(self):
+        node = SimpleNamespace(args=SimpleNamespace(ring_speed_kmh=25), result={}, course_traffic=None)
+        self.scene = RingCollisionScene(node)
+
+    def test_requires_observed_passage_before_return(self):
+        self.assertIsNone(self.scene.observe(self.scene.outbound_request_s - 2, -1, 0, 0, 0))
+        self.assertEqual(self.scene.observe(self.scene.outbound_request_s, -1, 0, 0, 1), -2)
+        self.scene.accepted(-2)
+        with self.assertRaisesRegex(RuntimeError, 'No observed'):
+            self.scene.observe(self.scene.return_request_s, -2, 0, 0, 20)
+
+    def test_rejects_wrong_lane_at_incident(self):
+        with self.assertRaisesRegex(RuntimeError, 'second lane'):
+            self.scene.observe(self.scene.first_car_s, -1, 0, 0, 10)
+        with self.assertRaisesRegex(RuntimeError, 'permitted lanes'):
+            self.scene.observe(self.scene.first_car_s, -3, 0, 0, 10)
+
+    def test_one_slow_sample_keeps_the_maneuver_below_target(self):
+        self.scene.passed = self.scene.returned = True
+        self.scene.evidence['returned_to_first_s'] = self.scene.return_request_s + 50.
+        rows = [dict(native_s=s, sim_time=s, lane=-1, lane_center_right_offset_m=1.,
+                     speed_mps=v) for s, v in ((335., 5.), (336., 4.), (self.scene.return_request_s + 20, 5.))]
+        with self.assertRaisesRegex(RuntimeError, '15 km/h'):
+            self.scene.verify_maneuvers(rows)
+        self.assertEqual(self.scene.evidence['lane_change_speeds']['return']['minimum_kmh'], 18.)
+
+    def test_emergency_during_fast_merge_requires_review(self):
+        self.scene.passed = self.scene.returned = True
+        self.scene.evidence['returned_to_first_s'] = self.scene.return_request_s + 40
+        self.scene.node.result['hazard_events'] = [dict(emergency=True, message_sim_time=2.)]
+        rows = [dict(native_s=s, lane=-1, lane_center_right_offset_m=1., speed_mps=5.,
+                     sim_time=t) for t, s in [(1., self.scene.outbound_request_s + 20),
+                                               (3., self.scene.return_request_s + 20)]]
+        with self.assertRaisesRegex(RuntimeError, 'Emergency diagnostic'):
+            self.scene.verify_maneuvers(rows)
 
 
 if __name__ == '__main__':

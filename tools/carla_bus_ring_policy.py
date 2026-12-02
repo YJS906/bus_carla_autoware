@@ -1,4 +1,4 @@
-"""Keep Town05 road 37 in the inner first lane, without cruising lane changes."""
+"""Town05 road 37 cruising policy and optional staged incident maneuver."""
 
 
 class RingPolicy:
@@ -26,3 +26,209 @@ class RingPolicy:
         # Keep the limit through the curve; the former s=130 release accelerated
         # the bus just as it entered the first bend.
         return self.speed_cap_kmh
+
+
+class RingCollisionScene(RingPolicy):
+    """Pre-announced two-car incident on the western straight of Town05 road 37."""
+    middle_lanelet = 13361
+    outbound_request_s = 314.
+    # Finish the pass in lane two and merge back on the next straight.
+    return_request_s = 668.
+    first_car_s = 451.
+    last_car_s = 457.
+
+    def __init__(self, node):
+        super().__init__(node.args.ring_speed_kmh)
+        self.node = node
+        self.actors = []
+        self.stage = 'approach'
+        self.passed = self.returned = False
+        self.original_parameters = []
+        self.evidence = dict(incident_actors=[], passed_actor_ids=[], min_body_gap_m=None,
+                             second_lane_entry_s=None, returned_to_first_s=None)
+        self.node.result['ring_incident'] = self.evidence
+
+    def prepare_lane_change_profile(self):
+        from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
+        from rcl_interfaces.srv import GetParameters, SetParametersAtomically
+        node_name = '/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner'
+        self.getter = self.node.create_client(GetParameters, node_name + '/get_parameters')
+        self.setter = self.node.create_client(SetParametersAtomically, node_name + '/set_parameters_atomically')
+        profile = {
+            'lane_change.trajectory.min_lane_changing_velocity': 5.,
+            'lane_change.obstacle_aware.min_lane_changing_velocity': 5.,
+            'lane_change.trajectory.minimum_lane_change_length': 65.,
+        }
+        names = list(profile)
+        self.node.until(self.getter.service_is_ready, 10, 'lane-change parameters')
+        future = self.getter.call_async(GetParameters.Request(names=names))
+        self.node.until(future.done, 20, 'read lane-change sampling speeds')
+        values = future.result().values
+        if len(values) != len(names) or any(v.type != ParameterType.PARAMETER_DOUBLE for v in values):
+            raise RuntimeError('Unexpected lane-change speed parameter types')
+        self.original_parameters = [Parameter(name=name, value=value) for name, value in zip(names, values)]
+        self.evidence['planner_profile'] = profile
+        self.set_sampling_speeds([Parameter(name=name, value=ParameterValue(
+            type=ParameterType.PARAMETER_DOUBLE, double_value=value)) for name, value in profile.items()])
+
+    def set_sampling_speeds(self, parameters):
+        from rcl_interfaces.srv import SetParametersAtomically
+        self.node.until(self.setter.service_is_ready, 10, 'lane-change parameter setter')
+        future = self.setter.call_async(SetParametersAtomically.Request(parameters=parameters))
+        self.node.until(future.done, 20, 'update lane-change sampling speeds')
+        status = future.result().result
+        if not status.successful:
+            raise RuntimeError(status.reason)
+
+    def spawn(self):
+        import carla
+        for model, s, angle in [('vehicle.audi.a2', self.first_car_s, 4.),
+                                ('vehicle.tesla.model3', self.last_car_s, -7.)]:
+            wp = self.node.wmap.get_waypoint_xodr(37, -1, s)
+            transform = wp.transform
+            # Stage both damaged cars on the median side of lane one, leaving
+            # the adjacent through lane open to a full-sized bus.
+            right = transform.rotation.get_right_vector()
+            transform.location.x -= .48 * right.x
+            transform.location.y -= .48 * right.y
+            transform.location.z += 0.15
+            transform.rotation.yaw += angle
+            blueprint = self.node.world.get_blueprint_library().find(model)
+            blueprint.set_attribute('role_name', 'ring_incident')
+            vehicle = self.node.world.try_spawn_actor(blueprint, transform)
+            if vehicle is None:
+                raise RuntimeError(f'Incident spawn occupied at road 37 s={s}')
+            self.actors.append((vehicle, transform.location))
+            self.evidence['incident_actors'].append(dict(id=vehicle.id, model=model, road=37,
+                                                        lane=-1, native_s=s, center_offset_right_m=-.48, yaw_offset_deg=angle))
+            vehicle.apply_control(carla.VehicleControl(hand_brake=True, brake=1.))
+            self.node.event('ring_incident_vehicle', actor=vehicle.id, model=model, s=s, lane=-1)
+        self.node.spin(1.)
+        for actor, _ in self.actors:
+            corners = actor.bounding_box.get_world_vertices(actor.get_transform())
+            lanes = [self.node.wmap.get_waypoint(p) for p in corners]
+            if any(wp is None or (wp.road_id, wp.lane_id) != (37, -1) for wp in lanes):
+                raise RuntimeError('A staged incident vehicle extends outside lane one')
+
+    @staticmethod
+    def body(vehicle):
+        from shapely.geometry import MultiPoint
+        vertices = vehicle.bounding_box.get_world_vertices(vehicle.get_transform())
+        return MultiPoint([(v.x, v.y) for v in vertices]).convex_hull
+
+    def observe(self, s, lane, offset, heading_error, sim_time):
+        if lane not in (-1, -2):
+            raise RuntimeError('Incident maneuver departed the two permitted lanes')
+        if s < self.outbound_request_s - 2 and lane != -1:
+            raise RuntimeError('Bus did not approach in lane one')
+        if lane == -2 and abs(offset) < .6 and self.evidence['second_lane_entry_s'] is None:
+            self.evidence['second_lane_entry_s'] = s
+        for actor, start in self.actors:
+            if not actor.is_alive or actor.get_location().distance(start) > 1.:
+                raise RuntimeError('Incident vehicle missing or displaced')
+        if self.first_car_s - 8 <= s <= self.last_car_s + 7:
+            if lane != -2 or abs(offset) > 1.0:
+                raise RuntimeError('Bus did not pass the incident in the second lane')
+            bus_body = self.body(self.node.ego)
+            for (actor, _), placement in zip(self.actors, self.evidence['incident_actors']):
+                gap = bus_body.distance(self.body(actor))
+                previous = self.evidence['min_body_gap_m']
+                self.evidence['min_body_gap_m'] = gap if previous is None else min(previous, gap)
+                if gap <= 0:
+                    raise RuntimeError('Incident and bus body envelopes overlap')
+                if abs(s - placement['native_s']) < 2 and actor.id not in self.evidence['passed_actor_ids']:
+                    self.evidence['passed_actor_ids'].append(actor.id)
+            self.passed = len(self.evidence['passed_actor_ids']) == 2
+        if self.stage == 'approach' and s >= self.outbound_request_s:
+            return -2
+        if self.stage == 'bypass' and s >= self.return_request_s:
+            if not self.passed:
+                raise RuntimeError('No observed second-lane passage')
+            return -1
+        if self.stage == 'returning' and s >= self.return_request_s + 20 and lane == -1 and abs(offset) < .6:
+            self.evidence['returned_to_first_s'] = s
+            self.stage = 'complete'
+            self.returned = True
+        if self.returned and lane != -1:
+            raise RuntimeError('Bus left the first lane again after returning')
+        return None
+
+    def accepted(self, lane):
+        self.stage = 'bypass' if lane == -2 else 'returning'
+
+    def verify_maneuvers(self, samples):
+        from statistics import mean
+        if not self.passed or not self.returned:
+            raise RuntimeError('Incident bypass and return were not both observed')
+        self.evidence['lane_change_speeds'] = {}
+        for name, lower, upper in [('outbound', self.outbound_request_s, self.first_car_s),
+                                   ('return', self.return_request_s, self.evidence['returned_to_first_s'] + 8.)]:
+            # Signed native lane offset expressed from lane-one centre. Limit the
+            # metric to the moving body of the lane change (10 to 90 percent).
+            speeds = []
+            for row in samples:
+                if not lower <= row['native_s'] <= upper:
+                    continue
+                offset = row['lane_center_right_offset_m'] + (3.5 if row['lane'] == -2 else 0.)
+                if .35 <= offset <= 3.15:
+                    speeds.append(3.6 * row['speed_mps'])
+            if not speeds:
+                raise RuntimeError('Missing measured lane change: ' + name)
+            self.evidence['lane_change_speeds'][name] = dict(
+                samples=len(speeds), minimum_kmh=min(speeds), mean_kmh=mean(speeds))
+        if self.node.course_traffic:
+            self.verify_adjacent_traffic(samples, self.node.course_traffic.report['samples'])
+        window = [row['sim_time'] for row in samples if
+                  self.outbound_request_s <= row['native_s'] <= self.evidence['returned_to_first_s']]
+        emergency = [event for event in self.node.result.get('hazard_events', []) if
+                     window and event['emergency'] and window[0] <= event['message_sim_time'] <= window[-1]]
+        self.evidence['maneuver_emergency_messages'] = len(emergency)
+        if any(v['minimum_kmh'] < 15. for v in self.evidence['lane_change_speeds'].values()):
+            raise RuntimeError('Lane change completed below the 15 km/h demonstration target')
+
+        if emergency:
+            raise RuntimeError('Emergency diagnostic during incident maneuver; review before acceptance')
+
+    def verify_adjacent_traffic(self, samples, traffic):
+        import bisect
+        import math
+        times = [row['sim_time'] for row in samples]
+        observed = {}
+        for snapshot in traffic:
+            index = bisect.bisect_left(times, snapshot['sim_time'])
+            if index >= len(samples):
+                break
+            ego = samples[index]
+            if abs(ego['sim_time'] - snapshot['sim_time']) > .5 or not 280 <= ego['native_s'] <= 475:
+                continue
+            x, y, z = ego['rear_xyz']
+            yaw = math.radians(ego['yaw_deg'])
+            for vehicle in snapshot['vehicles']:
+                vx, vy, vz = vehicle['xyz']
+                if (vehicle['road'] != 37 or not vehicle.get('ring_direction_matches', False) or
+                        abs(vz - z) > 3 or vehicle['speed_kmh'] < 5):
+                    continue
+                dx, dy = vx - x, vy - y
+                along = dx * math.cos(yaw) + dy * math.sin(yaw)
+                distance = math.hypot(dx, dy)
+                if distance > 120:
+                    continue
+                if vehicle['lane'] == -2 and along < -5 and ego['native_s'] <= self.first_car_s:
+                    group = 'lane_two_approaching_from_behind'
+                elif vehicle['lane'] == -3:
+                    group = 'lane_three_through_traffic'
+                else:
+                    continue
+                if group not in observed or observed[group]['distance_m'] > distance:
+                    observed[group] = dict(id=vehicle['id'], distance_m=distance,
+                                           vehicle_kmh=vehicle['speed_kmh'], bus_s=ego['native_s'])
+        self.evidence['adjacent_traffic'] = observed
+        if len(observed) != 2:
+            raise RuntimeError('Missing moving second-lane follower or third-lane through traffic')
+
+    def cleanup(self):
+        for actor, _ in self.actors:
+            if actor.is_alive:
+                actor.destroy()
+        if self.original_parameters:
+            self.set_sampling_speeds(self.original_parameters)

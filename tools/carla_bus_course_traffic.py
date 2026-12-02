@@ -438,6 +438,16 @@ class CourseTraffic:
                 and all(not q.is_junction for q in wp.next(10.) + wp.previous(10.))]
             self.dense_candidates.sort(key=lambda wp: (wp.road_id, wp.lane_id, wp.s))
             random.Random(self.seed).shuffle(self.dense_candidates)
+            if getattr(n.args, 'ring_collision_scene', False) and ring_target == 10:
+                # Keep the accident queue in lane one while normal traffic circulates
+                # in the adjacent lanes. The bus starts at s=200 on road 37.
+                slots = [(-2, 12), (-2, 690), (-2, 536), (-2, 725),
+                         (-3, 75), (-3, 153), (-3, 332), (-3, 620),
+                         (-1, 568), (-1, 765)]
+                self.dense_candidates = [wp for wp in self.dense_candidates
+                                         if wp.road_id not in RING_ROADS]
+                self.dense_candidates.extend(n.wmap.get_waypoint_xodr(37, lane, s)
+                                             for lane, s in reversed(slots))
             if getattr(n.args, 'departure_lead', False):
                 # S01 is road 44, lane -2, s=30. Stage the sedan on the same
                 # straight before any bus motion; TM owns its entire drive.
@@ -507,6 +517,7 @@ class CourseTraffic:
             self.tm.distance_to_leading_vehicle(actor, 4.)
             self.tm.auto_lane_change(actor, False)
             cap = 0. if is_departure_lead else (30. if wp.road_id == 37 else 20.)
+            cap = self.incident_traffic_cap(wp, cap)
             self.tm.set_desired_speed(actor, cap)
             self.caps[actor.id] = cap
             actor.set_autopilot(True, self.tm_port)
@@ -631,6 +642,12 @@ class CourseTraffic:
             self.actors.remove(actor)
             self.caps.pop(actor.id, None)
 
+    def incident_traffic_cap(self, wp, default):
+        if (getattr(self.node.args, 'ring_collision_scene', False) and
+                wp.road_id == 37 and wp.lane_id == -2):
+            return min(default, 24.)
+        return default
+
     def sample(self):
         n = self.node
         if self.tm_process is not None and self.tm_process.poll() is not None:
@@ -657,7 +674,7 @@ class CourseTraffic:
             t = actor.get_transform()
             wp = n.wmap.get_waypoint(t.location)
             dense = self.dense_candidates is not None
-            nominal_cap = (30. if dense else 40.) if wp.road_id == 37 else 20.
+            nominal_cap = self.incident_traffic_cap(wp, (30. if dense else 40.) if wp.road_id == 37 else 20.)
             if (dense and route_updates < 4 and actor.id not in self.following_holds and
                     actor.id not in self.resume_checks and
                     now >= self.next_route_refresh.get(actor.id, -1)):

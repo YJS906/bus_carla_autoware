@@ -32,7 +32,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from carla_bus_control_validation import BusValidation
 from carla_closed_loop_validation import speed, xyz, DeferredRosMessage, perceived_object_count
 from carla_bus_signal_audit import SignalAudit
-from carla_bus_ring_policy import RingPolicy
+from carla_bus_ring_policy import RingPolicy, RingCollisionScene
 from carla_bus_route_policy import CentralUrbanMergePolicy, station_exit_preferences
 from carla_bus_traffic_zones import add_course_traffic_arguments, validate_course_traffic_arguments
 from carla_bus_course_traffic import CourseTraffic
@@ -41,6 +41,7 @@ from carla_bus_course_traffic import CourseTraffic
 class BusLap(BusValidation):
     def __init__(self, args):
         super().__init__(args)
+        self.incident = None
         self.course_traffic = None
         self.traffic_sampling_enabled = False
         self.course = json.loads(args.route.read_text())
@@ -238,10 +239,12 @@ class BusLap(BusValidation):
 
     def request_ring_lane(self, lane, initial=False):
         route = self.last['route']
-        if lane != -1:
+        if lane != -1 and not (self.incident and lane == -2):
             raise ValueError('The ring route is restricted to the inner first lane')
         anchor_id = 'R05'
         lanelet_id = next(a['lanelet_id'] for a in self.course['anchors'] if a['id']==anchor_id)
+        if lane == -2:
+            lanelet_id = self.incident.middle_lanelet
         request = SetPreferredPrimitive.Request()
         request.uuid = route.uuid
         request.preferred_primitives = [s.preferred_primitive for s in route.segments]
@@ -428,6 +431,9 @@ class BusLap(BusValidation):
         self.spin(.5)
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
+        if getattr(self.args, 'ring_collision_scene', False):
+            self.incident = RingCollisionScene(self)
+            self.incident.spawn()
         if before_traffic is not None:
             before_traffic()
         if getattr(self.args, 'with_traffic', False):
@@ -452,9 +458,11 @@ class BusLap(BusValidation):
         self.call(self.route_client, request, 'set_course_route')
         self.until(lambda: self.received.get('route', 0)>requested, 10, 'new route')
         self.prefer_station_lanes(anchors)
+        if self.incident:
+            self.incident.prepare_lane_change_profile()
         self.ring_policy = None
         if any(a['id']=='R02' for a in anchors) or self.args.start_anchor in ('R02','R03','R04'):
-            self.ring_policy = RingPolicy(getattr(self.args, 'ring_speed_kmh', 20.))
+            self.ring_policy = self.incident or RingPolicy(getattr(self.args, 'ring_speed_kmh', 20.))
             self.request_ring_lane(-1, initial=True)
         self.result['legs'].append(message_to_ordereddict(self.last['route']))
         self.until(lambda: self.received.get('trajectory', 0)>requested and
@@ -660,6 +668,8 @@ class BusLap(BusValidation):
             if not self.args.stop_at_all_stops and remaining and not self.args.preflight:
                 raise RuntimeError('Rolling return route was not accepted before S10')
             self.drive_leg([self.course['anchors'][0]])
+        if self.incident:
+            self.incident.verify_maneuvers(self.result['samples'])
         result = 'lap_completed' if self.result['full_course'] else 'section_completed'
         total_distance = sum(e['distance_m'] for e in self.result['events']
                              if e['event'] == 'leg_completed')
@@ -673,6 +683,8 @@ class BusLap(BusValidation):
         try:
             super().cleanup()
         finally:
+            if self.incident:
+                self.incident.cleanup()
             if self.course_traffic:
                 self.course_traffic.cleanup()
             self.result['collisions'] = list(self.collisions)
@@ -708,7 +720,12 @@ def main():
     parser.add_argument('--start-anchor', default='S01',
                         help='Diagnostic section start; only S01 can produce lap_completed')
     parser.add_argument('--end-anchor', help='End a diagnostic section early; never a full lap')
+    parser.add_argument('--ring-collision-scene', action='store_true',
+                        help='Run the road 37 first-lane incident, bypass and return')
     args = parser.parse_args()
+    if args.ring_collision_scene and (
+            args.start_anchor != 'R03' or args.end_anchor != 'R05' or args.preflight):
+        parser.error('The incident scenario requires --start-anchor R03 and --end-anchor R05')
     validate_course_traffic_arguments(parser, args)
     if not 0 < args.speed_kmh <= 50:
         parser.error('speed-kmh must be in (0,50]')
