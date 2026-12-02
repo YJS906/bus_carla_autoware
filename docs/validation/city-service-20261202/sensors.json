@@ -1,0 +1,61 @@
+{
+  "frame": 196625,
+  "ego": 138,
+  "carla_axes": "x forward, y right, z up",
+  "mounts": [
+    {
+      "actor": 142,
+      "type": "sensor.other.imu",
+      "pose_actor_frame": [
+        -2.6150450706481934,
+        -1.1677737347781658e-05,
+        0.05092625692486763
+      ]
+    },
+    {
+      "actor": 141,
+      "type": "sensor.other.gnss",
+      "pose_actor_frame": [
+        -2.6150450706481934,
+        -1.1677737347781658e-05,
+        0.05092625692486763
+      ]
+    },
+    {
+      "actor": 140,
+      "type": "sensor.lidar.ray_cast",
+      "pose_actor_frame": [
+        3.384279239071475e-07,
+        -1.16703204184887e-05,
+        4.491474628448486
+      ]
+    },
+    {
+      "actor": 139,
+      "type": "sensor.camera.rgb",
+      "pose_actor_frame": [
+        4.791113376617432,
+        -4.541915586742107e-06,
+        4.453774452209473
+      ]
+    },
+    {
+      "actor": 500,
+      "type": "sensor.other.collision",
+      "pose_actor_frame": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "actor": 499,
+      "type": "sensor.camera.rgb",
+      "pose_actor_frame": [
+        -12.000001907348633,
+        -1.2103555491194129e-08,
+        11.0
+      ]
+    }
+  ]
+}

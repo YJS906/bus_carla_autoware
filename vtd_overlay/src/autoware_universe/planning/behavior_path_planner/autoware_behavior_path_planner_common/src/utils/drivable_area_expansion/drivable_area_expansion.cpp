@@ -32,6 +32,7 @@
 #include <boost/geometry/strategies/strategies.hpp>
 #include <boost/geometry/algorithms/union.hpp>
 #include <boost/geometry/algorithms/correct.hpp>
+#include <boost/geometry/algorithms/convex_hull.hpp>
 #include <boost/geometry/algorithms/is_valid.hpp>
 #include <boost/multiprecision/cpp_int.hpp>
 #include <boost/geometry/algorithms/covered_by.hpp>
@@ -1019,12 +1020,25 @@ void expand_drivable_area(
       convert_point(planner_data->self_odometry->pose.pose.position), centre).arc_length;
     // Bound the geometric workload to nearby reference poses.
     MultiPolygon2d reference_footprints;
+    Polygon2d previous_footprint;
     double arc = 0.0;
     const double length = vehicle.vehicle_length_m;
     for (size_t i = 0; i < full_path_poses.size(); ++i) {
       if (i > 0) arc += autoware_utils::calc_distance2d(full_path_poses[i-1], full_path_poses[i]);
       if (arc >= ego_arc-length && arc <= ego_arc+2.0*length) {
-        reference_footprints.push_back(create_footprint(full_path_poses[i], reference_body));
+        auto footprint = create_footprint(full_path_poses[i], reference_body);
+        // On tight turns the corners between discrete reference poses otherwise
+        // form a sawtooth boundary. Propose their connecting hull; additions
+        // are still clipped to the independent road ceiling and all objects.
+        if (!previous_footprint.outer().empty()) {
+          MultiPolygon2d adjacent{previous_footprint, footprint};
+          Polygon2d sweep;
+          boost::geometry::convex_hull(adjacent, sweep);
+          reference_footprints.push_back(std::move(sweep));
+        } else {
+          reference_footprints.push_back(footprint);
+        }
+        previous_footprint = std::move(footprint);
       }
     }
     // A crossing object's forecast can temporarily taper the corridor through

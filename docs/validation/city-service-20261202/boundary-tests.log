@@ -1,0 +1,143 @@
+Running main() from gmock_main.cc
+[==========] Running 57 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 23 tests from DrivableAreaExpansion
+[ RUN      ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks
+[       OK ] DrivableAreaExpansion.ObjectBroadPhaseMatchesUnboundedExactChecks (4 ms)
+[ RUN      ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns
+[       OK ] DrivableAreaExpansion.ExpandsOuterBoundOnlyForRightTurns (0 ms)
+[ RUN      ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit
+[       OK ] DrivableAreaExpansion.WideBusKeepsClearanceThroughStraightTurnExit (0 ms)
+[ RUN      ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint
+[       OK ] DrivableAreaExpansion.LateralConnectorDoesNotPinItsInternalEndpoint (0 ms)
+[ RUN      ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex
+[       OK ] DrivableAreaExpansion.ConnectorWidthAllocationKeepsPhysicalEdgeAndOpensInternalVertex (0 ms)
+[ RUN      ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest
+[       OK ] DrivableAreaExpansion.SharedVertexKeepsLargerSweptWidthRequest (0 ms)
+[ RUN      ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance
+[       OK ] DrivableAreaExpansion.RangeSmoothingIncludesNeighboursAndHonoursDistance (0 ms)
+[ RUN      ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest
+[       OK ] DrivableAreaExpansion.BothWideLaneBoundsReceiveClearanceWithoutSweptWidthRequest (0 ms)
+[ RUN      ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset
+[       OK ] DrivableAreaExpansion.SmoothsAbsoluteBoundaryNotOnlyAddedOffset (0 ms)
+[ RUN      ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch
+[       OK ] DrivableAreaExpansion.TightPhysicalLimitCreatesGradualTaperInsteadOfClippedNotch (0 ms)
+[ RUN      ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded
+[       OK ] DrivableAreaExpansion.FullyBlockedSidesAreNotExpanded (0 ms)
+[ RUN      ] DrivableAreaExpansion.BoundOnPathRemainsFinite
+[       OK ] DrivableAreaExpansion.BoundOnPathRemainsFinite (0 ms)
+[ RUN      ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth
+[       OK ] DrivableAreaExpansion.EndpointOverhangIsNotTreatedAsLateralWidth (0 ms)
+[ RUN      ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide
+[       OK ] DrivableAreaExpansion.RestoresLaneAreaLostByCornerShortcutOnEitherSide (0 ms)
+[ RUN      ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane
+[       OK ] DrivableAreaExpansion.InvalidExpandedEnvelopeFallsBackToOriginalLane (0 ms)
+[ RUN      ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang
+[       OK ] DrivableAreaExpansion.VerifiedMarginDoesNotFoldBackAcrossGoalOverhang (0 ms)
+[ RUN      ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs
+[       OK ] DrivableAreaExpansion.OffsetEndpointCapsDoNotBecomeBackwardBoundarySpurs (0 ms)
+[ RUN      ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal
+[       OK ] DrivableAreaExpansion.S06EnvelopeNeverClosesBoundaryAcrossGoal (0 ms)
+[ RUN      ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint
+[       OK ] DrivableAreaExpansion.RouteHandoffRetainsVerifiedMarginAtSharedGoalEndpoint (1 ms)
+[ RUN      ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor
+[       OK ] DrivableAreaExpansion.ValidUnionMustRetainTheExpandedHalfCorridor (4 ms)
+[ RUN      ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip
+[       OK ] DrivableAreaExpansion.AreaSummationRoundoffDoesNotDiscardVerifiedStrip (3 ms)
+[ RUN      ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation
+[       OK ] DrivableAreaExpansion.SharedEndpointUsesExactPublishedCoordinateBeforeValidation (6 ms)
+[ RUN      ] DrivableAreaExpansion.RecordedCapBacktracksDoNotCancelDistantExpansion
+[       OK ] DrivableAreaExpansion.RecordedCapBacktracksDoNotCancelDistantExpansion (10 ms)
+[----------] 23 tests from DrivableAreaExpansion (33 ms total)
+
+[----------] 5 tests from DrivableAreaExpansionProjection
+[ RUN      ] DrivableAreaExpansionProjection.PointToSegment
+[       OK ] DrivableAreaExpansionProjection.PointToSegment (0 ms)
+[ RUN      ] DrivableAreaExpansionProjection.PointToLinestring
+[       OK ] DrivableAreaExpansionProjection.PointToLinestring (0 ms)
+[ RUN      ] DrivableAreaExpansionProjection.LinestringToPoint
+[       OK ] DrivableAreaExpansionProjection.LinestringToPoint (0 ms)
+[ RUN      ] DrivableAreaExpansionProjection.InverseProjection
+[       OK ] DrivableAreaExpansionProjection.InverseProjection (0 ms)
+[ RUN      ] DrivableAreaExpansionProjection.expand_drivable_area
+[WARN] [1796181870.713663215] [route_handler]: setMap() for invalid version map: 
+[       OK ] DrivableAreaExpansionProjection.expand_drivable_area (1 ms)
+[----------] 5 tests from DrivableAreaExpansionProjection (1 ms total)
+
+[----------] 4 tests from VerifiedStraightMargin
+[ RUN      ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected
+[       OK ] VerifiedStraightMargin.RequiresProofAndKeepsObjectsOtherLevelsAndGapsProtected (0 ms)
+[ RUN      ] VerifiedStraightMargin.SolidDividerCannotBecomeBodyRoomForEitherTrafficDirection
+[       OK ] VerifiedStraightMargin.SolidDividerCannotBecomeBodyRoomForEitherTrafficDirection (0 ms)
+[ RUN      ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference
+[       OK ] VerifiedStraightMargin.CurvedRoadEdgeUsesVerifiedStripWithoutMovingLaneReference (0 ms)
+[ RUN      ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement
+[WARN] [1796181870.714635751] [route_handler]: setMap() for invalid version map: 
+[       OK ] VerifiedStraightMargin.DynamicClearanceCannotExpandBeyondProvenPavement (0 ms)
+[----------] 4 tests from VerifiedStraightMargin (0 ms total)
+
+[----------] 9 tests from FootprintTest
+[ RUN      ] FootprintTest.translate_polygon
+[       OK ] FootprintTest.translate_polygon (0 ms)
+[ RUN      ] FootprintTest.create_footprint
+[       OK ] FootprintTest.create_footprint (0 ms)
+[ RUN      ] FootprintTest.create_object_footprints
+[       OK ] FootprintTest.create_object_footprints (0 ms)
+[ RUN      ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor
+[       OK ] FootprintTest.FollowingPredictionDoesNotEraseEgoCorridor (0 ms)
+[ RUN      ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions
+[       OK ] FootprintTest.RoadGeometryKeepsCurrentAndNearTermCrossingPredictions (0 ms)
+[ RUN      ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin
+[       OK ] FootprintTest.DuplicateBranchesKeepEveryDistinctPoseAndObjectMargin (0 ms)
+[ RUN      ] FootprintTest.StationaryPedestrianDistantBranchDoesNotOccupyCurrentRoad
+[       OK ] FootprintTest.StationaryPedestrianDistantBranchDoesNotOccupyCurrentRoad (0 ms)
+[ RUN      ] FootprintTest.AlternativeWalkingHypothesisIsNotStationaryRoadGeometry
+[       OK ] FootprintTest.AlternativeWalkingHypothesisIsNotStationaryRoadGeometry (0 ms)
+[ RUN      ] FootprintTest.VerticalSeparationRequiresKnownDisjointPhysicalEnvelopes
+[       OK ] FootprintTest.VerticalSeparationRequiresKnownDisjointPhysicalEnvelopes (0 ms)
+[----------] 9 tests from FootprintTest (0 ms total)
+
+[----------] 6 tests from StaticDrivableArea
+[ RUN      ] StaticDrivableArea.getOverlappedLaneletId
+[       OK ] StaticDrivableArea.getOverlappedLaneletId (0 ms)
+[ RUN      ] StaticDrivableArea.cutOverlappedLanes
+[       OK ] StaticDrivableArea.cutOverlappedLanes (0 ms)
+[ RUN      ] StaticDrivableArea.generateDrivableLanes
+[       OK ] StaticDrivableArea.generateDrivableLanes (0 ms)
+[ RUN      ] StaticDrivableArea.generateDrivableArea_subfunction
+[       OK ] StaticDrivableArea.generateDrivableArea_subfunction (0 ms)
+[ RUN      ] StaticDrivableArea.getBoundWithIntersectionAreas
+[       OK ] StaticDrivableArea.getBoundWithIntersectionAreas (50 ms)
+[ RUN      ] StaticDrivableArea.combineDrivableAreaInfo
+[       OK ] StaticDrivableArea.combineDrivableAreaInfo (0 ms)
+[----------] 6 tests from StaticDrivableArea (50 ms total)
+
+[----------] 10 tests from ReferenceEnvelope
+[ RUN      ] ReferenceEnvelope.PreservesRoadCeiling
+[       OK ] ReferenceEnvelope.PreservesRoadCeiling (1 ms)
+[ RUN      ] ReferenceEnvelope.NeverFillsExcludedObstacleHole
+[       OK ] ReferenceEnvelope.NeverFillsExcludedObstacleHole (0 ms)
+[ RUN      ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad
+[       OK ] ReferenceEnvelope.OffsetEgoEnvelopeOnlyRestoresUnoccupiedRoad (0 ms)
+[ RUN      ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary
+[       OK ] ReferenceEnvelope.PreservesExistingObstacleExclusionAtBoundary (0 ms)
+[ RUN      ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody
+[       OK ] ReferenceEnvelope.RecordedCrossingBehindBusDoesNotPinchFreeReferenceBody (4 ms)
+[ RUN      ] ReferenceEnvelope.DisconnectedProposalIsDiscardedWithoutFillingItsGap
+[       OK ] ReferenceEnvelope.DisconnectedProposalIsDiscardedWithoutFillingItsGap (0 ms)
+[ RUN      ] ReferenceEnvelope.RecordedFreeCurrentBodyRemainsWithinRoadAndExclusions
+[       OK ] ReferenceEnvelope.RecordedFreeCurrentBodyRemainsWithinRoadAndExclusions (50 ms)
+[ RUN      ] ReferenceEnvelope.ExactExclusionRejectsEvenOneUlpOfRealNewOverlap
+[       OK ] ReferenceEnvelope.ExactExclusionRejectsEvenOneUlpOfRealNewOverlap (1 ms)
+[ RUN      ] ReferenceEnvelope.ExactExclusionAllowsOnlyUnchangedOccupiedRegion
+[       OK ] ReferenceEnvelope.ExactExclusionAllowsOnlyUnchangedOccupiedRegion (1 ms)
+[ RUN      ] ReferenceEnvelope.ExactExclusionRejectsInvalidInput
+[       OK ] ReferenceEnvelope.ExactExclusionRejectsInvalidInput (0 ms)
+[----------] 10 tests from ReferenceEnvelope (59 ms total)
+
+[----------] Global test environment tear-down
+[==========] 57 tests from 6 test suites ran. (145 ms total)
+[  PASSED  ] 57 tests.
+
+  YOU HAVE 1 DISABLED TEST
+

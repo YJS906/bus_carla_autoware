@@ -1,0 +1,104 @@
+{
+  "start_video_s": 18.5,
+  "end_video_s": 382.1,
+  "service": [
+    {
+      "station": "S03",
+      "reasons": [
+        "bell",
+        "waiting_passengers"
+      ],
+      "boarded": 2,
+      "hold_s": 5.000000260999968,
+      "completed_video_s": 164.2,
+      "restart_video_s": 174.3
+    }
+  ],
+  "signal_lines": [
+    {
+      "group": 35817,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 130.2
+    },
+    {
+      "group": 36025,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 236.6
+    }
+  ],
+  "crossings": [
+    {
+      "crosswalk": 46,
+      "actor": 586,
+      "entry_video_s": 152.9,
+      "exit_video_s": 166.7,
+      "subsequent_bus_entry_video_s": 264.9,
+      "overlapping_frames": 0,
+      "observed": true
+    },
+    {
+      "crosswalk": 55,
+      "actor": 587,
+      "entry_video_s": null,
+      "exit_video_s": null,
+      "subsequent_bus_entry_video_s": null,
+      "overlapping_frames": 0,
+      "observed": false
+    },
+    {
+      "crosswalk": 61,
+      "actor": 588,
+      "entry_video_s": null,
+      "exit_video_s": null,
+      "subsequent_bus_entry_video_s": null,
+      "overlapping_frames": 0,
+      "observed": false
+    },
+    {
+      "crosswalk": 61,
+      "actor": 589,
+      "entry_video_s": null,
+      "exit_video_s": null,
+      "subsequent_bus_entry_video_s": null,
+      "overlapping_frames": 0,
+      "observed": false
+    },
+    {
+      "crosswalk": 61,
+      "actor": 590,
+      "entry_video_s": null,
+      "exit_video_s": null,
+      "subsequent_bus_entry_video_s": null,
+      "overlapping_frames": 0,
+      "observed": false
+    }
+  ],
+  "departure_lead_id": 501,
+  "departure_lead": {
+    "approaching": {
+      "video_s": 21.5,
+      "sim_s": 2890.500150751,
+      "bus_kmh": 8.090294632441257,
+      "lead_kmh": 0.0,
+      "body_gap_m": 11.789918196620238
+    },
+    "stopped": {
+      "video_s": 26.0,
+      "sim_s": 2895.033484321,
+      "bus_kmh": 0.005417626916072192,
+      "lead_kmh": 0.0,
+      "body_gap_m": 4.437180891680539
+    },
+    "moving_again": {
+      "video_s": 36.5,
+      "sim_s": 2905.500151533,
+      "bus_kmh": 2.3024148456639617,
+      "lead_kmh": 5.774779092553312,
+      "body_gap_m": 6.170453011345702
+    }
+  }
+}

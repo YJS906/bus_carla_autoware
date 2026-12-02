@@ -75,6 +75,15 @@ with (root/'tools/carla_loaded_planning_modules.py').open('rb') as probe:
     loaded = json.loads(subprocess.check_output(
         ['docker', 'exec', '-i', 'selfcar-carla-autoware', 'python3', '-'], stdin=probe))
 record['loaded_planning_modules'] = loaded
+# ros2 param dump includes overrides applied after node startup.
+optimizer_live = subprocess.check_output([
+    'docker', 'exec', 'selfcar-carla-autoware', 'bash', '-lc',
+    'source /opt/ros/jazzy/setup.bash && ros2 param dump '
+    '/planning/scenario_planning/lane_driving/motion_planning/path_optimizer'])
+if b'tracking_clearance_from_road:' not in optimizer_live:
+    raise RuntimeError('Missing live path optimizer settings')
+(output/'runtime-path-optimizer.yaml').write_bytes(optimizer_live)
+record['live_path_optimizer_parameters_sha256'] = hashlib.sha256(optimizer_live).hexdigest()
 for key, filename in {
     'boundary': 'libautoware_behavior_path_planner_common.so',
     'lane_change': 'libautoware_behavior_path_lane_change_module.so',
