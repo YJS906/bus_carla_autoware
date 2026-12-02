@@ -25,3 +25,7 @@ GT 객체를 사용한 승객 서비스 주행에서 road 37, lane −1, OpenDRI
 수정 전 전체 서비스 영상은 `log/live-ool-20261202-132927/drive.mp4`이며, 하부 차량 인근 정지는 영상 11:12.4~11:19.1 구간이다. S01에 한 바퀴 돌아오고 네 번 서비스했으나 보행자 3명의 횡단 누락으로 시험 판정은 실패했다. [전체 운행 측정](service-before.json) · [횡단보도 검사](crosswalk-before.json)
 
 수정 후 별도 사고 회피 영상은 `log/live-ool-20261202-132927/turn-diagnosis/fixed-ring-camera/drive.mp4`다. 카메라를 재연결한 뒤부터 기록돼 출발 장면은 빠졌다. 수정 전 원본과 배포 바이너리는 같은 상위 디렉터리의 `deploy/original/`과 `deploy/candidate/`에 보존했다. 원복할 때는 운행이 끝난 상태에서 원본 경계·최적화 라이브러리를 컨테이너의 `/opt/carla_overlay/lib/`에, 원본 동적 장애물 정지 라이브러리를 `/opt/selfcar_overlay/lib/`에 복원한 뒤 Autoware를 재시작하고 `tools/carla_loaded_planning_modules.py`로 확인한다.
+
+[수정 전 고가 정지 영상 20초](underpass-before.mp4) · [고정 사고차 통과와 복귀 영상](fixed-ring.mp4)
+
+수정 전 도심 평균은 정차 포함 3.87km/h, 이동 중 6.66km/h였다. 보수적인 빈 직선 판정에 들어온 표본은 0.58초·4.60m뿐이어서 이 구간의 28.37km/h를 전체 빈 도로 속도로 일반화하기 어렵다. 10km/h 미만 시간이 가장 긴 교차로는 노선 406.45~438.55m 구간으로 104.12초였다. 이 중 45.47초에 근처 신호 정지점이 기록됐다. 별도 MCAP과 native 수집이 노선 약 337~358m에서 시작했으므로 초반의 원인별 시간에는 미귀속 구간이 포함된다. [도심 시간 분석](service-before-delay.json)
