@@ -272,6 +272,8 @@ class BusLap(BusValidation):
             return
         if wp.road_id not in (36,37):
             return
+        if self.incident and self.ring_policy is self.incident and not self.incident.original_parameters:
+            self.incident.prepare_lane_change_profile()
         right = wp.transform.rotation.get_right_vector()
         delta = rear-wp.transform.location
         offset = delta.x*right.x+delta.y*right.y
@@ -458,7 +460,7 @@ class BusLap(BusValidation):
         self.call(self.route_client, request, 'set_course_route')
         self.until(lambda: self.received.get('route', 0)>requested, 10, 'new route')
         self.prefer_station_lanes(anchors)
-        if self.incident:
+        if self.incident and self.args.start_anchor == 'R03' and not self.incident.original_parameters:
             self.incident.prepare_lane_change_profile()
         self.ring_policy = None
         if any(a['id']=='R02' for a in anchors) or self.args.start_anchor in ('R02','R03','R04'):

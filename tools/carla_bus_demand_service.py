@@ -144,6 +144,16 @@ class BusDemandService(BusLoopService):
 
     def observe(self):
         observation=super().observe()
+        if self.incident:
+            _, rear, _, waypoint = observation
+            if waypoint.road_id == 37:
+                delta = rear - waypoint.transform.location
+                right = waypoint.transform.rotation.get_right_vector()
+                self.result['samples'][-1].update(
+                    native_s=waypoint.s, yaw_deg=self.ego.get_transform().rotation.yaw,
+                    lane_center_right_offset_m=delta.x * right.x + delta.y * right.y)
+            elif waypoint.road_id != 36 and self.incident.returned and self.incident.original_parameters:
+                self.incident.restore_profile()
         if self.demo_signal_timing and not self.args.cleaning:
             self.demo_signal_timing.update(self.progress_m)
         velocity=self.ego.get_velocity()
@@ -430,10 +440,21 @@ class BusDemandService(BusLoopService):
                     current.complete();self.sample_passengers(force=True)
                     self.result['service_events'].append(event);self.event('service_completed',**event)
                     self.phase='RESTARTING';self.message=current.station+' 승하차 완료 · 재출발'
-                    self.ui();self.stop();self.call(self.clear_client,ClearRoute.Request(),'clear_service_route')
-                    self.observe()
-                    self.goal_id,self.goal_cycle=self.select_goal()
-                    self.submit(self.future_anchors(self.goal_id,self.goal_cycle))
+                    self.ui()
+                    next_goal = self.select_goal()
+                    mode = self.last['mode']
+                    if (mode.mode == OperationModeState.AUTONOMOUS and
+                            mode.is_autoware_control_enabled and not mode.is_in_transition and
+                            self.handoff(*next_goal)):
+                        self.event('service_continued_in_auto', station=current.station)
+                    else:
+                        # Autoware can declare ARRIVED during the five-second dwell.
+                        # A completed route then needs a fresh departure and its readiness checks.
+                        self.stop()
+                        self.call(self.clear_client, ClearRoute.Request(), 'clear_service_route')
+                        self.observe()
+                        self.goal_id, self.goal_cycle = next_goal
+                        self.submit(self.future_anchors(*next_goal))
                     self.restart_origin=rear;self.result['restart_verified']=False
                     self.service_restart_key=current.key;self.phase='DRIVING'
             if self.service_restart_key and self.result['restart_verified']:
@@ -452,6 +473,9 @@ class BusDemandService(BusLoopService):
                             expected=bool(row['expected_waiting'] or row['bell'])
                             if self.args.random_bell_seed is not None and passes[row['key']]['served']!=expected:
                                 raise RuntimeError('Actual station service differs from demand plan')
+                        if self.incident:
+                            ring_rows = [s for s in self.result['samples'] if 'native_s' in s]
+                            self.incident.verify_maneuvers(ring_rows)
                         crossing=getattr(self,'crossing_walkers',None)
                         if crossing:
                             crossing.validate_completion(self.args.laps)

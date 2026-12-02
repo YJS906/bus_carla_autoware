@@ -719,6 +719,8 @@ def main():
     parser.add_argument('--traffic-layout', choices=['course', 'following', 'opposing'], default='course')
     parser.add_argument('--traffic-count', type=int,
                         help='Requested vehicles near the bus route (1..160), with --with-traffic')
+    parser.add_argument('--ring-collision-scene', action='store_true',
+                        help='Stage the two fixed road 37 wrecks during a single demand-service lap')
     add_course_traffic_arguments(parser)
     parser.add_argument('--traffic-green-seconds', type=float,
                         help='Fixed mapped-signal green duration for this owned scenario; restored on cleanup')
@@ -754,6 +756,9 @@ def main():
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
     validate_course_traffic_arguments(parser, args)
+    if args.ring_collision_scene and not (args.demand_service and args.laps == 1 and
+            args.with_traffic and args.traffic_layout == 'course' and not args.demo_signal_timing):
+        parser.error('The service incident requires one demand-service lap with normal course traffic')
     if args.crossing_walkers and (not args.demand_service or args.demo_signal_timing):
         parser.error('--crossing-walkers requires demand service without demo signals')
     if args.demo_signal_timing and (not args.demand_service or args.traffic_green_seconds is not None):

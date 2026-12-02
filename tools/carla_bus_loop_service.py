@@ -139,7 +139,7 @@ class BusLoopService(BusService):
         self.result['legs'].append(message_to_ordereddict(self.last['route']))
         self.prefer_station_lanes(anchors)
         if any(a['id']=='R02' for a in anchors) and self.ring_policy is None:
-            self.ring_policy=RingPolicy()
+            self.ring_policy=self.incident or RingPolicy()
             self.request_ring_lane(-1,initial=True)
         return True
 

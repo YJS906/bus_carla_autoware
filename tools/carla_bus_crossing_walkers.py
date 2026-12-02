@@ -251,7 +251,7 @@ class CrossingWalkers:
             rank=self.rank(row)
             predecessor=next((r for r in self.rows if
                 r['crossing']['native_index']==c['native_index'] and self.rank(r)==rank-1),None)
-            if motion.state=='staging' and 0<gap<=(115 if row['mode']=='before_arrival' else 80):
+            if motion.state=='staging' and 0<gap<=(115 if row['mode'] in ('before_arrival', 'group') else 80):
                 approach_points=[location,*motion.approach_waypoints,
                     motion.approach_target-(row['path'][1]-row['path'][0])*(.5/motion.length)]
                 for start,end in zip(approach_points,approach_points[1:]):
@@ -273,6 +273,11 @@ class CrossingWalkers:
                     footprint(self.node.ego).distance(area), self.node.ego.get_velocity().length(),
                     release_lead_s=(row['count']-1)*motion.length/(2.*row['speed'])
                     if row['mode']=='group' else 0.)
+                # Crosswalk 55 covers yielding during approach. A group may also
+                # start in an earlier natural gap, with the same curb clearance
+                # and independent vehicle checks for each walker.
+                if row['mode'] == 'group' and release_due('before_arrival', gap):
+                    due = True
             if due and predecessor is not None:
                 due = self.predecessor_has_space(predecessor, snapshot)
             release_eligible = motion.state in ('preparing','ready')

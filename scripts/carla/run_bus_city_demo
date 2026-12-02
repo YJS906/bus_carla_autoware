@@ -16,7 +16,7 @@ for arg in "$@"; do
   if [[ "$arg" == --button-start ]]; then panel=true; else options+=("$arg"); fi
 done
 start_options=(--auto-start)
-if "$panel"; then start_options=(--panel-replay); fi
+if "$panel"; then start_options=(--panel-replay --ring-collision-scene); fi
 run_lap() {
   "$here/run_bus_service" "$output" \
   --demand-service "${start_options[@]}" --laps 1 \
@@ -35,5 +35,5 @@ while true; do
   ((++lap))
   output="${base_output}-run-$lap"
   if [[ -e "$output" ]]; then echo "Output already exists: $output" >&2; exit 1; fi
-  start_options=(--auto-start --panel-replay)
+  start_options=(--auto-start --panel-replay --ring-collision-scene)
 done
