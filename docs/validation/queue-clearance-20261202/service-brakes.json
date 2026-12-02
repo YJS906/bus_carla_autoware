@@ -1,0 +1,162 @@
+[
+  {
+    "t": 2173.7001133619997,
+    "progress_m": 152.41986423652017,
+    "rear": [
+      -129.1782684326172,
+      -23.26268196105957,
+      0.003025540616363287
+    ],
+    "window": {
+      "start_frame": 1037074,
+      "end_frame": 1037077,
+      "start_speed_kmh": 0.565234675252631,
+      "end_speed_kmh": 0.0024076514205149157,
+      "acceleration_mps2": -3.1268167990673117,
+      "end_brake": 0.1594959944486618
+    },
+    "active": [
+      "behavior_path_planner",
+      "crosswalk",
+      "traffic_light"
+    ],
+    "nearest_vehicle": [],
+    "messages": {
+      "control": {
+        "age_s": 0.016666662999796245,
+        "requested_speed": 1.0768966674804688,
+        "requested_acceleration": -1.6133652925491333
+      },
+      "plan": {
+        "age_s": 0.09999999999990905,
+        "speed": 1.0849382877349854
+      }
+    }
+  },
+  {
+    "t": 2300.1167866306664,
+    "progress_m": 229.54646247100672,
+    "rear": [
+      -72.98350524902344,
+      3.331875801086426,
+      0.007289766799658537
+    ],
+    "window": {
+      "start_frame": 1044662,
+      "end_frame": 1044665,
+      "start_speed_kmh": 0.8092243860202959,
+      "end_speed_kmh": 0.0170311767822919,
+      "acceleration_mps2": -4.401073384655578,
+      "end_brake": 0.4209575355052948
+    },
+    "active": [
+      "traffic_light"
+    ],
+    "nearest_vehicle": [
+      {
+        "id": 2133,
+        "speed_kmh": 19.05803131696665,
+        "bbox_clearance_m": 19.783125440781628,
+        "relative_direction": "same",
+        "road": 1438,
+        "lane": 2
+      }
+    ],
+    "messages": {
+      "control": {
+        "age_s": 0.016666671666371258,
+        "requested_speed": 0.0,
+        "requested_acceleration": -2.522279977798462
+      },
+      "plan": {
+        "age_s": 0.016666671666371258,
+        "speed": 0.0
+      }
+    }
+  },
+  {
+    "t": 2355.0001228280003,
+    "progress_m": 232.7972401424876,
+    "rear": [
+      -69.7328109741211,
+      3.2947187423706055,
+      0.004526806995272636
+    ],
+    "window": {
+      "start_frame": 1047959,
+      "end_frame": 1047962,
+      "start_speed_kmh": 0.7352789458259341,
+      "end_speed_kmh": 0.01900317486843658,
+      "acceleration_mps2": -3.9793098386527634,
+      "end_brake": 0.3470503091812134
+    },
+    "active": [
+      "intersection",
+      "traffic_light"
+    ],
+    "nearest_vehicle": [
+      {
+        "id": 2165,
+        "speed_kmh": 1.8453626904850322e-06,
+        "bbox_clearance_m": 10.64750687776211,
+        "relative_direction": "opposite",
+        "road": 1,
+        "lane": -1
+      }
+    ],
+    "messages": {
+      "control": {
+        "age_s": 6.000391294946894e-09,
+        "requested_speed": 0.0,
+        "requested_acceleration": -2.078925609588623
+      },
+      "plan": {
+        "age_s": 6.000391294946894e-09,
+        "speed": 0.0
+      }
+    }
+  },
+  {
+    "t": 2988.1668225139997,
+    "progress_m": 1590.805967058963,
+    "rear": [
+      25.356599807739258,
+      0.14466392993927002,
+      0.00019793538376688957
+    ],
+    "window": {
+      "start_frame": 1085957,
+      "end_frame": 1085960,
+      "start_speed_kmh": 0.6175005713908361,
+      "end_speed_kmh": 0.015164692416459739,
+      "acceleration_mps2": -3.346310438746536,
+      "end_brake": 0.18433471024036407
+    },
+    "active": [
+      "behavior_path_planner",
+      "dynamic_obstacle_stop",
+      "path_optimizer"
+    ],
+    "nearest_vehicle": [
+      {
+        "id": 2145,
+        "speed_kmh": 16.248927160289632,
+        "bbox_clearance_m": 8.799557775652941,
+        "relative_direction": "same",
+        "road": 1715,
+        "lane": -1
+      }
+    ],
+    "messages": {
+      "control": {
+        "age_s": 0.016666669999722217,
+        "requested_speed": 0.0,
+        "requested_acceleration": -1.3000022172927856
+      },
+      "plan": {
+        "age_s": 0.06666667299987239,
+        "speed": 0.0
+      }
+    }
+  }
+]

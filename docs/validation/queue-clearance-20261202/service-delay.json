@@ -1,0 +1,264 @@
+{
+  "urban_seconds_by_state_and_cause": {
+    "moving": {
+      "front_vehicle_with_obstacle_factor": 32.70000170499975,
+      "path_optimizer": 2.9000001509998583,
+      "unattributed": 423.08335539599875,
+      "dynamic_obstacle_stop": 11.083333910000192,
+      "at_least_10_kmh": 104.21667210200076,
+      "signal_stop_control": 35.00000182699978,
+      "intersection": 4.900000256000567,
+      "crosswalk_stop_control": 13.000000679000095,
+      "dynamic_obstacle_stop+path_optimizer": 0.600000031000036,
+      "out_of_lane": 6.13333365400058,
+      "dynamic_obstacle_stop+out_of_lane": 1.7333334239997384
+    },
+    "stopped": {
+      "front_vehicle_with_obstacle_factor": 36.53333523900028,
+      "dynamic_obstacle_stop": 3.783333531000153,
+      "unattributed": 14.516667428998062,
+      "signal_stop_control": 376.1333529480007,
+      "service_dwell": 21.25000110800056,
+      "sample_gap": 19.43333434599981,
+      "intersection": 5.450000283999998,
+      "crosswalk_stop_control": 5.950000309000188,
+      "intersection+path_optimizer": 2.083333441999457,
+      "intersection+obstacle_stop+path_optimizer": 1.183333395000318,
+      "path_optimizer": 8.200000428000749,
+      "obstacle_stop": 0.20000000999971235,
+      "obstacle_stop+path_optimizer": 1.3166667350001262,
+      "dynamic_obstacle_stop+path_optimizer": 3.5000001819998943,
+      "out_of_lane": 11.90000062099989
+    }
+  },
+  "clear_straight_seconds": 0.5000000260001798,
+  "clear_straight_distance_m": 3.4683114290237427,
+  "clear_straight_mean_kmh": 24.971840990426237,
+  "clear_episodes": [
+    {
+      "start_s": 2373.866790473,
+      "start_m": 290.28964820208205,
+      "road": 0,
+      "seconds": 0.5000000260001798,
+      "distance_m": 3.4683114290237427,
+      "end_s": 2374.366790499,
+      "end_m": 293.7579570884803,
+      "mean_kmh": 24.971840990426237
+    }
+  ],
+  "junctions": [
+    {
+      "interval_m": [
+        1737.575,
+        1759.995
+      ],
+      "seconds": 110.28333908499962,
+      "causes": {
+        "signal_stop_control": 72.11667042699992,
+        "unattributed": 22.366667832999156,
+        "out_of_lane": 15.800000825000552
+      }
+    },
+    {
+      "interval_m": [
+        239.146,
+        271.156
+      ],
+      "seconds": 96.61667170500004,
+      "causes": {
+        "front_vehicle_with_obstacle_factor": 29.000001511999926,
+        "unattributed": 12.616667323999536,
+        "intersection": 3.0833334940002715,
+        "signal_stop_control": 51.91666937500031
+      }
+    },
+    {
+      "interval_m": [
+        161.754,
+        194.158
+      ],
+      "seconds": 91.66667144699977,
+      "causes": {
+        "unattributed": 27.383334761999322,
+        "signal_stop_control": 44.616668993000076,
+        "intersection": 1.616666751000139,
+        "crosswalk_stop_control": 9.400000490000366,
+        "intersection+path_optimizer": 2.083333441999457,
+        "intersection+obstacle_stop+path_optimizer": 1.183333395000318,
+        "path_optimizer": 4.383333562000189,
+        "front_vehicle_with_obstacle_factor": 1.0000000519999048
+      }
+    },
+    {
+      "interval_m": [
+        82.343,
+        102.687
+      ],
+      "seconds": 74.35000387799982,
+      "causes": {
+        "signal_stop_control": 49.30000257099982,
+        "unattributed": 25.050001307000002
+      }
+    },
+    {
+      "interval_m": [
+        1652.929,
+        1682.435
+      ],
+      "seconds": 67.80000353600008,
+      "causes": {
+        "signal_stop_control": 32.20000167999979,
+        "sample_gap": 1.1333333920001678,
+        "intersection": 2.7500001430003067,
+        "unattributed": 30.26666824499989,
+        "dynamic_obstacle_stop": 1.4500000759999239
+      }
+    },
+    {
+      "interval_m": [
+        318.156,
+        348.021
+      ],
+      "seconds": 67.55000352299976,
+      "causes": {
+        "signal_stop_control": 35.36666851100017,
+        "unattributed": 32.18333501199959
+      }
+    },
+    {
+      "interval_m": [
+        1483.389,
+        1517.889
+      ],
+      "seconds": 52.53333607200011,
+      "causes": {
+        "signal_stop_control": 38.85000202600031,
+        "unattributed": 13.6833340459998
+      }
+    },
+    {
+      "interval_m": [
+        30.0,
+        56.343
+      ],
+      "seconds": 52.166669387999946,
+      "causes": {
+        "front_vehicle_with_obstacle_factor": 28.583334824000303,
+        "path_optimizer": 2.9000001509998583,
+        "unattributed": 15.76666748999969,
+        "dynamic_obstacle_stop": 4.9166669230000934
+      }
+    },
+    {
+      "interval_m": [
+        1940.854,
+        1973.634
+      ],
+      "seconds": 51.30000267600008,
+      "causes": {
+        "signal_stop_control": 41.80000218000032,
+        "intersection": 2.9000001519998477,
+        "unattributed": 6.600000343999909
+      }
+    },
+    {
+      "interval_m": [
+        406.454,
+        438.548
+      ],
+      "seconds": 50.61666930700039,
+      "causes": {
+        "unattributed": 25.01666797300095,
+        "service_dwell": 5.333333610999944,
+        "sample_gap": 5.1333336009997765,
+        "signal_stop_control": 2.3000001199998223,
+        "crosswalk_stop_control": 9.550000497999918,
+        "obstacle_stop": 0.20000000999971235,
+        "obstacle_stop+path_optimizer": 1.3166667350001262,
+        "path_optimizer": 1.7666667590001452
+      }
+    },
+    {
+      "interval_m": [
+        1575.021,
+        1603.879
+      ],
+      "seconds": 42.233335534999696,
+      "causes": {
+        "unattributed": 27.96666812499916,
+        "signal_stop_control": 6.9166670270001305,
+        "dynamic_obstacle_stop": 1.2000000630000613,
+        "dynamic_obstacle_stop+path_optimizer": 4.10000021299993,
+        "path_optimizer": 2.0500001070004146
+      }
+    },
+    {
+      "interval_m": [
+        1864.155,
+        1888.854
+      ],
+      "seconds": 40.76666879200002,
+      "causes": {
+        "unattributed": 23.0000011989996,
+        "service_dwell": 5.433333617000244,
+        "sample_gap": 4.233333554000183,
+        "dynamic_obstacle_stop": 4.133333548000337,
+        "dynamic_obstacle_stop+out_of_lane": 1.7333334239997384,
+        "out_of_lane": 2.2333334499999182
+      }
+    },
+    {
+      "interval_m": [
+        468.428,
+        499.588
+      ],
+      "seconds": 32.73333504100037,
+      "causes": {
+        "unattributed": 5.916666975000226,
+        "signal_stop_control": 26.816668066000148
+      }
+    },
+    {
+      "interval_m": [
+        1799.995,
+        1838.155
+      ],
+      "seconds": 26.7500013949998,
+      "causes": {
+        "signal_stop_control": 8.933333798999683,
+        "unattributed": 14.650000765000186,
+        "dynamic_obstacle_stop": 3.1666668309999295
+      }
+    },
+    {
+      "interval_m": [
+        1374.874,
+        1414.596
+      ],
+      "seconds": 26.33333470699972,
+      "causes": {
+        "unattributed": 26.33333470699972
+      }
+    },
+    {
+      "interval_m": [
+        508.588,
+        548.223
+      ],
+      "seconds": 24.383334605000073,
+      "causes": {
+        "unattributed": 24.383334605000073
+      }
+    },
+    {
+      "interval_m": [
+        1430.699,
+        1462.389
+      ],
+      "seconds": 23.85000124399994,
+      "causes": {
+        "unattributed": 23.85000124399994
+      }
+    }
+  ]
+}
