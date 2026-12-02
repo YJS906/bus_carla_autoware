@@ -199,7 +199,8 @@ class RingCollisionScene(RingPolicy):
             if index >= len(samples):
                 break
             ego = samples[index]
-            if abs(ego['sim_time'] - snapshot['sim_time']) > .5 or not 280 <= ego['native_s'] <= 475:
+            if (abs(ego['sim_time'] - snapshot['sim_time']) > .5 or
+                    not self.outbound_request_s <= ego['native_s'] <= self.last_car_s + 10):
                 continue
             x, y, z = ego['rear_xyz']
             yaw = math.radians(ego['yaw_deg'])

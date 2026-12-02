@@ -67,6 +67,20 @@ class RingIncidentTest(unittest.TestCase):
             self.scene.verify_maneuvers(rows)
         self.assertEqual(self.scene.evidence['lane_change_speeds']['return']['minimum_kmh'], 18.)
 
+    def test_adjacent_traffic_must_be_present_during_approach_to_incident(self):
+        start = self.scene.outbound_request_s
+        before, after = [dict(native_s=s, sim_time=t, rear_xyz=[0., 0., 0.], yaw_deg=0.)
+                         for t, s in [(1., start - 5), (2., start + 5)]]
+        follower = dict(id=1, road=37, lane=-2, xyz=[-50., 3.5, 0.], speed_kmh=23.,
+                        ring_direction_matches=True)
+        through = dict(follower, id=2, lane=-3, xyz=[15., 7., 0.])
+        snapshots = [dict(sim_time=1., vehicles=[through]), dict(sim_time=2., vehicles=[follower])]
+        with self.assertRaisesRegex(RuntimeError, 'Missing moving'):
+            self.scene.verify_adjacent_traffic([before, after], snapshots)
+        snapshots[-1]['vehicles'].append(through)
+        self.scene.verify_adjacent_traffic([before, after], snapshots)
+        self.assertEqual(len(self.scene.evidence['adjacent_traffic']), 2)
+
     def test_emergency_during_fast_merge_requires_review(self):
         self.scene.passed = self.scene.returned = True
         self.scene.evidence['returned_to_first_s'] = self.scene.return_request_s + 40
