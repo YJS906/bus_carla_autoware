@@ -1,0 +1,47 @@
+[  6%] Built target gmock_main
+[ 16%] Built target gmock
+[ 83%] Built target autoware_behavior_path_planner_common
+[ 87%] Building CXX object CMakeFiles/test_autoware_behavior_path_planner_common_drivable_area_expansion.dir/test/test_footprints.cpp.o
+[ 90%] Linking CXX executable test_autoware_behavior_path_planner_common_drivable_area_expansion
+[100%] Built target test_autoware_behavior_path_planner_common_drivable_area_expansion
+/tmp/ring-original
+Running main() from gmock_main.cc
+Note: Google Test filter = FootprintTest.RecordedTown05Deck
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from FootprintTest
+[ RUN      ] FootprintTest.RecordedTown05Deck
+recorded_under_deck_polygons=19
+/opt/carla-bus-build/src/autoware_behavior_path_planner_common/test/test_footprints.cpp:479: Failure
+Expected equality of these values:
+  count()
+    Which is: 19
+  0u
+    Which is: 0
+
+same_deck_control_polygons=19
+[  FAILED  ] FootprintTest.RecordedTown05Deck (1 ms)
+[----------] 1 test from FootprintTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] FootprintTest.RecordedTown05Deck
+
+ 1 FAILED TEST
+/opt/carla-bus-build/build/autoware_behavior_path_planner_common
+Running main() from gmock_main.cc
+Note: Google Test filter = FootprintTest.RecordedTown05Deck
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from FootprintTest
+[ RUN      ] FootprintTest.RecordedTown05Deck
+recorded_under_deck_polygons=0
+same_deck_control_polygons=19
+[       OK ] FootprintTest.RecordedTown05Deck (1 ms)
+[----------] 1 test from FootprintTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 1 test.

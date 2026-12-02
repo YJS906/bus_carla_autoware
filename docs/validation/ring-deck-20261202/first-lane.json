@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "error": null,
+  "full_section_m": 585.1288413045991,
+  "crossing_window_s_m": [
+    475,
+    495
+  ],
+  "first_last_sim_s": [
+    219.133344762,
+    221.700011562
+  ],
+  "minimum_kmh": 24.470924241246248,
+  "lanes": [
+    -1
+  ],
+  "sample_count": 23,
+  "bus_collisions": [],
+  "emergency_messages": 0,
+  "closest_lower_road_encounter_xy_m_dz_m_id_bus_kmh": [
+    75.13610784495047,
+    9.973946723970585,
+    1314,
+    26.769386962337823
+  ]
+}

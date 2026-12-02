@@ -1,0 +1,66 @@
+[
+  {
+    "crosswalk": 46,
+    "actor": 1198,
+    "cycle": 0,
+    "frames": 0,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": null,
+    "first_subsequent_bus_entry_s": null,
+    "started": 6962.832652939018,
+    "finished": 6976.5659869886,
+    "road_crossing_covered": false,
+    "seconds_from_exit_to_bus_entry": null
+  },
+  {
+    "crosswalk": 55,
+    "actor": 1199,
+    "cycle": 0,
+    "frames": 778,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 3.187979140175987,
+    "first_subsequent_bus_entry_s": 7342.249339393806,
+    "started": 7326.1160052190535,
+    "finished": 7339.066005894449,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 3.1833334993571043
+  },
+  {
+    "crosswalk": 61,
+    "actor": 1200,
+    "cycle": 0,
+    "frames": 0,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": null,
+    "first_subsequent_bus_entry_s": null,
+    "road_crossing_covered": false,
+    "seconds_from_exit_to_bus_entry": null
+  },
+  {
+    "crosswalk": 61,
+    "actor": 1201,
+    "cycle": 0,
+    "frames": 0,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": null,
+    "first_subsequent_bus_entry_s": null,
+    "road_crossing_covered": false,
+    "seconds_from_exit_to_bus_entry": null
+  },
+  {
+    "crosswalk": 61,
+    "actor": 1202,
+    "cycle": 0,
+    "frames": 0,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": null,
+    "first_subsequent_bus_entry_s": null,
+    "road_crossing_covered": false,
+    "seconds_from_exit_to_bus_entry": null
+  }
+]

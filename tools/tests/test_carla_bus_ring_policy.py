@@ -58,6 +58,27 @@ class RingIncidentTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'permitted lanes'):
             self.scene.observe(self.scene.first_car_s, -3, 0, 0, 10)
 
+    def test_fixed_wreck_reports_translation_and_rotation(self):
+        anchor = SimpleNamespace(location=object(), rotation=SimpleNamespace(
+            pitch=0., yaw=179.99, roll=0.))
+        drift = .003
+        current = SimpleNamespace(location=SimpleNamespace(distance=lambda _: drift),
+                                  rotation=SimpleNamespace(pitch=0., yaw=-179.99, roll=0.))
+        actor = SimpleNamespace(is_alive=True, get_transform=lambda: current)
+        self.scene.actors = [(actor, anchor)]
+        placement = dict(max_drift_m=0., max_rotation_drift_deg=0.)
+        self.scene.evidence['incident_actors'] = [placement]
+        self.scene.observe(250., -1, 0., 0., 1.)
+        self.assertAlmostEqual(placement['max_rotation_drift_deg'], .02)
+        drift = .02
+        with self.assertRaisesRegex(RuntimeError, 'displaced'):
+            self.scene.observe(250., -1, 0., 0., 2.)
+        self.assertEqual(placement['max_drift_m'], .02)
+        drift = 0.
+        current.rotation.pitch = .2
+        with self.assertRaisesRegex(RuntimeError, 'rotated'):
+            self.scene.observe(250., -1, 0., 0., 3.)
+
     def test_one_slow_sample_keeps_the_maneuver_below_target(self):
         self.scene.passed = self.scene.returned = True
         self.scene.evidence['returned_to_first_s'] = self.scene.return_request_s + 50.

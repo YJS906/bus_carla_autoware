@@ -1,0 +1,38 @@
+{
+  "sim_time": 682.766702275,
+  "progress_m": 1043.7945545253567,
+  "ego_ros": {
+    "x": -240.95008850097656,
+    "y": -82.55128479003906,
+    "z": 9.955516815185547
+  },
+  "nearest_actor_id": 1159,
+  "nearest_actor_CARLA_xyz": [
+    -234.515625,
+    91.13909149169922,
+    0.0018436049576848745
+  ],
+  "horizontal_distance_m": 10.730924680123268,
+  "origin_height_difference_m": 9.953673210227862,
+  "factor": {
+    "path_optimizer": [
+      "outside_drivable_area"
+    ]
+  },
+  "input_path": "published behavior path",
+  "baseline_polygons": 19,
+  "candidate_polygons": 0,
+  "same_level_control_baseline": 19,
+  "same_level_control_candidate": 19,
+  "library_sha256": {
+    "deck-original.so": "4a9fb55ccfc38d747e10c57990cf64af869ed0cc3b12ae6496a6b72a303e936c",
+    "deck-candidate.so": "6971279df6de41f5f5e09f2a442439ab5d722e360503abcce38ade0eddceafc9"
+  },
+  "native_s_m": 485.0605,
+  "stop_speed_threshold_mps": 0.1,
+  "first_last_low_speed_span_s": 6.633333679288626,
+  "video_first_last_low_speed_s": [
+    672.4,
+    679.1
+  ]
+}

@@ -38,7 +38,7 @@ class RingCollisionScene(RingPolicy):
     last_car_s = 457.
 
     def __init__(self, node):
-        super().__init__(node.args.ring_speed_kmh)
+        super().__init__(min(20., node.args.ring_speed_kmh))
         self.node = node
         self.actors = []
         self.stage = 'approach'
@@ -98,14 +98,32 @@ class RingCollisionScene(RingPolicy):
             vehicle = self.node.world.try_spawn_actor(blueprint, transform)
             if vehicle is None:
                 raise RuntimeError(f'Incident spawn occupied at road 37 s={s}')
-            self.actors.append((vehicle, transform.location))
+            self.actors.append((vehicle, None))
             self.evidence['incident_actors'].append(dict(id=vehicle.id, model=model, road=37,
                                                         lane=-1, native_s=s, center_offset_right_m=-.48, yaw_offset_deg=angle))
             vehicle.apply_control(carla.VehicleControl(hand_brake=True, brake=1.))
             self.node.event('ring_incident_vehicle', actor=vehicle.id, model=model, s=s, lane=-1)
         self.node.spin(1.)
-        for actor, _ in self.actors:
+        for i, (actor, _) in enumerate(self.actors):
+            # Let the wheels settle before fixing the wreck in world coordinates.
+            # Its actor, bounding box and collision queries stay in the scene.
+            actor.set_simulate_physics(False)
+            actor.set_collisions(True)
+            self.node.spin(.1)
+            anchor = actor.get_transform()
+            self.actors[i] = (actor, anchor)
+            self.evidence['incident_actors'][i].update(
+                fixed_xyz=[anchor.location.x, anchor.location.y, anchor.location.z],
+                fixed_rotation_deg=[anchor.rotation.pitch, anchor.rotation.yaw, anchor.rotation.roll],
+                max_drift_m=0., max_rotation_drift_deg=0.)
             corners = actor.bounding_box.get_world_vertices(actor.get_transform())
+            center = anchor.transform(actor.bounding_box.location)
+            top = carla.Location(center.x, center.y, max(p.z for p in corners) + 1.)
+            bottom = carla.Location(center.x, center.y, min(p.z for p in corners))
+            hits = self.node.world.cast_ray(top, bottom)
+            if not any(hit.label == carla.CityObjectLabel.Car for hit in hits):
+                raise RuntimeError('Fixed incident car missing from native collision query')
+            self.evidence['incident_actors'][i]['native_collision_query_hit'] = True
             lanes = [self.node.wmap.get_waypoint(p) for p in corners]
             if any(wp is None or (wp.road_id, wp.lane_id) != (37, -1) for wp in lanes):
                 raise RuntimeError('A staged incident vehicle extends outside lane one')
@@ -123,9 +141,17 @@ class RingCollisionScene(RingPolicy):
             raise RuntimeError('Bus did not approach in lane one')
         if lane == -2 and abs(offset) < .6 and self.evidence['second_lane_entry_s'] is None:
             self.evidence['second_lane_entry_s'] = s
-        for actor, start in self.actors:
-            if not actor.is_alive or actor.get_location().distance(start) > 1.:
-                raise RuntimeError('Incident vehicle missing or displaced')
+        for (actor, anchor), placement in zip(self.actors, self.evidence['incident_actors']):
+            if not actor.is_alive:
+                raise RuntimeError('Fixed incident vehicle missing')
+            current = actor.get_transform()
+            displacement = current.location.distance(anchor.location)
+            rotation = max(abs((getattr(current.rotation, axis) - getattr(anchor.rotation, axis)
+                                + 180.) % 360. - 180.) for axis in ('pitch', 'yaw', 'roll'))
+            placement['max_drift_m'] = max(placement['max_drift_m'], displacement)
+            placement['max_rotation_drift_deg'] = max(placement['max_rotation_drift_deg'], rotation)
+            if displacement > .01 or rotation > .1:
+                raise RuntimeError('Fixed incident vehicle displaced or rotated')
         if self.first_car_s - 8 <= s <= self.last_car_s + 7:
             if lane != -2 or abs(offset) > 1.0:
                 raise RuntimeError('Bus did not pass the incident in the second lane')
@@ -227,9 +253,13 @@ class RingCollisionScene(RingPolicy):
         if len(observed) != 2:
             raise RuntimeError('Missing moving second-lane follower or third-lane through traffic')
 
+    def restore_profile(self):
+        if self.original_parameters:
+            self.set_sampling_speeds(self.original_parameters)
+            self.original_parameters = []
+
     def cleanup(self):
         for actor, _ in self.actors:
             if actor.is_alive:
                 actor.destroy()
-        if self.original_parameters:
-            self.set_sampling_speeds(self.original_parameters)
+        self.restore_profile()

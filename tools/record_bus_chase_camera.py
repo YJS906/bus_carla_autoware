@@ -4,6 +4,7 @@ from pathlib import Path
 import queue
 import signal
 import subprocess
+import time
 
 import carla
 
@@ -12,9 +13,18 @@ def record(directory):
     client = carla.Client('localhost', 2000)
     client.set_timeout(10)
     world = client.get_world()
-    world.wait_for_tick(10)
-    bus, = [v for v in world.get_actors().filter('vehicle.*')
-            if v.attributes.get('role_name') == 'ego_vehicle']
+    deadline = time.monotonic() + 15.
+    while True:
+        world.wait_for_tick(10)
+        buses = [v for v in world.get_actors().filter('vehicle.*')
+                 if v.attributes.get('role_name') == 'ego_vehicle']
+        if len(buses) > 1:
+            raise RuntimeError('Multiple ego vehicles in camera world')
+        if buses:
+            bus = buses[0]
+            break
+        if time.monotonic() >= deadline:
+            raise RuntimeError('No ego vehicle appeared before camera startup deadline')
     blueprint = world.get_blueprint_library().find('sensor.camera.rgb')
     for key, value in {'image_size_x': '960', 'image_size_y': '540', 'sensor_tick': '0.1',
                        'fov': '88', 'motion_blur_intensity': '0'}.items():

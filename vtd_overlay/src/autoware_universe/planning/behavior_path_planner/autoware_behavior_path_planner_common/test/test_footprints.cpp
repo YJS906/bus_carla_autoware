@@ -420,6 +420,14 @@ TEST(FootprintTest, VerticalSeparationRequiresKnownDisjointPhysicalEnvelopes)
     return create_object_footprints(objects,params,ego,lane,covariance);
   };
   EXPECT_TRUE(footprints().empty());
+  // A descent far beyond the crossing must not lower the bridge here.
+  lane.push_back(createPose(180.,0.,10.,0.,0.,0.));
+  lane.push_back(createPose(250.,0.,0.,0.,0.,0.));
+  EXPECT_TRUE(footprints().empty());
+  // A return at ground level through the same XY still needs protection.
+  lane.push_back(createPose(-180.,0.,0.,0.,0.,0.));
+  EXPECT_FALSE(footprints().empty());
+  lane.resize(2);
   EXPECT_FALSE(create_object_footprints(objects,params,ego,lane).empty());
   // A same-level vehicle and a possible ramp intersection retain all XY guards.
   object.kinematics.predicted_paths[0].path.back().position.z = 10.;

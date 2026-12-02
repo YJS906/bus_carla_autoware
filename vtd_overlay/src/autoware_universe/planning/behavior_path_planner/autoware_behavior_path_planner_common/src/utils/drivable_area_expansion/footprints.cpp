@@ -77,22 +77,10 @@ bool vertically_separated(
   const double cy = (v.min_lateral_offset_m + v.max_lateral_offset_m)/2.0;
   const double cz = (v.min_height_offset_m + v.max_height_offset_m)/2.0;
   // The sphere encloses the complete physical body at the supplied attitude.
-  // Use the entire path's vertical range, not just the current road level.
+  // Evaluate the entire path segment by segment, including later ramps.
   const double radius = 0.5*std::hypot(v.vehicle_length_m,v.vehicle_width_m,v.vehicle_height_m);
   const double padding = 3.0*std::sqrt(covariance[14]);
   if (!std::isfinite(radius) || !std::isfinite(padding)) return false;
-  HeightInterval ego_range{std::numeric_limits<double>::infinity(),
-    -std::numeric_limits<double>::infinity()};
-  const auto include_ego = [&](const auto & pose) {
-    const auto z = rotated_z(pose,cx,cy,cz);
-    if (!z) return false;
-    ego_range.first = std::min(ego_range.first,*z-radius-padding);
-    ego_range.second = std::max(ego_range.second,*z+radius+padding);
-    return true;
-  };
-  if (!include_ego(ego)) return false;
-  for (const auto & pose : path) if (!include_ego(pose)) return false;
-
   const auto & k = object.kinematics;
   const auto & size = object.shape.dimensions;
   if (!(size.x > 0.0) || !(size.y > 0.0) || !(size.z > 0.0)) return false;
@@ -137,14 +125,51 @@ bool vertically_separated(
   const auto & initial = k.initial_pose_with_covariance.pose;
   const auto projected = rotated_z(initial,horizon*velocity.x,horizon*velocity.y,horizon*velocity.z);
   if (!projected || !include_object(initial.position.z) || !include_object(*projected)) return false;
+  // Enclose every consumed branch and the constant-velocity sweep in XY.
+  // The broad phase deliberately includes a wide road corridor in addition
+  // to the two vehicle bodies and configured lateral expansion.
+  double travel = speed * horizon;
   for (const auto & prediction : k.predicted_paths) {
     const double dt = prediction.time_step.sec + prediction.time_step.nanosec*1e-9;
     for (size_t i = 0; i < prediction.path.size(); ++i) {
       if (near_term_class && i*dt > horizon) break;
-      if (!include_object(prediction.path[i].position.z)) return false;
+      const auto & p = prediction.path[i].position;
+      const double offset = std::hypot(p.x - initial.position.x, p.y - initial.position.y);
+      if (!std::isfinite(offset) || !include_object(p.z)) return false;
+      travel = std::max(travel, offset);
     }
   }
-  return object_range.second < ego_range.first || ego_range.second < object_range.first;
+  const auto & margins = params.object_exclusion;
+  const double xy_radius = travel + object_radius + std::hypot(cx, cy) + radius +
+    std::hypot(std::max(std::abs(margins.front_offset), std::abs(margins.rear_offset)),
+               std::max(std::abs(margins.left_offset), std::abs(margins.right_offset))) +
+    std::abs(params.max_expansion_distance) + 50.0;
+  if (!std::isfinite(xy_radius)) return false;
+  const auto * previous = &ego;
+  auto previous_z = rotated_z(ego, cx, cy, cz);
+  if (!previous_z) return false;
+  bool local_segment = false;
+  for (const auto & next : path) {
+    const auto z = rotated_z(next, cx, cy, cz);
+    if (!z) return false;
+    const auto & a = previous->position;
+    const auto & b = next.position;
+    const double dx = b.x - a.x, dy = b.y - a.y;
+    const double ox = initial.position.x - a.x, oy = initial.position.y - a.y;
+    const double length2 = dx * dx + dy * dy;
+    if (!std::isfinite(length2) || !std::isfinite(ox) || !std::isfinite(oy)) return false;
+    const double t = length2 > 0 ? std::clamp((dx * ox + dy * oy) / length2, 0., 1.) : 0.;
+    if (std::hypot(ox - t * dx, oy - t * dy) <= xy_radius) {
+      // Include BOTH endpoints, even if the interior alone crosses the disk.
+      // A ramp into a shared vertical envelope keeps the original exclusion.
+      local_segment = true;
+      if (object_range.second >= std::min(*previous_z, *z) - radius - padding &&
+          object_range.first <= std::max(*previous_z, *z) + radius + padding) return false;
+    }
+    previous = &next;
+    previous_z = z;
+  }
+  return local_segment;
 }
 
 struct PathProjection
