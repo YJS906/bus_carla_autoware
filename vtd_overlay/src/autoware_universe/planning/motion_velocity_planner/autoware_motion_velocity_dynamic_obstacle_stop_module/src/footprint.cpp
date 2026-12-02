@@ -16,6 +16,7 @@
 #include "height.hpp"
 
 #include <autoware_utils/geometry/boost_polygon_utils.hpp>
+#include <autoware_utils/ros/uuid_helper.hpp>
 #include <tf2/utils.hpp>
 
 #include <geometry_msgs/msg/pose.hpp>
@@ -78,11 +79,15 @@ SweptObjectFootprint body_sweep(
 
 ObjectFootprintPredictions make_forward_footprints(
   const std::vector<autoware_perception_msgs::msg::PredictedObject> & obstacles,
-  const PlannerParam & params, const double hysteresis)
+  const PlannerParam & params, const double hold_margin,
+  const std::unordered_set<std::string> * active_objects)
 {
   ObjectFootprintPredictions result;
   result.reserve(obstacles.size());
   for (const auto & object : obstacles) {
+    const double hysteresis =
+      !active_objects || active_objects->count(autoware_utils::to_hex_string(object.object_id))
+        ? hold_margin : 0.0;
     std::vector<SweptObjectFootprint> sweeps;
     const auto & initial = object.kinematics.initial_pose_with_covariance.pose;
     bool fallback = object.kinematics.predicted_paths.empty();

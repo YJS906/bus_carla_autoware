@@ -447,7 +447,7 @@ private:
 
   ConstraintMatrix calcConstraintMatrix(
     const StateEquationGenerator::Matrix & mpt_mat,
-    const std::vector<ReferencePoint> & ref_points) const;
+    const std::vector<ReferencePoint> & ref_points, const PlannerData & planner_data) const;
 
   std::optional<Eigen::VectorXd> calcOptimizedSteerAngles(
     const std::vector<ReferencePoint> & ref_points, const ObjectiveMatrix & obj_mat,

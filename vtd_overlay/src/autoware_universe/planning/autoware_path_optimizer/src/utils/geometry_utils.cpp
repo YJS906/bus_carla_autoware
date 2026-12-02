@@ -27,6 +27,7 @@
 
 #include <boost/geometry/algorithms/correct.hpp>
 #include <boost/geometry/algorithms/intersects.hpp>
+#include <boost/geometry/algorithms/is_valid.hpp>
 #include <boost/geometry/algorithms/within.hpp>
 
 #include <algorithm>
@@ -142,6 +143,34 @@ Polygon2d createDrivablePolygon(
 
 namespace geometry_utils
 {
+bool containsStationaryFootprint(
+  const geometry_msgs::msg::Pose & pose, const std::vector<geometry_msgs::msg::Point> & left_bound,
+  const std::vector<geometry_msgs::msg::Point> & right_bound,
+  const autoware::vehicle_info_utils::VehicleInfo & vehicle, const double margin)
+{
+  if (left_bound.size() < 2 || right_bound.size() < 2 || !std::isfinite(margin) || margin < 0.0)
+    return false;
+  auto area = createDrivablePolygon(left_bound, right_bound);
+  bg::correct(area);
+  if (!bg::is_valid(area)) return false;
+  // Expand all four sides. This rectangle also encloses the rounded clearance
+  // zone at each corner, so containment is conservative on tight turns.
+  const auto front = vehicle.wheel_base_m + vehicle.front_overhang_m + margin;
+  const auto rear = -vehicle.rear_overhang_m - margin;
+  const auto left = vehicle.wheel_tread_m / 2.0 + vehicle.left_overhang_m + margin;
+  const auto right = -vehicle.wheel_tread_m / 2.0 - vehicle.right_overhang_m - margin;
+  Polygon2d body;
+  const double yaw = tf2::getYaw(pose.orientation);
+  for (const auto & corner : {std::pair{front, left}, {front, right}, {rear, right}, {rear, left}}) {
+    const auto [x, y] = corner;
+    body.outer().emplace_back(
+      pose.position.x + x * std::cos(yaw) - y * std::sin(yaw),
+      pose.position.y + x * std::sin(yaw) + y * std::cos(yaw));
+  }
+  bg::correct(body);
+  return bg::is_valid(body) && bg::within(body, area);
+}
+
 bool isOutsideDrivableAreaFromRectangleFootprint(
   const geometry_msgs::msg::Pose & pose, const std::vector<geometry_msgs::msg::Point> & left_bound,
   const std::vector<geometry_msgs::msg::Point> & right_bound,

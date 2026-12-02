@@ -227,6 +227,7 @@ void calculate_object_path_time_collisions(
     update_collision_times(
       out_of_lane_data, potential_collision_indexes, object_footprint, collision_time);
     collision_time.collision_time += time_step;
+    ++collision_time.sample_index;
   }
 }
 
@@ -247,8 +248,10 @@ void calculate_objects_time_collisions(
 
 void calculate_min_max_arrival_times(
   OutOfLanePoint & out_of_lane_point,
-  const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> & trajectory)
+  const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> & trajectory,
+  const PlannerParam & params, const std::set<ObjectId> & previous_objects)
 {
+  out_of_lane_point.blocking_objects.clear();
   auto min_time = std::numeric_limits<double>::infinity();
   auto max_time = -std::numeric_limits<double>::infinity();
   for (const auto & t : out_of_lane_point.collision_times) {
@@ -267,22 +270,31 @@ void calculate_min_max_arrival_times(
     // between their arrival windows. Keep each path's conservative first/last
     // interval, then take the nearest interval, rather than filling all gaps.
     using PathKey = std::pair<decltype(unique_identifier_msgs::msg::UUID().uuid), size_t>;
-    std::map<PathKey, std::pair<double, double>> windows;
-    for (const auto & collision : out_of_lane_point.collision_times) {
-      const PathKey key{collision.object_uuid.uuid, collision.object_path_id};
-      const auto [it, inserted] = windows.try_emplace(
-        key, collision.collision_time, collision.collision_time);
-      if (!inserted) {
-        it->second.first = std::min(it->second.first, collision.collision_time);
-        it->second.second = std::max(it->second.second, collision.collision_time);
-      }
-    }
+    struct Window {
+      double first;
+      size_t last_index;
+    };
+    std::map<PathKey, Window> windows;
     double nearest = std::numeric_limits<double>::infinity();
-    for (const auto & entry : windows) {
-      const auto [first, last] = entry.second;
-      const double separation = ego_time < first ? first - ego_time :
-        (ego_time > last ? ego_time - last : 0.0);
+    for (const auto & hit : out_of_lane_point.collision_times) {
+      const PathKey key{hit.object_uuid.uuid, hit.object_path_id};
+      auto [it, inserted] = windows.try_emplace(key, Window{hit.collision_time, hit.sample_index});
+      auto & window = it->second;
+      // A tested non-intersecting footprint separates two visits to this area.
+      if (!inserted && hit.sample_index > window.last_index + 1) {
+        window.first = hit.collision_time;
+      }
+      window.last_index = hit.sample_index;
+      const double separation = std::max({window.first - ego_time, ego_time - hit.collision_time, 0.0});
       nearest = std::min(nearest, separation);
+      const double threshold = previous_objects.count(key.first) ?
+        params.ttc_release_threshold : params.ttc_threshold;
+      const bool blocking = params.mode == "ttc" ? separation <= threshold :
+        window.first <= params.time_threshold;
+      if (blocking) {
+        auto [object, fresh] = out_of_lane_point.blocking_objects.try_emplace(key.first, separation);
+        if (!fresh) object->second = std::min(object->second, separation);
+      }
     }
     out_of_lane_point.ttc = nearest;
   }
@@ -291,17 +303,11 @@ void calculate_min_max_arrival_times(
 void calculate_collisions_to_avoid(
   OutOfLaneData & out_of_lane_data,
   const std::vector<autoware_planning_msgs::msg::TrajectoryPoint> & trajectory,
-  const PlannerParam & params, const bool has_prev_avoidance_decision)
+  const PlannerParam & params, const std::set<ObjectId> & previous_objects)
 {
   for (auto & p : out_of_lane_data.outside_points) {
-    calculate_min_max_arrival_times(p, trajectory);
-    if (params.mode == "ttc") {
-      const auto threshold =
-        has_prev_avoidance_decision ? params.ttc_release_threshold : params.ttc_threshold;
-      p.to_avoid = p.ttc && p.ttc <= threshold;
-    } else {
-      p.to_avoid = p.min_object_arrival_time && p.min_object_arrival_time <= params.time_threshold;
-    }
+    calculate_min_max_arrival_times(p, trajectory, params, previous_objects);
+    p.to_avoid = !p.blocking_objects.empty();
   }
 }
 

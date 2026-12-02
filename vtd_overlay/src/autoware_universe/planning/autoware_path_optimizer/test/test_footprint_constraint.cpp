@@ -140,6 +140,27 @@ protected:
   }
 };
 
+TEST_F(FootprintConstraintTest, StationaryAnchorChecksEveryPaddedEdge)
+{
+  auto data = corridor(3.0, -3.0, 0.0);
+  auto inside = [&]() {
+    return geometry_utils::containsStationaryFootprint(
+      data.ego_pose, data.left_bound, data.right_bound, vehicle, 0.12);
+  };
+  EXPECT_TRUE(inside());
+  // An inward notch touches the side between the corners.
+  data.left_bound.at(41).y = 2.15;
+  EXPECT_FALSE(inside());
+  data = corridor(3.0, -3.0, 0.0);
+  data.ego_pose.position.x = -37.1;
+  EXPECT_FALSE(inside());
+  data = corridor(3.0, -3.0, 0.0);
+  data.left_bound.at(40).y = -4.0;
+  EXPECT_FALSE(inside());
+  data.left_bound.clear();
+  EXPECT_FALSE(inside());
+}
+
 TEST_F(FootprintConstraintTest, ReturnsTowardLaneCentreWithoutCuttingTheBodyAcrossBoundary)
 {
   // Reproduce a wide bus displaced into the neighbouring same-direction lane.

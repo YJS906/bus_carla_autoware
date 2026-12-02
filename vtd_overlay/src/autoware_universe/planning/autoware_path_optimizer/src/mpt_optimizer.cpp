@@ -794,7 +794,7 @@ std::optional<std::vector<TrajectoryPoint>> MPTOptimizer::optimizeTrajectoryOnce
   const auto obj_mat = calcObjectiveMatrix(mpt_mat, val_mat, ref_points);
 
   // 5. get constraints matrix
-  const auto const_mat = calcConstraintMatrix(mpt_mat, ref_points);
+  const auto const_mat = calcConstraintMatrix(mpt_mat, ref_points, planner_data);
 
   // 6. optimize steer angles
   const auto optimized_variables = calcOptimizedSteerAngles(ref_points, obj_mat, const_mat);
@@ -2293,7 +2293,7 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
 // u := [initial state, steer angles, soft variables]
 MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
   const StateEquationGenerator::Matrix & mpt_mat,
-  const std::vector<ReferencePoint> & ref_points) const
+  const std::vector<ReferencePoint> & ref_points, const PlannerData & planner_data) const
 {
   autoware_utils::ScopedTimeTrack st(__func__, *time_keeper_);
 
@@ -2439,6 +2439,7 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
     // circles used for the soft clearance preference. Samples along both sides
     // (at most one metre apart) guide the QP; the full polygon/edge check decides
     // whether the nonlinear, resampled result may be driven.
+    std::optional<bool> anchor_inside;
     const auto body_offsets = physicalBodyOffsets(vehicle_info_);
     const double half_width = vehicle_info_.vehicle_width_m / 2.0;
     const double left = vehicle_info_.wheel_tread_m / 2.0 + vehicle_info_.left_overhang_m;
@@ -2485,6 +2486,30 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
             ub(A_rows_end) = bounds.upper_bound + half_width - constant - numerical_reserve;
           } else {
             lb(A_rows_end) = bounds.lower_bound - half_width - constant + numerical_reserve;
+          }
+          // At standstill the physical rear axle is fixed by separate equality
+          // rows. A curved reference cross-section can misplace its rear corner.
+          // Verify both complete padded poses before accepting this known value.
+          if (i == hard_start && ref_points[i].fixed_kinematic_state &&
+              std::abs(planner_data.ego_vel) < 0.05) {
+            const auto & fixed = *ref_points[i].fixed_kinematic_state;
+            const double value = cosine * fixed.lat + yaw_derivative * fixed.yaw;
+            if (value < lb(A_rows_end) || value > ub(A_rows_end)) {
+              if (!anchor_inside.has_value()) {
+                const auto pose = ref_points[i].offsetDeviation(fixed.lat, fixed.yaw);
+                const auto contains = [&](const auto & checked) {
+                  return geometry_utils::containsStationaryFootprint(
+                    checked, planner_data.left_bound, planner_data.right_bound,
+                    vehicle_info_, mpt_param_.hard_clearance_from_road + 0.001);
+                };
+                anchor_inside = autoware_utils::calc_distance2d(pose, planner_data.ego_pose) < 0.02 &&
+                  contains(pose) && contains(planner_data.ego_pose);
+              }
+              if (*anchor_inside) {
+                lb(A_rows_end) = value;
+                ub(A_rows_end) = value;
+              }
+            }
           }
           if (std::getenv("CARLA_MPT_FIXED_TRACE") && ref_points.at(i).fixed_kinematic_state) {
             const auto & fixed = *ref_points.at(i).fixed_kinematic_state;

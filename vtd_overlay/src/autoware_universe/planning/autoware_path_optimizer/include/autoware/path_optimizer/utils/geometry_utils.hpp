@@ -67,6 +67,11 @@ bool isSamePoint(const T1 & t1, const T2 & t2)
   return true;
 }
 
+bool containsStationaryFootprint(
+  const geometry_msgs::msg::Pose & pose, const std::vector<geometry_msgs::msg::Point> & left_bound,
+  const std::vector<geometry_msgs::msg::Point> & right_bound,
+  const autoware::vehicle_info_utils::VehicleInfo & vehicle, const double margin);
+
 bool isOutsideDrivableAreaFromRectangleFootprint(
   const geometry_msgs::msg::Pose & pose, const std::vector<geometry_msgs::msg::Point> & left_bound,
   const std::vector<geometry_msgs::msg::Point> & right_bound,

@@ -10,6 +10,7 @@ MODULES = {
     'libsmoother.so',
     'libautoware_behavior_velocity_crosswalk_module.so',
     'libautoware_motion_velocity_dynamic_obstacle_stop_module.so',
+    'libautoware_motion_velocity_out_of_lane_module.so',
     'libautoware_behavior_velocity_intersection_module.so',
     'libautoware_path_optimizer.so',
 }

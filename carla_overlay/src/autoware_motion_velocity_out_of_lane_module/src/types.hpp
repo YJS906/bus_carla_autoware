@@ -33,6 +33,7 @@
 #include <lanelet2_core/geometry/Polygon.h>
 
 #include <optional>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -131,11 +132,14 @@ struct EgoData
 };
 
 /// @brief a collision time along with the object and path id that cause the collision
+using ObjectId = decltype(unique_identifier_msgs::msg::UUID().uuid);
+
 struct CollisionTime
 {
   double collision_time{};
   unique_identifier_msgs::msg::UUID object_uuid;
   size_t object_path_id{};
+  size_t sample_index{};
 
   // Overload needed to store the struct in std::set
   bool operator<(const CollisionTime & other) const
@@ -156,6 +160,7 @@ struct OutOfLanePoint
   std::optional<double> max_object_arrival_time;
   std::optional<double> ttc;
   lanelet::ConstLanelets overlapped_lanelets;
+  std::map<ObjectId, double> blocking_objects;
   bool to_avoid = false;
 };
 

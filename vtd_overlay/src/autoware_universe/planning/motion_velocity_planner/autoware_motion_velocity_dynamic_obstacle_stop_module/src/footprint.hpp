@@ -19,6 +19,8 @@
 
 #include <autoware_utils/geometry/geometry.hpp>
 
+#include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
@@ -31,7 +33,8 @@ namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 /// @return forward footprint of the obstacle
 ObjectFootprintPredictions make_forward_footprints(
   const std::vector<autoware_perception_msgs::msg::PredictedObject> & obstacles,
-  const PlannerParam & params, const double hysteresis);
+  const PlannerParam & params, const double hysteresis,
+  const std::unordered_set<std::string> * active_objects = nullptr);
 /// @brief create the footprint of the given obstacle and its projection over a fixed time horizon
 /// @param [in] obstacle obstacle
 /// @param [in] params parameters used to create the footprint

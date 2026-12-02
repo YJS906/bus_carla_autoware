@@ -371,6 +371,7 @@ void OutOfLaneModule::update_result(
   if (!slowdown_pose) {
     // Only an active decision may retain its stopping-distance exception and
     // release TTC threshold. A cleared pose must not affect a new conflict.
+    previous_blocking_objects_.clear();
     previous_slowdown_pose_.reset();
     return;
   }
@@ -397,33 +398,16 @@ void OutOfLaneModule::update_result(
   const auto avoided_point_it = std::find_if(
     out_of_lane_data.outside_points.cbegin(), out_of_lane_data.outside_points.cend(),
     [&](const auto & p) { return p.to_avoid; });
-  std::unordered_map<std::string, autoware_internal_planning_msgs::msg::SafetyFactor>
-    factor_per_object;
   if (avoided_point_it != out_of_lane_data.outside_points.cend()) {
-    for (const auto & collision : avoided_point_it->collision_times) {
-      const auto is_possible_collision =
-        collision.collision_time >= avoided_point_it->min_object_arrival_time &&
-        collision.collision_time <= avoided_point_it->max_object_arrival_time;
-      if (is_possible_collision) {
-        const auto uuid = autoware_utils_uuid::to_hex_string(collision.object_uuid);
-        if (factor_per_object.count(uuid) == 0) {
-          autoware_internal_planning_msgs::msg::SafetyFactor sf;
-          sf.is_safe = false;
-          sf.object_id = collision.object_uuid;
-          sf.type = autoware_internal_planning_msgs::msg::SafetyFactor::OBJECT;
-          sf.ttc_begin = static_cast<float>(*avoided_point_it->ttc);
-          sf.ttc_end = static_cast<float>(*avoided_point_it->ttc);
-          factor_per_object[uuid] = sf;
-        } else {
-          auto & sf = factor_per_object[uuid];
-          sf.ttc_begin = std::min(sf.ttc_begin, static_cast<float>(*avoided_point_it->ttc));
-          sf.ttc_end = std::max(sf.ttc_end, static_cast<float>(*avoided_point_it->ttc));
-        }
-      }
+    for (const auto & [uuid, separation] : avoided_point_it->blocking_objects) {
+      autoware_internal_planning_msgs::msg::SafetyFactor factor;
+      factor.is_safe = false;
+      previous_blocking_objects_.insert(uuid);
+      factor.object_id.uuid = uuid;
+      factor.type = autoware_internal_planning_msgs::msg::SafetyFactor::OBJECT;
+      factor.ttc_begin = factor.ttc_end = static_cast<float>(separation);
+      safety_factors.factors.push_back(factor);
     }
-  }
-  for (const auto & [_, safety_factor] : factor_per_object) {
-    safety_factors.factors.push_back(safety_factor);
   }
 
   const auto planning_factor =
@@ -477,9 +461,8 @@ VelocityPlanningResult OutOfLaneModule::plan(
   const auto calculate_time_collisions_us = stopwatch.toc("calculate_time_collisions");
 
   stopwatch.tic("calculate_times");
-  const auto has_prev_avoidance_decision = previous_slowdown_pose_.has_value();
   out_of_lane::calculate_collisions_to_avoid(
-    out_of_lane_data, ego_data.trajectory_points, params_, has_prev_avoidance_decision);
+    out_of_lane_data, ego_data.trajectory_points, params_, previous_blocking_objects_);
   const auto calculate_times_us = stopwatch.toc("calculate_times");
 
   const auto is_already_overlapping =

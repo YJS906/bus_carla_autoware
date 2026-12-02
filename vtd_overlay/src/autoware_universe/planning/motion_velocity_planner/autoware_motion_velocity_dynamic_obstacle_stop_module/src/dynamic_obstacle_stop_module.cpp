@@ -174,12 +174,13 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
     ego_data.trajectory, ego_data.pose.position, min_stop_distance);
 
   dynamic_obstacle_stop::make_ego_footprint_rtree(ego_data, params_);
-  double hysteresis =
-    std::find_if(
-      object_map_.begin(), object_map_.end(),
-      [](const auto & pair) { return pair.second.should_be_avoided(); }) == object_map_.end()
-      ? 0.0
-      : params_.hysteresis;
+  std::unordered_set<std::string> active_objects;
+  for (const auto & [id, decision] : object_map_) {
+    if (decision.should_be_avoided()) active_objects.insert(id);
+  }
+  // Keep broad-phase selection conservative; only the confirmed object's
+  // narrow-phase envelope receives the extra release margin.
+  const double hysteresis = active_objects.empty() ? 0.0 : params_.hysteresis;
   const auto dynamic_obstacles = dynamic_obstacle_stop::filter_predicted_objects(
     planner_data->objects, ego_data, params_, hysteresis);
 
@@ -187,7 +188,7 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
 
   stopwatch.tic("footprints");
   const auto obstacle_forward_footprints =
-    dynamic_obstacle_stop::make_forward_footprints(dynamic_obstacles, params_, hysteresis);
+    dynamic_obstacle_stop::make_forward_footprints(dynamic_obstacles, params_, hysteresis, &active_objects);
   const auto footprints_duration_us = stopwatch.toc("footprints");
   stopwatch.tic("collisions");
   auto collisions = dynamic_obstacle_stop::find_collisions(
@@ -341,9 +342,10 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   // Proximity/unavoidable filters intended for front oncoming traffic must not
   // hide a side crossing of this currently occupied part of the body.
   std::vector<autoware_perception_msgs::msg::PredictedObject> rear_objects;
-  const bool rear_active = std::any_of(rear_object_map_.begin(), rear_object_map_.end(),
-    [](const auto & item) { return item.second.should_be_avoided(); });
-  const double rear_hysteresis = rear_active ? params_.hysteresis : hysteresis;
+  for (const auto & [id, decision] : rear_object_map_) {
+    if (decision.should_be_avoided()) active_objects.insert(id);
+  }
+  const double rear_hysteresis = active_objects.empty() ? 0.0 : params_.hysteresis;
   for (const auto & entry : planner_data->objects) {
     const auto & object = entry->predicted_object;
     if (dynamic_obstacle_stop::is_vehicle(object) &&
@@ -353,7 +355,7 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
     }
   }
   const auto rear_predictions = dynamic_obstacle_stop::make_forward_footprints(
-    rear_objects, params_, rear_hysteresis);
+    rear_objects, params_, rear_hysteresis, &active_objects);
   const auto rear_collisions = dynamic_obstacle_stop::find_rear_collisions(
     ego_data, rear_objects, rear_predictions, params_);
   std::unordered_set<std::string> immediate_rear;

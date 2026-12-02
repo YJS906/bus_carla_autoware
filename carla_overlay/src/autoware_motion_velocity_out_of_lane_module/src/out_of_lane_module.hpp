@@ -78,6 +78,7 @@ private:
   inline static const std::string ns_ = "out_of_lane";
   std::string module_name_{"uninitialized"};
   rclcpp::Clock::SharedPtr clock_{nullptr};
+  std::set<out_of_lane::ObjectId> previous_blocking_objects_;
   std::optional<geometry_msgs::msg::Pose> previous_slowdown_pose_{std::nullopt};
   std::vector<out_of_lane::SlowdownPose> slowdown_pose_buffer_;
 

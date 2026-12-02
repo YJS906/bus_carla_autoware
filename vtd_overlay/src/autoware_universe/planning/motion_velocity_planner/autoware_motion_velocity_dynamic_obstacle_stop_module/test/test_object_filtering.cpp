@@ -725,6 +725,37 @@ TEST(TestObjectFiltering, RearGuardAppliesExistingStopBufferBeforePhysicalInters
   EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
 }
 
+TEST(TestObjectFiltering, UnrelatedVehicleDoesNotInheritRearHoldMargin)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_rear_offset = 3.0;
+  params.ego_lateral_offset = 2.0;
+  params.time_horizon = 5.0;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  autoware_perception_msgs::msg::PredictedObject crossing;
+  crossing.shape.dimensions.x = 4.0;
+  crossing.shape.dimensions.y = 2.0;
+  crossing.shape.dimensions.z = 1.5;
+  auto & pose = crossing.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = -4.5;
+  pose.position.y = 7.0;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
+  crossing.kinematics.initial_twist_with_covariance.twist.linear.x = 1.2;
+  std::vector<autoware_perception_msgs::msg::PredictedObject> objects{crossing, crossing};
+  objects[1].object_id.uuid[0] = 1;
+  const std::unordered_set<std::string> active{std::string(32, '0')};
+  auto collisions = find_rear_collisions(
+    ego, objects, make_forward_footprints(objects, params, 1.0, &active), params);
+  ASSERT_EQ(collisions.size(), 1u);
+  EXPECT_EQ(collisions.front().object_uuid, *active.begin());
+  objects[1].kinematics.initial_pose_with_covariance.pose.position.x = -2.5;
+  collisions = find_rear_collisions(
+    ego, objects, make_forward_footprints(objects, params, 1.0, &active), params);
+  EXPECT_EQ(collisions.size(), 2u);
+}
+
 TEST(TestObjectFiltering, PastCrossingMustStillBeReachableByTheFullBus)
 {
   using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
