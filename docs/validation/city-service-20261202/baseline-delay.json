@@ -22,21 +22,10 @@
       "dynamic_obstacle_stop+intersection+path_optimizer": 5.050000264000005
     }
   },
-  "clear_straight_seconds": 0.8666667119999829,
-  "clear_straight_distance_m": 2.532981365919113,
-  "clear_straight_mean_kmh": 10.521614354225928,
-  "clear_episodes": [
-    {
-      "start_s": 223.26667831,
-      "start_m": 211.95454489282216,
-      "road": 1,
-      "seconds": 0.8666667119999829,
-      "distance_m": 2.532981365919113,
-      "end_s": 224.133345022,
-      "end_m": 214.48752626617912,
-      "mean_kmh": 10.521614354225928
-    }
-  ],
+  "clear_straight_seconds": 0.0,
+  "clear_straight_distance_m": 0.0,
+  "clear_straight_mean_kmh": null,
+  "clear_episodes": [],
   "junctions": [
     {
       "interval_m": [

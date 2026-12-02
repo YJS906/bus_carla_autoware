@@ -419,7 +419,12 @@ class CourseTraffic:
     def release_departure_lead(self):
         lead = self.report.get('departure_lead')
         if lead and lead['released_sim_time'] is None:
-            lead['released_sim_time'] = self.node.get_clock().now().nanoseconds / 1e9
+            now = self.node.get_clock().now().nanoseconds / 1e9
+            earliest = lead.setdefault('release_due_sim_time', now + getattr(
+                self.node.args, 'departure_queue_seconds', 0.))
+            if now < earliest:
+                return
+            lead['released_sim_time'] = now
             self.node.event('departure_lead_released', actor_id=lead['id'])
 
     def spawn_dense(self, target):
@@ -710,6 +715,9 @@ class CourseTraffic:
             if recovered_cap < traffic_cap - .01:
                 self.report['following_recovery_limited_samples'] += 1
             lead = self.report.get('departure_lead')
+            if (lead and actor.id == lead['id'] and lead['released_sim_time'] is None
+                    and 'release_due_sim_time' in lead and now >= lead['release_due_sim_time']):
+                self.release_departure_lead()
             if lead and actor.id == lead['id'] and lead['released_sim_time'] is None:
                 # Initial staging only. Keep regular TM signal and collision checks.
                 applied_cap = 0.

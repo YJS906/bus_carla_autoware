@@ -728,6 +728,8 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--departure-queue-seconds', type=float, default=0.,
+                        help='Initial lead vehicle waiting time after autonomous departure')
     parser.add_argument('--departure-lead', action='store_true',
                         help='Stage one city sedan on the S01 lane and join normal traffic at departure')
     parser.add_argument('--crossing-walkers', action='store_true',
@@ -768,6 +770,8 @@ def main():
     if args.traffic_count is not None and (not args.with_traffic or
             args.traffic_layout != 'course' or not 1 <= args.traffic_count <= 160):
         parser.error('--traffic-count requires --with-traffic --traffic-layout course and 1..160')
+    if not 0 <= args.departure_queue_seconds <= 60 or (args.departure_queue_seconds and not args.departure_lead):
+        parser.error('Departure queue requires a staged lead and 0 to 60 seconds')
     if args.departure_lead and not (args.demand_service and args.with_traffic and
             args.traffic_layout == 'course' and args.traffic_count and args.ring_traffic_count is not None
             and args.ring_traffic_count < args.traffic_count):

@@ -12,6 +12,7 @@ def record(directory):
     client = carla.Client('localhost', 2000)
     client.set_timeout(10)
     world = client.get_world()
+    world.wait_for_tick(10)
     bus, = [v for v in world.get_actors().filter('vehicle.*')
             if v.attributes.get('role_name') == 'ego_vehicle']
     blueprint = world.get_blueprint_library().find('sensor.camera.rgb')

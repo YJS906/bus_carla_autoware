@@ -18,7 +18,7 @@ def audit(run, factor_file):
     arcs = [p['route_distance_m'] for p in points]
     crossings = json.loads((ROOT / 'scenarios/bus/town05_bus_crosswalks.json').read_bytes())
     cross_arcs = [w['route_distance_m'] for w in crossings['crossings']]
-    stations = [s['distance_m'] for s in run['comparison_plan'] if s['bell'] or s['expected_waiting']]
+    stations = [s['distance_m'] for s in run['comparison_plan']]
     stations.extend([0., route['length_m']])
     intervals = run['junction_approach_policy']['junction_intervals_m']
     traffic = run['course_traffic']['samples']
