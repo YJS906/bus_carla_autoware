@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the fixed Town05 service demonstration and preserve synchronized evidence."""
 import argparse
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import signal
@@ -30,7 +31,7 @@ CITY_TOPICS = TOPICS + [
 ]
 
 
-def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None):
+def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None, video=False):
     directory.mkdir(parents=True, exist_ok=False)
     image = subprocess.check_output(
         ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
@@ -45,8 +46,9 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
         drive.append('--smooth-npc-red-approaches')
     if ring_speed_kmh is not None:
         drive.extend(['--ring-speed-kmh', str(ring_speed_kmh)])
+    camera = [sys.executable, str(ROOT/'tools/record_bus_chase_camera.py'), str(directory)]
     (directory/'commands.json').write_text(json.dumps(
-        {'recorder': recorder, 'native': native, 'service': drive}, indent=2) + '\n')
+        {'recorder': recorder, 'native': native, 'service': drive, 'camera': camera if video else None}, indent=2) + '\n')
     with (directory/'recorder.log').open('w') as bag_log, (directory/'native.log').open('w') as native_log:
         bag = subprocess.Popen(recorder, stdout=bag_log, stderr=subprocess.STDOUT)
         probe = None
@@ -61,7 +63,26 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
                 time.sleep(.1)
             else:
                 raise RuntimeError('No native frames received before departure')
-            with (directory/'service.log').open('w') as service_log:
+            with ExitStack() as resources:
+                service_log = resources.enter_context((directory/'service.log').open('w'))
+                if video:
+                    camera_log = resources.enter_context((directory/'film.log').open('w'))
+                    film = subprocess.Popen(camera, stdout=camera_log, stderr=subprocess.STDOUT)
+                    def finish_film():
+                        if film.poll() is None:
+                            film.send_signal(signal.SIGINT)
+                        if film.wait(timeout=30):
+                            raise RuntimeError('Camera recording failed; see film.log')
+                    resources.callback(finish_film)
+                    index = directory/'drive.mp4.frames.csv'
+                    for _ in range(150):
+                        if film.poll() is not None:
+                            raise RuntimeError('Camera exited before departure')
+                        if index.exists() and index.stat().st_size:
+                            break
+                        time.sleep(.1)
+                    else:
+                        raise RuntimeError('No video frames before departure')
                 driver = subprocess.run(drive, stdout=service_log, stderr=subprocess.STDOUT)
         finally:
             if probe is not None and probe.poll() is None:
@@ -90,6 +111,7 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
+    parser.add_argument('--video', action='store_true', help='Record chase camera and frame index')
     parser.add_argument('--city-through-traffic', action='store_true')
     parser.add_argument('--smooth-npc-red-approaches', action='store_true')
     parser.add_argument('--ring-speed-kmh', type=float,
@@ -98,4 +120,4 @@ if __name__ == '__main__':
     if args.ring_speed_kmh is not None and not 0 < args.ring_speed_kmh <= 30:
         parser.error('Ring speed must be positive and no greater than 30 km/h')
     sys.exit(run(args.directory.resolve(), args.city_through_traffic,
-                 args.smooth_npc_red_approaches, args.ring_speed_kmh))
+                 args.smooth_npc_red_approaches, args.ring_speed_kmh, args.video))

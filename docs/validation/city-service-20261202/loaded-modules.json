@@ -1,0 +1,44 @@
+{
+  "libautoware_behavior_velocity_crosswalk_module.so": [
+    {
+      "path": "/opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/libautoware_behavior_velocity_crosswalk_module.so",
+      "sha256": "eab1c5b2c19a0bcbc5458437c17be21ef579f6267550e73b7d775219762b5027"
+    }
+  ],
+  "libautoware_behavior_path_lane_change_module.so": [
+    {
+      "path": "/opt/carla_overlay/lib/libautoware_behavior_path_lane_change_module.so",
+      "sha256": "c6bf3a96ebe7e9179c6cdbc320b6b622bc7b7fb470a689ec87ef8daf59da20ba"
+    }
+  ],
+  "libautoware_behavior_path_planner_common.so": [
+    {
+      "path": "/opt/carla_overlay/lib/libautoware_behavior_path_planner_common.so",
+      "sha256": "70bb5f3016af2b202434a2e8480537f41208751736ea732c0879e2ad87f49b2a"
+    }
+  ],
+  "libautoware_path_optimizer.so": [
+    {
+      "path": "/opt/carla_overlay/lib/libautoware_path_optimizer.so",
+      "sha256": "0d68411663d1f26f2c5be13cc319173e950c9b215eedb71a9ff0e91f99668b2e"
+    }
+  ],
+  "libsmoother.so": [
+    {
+      "path": "/opt/carla_overlay/lib/libsmoother.so",
+      "sha256": "4c33250bc1f5b75df8c32f816230ca672a69ae3a6e3d67897f56cb2c428f4e1d"
+    }
+  ],
+  "libautoware_behavior_velocity_intersection_module.so": [
+    {
+      "path": "/opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so",
+      "sha256": "6caa2bcf21d5fed9e00e62a3880b86a701ef1adbb6718673d59afa060f1f122e"
+    }
+  ],
+  "libautoware_motion_velocity_dynamic_obstacle_stop_module.so": [
+    {
+      "path": "/opt/selfcar_overlay/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so",
+      "sha256": "863974fcdffa5779c7139e87dde056989fd72cb518ef5385c335e0de64701601"
+    }
+  ]
+}

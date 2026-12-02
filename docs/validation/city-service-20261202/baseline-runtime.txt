@@ -1,0 +1,13 @@
+0ae8cd645ec8bce80cea5cdd9ca3774126473679
+      1 docs/validation/city-service-20261202
+     70 docs/validation/realistic-20261124
+      7 output/imagegen/town05-route-20261109
+city40-double-cap-build selfcar-2026-carla:city40-underbody-refit-20261130 f43519255bf2
+selfcar-carla-spectator selfcar-2026-carla:realistic-20261130-optimizer-stop-recovery1 31bf1ba86a9a
+selfcar-carla-signals selfcar-2026-carla:realistic-20261130-optimizer-stop-recovery1 9a1876fb659c
+selfcar-carla-autoware selfcar-2026-carla:realistic-20261130-optimizer-stop-recovery1 56c817bf3860
+eab1c5b2c19a0bcbc5458437c17be21ef579f6267550e73b7d775219762b5027  /opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/libautoware_behavior_velocity_crosswalk_module.so
+c6bf3a96ebe7e9179c6cdbc320b6b622bc7b7fb470a689ec87ef8daf59da20ba  /opt/carla_overlay/lib/libautoware_behavior_path_lane_change_module.so
+0d68411663d1f26f2c5be13cc319173e950c9b215eedb71a9ff0e91f99668b2e  /opt/carla_overlay/lib/libautoware_path_optimizer.so
+6caa2bcf21d5fed9e00e62a3880b86a701ef1adbb6718673d59afa060f1f122e  /opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so
+863974fcdffa5779c7139e87dde056989fd72cb518ef5385c335e0de64701601  /opt/selfcar_overlay/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so
