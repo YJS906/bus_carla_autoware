@@ -91,7 +91,7 @@ class CrossingWalkers:
             cases=self.presentation_cases
             # This straight after S04 gives the bus room to pick up speed before
             # the pedestrian steps off the near curb. Both sidewalks are surveyed.
-            site_x=-16.
+            site_x=-14.
             ends=[{'x':site_x,'y':y,'z':.15} for y in (8.65,-7.1)]
             strip=[(site_x+dx,y,.15) for dx,y in ((-.6,8.65),(-.6,-7.1),
                                                    (.6,-7.1),(.6,8.65))]

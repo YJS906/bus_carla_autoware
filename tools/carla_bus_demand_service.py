@@ -76,6 +76,13 @@ class BusDemandService(BusLoopService):
             self.result.update(full_course=False, requested_laps=0, terminal='R06',
                                stop_reason='Stop past the original R06 ring exit',
                                presentation_stop_pose=self.end_anchor)
+        if getattr(args, 'finish_at_s06', False):
+            self.end_anchor = self.goals['S06']
+            counts['S06'] = max(1, counts['S06'])
+            comparison.append(dict(circuit=1, station='S06', bell=False,
+                                   expected_waiting=counts['S06'], trigger_fraction=.1))
+            self.result.update(terminal='S06', stop_reason='End after S06 passenger dwell',
+                               presentation_stop_pose=self.end_anchor)
         self.waiting_counts = counts
         self.comparison = comparison
         self.demands = []
@@ -480,6 +487,12 @@ class BusDemandService(BusLoopService):
                                speed_mps=velocity,road=wp.road_id,lane=wp.lane_id)
                     current.complete();self.sample_passengers(force=True)
                     self.result['service_events'].append(event);self.event('service_completed',**event)
+                    if getattr(self.args, 'finish_at_s06', False) and current.station == 'S06':
+                        self.result.update(success=True, result='s06_arrival_and_dwell',
+                            travel_distance_m=self.travel_m, service_completed=True,
+                            boarded_passengers=self.passengers.boarded)
+                        self.event('s06_arrival_and_dwell', progress_m=self.progress_m)
+                        return
                     self.phase='RESTARTING';self.message=current.station+' 승하차 완료 · 재출발'
                     self.ui()
                     next_goal = self.select_goal()

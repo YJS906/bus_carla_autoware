@@ -11,7 +11,7 @@ from carla_bus_traffic_zones import RING_ROADS
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def audit(run, factor_file):
+def audit(run, factor_file, first_city=False):
     route = json.loads((ROOT / 'scenarios/bus/town05_bus_route.json').read_bytes())
     points = sorted((p for seg in route['segments'] for p in seg['points']),
                     key=lambda p: p['route_distance_m'])
@@ -33,12 +33,20 @@ def audit(run, factor_file):
     stamps = {k: [x[0] for x in values] for k, values in factors.items()}
     totals = defaultdict(float)
     junctions = defaultdict(float)
+    junction_times = {}
     episodes = []
     open_seconds = open_distance = 0.
+    end_time = None
+    if first_city:
+        end_time = next(e['sim_time'] for e in run['events']
+                        if e['event']=='loop_anchor_passed' and e['anchor']=='R01')
     for i, (a, b) in enumerate(zip(run['samples'], run['samples'][1:])):
         t, d = a['sim_time'], a['progress_m']
-        dt = b['sim_time'] - t
-        if a['road'] in RING_ROADS or dt <= 0:
+        if end_time is not None and t >= end_time:
+            break
+        end = b['sim_time'] if end_time is None else min(b['sim_time'], end_time)
+        dt = end - t
+        if (not first_city and a['road'] in RING_ROADS) or dt <= 0:
             continue
         v = (b['speed_mps'] + a['speed_mps']) / 2.
         x, y, z = a['rear_xyz']
@@ -68,7 +76,7 @@ def audit(run, factor_file):
         clear = (dt <= .5 and known and not front and straight and junction is None and
                  a['phase']=='DRIVING' and all(abs(d-s)>25 for s in stations+cross_arcs))
         if clear:
-            dist = b['distance_m'] - a['distance_m']
+            dist = (b['distance_m'] - a['distance_m']) * dt / (b['sim_time']-t)
             open_seconds += dt
             open_distance += dist
             if not episodes or episodes[-1]['last_index'] != i:
@@ -99,14 +107,17 @@ def audit(run, factor_file):
         totals[(state,cause)] += dt
         if junction is not None and v*3.6 < 10:
             junctions[(junction, cause)] += dt
+            junction_times.setdefault(junction, [t, end])[1] = end
     for e in episodes:
         e.pop('last_index')
         e['mean_kmh'] = 3.6*e['distance_m']/e['seconds']
     jrows = []
     for n in sorted({n for n,_ in junctions}):
         causes = {c:s for (idx,c),s in junctions.items() if idx==n}
-        jrows.append(dict(interval_m=intervals[n],seconds=sum(causes.values()),causes=causes))
-    return dict(urban_seconds_by_state_and_cause={state:{c:s for (k,c),s in totals.items() if k==state}
+        jrows.append(dict(interval_m=intervals[n],seconds=sum(causes.values()),causes=causes,
+                          first_slow_sim_s=junction_times[n][0],last_slow_sim_s=junction_times[n][1]))
+    return dict(scope='departure through first R01 gate' if first_city else 'all non-ring native roads',
+                urban_seconds_by_state_and_cause={state:{c:s for (k,c),s in totals.items() if k==state}
                  for state in ['moving','stopped']},clear_straight_seconds=open_seconds,
                 clear_straight_distance_m=open_distance,
                 clear_straight_mean_kmh=3.6*open_distance/open_seconds if open_seconds else None,
@@ -118,5 +129,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['report','factors','output']:
         parser.add_argument(name,type=Path)
+    parser.add_argument('--first-city', action='store_true', help='End at the first recorded R01 gate')
     args=parser.parse_args()
-    args.output.write_text(json.dumps(audit(json.loads(args.report.read_bytes()),args.factors),indent=2)+'\n')
+    args.output.write_text(json.dumps(audit(json.loads(args.report.read_bytes()),args.factors,args.first_city),indent=2)+'\n')

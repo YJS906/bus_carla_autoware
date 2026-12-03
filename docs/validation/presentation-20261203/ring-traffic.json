@@ -1,0 +1,174 @@
+{
+  "run": "presentation8",
+  "source_sha256": "119674f0d030d09c4482d6f8ddfe48de3e52d02a0d91a41e1e1d3a7a1c5f9379",
+  "result": "RuntimeError('No moving-bus midblock pedestrian encounter')",
+  "scope": "S01 to R06",
+  "speed": {
+    "urban_all": {
+      "seconds": 487.2333587449999,
+      "distance_m": 575.7799006934055,
+      "average_kmh": 4.2542399966934346
+    },
+    "urban_moving": {
+      "seconds": 341.5666844800001,
+      "distance_m": 575.4334623827599,
+      "average_kmh": 6.06487856897306
+    },
+    "urban_stopped": {
+      "seconds": 145.6666742649998,
+      "distance_m": 0.34643831064556707,
+      "average_kmh": 0.008561861692916457
+    },
+    "urban_service": {
+      "seconds": 10.383333875000005,
+      "distance_m": 0.010552626561548095,
+      "average_kmh": 0.0036586953746176373
+    },
+    "ring_all": {
+      "seconds": 221.18334486900005,
+      "distance_m": 851.4174162069108,
+      "average_kmh": 13.857746387551211
+    }
+  },
+  "traffic": {
+    "audited_samples": 2752,
+    "minimum_actual_count": {
+      "urban": 30,
+      "ring": 10
+    },
+    "assignment_mismatch_samples": 0,
+    "ring_direction_mismatch_samples": 0
+  },
+  "ring": {
+    "incident_actors": [
+      {
+        "id": 3561,
+        "model": "vehicle.audi.a2",
+        "road": 37,
+        "lane": -1,
+        "native_s": 451.0,
+        "center_offset_right_m": -0.48,
+        "yaw_offset_deg": 4.0,
+        "fixed_xyz": [
+          -239.5188751220703,
+          48.47420883178711,
+          9.992582321166992
+        ],
+        "fixed_rotation_deg": [
+          0.06412864476442337,
+          94.80999755859375,
+          0.0
+        ],
+        "max_drift_m": 0.0,
+        "max_rotation_drift_deg": 0.0,
+        "native_collision_query_hit": true
+      },
+      {
+        "id": 3562,
+        "model": "vehicle.tesla.model3",
+        "road": 37,
+        "lane": -1,
+        "native_s": 457.0,
+        "center_offset_right_m": -0.48,
+        "yaw_offset_deg": -7.0,
+        "fixed_xyz": [
+          -239.60366821289062,
+          54.47313690185547,
+          9.99992561340332
+        ],
+        "fixed_rotation_deg": [
+          -0.027887661010026932,
+          83.80996704101562,
+          0.0034224861301481724
+        ],
+        "max_drift_m": 0.0,
+        "max_rotation_drift_deg": 0.0,
+        "native_collision_query_hit": true
+      }
+    ],
+    "passed_actor_ids": [
+      3561,
+      3562
+    ],
+    "min_body_gap_m": 0.9709619453356174,
+    "second_lane_entry_s": 362.4416999816894,
+    "returned_to_first_s": 715.2229804992676,
+    "planner_profile": {
+      "lane_change.trajectory.min_lane_changing_velocity": 5.0,
+      "lane_change.obstacle_aware.min_lane_changing_velocity": 5.0,
+      "lane_change.trajectory.minimum_lane_change_length": 65.0
+    },
+    "lane_change_speeds": {
+      "outbound": {
+        "samples": 27,
+        "minimum_kmh": 19.7195713233528,
+        "mean_kmh": 19.77705845679706
+      },
+      "return": {
+        "samples": 26,
+        "minimum_kmh": 16.83077019457809,
+        "mean_kmh": 17.522777504162438
+      }
+    },
+    "adjacent_traffic": {
+      "lane_two_approaching_from_behind": {
+        "id": 3567,
+        "distance_m": 16.623149991314524,
+        "vehicle_kmh": 14.942523735984926,
+        "bus_s": 450.6835632324218
+      },
+      "lane_three_through_traffic": {
+        "id": 3573,
+        "distance_m": 82.74437651149934,
+        "vehicle_kmh": 29.10414186732768,
+        "bus_s": 314.25444793701166
+      }
+    },
+    "maneuver_emergency_messages": 0
+  },
+  "video": {
+    "source": "drive.mp4",
+    "clip_start_s": 566,
+    "clip_length_s": 95,
+    "stages": [
+      {
+        "stage": "bypass",
+        "native_s": 314.25444793701166,
+        "video_s": 571.4
+      },
+      {
+        "stage": "returning",
+        "native_s": 668.827862739563,
+        "video_s": 647.3
+      },
+      {
+        "stage": "complete",
+        "native_s": 715.2229804992676,
+        "video_s": 656.0
+      }
+    ]
+  },
+  "signal_violations": [],
+  "bus_collisions": [],
+  "traffic_collisions": [],
+  "emergency_diagnostics": [],
+  "pavement_probes": {
+    "Roads": 106521,
+    "RoadLines": 2719
+  },
+  "non_road_observations": [],
+  "crossing_release": {
+    "actor_id": 3652,
+    "window_samples": 7,
+    "safe_samples": 0,
+    "approach_speed_kmh": [
+      13.38,
+      13.93,
+      14.56,
+      14.9,
+      15.03,
+      15.17,
+      15.43
+    ]
+  }
+}

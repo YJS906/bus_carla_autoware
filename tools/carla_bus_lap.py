@@ -396,6 +396,11 @@ class BusLap(BusValidation):
         self.until(lambda: 'mode' in self.last and 'odom' in self.last, 30, 'initial ROS state')
         self.stop()
         self.call(self.clear_client, ClearRoute.Request(), 'clear_old_route')
+        # Configure the stopped, routeless planner before resetting the ego pose.
+        # On a second run the old R06 pose may be far from S01; checking the
+        # profile here also keeps a parameter failure from moving the bus.
+        if before_traffic is not None:
+            before_traffic()
         start = self.course['anchors'][self.start_index]
         pose = self.pose(start)
         if start['id'] == 'S01' and not self.args.resume_current_pose:
@@ -436,8 +441,6 @@ class BusLap(BusValidation):
         if getattr(self.args, 'ring_collision_scene', False):
             self.incident = RingCollisionScene(self)
             self.incident.spawn()
-        if before_traffic is not None:
-            before_traffic()
         if getattr(self.args, 'with_traffic', False):
             self.course_traffic = CourseTraffic(self)
             # Initialise the selected signal scenario before NPCs start moving.

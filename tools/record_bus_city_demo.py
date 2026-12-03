@@ -24,6 +24,7 @@ CITY_TOPICS = TOPICS + [
     '/planning/planning_validator/validation_status',
     '/perception/object_recognition/objects', '/perception/traffic_light_recognition/traffic_signals',
     '/planning/planning_factors/obstacle_stop', '/planning/planning_factors/obstacle_cruise',
+    '/planning/planning_factors/road_user_stop', '/planning/planning_factors/run_out',
     '/planning/planning_factors/out_of_lane', '/planning/planning_factors/path_optimizer',
     '/planning/planning_factors/intersection',
     '/planning/planning_factors/dynamic_obstacle_stop',

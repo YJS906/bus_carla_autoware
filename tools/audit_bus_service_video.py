@@ -3,6 +3,7 @@ import argparse
 from bisect import bisect_left
 import csv
 import json
+import math
 from pathlib import Path
 
 from audit_bus_comfort_windows import audit as audit_comfort
@@ -88,6 +89,52 @@ def audit(directory):
                 service=service,signal_lines=lines,crossings=crossings,
                 departure_lead_id=lead['id'] if lead else None,departure_lead=evidence)
     if run.get('terminal') == 'R06':
+        # Establish the stop on the same directed lane. A lead leaving the
+        # queue can cross the native road seam while ego is still stopped.
+        tracking = {}
+        following = []
+        for row in run['course_traffic']['samples']:
+            t = row['sim_time']
+            sample = samples[nearest_index(sim_times,t)]
+            active = {}
+            if abs(t-sample['sim_time']) > .4 or sample['phase'] != 'DRIVING':
+                tracking.clear()
+                continue
+            x, y = row['following_ego']['origin_xy']
+            hx, hy = row['following_ego']['heading']
+            ordered = sorted(row['vehicles'], key=lambda v:(v['xyz'][0]-x)*hx+(v['xyz'][1]-y)*hy)
+            for car in ordered:
+                dx, dy = car['xyz'][0]-x, car['xyz'][1]-y
+                lane = (car['road'],car['lane'])
+                seq = tracking.get(car['id'])
+                same_lane = lane == (sample['road'],sample['lane'])
+                continued = (seq and 'stop' in seq and t-seq['last'] <= .7 and t-seq['stop']['sim_s'] <= 12
+                             and (sample['road'],sample['lane']) == (seq['road'],seq['lane']))
+                angle = math.radians(car['yaw_deg'])
+                if (not (same_lane or continued) or hx*math.cos(angle)+hy*math.sin(angle) < .94
+                        or abs(car['xyz'][2]-sample['rear_xyz'][2]) > 2
+                        or not 0 < dx*hx+dy*hy < 30 or abs(dy*hx-dx*hy) >= 2.2
+                        or 'bbox_clearance_m' not in car):
+                    continue
+                if (seq is None or t-seq['last'] > .7 or
+                        (not continued and (seq['road'],seq['lane']) != lane)):
+                    seq = dict(actor=car['id'],road=lane[0],lane=lane[1])
+                seq['last'] = t
+                active[car['id']] = seq
+                bus, lead_speed = sample['speed_mps']*3.6, car['speed_kmh']
+                obs = dict(video_s=sim_to_video(t),sim_s=t,bus_kmh=bus,lead_kmh=lead_speed,
+                           gap_m=car['bbox_clearance_m'], bus_lane=[sample['road'],sample['lane']],
+                           lead_lane=list(lane), modules=sample['active_stop_modules'])
+                if 'approach' not in seq and bus>2 and lead_speed>3:
+                    seq['approach'] = obs
+                elif 'approach' in seq and 'stop' not in seq and bus<.36 and lead_speed<.4:
+                    seq['stop'] = obs
+                elif 'stop' in seq and 'restart' not in seq and t-seq['stop']['sim_s'] >= .5 and bus>2 and lead_speed>3:
+                    seq['restart'] = obs
+                    following.append({k:v for k,v in seq.items() if k!='last'})
+                break
+            tracking = active
+        result['same_lane_lead_sequences'] = following
         result['ring_stages'] = [
             dict(stage=e['stage'], native_s=e['native_s'], video_s=sim_to_video(e['sim_time']))
             for e in run['events'] if e['event']=='ring_stage']

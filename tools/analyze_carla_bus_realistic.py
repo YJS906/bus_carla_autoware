@@ -18,6 +18,10 @@ def quantiles(values):
 def summarize(run):
     samples=run.get('samples',[])
     totals={k:{'seconds':0.,'distance_m':0.} for k in ('urban_all','urban_moving','urban_stopped','urban_service','ring_all')}
+    presentation=run.get('terminal')=='R06'
+    first_ring=next((e for e in run.get('events',[]) if e.get('event')=='loop_anchor_passed'
+                     and e.get('anchor')=='R01'),None) if presentation else None
+    first_city={k:{'seconds':0.,'distance_m':0.} for k in ('all','moving','stopped','service')}
     gaps=[]
     for a,b in zip(samples,samples[1:]):
         dt=b['sim_time']-a['sim_time'];distance=b['distance_m']-a['distance_m']
@@ -28,9 +32,16 @@ def summarize(run):
         if urban:
             keys.append('urban_moving' if (a['speed_mps']+b['speed_mps'])/2>=.1 else 'urban_stopped')
             if a.get('phase')=='DWELLING':keys.append('urban_service')
+        if first_ring and a['sim_time'] < first_ring['sim_time']:
+            duration=min(dt, first_ring['sim_time']-a['sim_time'])
+            groups=['all','moving' if (a['speed_mps']+b['speed_mps'])/2 >= .1 else 'stopped']
+            if a.get('phase')=='DWELLING':groups.append('service')
+            for key in groups:
+                first_city[key]['seconds']+=duration
+                first_city[key]['distance_m']+=distance*duration/dt
         for key in keys:
             totals[key]['seconds']+=dt;totals[key]['distance_m']+=distance
-    for row in totals.values():
+    for row in (*totals.values(), *first_city.values()):
         row['average_kmh']=3.6*row['distance_m']/row['seconds'] if row['seconds'] else None
     traffic=run.get('course_traffic',{})
     counts=[len(s['vehicles']) for s in traffic.get('samples',[])]
@@ -48,9 +59,9 @@ def summarize(run):
                                                  for s in zone_samples for v in s['vehicles'])}
     signals=run.get('signal_crossings',[])
     crossings=run.get('crossing_walkers',{})
-    presentation=run.get('terminal')=='R06'
     return {'run_completed':run.get('success') is True,'result':run.get('result'),'error':run.get('error'),
         'route_scope':'original S01 to R06' if presentation else run.get('course'),
+        'first_city_through_R01_gate':dict(end_event=first_ring,statistics=first_city) if first_ring else None,
         'completed_laps':run.get('completed_laps',0),'speed_statistics':totals,
         'speed_note':'Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.',
         'peak_kmh':max((s['speed_mps']*3.6 for s in samples),default=None),
