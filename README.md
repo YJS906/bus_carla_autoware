@@ -2,7 +2,7 @@
 
 CARLA 0.9.16 Town05에서 Autoware가 Fuso Rosa 버스를 제어한다. **2026년 12월 3일 발표 버전 `very_nice1203`은 하차벨 버튼 입력 한 번으로 S01에서 출발해 초반 도심과 순환로를 거쳐 S06 승객 서비스까지 수동 개입 없이 주행했다.** 검증 범위는 S01 → S06이다.
 
-[전체 주행 영상 · 8분 51초](docs/validation/presentation-20261203/drive.mp4) · [교차로별 수정 전후 비교와 검증 보고서](docs/validation/presentation-20261203/city-turns.md) · [영상 장면별 시각](docs/validation/presentation-20261203/video-events.json)
+[교차로별 수정 전후 비교와 검증 보고서](docs/validation/presentation-20261203/city-turns.md) · [영상 장면별 시각](docs/validation/presentation-20261203/video-events.json)
 
 ## 발표 주행 결과
 
