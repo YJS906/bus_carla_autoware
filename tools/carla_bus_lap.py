@@ -41,6 +41,7 @@ from carla_bus_course_traffic import CourseTraffic
 class BusLap(BusValidation):
     def __init__(self, args):
         super().__init__(args)
+        self.planner_managed_speed = getattr(args, "planner_managed_speed", False)
         self.incident = None
         self.course_traffic = None
         self.traffic_sampling_enabled = False
@@ -429,12 +430,13 @@ class BusLap(BusValidation):
         self.collision_sensor = self.world.spawn_actor(
             self.world.get_blueprint_library().find('sensor.other.collision'), carla.Transform(), attach_to=self.ego)
         self.collision_sensor.listen(lambda e: self.collisions.append({'frame': e.frame, 'other': e.other_actor.type_id}))
-        limit = VelocityLimit()
-        limit.stamp = self.get_clock().now().to_msg()
-        limit.max_velocity = self.args.speed_kmh/3.6
-        limit.sender = 'carla_closed_loop_test'
-        self.limit_pub.publish(limit)
-        self.limit_sent = True
+        if not self.planner_managed_speed:
+            limit = VelocityLimit()
+            limit.stamp = self.get_clock().now().to_msg()
+            limit.max_velocity = self.args.speed_kmh/3.6
+            limit.sender = 'carla_closed_loop_test'
+            self.limit_pub.publish(limit)
+            self.limit_sent = True
         self.spin(.5)
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
@@ -476,9 +478,10 @@ class BusLap(BusValidation):
         # the preceding run's fixed optimization while the bus is stopped.
         self.reset_optimizer_pub.publish(Header(stamp=self.get_clock().now().to_msg(), frame_id='map'))
         self.spin(.5)
-        self.until(lambda: 'velocity_limit' in self.last and
-                   self.last['velocity_limit'].max_velocity<=self.args.speed_kmh/3.6+.01,
-                   10, 'speed cap applied')
+        if not self.planner_managed_speed:
+            self.until(lambda: 'velocity_limit' in self.last and
+                       self.last['velocity_limit'].max_velocity<=self.args.speed_kmh/3.6+.01,
+                       10, 'speed cap applied')
         if self.args.preflight:
             return
         self.start_autonomous()
@@ -684,18 +687,23 @@ class BusLap(BusValidation):
     def cleanup(self):
         # Stop traffic checks before cleanup spins, even after a traffic fault.
         self.traffic_sampling_enabled = False
-        # Keep collision evidence and remove our sensor even if ROS cleanup fails.
-        try:
-            super().cleanup()
-        finally:
-            if self.incident:
-                self.incident.cleanup()
+        # Each owned fixture must be released even when a previous ROS parameter
+        # restore times out. Keep exceptions visible to the service report.
+        from contextlib import ExitStack
+        with ExitStack() as cleanup:
+            cleanup.callback(self.finish_collision_recording)
             if self.course_traffic:
-                self.course_traffic.cleanup()
-            self.result['collisions'] = list(self.collisions)
-            if self.collision_sensor and self.collision_sensor.is_alive:
-                self.collision_sensor.stop()
-                self.collision_sensor.destroy()
+                cleanup.callback(self.course_traffic.cleanup)
+            if self.incident:
+                cleanup.callback(self.incident.cleanup)
+            super().cleanup()
+
+    def finish_collision_recording(self):
+        self.result['collisions'] = list(self.collisions)
+        # The parent normally removes this sensor during ROS cleanup.
+        if self.collision_sensor and self.collision_sensor.is_alive:
+            self.collision_sensor.stop()
+            self.collision_sensor.destroy()
 
 
 def main():

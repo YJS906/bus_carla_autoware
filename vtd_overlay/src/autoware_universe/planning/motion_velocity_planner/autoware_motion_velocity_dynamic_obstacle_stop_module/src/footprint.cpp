@@ -131,12 +131,15 @@ ObjectFootprintPredictions make_forward_footprints(
       for (const auto & pose : poses) {
         key.insert(key.end(), {pose.position.x, pose.position.y, tf2::getYaw(pose.orientation)});
       }
+      key.push_back(dt);
       // Duplicate hypotheses have identical geometry; every distinct branch is kept.
       if (!seen.insert(key).second) continue;
       const auto half_length = object.shape.dimensions.x / 2.0;
       const auto half_width = (object.shape.dimensions.y + params.extra_object_width) / 2.0 + hysteresis;
       for (size_t i = 1; i < poses.size(); ++i) {
-        sweeps.push_back(body_sweep(poses[i - 1], poses[i], half_length, half_width));
+        auto sweep = body_sweep(poses[i - 1], poses[i], half_length, half_width);
+        if (i + 1 < poses.size()) sweep.clears_by_s = (i - 1) * dt;
+        sweeps.push_back(std::move(sweep));
       }
     }
     if (fallback || sweeps.empty()) {

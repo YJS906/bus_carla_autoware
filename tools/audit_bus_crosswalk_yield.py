@@ -13,7 +13,7 @@ def audit(report, inventory, native_trace):
     crossing_report = report['crossing_walkers']
     if 'midblock_corridor' in crossing_report:
         polygons[-1] = Polygon([p[:2] for p in crossing_report['midblock_corridor']])
-    cycles = 1 if report.get('terminal')=='R06' else report['requested_laps']
+    cycles = 1 if report.get('terminal') in ('R06', 'S06') else report['requested_laps']
     walkers = crossing_report['walkers']
     episodes = {
         (walker['crosswalk'], walker['id'], cycle): dict(

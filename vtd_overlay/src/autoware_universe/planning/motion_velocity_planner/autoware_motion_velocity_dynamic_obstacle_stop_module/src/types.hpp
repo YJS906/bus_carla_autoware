@@ -40,6 +40,8 @@ struct SweptObjectFootprint
   autoware_utils::Polygon2d polygon;
   geometry_msgs::msg::Pose start_pose;
   geometry_msgs::msg::Pose end_pose;
+  // Unknown timing (including the last prediction) retains spatial checking.
+  std::optional<double> clears_by_s{};
 };
 using ObjectFootprintPredictions = std::vector<std::vector<SweptObjectFootprint>>;
 
@@ -71,6 +73,9 @@ struct EgoData
   autoware_utils::MultiPolygon2d trajectory_footprints{};
   Rtree rtree{};
   double height_padding{};
+  double speed{};
+  double acceleration_bound{};
+  std::optional<double> braking_reserve_m{};
   std::vector<std::optional<std::pair<double, double>>> trajectory_height_ranges{};
   std::optional<geometry_msgs::msg::Pose> earliest_stop_pose{};
 };

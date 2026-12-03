@@ -158,6 +158,7 @@ public:
     double ego_pass_later_additional_margin;
     double ego_min_assumed_speed;
     bool consider_obj_on_crosswalk_on_red_light;
+    bool yield_until_crosswalk_clear;
     bool enable_no_stop_decision;
     double min_acc_for_no_stop_decision;
     double min_jerk_for_no_stop_decision;

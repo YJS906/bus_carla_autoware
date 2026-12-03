@@ -34,7 +34,7 @@ if "$presentation"; then
 fi
 run_lap() {
   "$here/run_bus_service" "$output" \
-  --demand-service "${start_options[@]}" --laps 1 \
+  --demand-service --planner-managed-speed "${start_options[@]}" --laps 1 \
   --with-traffic --traffic-layout course --traffic-count 40 --ring-traffic-count 10 --distributed-city-routes \
   --traffic-seed 20261124 --crossing-walkers --random-bell-seed 197 \
   --passenger-stops S03:2,S06:1,S09:2 \

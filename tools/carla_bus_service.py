@@ -171,7 +171,7 @@ class BusService(BusLap):
             raise RuntimeError('Non-finite position or control')
         if self.collisions:
             raise RuntimeError('Collision during service demonstration')
-        if velocity > self.args.speed_kmh/3.6+.5:
+        if not self.planner_managed_speed and velocity > self.args.speed_kmh/3.6+.5:
             raise RuntimeError('Service demonstration speed cap exceeded')
         if self.last_position is not None:
             self.travel_m += rear.distance(self.last_position)
@@ -655,7 +655,12 @@ def panel(args, channel):
                   WAITING_AUTO='경로 준비 완료 · RViz AUTO 대기',
                   DWELLING='승하차 대기', RESTARTING='재출발 준비', DEPARTED='S01로 이동',
                   CLEANUP='정지 확인 중', DONE='시험 완료', ERROR='중단 / 오류')
+    announced_ready = False
     def refresh():
+        nonlocal announced_ready
+        if args.close_panel_on_finish and channel.done.is_set():
+            root.destroy()
+            return
         s = channel.snapshot()
         stale = time.monotonic()-s.get('heartbeat', 0) > 3 or not s.get('connected', False)
         phase = s['phase']
@@ -674,6 +679,9 @@ def panel(args, channel):
         bell.state(['!disabled'] if not automatic_test and not stale and (s.get('accepting') or s.get('requested')) and
                    phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING') else ['disabled'])
         ready = phase == 'READY' and not stale and not args.manual_engage
+        if args.close_panel_on_finish and ready and not announced_ready:
+            print(json.dumps(dict(event='departure_button_ready', window_id=start.winfo_id())), flush=True)
+            announced_ready = True
         replay = args.panel_replay and phase == 'DONE' and channel.done.is_set()
         start.state(['!disabled'] if ready or replay else ['disabled'])
         finished_loop = args.continuous and phase == 'DONE'
@@ -683,7 +691,8 @@ def panel(args, channel):
                  '하차 요청: '+('접수됨' if s.get('requested') else '없음')]
         if args.continuous:
             if args.presentation:
-                lap_label = 'R06 도착' if finished_loop else '순환로 출구 R06까지'
+                terminal = 'S06' if args.finish_at_s06 else 'R06'
+                lap_label = f'{terminal} 도착' if finished_loop else f'{terminal}까지'
             else:
                 lap_label = (f"{s.get('completed_laps',0)}바퀴 완료" if finished_loop else
                              f"{s.get('lap_number',1)}바퀴째")
@@ -718,6 +727,7 @@ def main():
     parser.add_argument('--map-dir', type=Path, default=Path('/home/aw/autoware_data/maps/Town05Bus'))
     parser.add_argument('--headless', action='store_true')
     parser.add_argument('--auto-start', action='store_true')
+    parser.add_argument('--close-panel-on-finish', action='store_true', help='Close the panel after writing the service report')
     parser.add_argument('--panel-replay', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--with-traffic', action='store_true',
                         help='Spawn owned moving vehicles along the full course')
@@ -735,6 +745,7 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--planner-managed-speed', action='store_true', help='Leave the bus speed to Autoware and mapped limits in demand service')
     parser.add_argument('--finish-at-s06', action='store_true', help='End the presentation after S06 passenger dwell')
     parser.add_argument('--presentation', action='store_true', help='S01 to the R06 ring exit, with a midblock pedestrian and the ring incident')
     parser.add_argument('--departure-queue-seconds', type=float, default=0.,
@@ -763,6 +774,8 @@ def main():
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
     validate_course_traffic_arguments(parser, args)
+    if args.planner_managed_speed and not args.demand_service:
+        parser.error('--planner-managed-speed requires demand service')
     if args.finish_at_s06 and not args.presentation:
         parser.error('--finish-at-s06 requires --presentation')
     if args.presentation and not (args.ring_collision_scene and args.crossing_walkers and args.laps == 1):

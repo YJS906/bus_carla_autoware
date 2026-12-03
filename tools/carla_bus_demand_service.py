@@ -394,8 +394,13 @@ class BusDemandService(BusLoopService):
             self.demo_signal_timing.start(self.progress_m)
 
     def run(self):
-        self.planning_speed_profile = PlanningSpeedProfile(self)
-        self.planning_speed_profile.activate()
+        if self.planner_managed_speed:
+            self.result.update(speed_cap_kmh=None, zone_speed_caps_kmh=None, slow_pass_cap_kmh=None,
+                               planning_speed_profile=dict(source='autoware', scenario_limits=False))
+            self.result['junction_approach_policy']['applied'] = False
+        else:
+            self.planning_speed_profile = PlanningSpeedProfile(self)
+            self.planning_speed_profile.activate()
         self.maneuver_profile = StationManeuverProfile(self)
         self.initialise(before_traffic=self.maneuver_profile.activate)
         self.prepare_demo_signals()
@@ -462,13 +467,15 @@ class BusDemandService(BusLoopService):
                     raise RuntimeError('Could not safely change route before station deadline')
             if current and current.required and (self.goal_id,self.goal_cycle)==(current.station,self.comparison[self.stop_index]['cycle']):
                 current.commit()
-            self.update_ring_policy(wp,rear);self.update_speed_limit(wp,rear)
-            if velocity>min(self.args.speed_kmh,50 if wp.road_id in (36,37) else 30)/3.6+.5:
-                raise RuntimeError('Road-zone speed cap exceeded')
-            for d in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
-                if (abs(d.distance_m-self.progress_m)<10 and
-                        velocity>min(self.args.speed_kmh,getattr(self.args,'station_slow_kmh',10.))/3.6+.5):
-                    raise RuntimeError('Station slow approach/pass speed exceeded')
+            self.update_ring_policy(wp,rear)
+            if not self.planner_managed_speed:
+                self.update_speed_limit(wp,rear)
+                if velocity>min(self.args.speed_kmh,50 if wp.road_id in (36,37) else 30)/3.6+.5:
+                    raise RuntimeError('Road-zone speed cap exceeded')
+                for d in self.demands[max(0,self.stop_index-1):self.stop_index+1]:
+                    if (abs(d.distance_m-self.progress_m)<10 and
+                            velocity>min(self.args.speed_kmh,getattr(self.args,'station_slow_kmh',10.))/3.6+.5):
+                        raise RuntimeError('Station slow approach/pass speed exceeded')
             self.update_station_exit(self.future_anchors(self.goal_id,self.goal_cycle))
             if current and current.required and current.dwell.committed:
                 longitudinal,lateral=self.station_errors(rear)

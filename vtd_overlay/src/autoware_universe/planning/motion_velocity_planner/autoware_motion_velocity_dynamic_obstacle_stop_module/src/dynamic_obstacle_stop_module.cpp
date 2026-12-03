@@ -163,13 +163,21 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   ego_data.longitudinal_offset_to_first_trajectory_idx =
     autoware::motion_utils::calcLongitudinalOffsetToSegment(
       ego_data.trajectory, ego_data.first_trajectory_idx, ego_data.pose.position);
-  const auto min_stop_distance = autoware::motion_utils::calcDecelDistWithJerkAndAccConstraints(
+  const auto braking_distance = autoware::motion_utils::calcDecelDistWithJerkAndAccConstraints(
                                    planner_data->current_odometry.twist.twist.linear.x, 0.0,
                                    planner_data->current_acceleration.accel.accel.linear.x,
                                    planner_data->velocity_smoother_->getMinDecel(),
                                    planner_data->velocity_smoother_->getMaxJerk(),
-                                   planner_data->velocity_smoother_->getMinJerk())
-                                   .value_or(0.0);
+                                   planner_data->velocity_smoother_->getMinJerk());
+  const auto min_stop_distance = braking_distance.value_or(0.0);
+  ego_data.speed = std::abs(planner_data->current_odometry.twist.twist.linear.x);
+  ego_data.acceleration_bound = std::max(
+    planner_data->velocity_smoother_->getMaxAccel(),
+    planner_data->current_acceleration.accel.accel.linear.x);
+  if (braking_distance && std::isfinite(*braking_distance)) {
+    ego_data.braking_reserve_m = std::max(0.0, *braking_distance) +
+      params_.stop_distance_buffer + params_.ego_longitudinal_offset;
+  }
   ego_data.earliest_stop_pose = autoware::motion_utils::calcLongitudinalOffsetPose(
     ego_data.trajectory, ego_data.pose.position, min_stop_distance);
 
@@ -216,6 +224,33 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   }
   update_object_map(
     object_map_, collisions, clock_->now(), ego_data.trajectory, params_, immediate_objects);
+  // Missing detections keep the normal release timer. A fresh, stationary
+  // track can positively establish clearance for the entire swept bus body.
+  const auto release_observed = [&](auto & decisions) {
+    const auto stamp = rclcpp::Time(planner_data->predicted_objects_header.stamp, clock_->get_clock_type());
+    const double age = (clock_->now() - stamp).seconds();
+    for (auto it = decisions.begin(); it != decisions.end();) {
+      auto & decision = it->second;
+      bool clear = false;
+      if (!decision.collision_detected && decision.should_be_avoided() && age >= 0.0 && age <= 0.2) {
+        for (const auto & tracked : planner_data->objects) {
+          const auto & object = tracked->predicted_object;
+          if (autoware_utils::to_hex_string(object.object_id) == it->first) {
+            clear = dynamic_obstacle_stop::stopped_vehicle_clear_of_corridor(ego_data, object, params_);
+            break;
+          }
+        }
+      }
+      if (decision.confirmed_stationary_clearance(stamp, clear, params_.add_duration_buffer)) {
+        RCLCPP_INFO(logger_, "Released stationary crossing track %s after %.2f s of verified body clearance",
+          it->first.c_str(), (stamp - *decision.first_clear_stamp).seconds());
+        it = decisions.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  };
+  release_observed(object_map_);
   // Retain the largest approach reserve until this object's collision decision
   // expires. Otherwise slowing down would move the stop forward again.
   for (const auto & object : planner_data->objects) {
@@ -360,10 +395,22 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
     ego_data, rear_objects, rear_predictions, params_);
   std::unordered_set<std::string> immediate_rear;
   for (const auto & collision : rear_collisions) immediate_rear.insert(collision.object_uuid);
+  // End a rear-only hold once the observed vehicle is outside the reserve
+  // and the current predictions no longer indicate a rear collision.
+  for (const auto & entry : planner_data->objects) {
+    const auto & object = entry->predicted_object;
+    const auto id = autoware_utils::to_hex_string(object.object_id);
+    if (rear_object_map_.count(id) && !immediate_rear.count(id) &&
+        dynamic_obstacle_stop::rear_body_gap(ego_data, object, params_) >
+          dynamic_obstacle_stop::rear_reserve_range_m) {
+      rear_object_map_.erase(id);
+    }
+  }
   // A prediction reaching the presently occupied rear has no forward reserve
   // in which to spend confirmation delay. Retain the existing release buffer.
   update_object_map(rear_object_map_, rear_collisions, clock_->now(), ego_data.trajectory,
     params_, immediate_rear);
+  release_observed(rear_object_map_);
   for (auto & entry : rear_object_map_) {
     auto & decision = entry.second;
     if (!decision.should_be_avoided()) continue;

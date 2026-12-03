@@ -47,6 +47,14 @@ class CourseTraffic:
         self.dense_candidates = None
         self.route_points = [p for segment in getattr(node, 'course', {}).get('segments', [])
                              for p in segment['points'][::10]]
+        # Keep the departure lead on the original S01--S03 approach. Near a
+        # fork, two legal connectors can share the same first metres.
+        self.departure_route_points = []
+        if getattr(node.args, 'finish_at_s06', False):
+            for segment in getattr(node, 'course', {}).get('segments', []):
+                self.departure_route_points.extend(segment['points'])
+                if segment.get('to') == 'S03':
+                    break
         self.next_route_refresh = {}
         self.following_holds = {}
         self.following_hold_started = {}
@@ -324,6 +332,23 @@ class CourseTraffic:
                 aligned(actions[1][1], route['anchor']) and
                 actions[1][1].transform.location.distance(route['anchor'].transform.location) < 2.0)
 
+    def departure_successor(self, origin, choices):
+        """Resolve overlapping connector entrances using the ordered native route."""
+        loc = origin.transform.location
+        here = [p for p in self.departure_route_points
+                if (p['road_id'], p['lane_id']) == (origin.road_id, origin.lane_id)
+                and math.hypot(loc.x-p['carla']['x'], loc.y-p['carla']['y']) <= 2.0]
+        if not here:
+            return None
+        arc = min(here, key=lambda p: math.hypot(loc.x-p['carla']['x'], loc.y-p['carla']['y']))['route_distance_m']
+        for p in self.departure_route_points:
+            if not arc < p['route_distance_m'] <= arc + 22.0:
+                continue
+            for wp in choices:
+                if (p['road_id'], p['lane_id']) == (wp.road_id, wp.lane_id):
+                    return wp
+        return None
+
     def refresh_route(self, actor, resume_anchor_distance=None, initial_waypoint=None):
         """Use native lane successors, preferring branches close to the bus course."""
         wp = initial_waypoint or self.node.wmap.get_waypoint(actor.get_location())
@@ -368,8 +393,12 @@ class CourseTraffic:
         def select_successor(choices):
             if len(choices) == 1:
                 return choices[0]
-            if (zone != 'urban' or not getattr(self.node.args, 'distributed_city_routes', False)
-                    or actor.id == self.report.get('departure_lead', {}).get('id')):
+            if actor.id == self.report.get('departure_lead', {}).get('id'):
+                following = self.departure_successor(wp, choices)
+                if following is not None:
+                    return following
+                return min(choices, key=preference)
+            if zone != 'urban' or not getattr(self.node.args, 'distributed_city_routes', False):
                 return min(choices, key=preference)
             by_distance = [(self.route_distance(c.transform.location), c) for c in choices]
             closest = min(d for d, _ in by_distance)
@@ -467,6 +496,11 @@ class CourseTraffic:
                         # previously bracketed the incident by more than 230 m.
                         # Stagger their departure positions on the same TM circuit.
                         ring_slots[:2] = [(37, -2, 325), (37, -2, 480)]
+                        if getattr(n.args, 'finish_at_s06', False):
+                            # Keep the lane-two follower in the accident scene,
+                            # with an additional 40 m headway at initial staging
+                            # before the service bus merges off the ring.
+                            ring_slots[3] = (34, -2, 75)
                 self.dense_candidates.extend(n.wmap.get_waypoint_xodr(*slot)
                                              for slot in reversed(ring_slots))
             if getattr(n.args, 'departure_lead', False):

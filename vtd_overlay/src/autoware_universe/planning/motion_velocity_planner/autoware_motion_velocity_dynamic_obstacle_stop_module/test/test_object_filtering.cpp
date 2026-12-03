@@ -718,6 +718,11 @@ TEST(TestObjectFiltering, RearGuardAppliesExistingStopBufferBeforePhysicalInters
   auto predictions = make_forward_footprints(objects, params, 0.0);
   EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
   params.stop_distance_buffer = 1.0;
+  // The current body gap exceeds 3 m and only the reserve overlaps.
+  EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
+  pose.position.y = 6.5;
+  objects = {object};
+  predictions = make_forward_footprints(objects, params, 0.0);
   EXPECT_FALSE(find_rear_collisions(ego, objects, predictions, params).empty());
   pose.position.x = -7.0;
   objects = {object};
@@ -775,7 +780,7 @@ TEST(TestObjectFiltering, UnrelatedVehicleDoesNotInheritRearHoldMargin)
   crossing.shape.dimensions.z = 1.5;
   auto & pose = crossing.kinematics.initial_pose_with_covariance.pose;
   pose.position.x = -4.5;
-  pose.position.y = 7.0;
+  pose.position.y = 6.5;
   pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI_2);
   crossing.kinematics.initial_twist_with_covariance.twist.linear.x = 1.2;
   std::vector<autoware_perception_msgs::msg::PredictedObject> objects{crossing, crossing};
@@ -824,4 +829,100 @@ TEST(TestObjectFiltering, PastCrossingMustStillBeReachableByTheFullBus)
   ego.trajectory.push_back(revisit);
   make_ego_footprint_rtree(ego, params);
   EXPECT_TRUE(intersects(-24.0));
+}
+
+TEST(TestObjectFiltering, CrossingClearsBeforeEgoCanReachItsFootprint)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_longitudinal_offset = 7.3;
+  params.ego_lateral_offset = 2.1;
+  params.add_duration_buffer = 0.5;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  ego.speed = 2.1;
+  ego.acceleration_bound = 2.0;
+  ego.braking_reserve_m = 10.0;
+  for (int x = 0; x <= 75; ++x) {
+    autoware_planning_msgs::msg::TrajectoryPoint p;
+    p.pose = ego.pose;
+    p.pose.position.x = x;
+    ego.trajectory.push_back(p);
+  }
+  make_ego_footprint_rtree(ego, params);
+  geometry_msgs::msg::Pose pose;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  SweptObjectFootprint crossing;
+  crossing.start_pose = crossing.end_pose = pose;
+  crossing.polygon = {{{61,-2},{61,2},{63,2},{63,-2},{61,-2}},{}};
+  crossing.clears_by_s = 1.0;
+  std::vector<autoware_perception_msgs::msg::PredictedObject> objects(1);
+  EXPECT_TRUE(find_collisions(ego, objects, {{crossing}}, params).empty());
+  ego.braking_reserve_m = 65.0;
+  EXPECT_FALSE(find_collisions(ego, objects, {{crossing}}, params).empty());
+  ego.braking_reserve_m = 10.0;
+  crossing.clears_by_s.reset();
+  EXPECT_FALSE(find_collisions(ego, objects, {{crossing}}, params).empty());
+}
+
+TEST(TestObjectFiltering, FreshStationaryVehicleMustClearTheEntireBusCorridor)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam p{};
+  p.ego_longitudinal_offset = 7.3;
+  p.ego_rear_offset = 3.0;
+  p.ego_lateral_offset = 2.1;
+  p.stop_distance_buffer = 0.5;
+  p.hysteresis = 1.0;
+  p.extra_object_width = 1.0;
+  p.time_horizon = 5.0;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  for (int x = 0; x <= 30; ++x) {
+    autoware_planning_msgs::msg::TrajectoryPoint point;
+    point.pose = ego.pose;
+    point.pose.position.x = x;
+    ego.trajectory.push_back(point);
+  }
+  autoware_perception_msgs::msg::PredictedObject object;
+  object.shape.dimensions.x = 4.0;
+  object.shape.dimensions.y = 2.0;
+  auto & k = object.kinematics;
+  auto & pose = k.initial_pose_with_covariance.pose;
+  pose = ego.pose;
+  pose.position.x = -3.0;
+  pose.position.y = 6.0;
+  k.predicted_paths.resize(1);
+  auto & branch = k.predicted_paths.front();
+  branch.time_step.sec = 1;
+  branch.path.assign(6, pose);
+  EXPECT_TRUE(stopped_vehicle_clear_of_corridor(ego, object, p));
+  branch.path.back().position.y = 0.0;
+  EXPECT_FALSE(stopped_vehicle_clear_of_corridor(ego, object, p));
+  pose.position.y = 4.5;
+  branch.path.assign(6, pose);
+  EXPECT_FALSE(stopped_vehicle_clear_of_corridor(ego, object, p));
+  pose.position.x = 27.0;
+  pose.position.y = 0.0;
+  branch.path.assign(6, pose);
+  EXPECT_FALSE(stopped_vehicle_clear_of_corridor(ego, object, p));
+  branch.path.resize(2);
+  EXPECT_FALSE(stopped_vehicle_clear_of_corridor(ego, object, p));
+}
+
+TEST(TestObjectFiltering, ConfirmationNeedsDistinctFreshContiguousObservations)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  ObjectStopDecision decision;
+  const auto see = [&](int ms, bool clear) {
+    return decision.confirmed_stationary_clearance(
+      rclcpp::Time(static_cast<int64_t>(ms)*1000000, RCL_ROS_TIME), clear, 0.5);
+  };
+  EXPECT_FALSE(see(100, true));
+  EXPECT_FALSE(see(100, true));
+  EXPECT_FALSE(see(700, true));
+  EXPECT_FALSE(see(750, false));
+  for (int i = 800; i < 1300; i += 100) EXPECT_FALSE(see(i, true));
+  EXPECT_TRUE(see(1300, true));
+  EXPECT_FALSE(see(200, true));
 }

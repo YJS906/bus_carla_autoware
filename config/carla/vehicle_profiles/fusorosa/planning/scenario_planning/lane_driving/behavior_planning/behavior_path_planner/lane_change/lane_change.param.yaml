@@ -56,7 +56,7 @@
         max_longitudinal_acc: 0.77 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
         th_prepare_length_diff: 1.0
         th_lane_changing_length_diff: 1.0
-        min_lane_changing_velocity: 1.5 # {OVERRIDE: allow a short low-speed prepare phase near a lane terminal}
+        min_lane_changing_velocity: 2.78 # {OVERRIDE: sample normal clear-lane shifts from 10 km/h}
         lon_acc_sampling_num: 5
         lat_acc_sampling_num: 3
         lane_changing_decel_factor: 0.5

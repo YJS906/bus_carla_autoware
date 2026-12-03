@@ -24,17 +24,20 @@ CITY_TOPICS = TOPICS + [
     '/planning/planning_validator/validation_status',
     '/perception/object_recognition/objects', '/perception/traffic_light_recognition/traffic_signals',
     '/planning/planning_factors/obstacle_stop', '/planning/planning_factors/obstacle_cruise',
+    '/planning/planning_factors/obstacle_slow_down',
     '/planning/planning_factors/road_user_stop', '/planning/planning_factors/run_out',
     '/planning/planning_factors/out_of_lane', '/planning/planning_factors/path_optimizer',
     '/planning/planning_factors/intersection',
     '/planning/planning_factors/dynamic_obstacle_stop',
+    '/planning/planning_factors/lane_change_right', '/planning/planning_factors/lane_change_left',
+    PLANNING + '/behavior_planning/path',
     '/planning/planning_factors/crosswalk',
     '/planning/planning_factors/traffic_light',
     INTERSECTION + '/ego_ttc', INTERSECTION + '/object_ttc', '/rosout',
 ]
 
 
-def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None, video=False, departure_queue_seconds=None, ring_collision_scene=False, presentation=False):
+def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None, video=False, departure_queue_seconds=None, ring_collision_scene=False, presentation=False, finish_at_s06=False, button_start=False):
     directory.mkdir(parents=True, exist_ok=False)
     image = subprocess.check_output(
         ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
@@ -42,9 +45,15 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
     recorder = recorder_command(image, directory, token, CITY_TOPICS)
     native = [sys.executable, str(ROOT/'tools/carla_bus_native_comfort_probe.py'),
               '--telemetry', '--output', str(directory/'native.jsonl')]
-    drive = [str(ROOT/'scripts/carla/run_bus_city_demo'), str(directory/'service'), '--headless']
-    if presentation:
+    drive = [str(ROOT/'scripts/carla/run_bus_city_demo'), str(directory/'service')]
+    if button_start:
+        drive.extend(['--button-start', '--close-panel-on-finish'])
+    else:
+        drive.append('--headless')
+    if presentation or finish_at_s06:
         drive.append('--presentation')
+    if finish_at_s06:
+        drive.append('--finish-at-s06')
     if ring_collision_scene:
         drive.append('--ring-collision-scene')
     if departure_queue_seconds is not None:
@@ -114,7 +123,7 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
         subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_crosswalk_yield.py'), str(report),
                         str(ROOT/'scenarios/bus/town05_bus_crosswalks.json'), str(directory/'native.jsonl'),
                         str(directory/'crosswalk.json')], check=True)
-        if presentation and video:
+        if (presentation or finish_at_s06) and video:
             subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_service_video.py'),
                             str(directory)], check=True)
     return driver.returncode if report.is_file() else 1
@@ -127,6 +136,8 @@ if __name__ == '__main__':
                         help='Stage a same-lane lead before departure and release its TM speed after this delay')
     parser.add_argument('--ring-collision-scene', action='store_true')
     parser.add_argument('--presentation', action='store_true', help='Record the original course through R06')
+    parser.add_argument('--finish-at-s06', action='store_true', help='Record through passenger service at S06')
+    parser.add_argument('--button-start', action='store_true', help='Wait for one departure click on the passenger panel')
     parser.add_argument('--video', action='store_true', help='Record chase camera and frame index')
     parser.add_argument('--city-through-traffic', action='store_true')
     parser.add_argument('--smooth-npc-red-approaches', action='store_true')
@@ -137,4 +148,4 @@ if __name__ == '__main__':
         parser.error('Ring speed must be positive and no greater than 30 km/h')
     sys.exit(run(args.directory.resolve(), args.city_through_traffic,
                  args.smooth_npc_red_approaches, args.ring_speed_kmh, args.video, args.departure_queue_seconds,
-                 args.ring_collision_scene,args.presentation))
+                 args.ring_collision_scene,args.presentation,args.finish_at_s06,args.button_start))

@@ -127,6 +127,30 @@ class NativeMotionTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'left the painted crossing'):
             motion.update(4.)
 
+    def test_presentation_walker_clears_paint_before_parking_on_sidewalk(self):
+        motion = self.make_motion()
+        motion.physical_road = True
+        motion.clear_marked_exit = True
+        motion.is_sidewalk = lambda point: point.x > 9.5
+        motion.state = 'crossing'
+        motion.since = 0.
+        self.actor.location = carla.Location(10.1, 0, 1)
+        self.assertEqual(motion.update(1.), 'crossing')
+        self.actor.location = carla.Location(10.5, 0, 1)
+        self.assertEqual(motion.update(1.5), 'leaving')
+        self.actor.location = carla.Location(11., 0, 1)
+        self.assertEqual(motion.update(2.), 'finished')
+
+    def test_oblique_exit_uses_measured_sidewalk_before_surveyed_endpoint(self):
+        motion = self.make_motion()
+        motion.physical_road = True
+        motion.clear_marked_exit = True
+        motion.is_sidewalk = lambda point: point.y > 1.0
+        motion.state = 'crossing'
+        motion.since = 0.
+        self.actor.location = carla.Location(8.5, 1.4, 1)
+        self.assertEqual(motion.update(1.), 'leaving')
+
     def test_physical_group_reaches_departure_strip_before_turning(self):
         motion=self.make_motion(departure=3.6)
         motion.physical_road=True

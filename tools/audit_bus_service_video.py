@@ -88,7 +88,7 @@ def audit(directory):
     result = dict(start_video_s=sim_to_video(sim_times[0]),end_video_s=sim_to_video(sim_times[-1]),
                 service=service,signal_lines=lines,crossings=crossings,
                 departure_lead_id=lead['id'] if lead else None,departure_lead=evidence)
-    if run.get('terminal') == 'R06':
+    if run.get('terminal') in ('R06', 'S06'):
         # Establish the stop on the same directed lane. A lead leaving the
         # queue can cross the native road seam while ego is still stopped.
         tracking = {}

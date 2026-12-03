@@ -42,6 +42,21 @@ struct ObjectStopDecision
   std::optional<rclcpp::Time> last_stop_decision_time{};
 
 public:
+  std::optional<rclcpp::Time> first_clear_stamp{};
+  std::optional<rclcpp::Time> last_clear_stamp{};
+  bool confirmed_stationary_clearance(
+    const rclcpp::Time & stamp, const bool clear, const double confirmation_s)
+  {
+    if (!clear) {
+      first_clear_stamp.reset();
+      last_clear_stamp.reset();
+      return false;
+    }
+    if (!last_clear_stamp || stamp < *last_clear_stamp ||
+        (stamp - *last_clear_stamp).seconds() > 0.2) first_clear_stamp = stamp;
+    last_clear_stamp = stamp;
+    return (stamp - *first_clear_stamp).seconds() >= confirmation_s;
+  }
   void update_timers(const rclcpp::Time & now, const double add_buffer, const double remove_buffer)
   {
     if (collision_detected) {

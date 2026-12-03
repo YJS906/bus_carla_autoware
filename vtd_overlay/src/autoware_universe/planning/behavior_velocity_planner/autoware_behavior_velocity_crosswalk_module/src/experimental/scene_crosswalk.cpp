@@ -14,6 +14,7 @@
 
 #include "scene_crosswalk.hpp"
 #include "autoware/behavior_velocity_crosswalk_module/cleared_crosswalk.hpp"
+#include "autoware/behavior_velocity_crosswalk_module/occupied_crosswalk.hpp"
 
 #include "../parked_vehicles_stop.hpp"
 #include "autoware/behavior_velocity_crosswalk_module/util.hpp"
@@ -533,6 +534,20 @@ std::optional<StopPoseWithObjectUuids> CrosswalkModule::checkStopForCrosswalkUse
   // NOTE: first stop point and its minimum distance from ego to stop
   std::optional<double> dist_nearest_cp;
   std::vector<unique_identifier_msgs::msg::UUID> object_ids;
+  // At an occupied marked crossing, reserve the crossing up to pedestrian exit.
+  // Once the front has entered, ordinary object conflict handling still applies.
+  const double distance_to_entry = autoware::experimental::trajectory::find_nearest_index(ego_path, first_path_point_on_crosswalk) -
+      autoware::experimental::trajectory::find_nearest_index(ego_path, ego_pos);
+  if (planner_param_.yield_until_crosswalk_clear && distance_to_entry > base_link2front) {
+    for (const auto & obj : planner_data.predicted_objects->objects) {
+      if (pedestrianOccupiesCrosswalk(
+            obj, crosswalk_.polygon2d().basicPolygon(), ego_pos.z, planner_data.vehicle_info_.vehicle_height_m)) {
+        object_ids.emplace_back(obj.object_id);
+        dist_nearest_cp = distance_to_entry;
+      }
+    }
+  }
+
   for (const auto & object_info : object_info_manager_.objects) {
     const auto & object = object_info.second;
     const auto & collision_point_opt = object.collision_point;
@@ -543,7 +558,9 @@ std::optional<StopPoseWithObjectUuids> CrosswalkModule::checkStopForCrosswalkUse
         continue;
       }
 
-      object_ids.emplace_back(object_info.first);
+      if (std::find(object_ids.begin(), object_ids.end(), object_info.first) == object_ids.end()) {
+        object_ids.emplace_back(object_info.first);
+      }
 
       const auto ego_s = autoware::experimental::trajectory::find_nearest_index(ego_path, ego_pos);
       const auto cp_s = autoware::experimental::trajectory::find_nearest_index(
@@ -1344,10 +1361,12 @@ std::optional<StopPoseWithObjectUuids> CrosswalkModule::checkStopForObstructionP
       // If there exists at least one vehicle ahead, plan STOP considering min_acc, max_jerk and
       // min_jerk. Note that nearest search is not required because the stop pose independents to
       // the vehicles.
-      const auto braking_distance = calcDecelDistWithJerkAndAccConstraints(
+      const auto calculated_distance = calcDecelDistWithJerkAndAccConstraints(
         planner_data.current_velocity->twist.linear.x, 0.0,
         planner_data.current_acceleration->accel.accel.linear.x, p.min_acc_for_target_vehicle,
         p.max_jerk_for_target_vehicle, p.min_jerk_for_target_vehicle);
+      const auto braking_distance = obstructionBrakingDistance(
+        calculated_distance, planner_data.current_velocity->twist.linear.x);
       if (!braking_distance) {
         return {};
       }
@@ -1906,9 +1925,11 @@ SafetyFactorArray CrosswalkModule::createSafetyFactorArray(
 
     if (object_info_manager_.objects.count(object_id) > 0) {
       const auto & object = object_info_manager_.objects.at(object_id);
-      safety_factor.ttc_begin = object.collision_point->time_to_collision;
-      // TODO(odashima): add a correct value
-      safety_factor.ttc_end = object.collision_point->time_to_collision;
+      // Occupancy alone can require a yield without a predicted collision point.
+      if (object.collision_point) {
+        safety_factor.ttc_begin = object.collision_point->time_to_collision;
+        safety_factor.ttc_end = object.collision_point->time_to_collision;
+      }
 
       const auto & position = object.position;
       safety_factor.points = {position};

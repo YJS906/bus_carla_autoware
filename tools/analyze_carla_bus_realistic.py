@@ -18,7 +18,8 @@ def quantiles(values):
 def summarize(run):
     samples=run.get('samples',[])
     totals={k:{'seconds':0.,'distance_m':0.} for k in ('urban_all','urban_moving','urban_stopped','urban_service','ring_all')}
-    presentation=run.get('terminal')=='R06'
+    terminal=run.get('terminal')
+    presentation=terminal in ('R06','S06')
     first_ring=next((e for e in run.get('events',[]) if e.get('event')=='loop_anchor_passed'
                      and e.get('anchor')=='R01'),None) if presentation else None
     first_city={k:{'seconds':0.,'distance_m':0.} for k in ('all','moving','stopped','service')}
@@ -60,7 +61,7 @@ def summarize(run):
     signals=run.get('signal_crossings',[])
     crossings=run.get('crossing_walkers',{})
     return {'run_completed':run.get('success') is True,'result':run.get('result'),'error':run.get('error'),
-        'route_scope':'original S01 to R06' if presentation else run.get('course'),
+        'route_scope':f'original S01 to {terminal}' if presentation else run.get('course'),
         'first_city_through_R01_gate':dict(end_event=first_ring,statistics=first_city) if first_ring else None,
         'completed_laps':run.get('completed_laps',0),'speed_statistics':totals,
         'speed_note':'Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.',
@@ -78,7 +79,7 @@ def summarize(run):
         'strict_goal_proven':False,
         'outstanding_evidence':['independent full-body road-boundary audit','cause classification for hard braking and low speed',
                                 'pedestrian yielding and restart audit',
-                                ('S01 to R06 with >=40 vehicles and evidenced interactions' if presentation else
+                                (f'S01 to {terminal} with >=40 vehicles and evidenced interactions' if presentation else
                                  'one full service lap with >=40 vehicles and evidenced interactions')]}
 
 

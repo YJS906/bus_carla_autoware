@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "collision.hpp"
+#include "footprint.hpp"
 
 #include <boost/geometry/algorithms/distance.hpp>
 
@@ -23,6 +24,7 @@
 
 #include <boost/geometry.hpp>
 
+#include <algorithm>
 #include <limits>
 #include <optional>
 #include <vector>
@@ -33,7 +35,8 @@ namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 std::optional<geometry_msgs::msg::Point> find_closest_collision_point(
   const EgoData & ego_data, const geometry_msgs::msg::Pose & object_pose,
   const autoware_utils::Polygon2d & object_footprint,
-  const std::optional<HeightRange> & object_height)
+  const std::optional<HeightRange> & object_height,
+  const std::optional<double> & reachable_distance_m)
 {
   std::optional<geometry_msgs::msg::Point> closest_collision_point;
   auto closest_dist = std::numeric_limits<double>::max();
@@ -46,6 +49,12 @@ std::optional<geometry_msgs::msg::Point> find_closest_collision_point(
         !height_ranges_overlap(ego_data.trajectory_height_ranges[traj_idx], object_height)) {
       continue;
     }
+    // Euclidean rear-axle displacement is a lower bound on distance travelled
+    // to this particular bus footprint, even on a curved or returning route.
+    const auto & target = ego_data.trajectory[traj_idx].pose.position;
+    if (reachable_distance_m && std::hypot(
+        target.x - ego_data.pose.position.x, target.y - ego_data.pose.position.y) >
+        *reachable_distance_m) continue;
     const auto & ego_footprint = ego_data.trajectory_footprints[traj_idx];
     const auto & ego_pose = ego_data.trajectory[traj_idx].pose;
     const auto angle_diff = autoware_utils::normalize_radian(
@@ -89,10 +98,18 @@ std::vector<Collision> find_collisions(
     std::optional<geometry_msgs::msg::Point> collision;
     auto closest = std::numeric_limits<double>::infinity();
     for (const auto & sweep : object_forward_footprints[object_idx]) {
+      std::optional<double> reachable;
+      if (sweep.clears_by_s && ego_data.braking_reserve_m && ego_data.acceleration_bound > 0.0) {
+        const double t = *sweep.clears_by_s + params.add_duration_buffer;
+        // Keep the full braking reserve even if the prediction says the
+        // crossing will clear. Predictions ending in the road remain active.
+        reachable = *ego_data.braking_reserve_m + ego_data.speed * t +
+          0.5 * ego_data.acceleration_bound * t * t;
+      }
       // Both endpoint attitudes cover the segment's heading range; parallel
       // following traffic retains the existing crossing-angle policy.
       for (const auto & pose : {sweep.start_pose, sweep.end_pose}) {
-        const auto point = find_closest_collision_point(ego_data, pose, sweep.polygon, height);
+        const auto point = find_closest_collision_point(ego_data, pose, sweep.polygon, height, reachable);
         if (!point) continue;
         const auto distance = autoware::motion_utils::calcSignedArcLength(
           ego_data.trajectory, ego_data.pose.position, *point);
@@ -110,6 +127,85 @@ std::vector<Collision> find_collisions(
     }
   }
   return collisions;
+}
+
+bool stopped_vehicle_clear_of_corridor(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params)
+{
+  const auto & k = object.kinematics;
+  const auto & v = k.initial_twist_with_covariance.twist.linear;
+  const auto & origin = k.initial_pose_with_covariance.pose;
+  const auto & dim = object.shape.dimensions;
+  if (!(ego.speed < 0.1 && std::hypot(v.x, v.y) < 0.1 && dim.x > 0.0 && dim.y > 0.0) ||
+      k.predicted_paths.empty() || ego.first_trajectory_idx >= ego.trajectory.size()) return false;
+  const auto valid_pose = [](const auto & p) {
+    const auto & q = p.orientation;
+    const double norm = q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w;
+    return std::isfinite(p.position.x) && std::isfinite(p.position.y) &&
+      std::abs(norm - 1.0) < 1e-3;
+  };
+  if (!valid_pose(origin) || !valid_pose(ego.pose) || !std::isfinite(dim.x) ||
+      !std::isfinite(dim.y) || object.shape.type != object.shape.BOUNDING_BOX) return false;
+  const double radius = 0.5 * std::hypot(dim.x, dim.y);
+  double drift = 0.0;
+  for (const auto & branch : k.predicted_paths) {
+    const double dt = branch.time_step.sec + branch.time_step.nanosec * 1e-9;
+    if (!(dt > 0.0 && params.time_horizon > 0.0) || branch.path.size() < 2 ||
+        (branch.path.size() - 1) * dt + 1e-9 < params.time_horizon) return false;
+    for (size_t i = 0; i < branch.path.size(); ++i) {
+      const auto & pose = branch.path[i];
+      if (!valid_pose(pose)) return false;
+      const double angle = autoware_utils::normalize_radian(
+        tf2::getYaw(pose.orientation) - tf2::getYaw(origin.orientation));
+      const double bound = std::hypot(pose.position.x - origin.position.x,
+        pose.position.y - origin.position.y) + radius * std::abs(angle);
+      if (!(bound <= 0.1)) return false;
+      drift = std::max(drift, bound);
+      if (i * dt >= params.time_horizon) break;
+    }
+  }
+  const auto obstacle = autoware_utils::to_polygon2d(object);
+  const double bus_radius = std::hypot(std::max(params.ego_longitudinal_offset,
+    params.ego_rear_offset), params.ego_lateral_offset);
+  const double reserve = params.stop_distance_buffer + params.hysteresis +
+    params.extra_object_width / 2.0 + drift;
+  auto previous = ego.pose;
+  double length = 0.0;
+  for (size_t i = ego.first_trajectory_idx; i < ego.trajectory.size(); ++i) {
+    const auto & next = ego.trajectory[i].pose;
+    if (!valid_pose(next)) return false;
+    const double segment = std::hypot(next.position.x - previous.position.x,
+                                      next.position.y - previous.position.y);
+    if (!std::isfinite(segment)) return false;
+    length += segment;
+    if (std::hypot(previous.position.x - origin.position.x, previous.position.y - origin.position.y)
+        <= bus_radius + radius + reserve + segment) {
+      autoware_utils::MultiPoint2d corners;
+      for (const auto & end : {previous, next}) {
+        const auto footprint = autoware_utils::to_footprint(end, params.ego_longitudinal_offset,
+          params.ego_rear_offset, 2.0 * params.ego_lateral_offset);
+        for (const auto & point : footprint.outer()) corners.push_back(point);
+      }
+      autoware_utils::Polygon2d sweep;
+      boost::geometry::convex_hull(corners, sweep);
+      const double angle = autoware_utils::normalize_radian(
+        tf2::getYaw(next.orientation) - tf2::getYaw(previous.orientation));
+      const double sag = bus_radius * (1.0 - std::cos(angle / 2.0));
+      if (!(boost::geometry::distance(obstacle, sweep) > reserve + sag)) return false;
+    }
+    previous = next;
+  }
+  return length >= params.ego_longitudinal_offset + params.ego_rear_offset + reserve;
+}
+
+double rear_body_gap(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params)
+{
+  const auto rear = autoware_utils::to_footprint(
+    ego.pose, 0.0, params.ego_rear_offset, params.ego_lateral_offset * 2.0);
+  return boost::geometry::distance(rear, autoware_utils::to_polygon2d(object));
 }
 
 std::vector<Collision> find_rear_collisions(
@@ -162,6 +258,16 @@ std::vector<Collision> find_rear_collisions(
         }
       }
       if (conflict) break;
+    }
+    if (conflict && rear_body_gap(ego_data, objects[i], params) > rear_reserve_range_m) {
+      // Outside the 3 m body-to-body reserve, require a projected physical
+      // intersection. A padded near miss alone must not stop a turning bus.
+      auto physical_params = params;
+      physical_params.extra_object_width = 0.0;
+      const auto physical = make_forward_footprints({objects[i]}, physical_params, 0.0);
+      conflict = std::any_of(physical.front().begin(), physical.front().end(), [&](const auto & path) {
+        return boost::geometry::intersects(rear, path.polygon);
+      });
     }
     if (conflict) {
       Collision collision;

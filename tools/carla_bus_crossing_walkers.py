@@ -57,7 +57,7 @@ class CrossingWalkers:
     # Negative site ID distinguishes the unmarked crossing from native crosswalks.
     midblock = -1
     presentation_cases = ((46,'before_arrival',1),(55,'approaching',1),
-                          (7,'before_arrival',1),(53,'before_arrival',1),
+                          (7,'approaching',1),(53,'before_arrival',1),
                           (3,'before_arrival',1),(midblock,'jaywalking',1))
     physical_crossings = {46, 55, 48, 23, 62, 43, 7, 53, 3, midblock}
     def __init__(self,node,inventory,seed):
@@ -149,9 +149,14 @@ class CrossingWalkers:
                     start=sidewalk_approach(self.world,target,ends[1],depth=depth)
                     self.survey_segment(start,target-carla.Location(x=dx*.5,y=dy*.5))
                     for end,goal in zip(shifted,shifted_goals):self.survey_segment(end,goal)
+                    speed = 2.0 if mode == 'jaywalking' else 1.3
+                    if getattr(self.node.args, 'presentation', False) and index == 7:
+                        # A slower pedestrian exercises waiting for the last person
+                        # at the marked crossing while retaining the normal gap check.
+                        speed = 0.9
                     planned.append(dict(crossing=c,mode=mode,ordinal=ordinal,count=count,path=shifted,
                         blueprint='walker.pedestrian.0044',staging=[start,shifted_goals[1]],goals=shifted_goals,
-                        cycle=0,state='staging',started=None,speed=2. if mode=='jaywalking' else 1.3))
+                        cycle=0,state='staging',started=None,speed=speed))
             for row in planned:
                 index=row['crossing']['native_index'];ordinal=row['ordinal'];path=row['path']
                 bp=self.world.get_blueprint_library().find(row['blueprint'])
@@ -185,6 +190,27 @@ class CrossingWalkers:
         for i in range(31):
             point=start*(1-i/30)+end*(i/30)
             if not self.is_sidewalk(point):raise ValueError('Approach/exit is not sidewalk')
+
+    def select_sidewalk_exit(self, pos, direction, crossing):
+        # Some Town05 kerbs face a facade. Find a pavement route along the kerb
+        # from the observed exit position before sending any walking command.
+        heading = math.atan2(direction[1], direction[0])
+        for degrees in (90, -90, 70, -70, 45, -45, 25, -25, 0, 105, -105):
+            angle = heading + math.radians(degrees)
+            dx, dy = math.cos(angle), math.sin(angle)
+            goal = pos + carla.Location(x=3.0*dx, y=3.0*dy)
+            if Point(goal.x, goal.y).distance(crossing) < 0.9:
+                continue
+            clear = True
+            for offset in (-0.24, 0.0, 0.24):
+                lateral = carla.Location(x=-dy*offset, y=dx*offset)
+                if not all(self.is_sidewalk(pos + lateral + (goal-pos)*i/12)
+                           for i in range(1, 13)):
+                    clear = False
+                    break
+            if clear:
+                return goal
+        raise RuntimeError('No clear sidewalk route away from the painted crossing')
 
     def send_control(self,actor,control):
         responses=self.client.apply_batch_sync([carla.command.ApplyWalkerControl(actor.id,control)],False)
@@ -234,15 +260,25 @@ class CrossingWalkers:
             # near (19.2, 12.0). Keep physical collision enabled on both legs.
             location=row['actor'].get_location()
             approach_waypoints=[carla.Location(x=location.x,y=row['path'][0].y,z=location.z)]
+        # At 46 a person parked on the first sidewalk-labelled curb points
+        # kept generating a crosswalk stop after finishing. Follow the surveyed
+        # sidewalk east, beyond the crossing, with the same physical walker.
+        leave_east = getattr(self.node.args, 'presentation', False) and row['crossing']['native_index'] == 46
+        if leave_east:
+            departure_anchor = None
         row['motion']=NativeCrossingMotion(row['actor'],row['controller'],row['path'],row['goals'][1],
             Polygon([(p[0],p[1]) for p in row['crossing']['polygon']]),row['speed'],
             apply_control=lambda control:self.send_control(row['actor'],control),
-            departure_distance=8.4-2.4*self.rank(row) if row['count']>1 else 0.,
-            departure_sign=1 if dx>0 else -1,is_sidewalk=self.is_sidewalk,
+            departure_distance=8.4-2.4*self.rank(row) if row['count']>1 or leave_east else 0.,
+            departure_sign=(1 if dy<0 else -1) if leave_east else (1 if dx>0 else -1),is_sidewalk=self.is_sidewalk,
             physical_road=row['crossing']['native_index'] in self.physical_crossings,departure_anchor=departure_anchor,
             approach_target=approach_target,approach_waypoints=approach_waypoints,
             departure_distance_provider=lambda:self.departure_distance(row),
-            departure_clearance=1.2,
+            departure_clearance=1.2, turn_on_sidewalk_entry=leave_east,
+            select_sidewalk_exit=self.select_sidewalk_exit,
+            clear_marked_exit=(getattr(self.node.args, 'presentation', False) and
+                               row['crossing']['native_index'] != self.midblock and
+                               row['count'] == 1 and not leave_east),
             curb_arrival_distance=.1 if row['crossing']['native_index']==61 else .5)
 
     def approaches(self,c,vehicles,ego_route_gap_m=None):

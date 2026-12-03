@@ -25,15 +25,15 @@
     curvature_calculation_distance: 2.0         # distance of points while curvature is calculating for the steer rate and lateral acceleration limit [m]
     # lateral acceleration limit parameters
     enable_lateral_acc_limit: true     # To toggle the lateral acc filter on and off. You can switch it dynamically at runtime.
-    lateral_acceleration_limits: [0.3, 0.3, 0.3, 0.3] # {OVERRIDE: lower curve speed to reduce full-size bus tracking error near obstacles}
+    lateral_acceleration_limits: [1.5, 1.5, 1.5, 0.3, 0.3] # {OVERRIDE: allow 1.5 m/s² at low speed through 5 m/s}
     min_curve_velocity: 1.0            # {OVERRIDE: permit the curve and steering-rate filters to slow tight turns to 1.0 m/s} min velocity at lateral acceleration limit and steering angle rate limit [m/s]
     decel_distance_before_curve: 5.60 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
     decel_distance_after_curve: 1.40 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
     min_decel_for_lateral_acc_lim_filter: -5.0  # {OVERRIDE: match controller-bounded curvature braking}
     # steering angle rate limit parameters
     enable_steering_rate_limit: true         # To toggle the steer rate filter on and off. You can switch it dynamically at runtime.
-    velocity_thresholds: [0.1, 0.3, 20.0, 30.0]           # velocity thresholds in mps for steering angle rate limits [m/s]
-    steering_angle_rate_limits: [8.05, 8.05, 7.35, 2.45] # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
+    velocity_thresholds: [0.1, 0.3, 5.0, 20.0, 30.0] # {OVERRIDE: split low-speed bus maneuvers at 5 m/s}
+    steering_angle_rate_limits: [45.0, 45.0, 45.0, 7.35, 2.45] # {OVERRIDE: 45 deg/s at low speed, within the bus controller slew limit}
     resample_ds: 0.1                         # distance between trajectory points [m]
     curvature_threshold: 0.02                # if curvature > curvature_threshold, steeringRateLimit is triggered [1/m]
 

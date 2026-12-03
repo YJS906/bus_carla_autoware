@@ -32,7 +32,8 @@ namespace autoware::motion_velocity_planner::dynamic_obstacle_stop
 std::optional<geometry_msgs::msg::Point> find_closest_collision_point(
   const EgoData & ego_data, const geometry_msgs::msg::Pose & object_pose,
   const autoware_utils::Polygon2d & object_footprint,
-  const std::optional<HeightRange> & object_height = std::nullopt);
+  const std::optional<HeightRange> & object_height = std::nullopt,
+  const std::optional<double> & reachable_distance_m = std::nullopt);
 
 /// @brief find the earliest collision along the ego trajectory
 /// @param [in] ego_data ego data including its trajectory and footprint
@@ -43,6 +44,15 @@ std::vector<Collision> find_collisions(
   const EgoData & ego_data,
   const std::vector<autoware_perception_msgs::msg::PredictedObject> & objects,
   const ObjectFootprintPredictions & object_forward_footprints, const PlannerParam & params);
+
+bool stopped_vehicle_clear_of_corridor(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params);
+
+constexpr double rear_reserve_range_m = 3.0;
+double rear_body_gap(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params);
 
 // Additional rear-body guard; the existing forward collision decisions stay separate.
 std::vector<Collision> find_rear_collisions(

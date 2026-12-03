@@ -8,12 +8,12 @@ import math
 import threading
 
 import carla
-from shapely.geometry import Point
+from shapely.geometry import MultiPoint, Point
 
 
 class NativeCrossingMotion:
     def __init__(self, actor, controller, path, goal, corridor, speed,
-                 *, apply_control, departure_distance=0., departure_sign=1., event=None, is_sidewalk=None, physical_road=False, departure_anchor=None, approach_target=None, departure_distance_provider=None, departure_clearance=1.2, curb_arrival_distance=.5, approach_waypoints=()):
+                 *, apply_control, departure_distance=0., departure_sign=1., event=None, is_sidewalk=None, physical_road=False, departure_anchor=None, approach_target=None, departure_distance_provider=None, departure_clearance=1.2, curb_arrival_distance=.5, approach_waypoints=(), turn_on_sidewalk_entry=False, clear_marked_exit=False, select_sidewalk_exit=None):
         if not math.isfinite(speed) or not 0 < speed <= 2:
             raise ValueError('Invalid pedestrian speed')
         if not math.isfinite(departure_distance) or departure_distance < 0 or departure_sign not in (-1, 1):
@@ -33,6 +33,10 @@ class NativeCrossingMotion:
         self.goal = goal
         self.corridor = corridor
         self.speed = speed
+        self.turn_on_sidewalk_entry = turn_on_sidewalk_entry
+        self.clear_marked_exit = clear_marked_exit
+        self.select_sidewalk_exit = select_sidewalk_exit
+        self.curb_exit_goal = None
         self.departure_anchor = departure_anchor
         self.departure_distance = departure_distance
         self.departure_distance_provider = departure_distance_provider
@@ -168,7 +172,8 @@ class NativeCrossingMotion:
                 # No physics/collision disabling, repositioning or goal change.
                 if self.active:
                     self.stop()
-                vx,vy=self.goal.x-pos.x,self.goal.y-pos.y
+                target = self.curb_exit_goal or self.goal
+                vx,vy=target.x-pos.x,target.y-pos.y
                 distance=math.hypot(vx,vy)
                 if distance > .05:
                     self.apply_control(carla.WalkerControl(
@@ -181,10 +186,22 @@ class NativeCrossingMotion:
             # A surveyed endpoint is not a straight curb boundary. At a
             # diagonal exit, verify the actual whole body on the destination
             # sidewalk instead of waiting for an unreachable projected margin.
+            # On an oblique pavement the physical kerb can precede the
+            # surveyed centreline endpoint. Require the destination half and
+            # every body corner on sidewalk; the paint test below is separate.
+            destination_progress = self.length * 0.5 if self.clear_marked_exit else self.length - 1.0
             body_on_exit = (self.physical_road and
-                progress >= self.length-1. and self.is_sidewalk is not None and
+                progress >= destination_progress and self.is_sidewalk is not None and
                 all(self.is_sidewalk(p) for p in self.actor.bounding_box.get_world_vertices(observed_transform)))
-            if self.departure_distance:
+            if body_on_exit and self.clear_marked_exit:
+                # Native sidewalk labels and the painted crossing can overlap at an
+                # oblique curb. Continue to the already surveyed sidewalk goal.
+                vertices = self.actor.bounding_box.get_world_vertices(observed_transform)
+                body = MultiPoint([(v.x, v.y) for v in vertices]).convex_hull
+                if self.curb_exit_goal is None and self.select_sidewalk_exit:
+                    self.curb_exit_goal = self.select_sidewalk_exit(pos, self.direction, self.corridor)
+                body_on_exit = body.disjoint(self.corridor)
+            if self.departure_distance and not self.turn_on_sidewalk_entry:
                 # A group turns along the surveyed sidewalk strip. Keep walking
                 # toward the exit until it reaches that strip, not merely the
                 # first sidewalk-labelled curb points. Turning earlier at61
@@ -217,6 +234,12 @@ class NativeCrossingMotion:
                                     raise RuntimeError('Departure segment is not sidewalk')
                     self.stop()
                     self.transition('leaving', now)
+                elif self.clear_marked_exit:
+                    # Record road exit when the last corner clears the paint.
+                    # Keep the pedestrian walking to a distinct parking position.
+                    self.departure_via = None
+                    self.departure_goal = self.curb_exit_goal or self.goal
+                    self.transition('leaving', now)
                 else:
                     self.stop()
                     self.transition('finished', now)
@@ -228,7 +251,14 @@ class NativeCrossingMotion:
                 self.departure_via=None
             target=self.departure_via or self.departure_goal
             distance = math.hypot(target.x-pos.x, target.y-pos.y)
-            if self.departure_via is None and distance < 1.35:
+            parked = self.departure_via is None and distance < 1.35
+            if self.clear_marked_exit:
+                vertices = self.actor.bounding_box.get_world_vertices(observed_transform)
+                body = MultiPoint([(v.x, v.y) for v in vertices]).convex_hull
+                parked = body.distance(self.corridor) >= 0.5
+                if not parked and distance < 0.05:
+                    raise RuntimeError('Surveyed sidewalk goal does not clear marked crossing')
+            if parked:
                 self.stop()
                 self.transition('finished', now)
             elif now-self.since > 20:
