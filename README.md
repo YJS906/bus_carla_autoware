@@ -1,8 +1,38 @@
 # CARLA + Autoware 기반 자율주행 버스
 
-CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 노선을 주행하고,
-하차벨과 대기 승객에 따라 정류장 정차 여부를 결정하는 것을 목표로 한다.
-기존 Prius/VTD 작업과 검증 이력도 함께 보존한다.
+CARLA 0.9.16 Town05에서 Autoware가 Fuso Rosa 버스를 제어한다. **2026년 12월 3일 발표 버전 `very_nice1203`은 하차벨 버튼 입력 한 번으로 S01에서 출발해 초반 도심과 순환로를 거쳐 S06 승객 서비스까지 수동 개입 없이 주행했다.** 검증 범위는 S01 → S06이다.
+
+[전체 주행 영상 · 8분 51초](docs/validation/presentation-20261203/drive.mp4) · [교차로별 수정 전후 비교와 검증 보고서](docs/validation/presentation-20261203/city-turns.md) · [영상 장면별 시각](docs/validation/presentation-20261203/video-events.json)
+
+## 발표 주행 결과
+
+교통 시드 `20261124`로 도심 30대와 같은 방향 순환로 10대를 배치했다. 1차로에 고정한 사고차 두 대는 별도다. Town05 신호를 사용하고, Autoware는 CARLA가 제공하는 객체·위치·신호 정보(GT)를 입력받는다.
+
+| 장면 | 같은 주행에서 확인한 결과 |
+|---|---|
+| 도심 교차로 | 신호를 받고 돈 좌·우회전 5곳에서 회전 중 재정차 0회. 첫 비신호 우회전에서는 앞차가 출구를 막아 대기 후 재출발 |
+| 보행자 | 횡단보도에서 양보 후 03:37 재출발. 무단횡단에는 03:44 정차 후 03:49 재출발, 사람과 차체의 최저 간격 2.49m |
+| 순환로 사고 회피 | 2차로로 회피한 뒤 1차로 복귀. 횡이동 구간 최저 속도는 각각 21.95km/h와 25.45km/h |
+| 승객 서비스 | S03에서 3명 승차·5.03초 대기, 요청과 대기 승객이 없는 S04 통과, S06에서 1명 승차·5.05초 대기 |
+| 안전·속도 | 버스·주변 차량 충돌 0건, 적색 진입 0건. 도심 평균 6.91km/h, 이동 중 평균 11.39km/h |
+
+**남은 문제**는 도심 전체 평균 10km/h 미달과 승차감이다. 영상 04:34에는 경로 최적화기의 경계 정지점, 04:44에는 동적 장애물과 횡단보도 정지점이 관측됐다. 06:14에는 순환로 차선 변경 중 궤적 발행 지연 경고가 발생했다. S04 이후 일부 3.50m 차로에서는 물리 차체 폭 3.94m로 인해 중앙 주행에도 제약이 있다.
+
+## 하차벨에서 시연 시작하기
+
+발표 PC에서 Town05 CARLA 서버와 Fuso Rosa용 Autoware가 연결된 상태로 다음을 실행한다. 새 폴더에 영상과 ROS bag을 저장하므로 먼저 디스크 여유 공간을 확인한다.
+
+```bash
+cd /home/a/carla_pp
+/home/a/CARLA/venv-0.9.16/bin/python tools/record_bus_city_demo.py   "log/show-$(date +%Y%m%d-%H%M%S)" --finish-at-s06 --button-start --video
+```
+
+하차벨 창에 출발 대기가 표시되면 **시험 운행 출발**을 한 번 누른다. AUTO 재입력 없이 S06 승객 서비스를 마치면 종료된다. 실시간으로 보려면 출발 전에 별도 터미널에서 아래 명령을 실행한다. 발표 PC에서는 카메라 창을 선택하고 **Super+←**를 누르면 CARLA가 왼쪽 절반에 맞춰진다. RViz는 **Super+→**로 오른쪽에 배치한다.
+
+```bash
+cd /home/a/carla_pp
+SDL_VIDEODRIVER=x11 /home/a/CARLA/venv-0.9.16/bin/python tools/carla_bus_live_view.py
+```
 
 ## Team
 
@@ -29,7 +59,7 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
   </tr>
 </table>
 
-## 현재 진행 상황 — 2026-11-30
+## 이전 검증 기록 — 2026-11-30
 
 일반 신호, **시내 차량 30대 + 같은 방향 순환로 차량 10대**, 횡단 보행자와
 승객 서비스를 포함한 자연스러운 **한 바퀴 완주**를 개발 중이다.
@@ -47,12 +77,12 @@ CARLA 0.9.16 **Town05 / Fuso Rosa** 버스로 도심 → 순환로 → 도심 �
 
 [변경 내용·완료 기준·시험 결과·실패·실행 및 복원 방법](docs/realistic-progress-20261130.txt) ·
 [측정 근거와 현재 상태](docs/validation/realistic-progress-20261130/status.json) ·
-[최신 완료 기준](docs/validation/realistic-progress-20261130/acceptance.json) ·
+[11월 30일 완료 기준](docs/validation/realistic-progress-20261130/acceptance.json) ·
 [현재 검증 지도 스냅샷](maps/Town05Bus-realistic-20261130/README.txt)
 
 ## 이전 데모 저장 버전 — very_good-20261109
 
-`main`, `very_good` 브랜치와 고정 태그 `very_good-20261109`에 현재 데모를 보관한다.
+11월 9일 데모는 고정 태그 `very_good-20261109`에서 확인할 수 있다.
 주변 차량20대, 승객15명이며 S02에는3명, S03·S04에는0명을 배치한다.
 버스 방향 신호는 녹색25초·황색3초·적색8초로 반복하고 교차 방향은 적색으로 유지한다.
 시내/순환로 상한30km/h, 교차로·정류장 접근/통과 상한20km/h다.
