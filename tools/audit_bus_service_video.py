@@ -5,6 +5,8 @@ import csv
 import json
 from pathlib import Path
 
+from audit_bus_comfort_windows import audit as audit_comfort
+
 
 def nearest_index(sorted_values, value):
     i = min(bisect_left(sorted_values, value), len(sorted_values)-1)
@@ -82,9 +84,47 @@ def audit(directory):
                                        lead_kmh=other['speed_kmh'], body_gap_m=other['bbox_clearance_m'])
                 if stage=='moving_again':
                     break
-    return dict(start_video_s=sim_to_video(sim_times[0]),end_video_s=sim_to_video(sim_times[-1]),
+    result = dict(start_video_s=sim_to_video(sim_times[0]),end_video_s=sim_to_video(sim_times[-1]),
                 service=service,signal_lines=lines,crossings=crossings,
                 departure_lead_id=lead['id'] if lead else None,departure_lead=evidence)
+    if run.get('terminal') == 'R06':
+        result['ring_stages'] = [
+            dict(stage=e['stage'], native_s=e['native_s'], video_s=sim_to_video(e['sim_time']))
+            for e in run['events'] if e['event']=='ring_stage']
+        result['route_anchors'] = [
+            dict(anchor=e['anchor'], progress_m=e['progress_m'], video_s=sim_to_video(e['sim_time']))
+            for e in run['events'] if e['event']=='loop_anchor_passed']
+        walkers = run['crossing_walkers']
+        for walker in walkers['walkers']:
+            if walker['mode'] != 'jaywalking':
+                continue
+            rows = [r for r in walkers['samples'] if r['id']==walker['id'] and r['cycle']==0]
+            crossed = [r for r in rows if r['state']=='crossing']
+            if not crossed:
+                continue
+            start = crossed[0]
+            stopped = next((r for r in crossed if r['ego_speed_mps'] < .1 and r['brake'] > .05), None)
+            restart = next((r for r in rows if stopped and r['t'] > stopped['t']
+                            and r['ego_speed_mps'] > 1.), None)
+            response = [s['longitudinal_acceleration_mps2'] for s in samples
+                        if stopped and start['native_frame'] <= s['native_frame'] <= stopped['native_frame']
+                        and s.get('longitudinal_acceleration_mps2') is not None]
+            result['jaywalker'] = dict(actor_id=walker['id'], entry_kmh=start['ego_speed_mps']*3.6,
+                entry_video_s=video_time(frames,start['native_frame']),
+                stop_video_s=video_time(frames,stopped['native_frame']) if stopped else None,
+                restart_video_s=video_time(frames,restart['native_frame']) if restart else None,
+                minimum_person_body_gap_m=min(r['ego_clearance_m'] for r in crossed),
+                recorded_minimum_acceleration_to_stop_mps2=min(response,default=None),
+                stop_factor=walkers.get('midblock_stop_cause'))
+            if stopped:
+                section = dict(run, samples=[start, stopped])
+                with (directory/'native.jsonl').open() as trace:
+                    comfort = audit_comfort(section, trace)
+                result['jaywalker']['native_braking_to_stop'] = dict(
+                    minimum_mps2=comfort['acceleration_mps2']['minimum'],
+                    measured_window_s=.05, missing_frames=comfort['missing_frames'],
+                    hard_brakes=comfort['acceleration_mps2']['episodes'])
+    return result
 
 
 if __name__ == '__main__':

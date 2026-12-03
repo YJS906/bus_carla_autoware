@@ -81,6 +81,18 @@ def moving_approach_window(distance_to_crossing_m, speed_mps, *, release_lead_s=
     return lower <= distance_to_crossing_m <= upper
 
 
+def midblock_approach_window(route_gap_m, footprint_gap_m, speed_mps):
+    """Stage the crossing ahead of a moving bus with room for a firm stop."""
+    if not all(map(math.isfinite, (route_gap_m, footprint_gap_m, speed_mps))):
+        return False
+    if not 0 < route_gap_m < 40 or speed_mps < 1.2:
+        return False
+    stopping_room = 0.8 * speed_mps + speed_mps**2 / (2 * 3.0) + 2.0
+    # A brisk, pre-staged incursion with 2.6 s of travel and 2.5 m of space.
+    # The independent reaction/braking lower bound and other traffic still veto it.
+    return stopping_room < footprint_gap_m <= 2.6 * speed_mps + 2.5
+
+
 def missing_crossings(walker_ids, events, laps):
     """Every owned walker must physically finish once per requested circuit."""
     finished={(e['id'],e['cycle']) for e in events if e['event']=='finished'}

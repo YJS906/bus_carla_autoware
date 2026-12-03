@@ -3,9 +3,19 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from carla_bus_crossing_policy import VehicleApproach, safe_to_enter, release_due, moving_approach_window
+from carla_bus_crossing_policy import (
+    VehicleApproach, safe_to_enter, release_due, moving_approach_window, midblock_approach_window)
 
 class CrossingPolicyTest(unittest.TestCase):
+    def test_midblock_release_requires_motion_and_braking_room(self):
+        self.assertTrue(midblock_approach_window(23., 12., 4.))
+        self.assertFalse(midblock_approach_window(23., 14., 4.))
+        self.assertFalse(midblock_approach_window(23., 6., 4.))
+        self.assertFalse(midblock_approach_window(23., 23., 4.))
+        self.assertFalse(midblock_approach_window(-1., 14., 4.))
+        self.assertFalse(midblock_approach_window(20., 5., 0.))
+        self.assertFalse(midblock_approach_window(20., math.nan, 4.))
+
     def test_group_reserves_travel_during_two_staggered_releases(self):
         speed=2.
         self.assertTrue(moving_approach_window(13.,speed))

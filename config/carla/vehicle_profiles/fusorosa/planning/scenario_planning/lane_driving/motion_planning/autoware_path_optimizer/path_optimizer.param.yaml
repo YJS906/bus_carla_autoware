@@ -3,6 +3,7 @@
     option:
       enable_skip_optimization: false                              # skip elastic band and model predictive trajectory
       enable_reset_prev_optimization: false                        # If true, optimization has no fix constraint to the previous result.
+      solver_failure_deceleration: 1.3  # m/s², calibrated Fuso smooth-stop deceleration
       enable_outside_drivable_area_stop: true                      # stop if the ego's trajectory footprint is outside the drivable area
       enable_drivable_area_recovery: true # cold retry once, then report a persistent boundary stop
       use_footprint_polygon_for_outside_drivable_area_check: true # check body edges as well as corner containment

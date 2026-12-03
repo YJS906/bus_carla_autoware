@@ -1,0 +1,43 @@
+{
+  "test": "presentation2",
+  "source": "service/stops/008-1.json",
+  "snapshot_ros_time": 636.683366538,
+  "actor": {
+    "actor": 3322,
+    "entry_kmh": 5.53643946647644,
+    "entry_clearance_m": 10.768760915402304,
+    "minimum_crossing_clearance_m": 3.272422790527344,
+    "minimum_kmh": 7.540130919636568e-09,
+    "clearance_at_minimum_speed_m": 4.592790076696411,
+    "first_native_frame": 5935498,
+    "stop_frame": 5935944,
+    "restart_frame": 5936074,
+    "observed_minimum_acceleration_mps2": -2.0995664036734727,
+    "brake_maximum": 0.5096554160118103
+  },
+  "gt_pose": {
+    "x": -126.33682250976562,
+    "y": 26.0,
+    "z": 0.9514846801757812
+  },
+  "classifications": [
+    {
+      "label": 7,
+      "probability": 1.0
+    }
+  ],
+  "stop_and_slow_down_factors": {
+    "obstacle_stop": {
+      "uuid": "bbd59786c82b5a7c80a94e08513a8402",
+      "distance_m": -1.256533145904541
+    },
+    "road_user_stop": {
+      "uuid": "bbd59786c82b5a7c80a94e08513a8402",
+      "distance_m": -1.756533145904541
+    },
+    "obstacle_slow_down": {
+      "uuid": "bbd59786c82b5a7c80a94e08513a8402",
+      "distance_m": 0.35567429661750793
+    }
+  }
+}

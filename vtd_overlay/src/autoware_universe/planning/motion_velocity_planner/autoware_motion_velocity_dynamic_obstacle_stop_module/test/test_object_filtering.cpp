@@ -725,6 +725,41 @@ TEST(TestObjectFiltering, RearGuardAppliesExistingStopBufferBeforePhysicalInters
   EXPECT_TRUE(find_rear_collisions(ego, objects, predictions, params).empty());
 }
 
+// A parallel oncoming Tesla beside the stopped S04 bus triggered the rear
+// guard from a longitudinal stop buffer applied across the lane boundary.
+TEST(TestObjectFiltering, OncomingRearReservePreservesSideClearanceAndIntrusions)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  PlannerParam params{};
+  params.ego_rear_offset = 2.97;
+  params.ego_lateral_offset = 2.093;
+  params.extra_object_width = 1.0;
+  params.stop_distance_buffer = 0.5;
+  params.time_horizon = 5.0;
+  EgoData ego;
+  ego.pose.orientation.w = 1.0;
+  autoware_perception_msgs::msg::PredictedObject vehicle;
+  vehicle.shape.dimensions.x = 4.79;
+  vehicle.shape.dimensions.y = 2.16;
+  vehicle.shape.dimensions.z = 1.49;
+  auto & pose = vehicle.kinematics.initial_pose_with_covariance.pose;
+  pose.position.x = 5.0;
+  pose.position.y = 4.10;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI);
+  vehicle.kinematics.initial_twist_with_covariance.twist.linear.x = 3.2;
+  const auto conflict = [&]() {
+    const std::vector<autoware_perception_msgs::msg::PredictedObject> objects{vehicle};
+    return !find_rear_collisions(
+      ego, objects, make_forward_footprints(objects, params, 0.0), params).empty();
+  };
+  EXPECT_FALSE(conflict());
+  pose.position.y = 3.60;
+  EXPECT_TRUE(conflict());
+  pose.position.y = 4.10;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(-M_PI + 0.20);
+  EXPECT_TRUE(conflict());
+}
+
 TEST(TestObjectFiltering, UnrelatedVehicleDoesNotInheritRearHoldMargin)
 {
   using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;

@@ -15,6 +15,7 @@ from carla_bus_lap import BusLap
 from carla_bus_loop_policy import landmarks_between
 from carla_bus_loop_service import BusLoopService
 from carla_bus_passengers import WaitingPassengers
+from carla_bus_stop_props import apply as place_bus_shelters
 from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfile
 from carla_bus_service_policy import MIN_BELL_DISTANCE_M, acceptance_distance
 from carla_bus_signal_timing import RouteSignalTimingProfile
@@ -56,6 +57,25 @@ class BusDemandService(BusLoopService):
             counts = passenger_counts(args.passenger_stops, ids)
             for row in comparison:
                 row['expected_waiting'] = counts[row['station']] if row['circuit']==1 else 0
+        self.presentation = getattr(args, 'presentation', False)
+        if self.presentation:
+            # R06 is an inner-lane through point. At rest the full footprint
+            # requires more space on the median side than the centre affords.
+            # The validated stopping pose stays in this lane, 1 m past R06.
+            exit_anchor = self.by_id['R06']
+            pose = exit_anchor['ros_map']
+            yaw = pose['yaw_rad']
+            x = pose['x'] + math.cos(yaw) + .55 * math.sin(yaw)
+            y = pose['y'] + math.sin(yaw) - .55 * math.cos(yaw)
+            self.end_anchor = dict(exit_anchor,
+                ros_map=dict(pose, x=x, y=y),
+                carla=dict(exit_anchor['carla'], x=x, y=-y),
+                route_distance_m=exit_anchor['route_distance_m'] + 1.)
+            comparison = [r for r in comparison if r['station'] != 'S01' and
+                          self.goals[r['station']]['route_distance_m'] < self.end_anchor['route_distance_m']]
+            self.result.update(full_course=False, requested_laps=0, terminal='R06',
+                               stop_reason='Stop past the original R06 ring exit',
+                               presentation_stop_pose=self.end_anchor)
         self.waiting_counts = counts
         self.comparison = comparison
         self.demands = []
@@ -104,7 +124,7 @@ class BusDemandService(BusLoopService):
         goal = self.goal_anchor(goal_id)
         target = cycle*self.length+goal['route_distance_m']
         remaining = [a for _,a in landmarks_between(self.anchors,self.length,self.progress_m+9.,target)
-                     if a['id']!=goal_id]
+                     if a['id']!=goal['id']]
         return remaining+[goal]
 
     def goal_distance(self):
@@ -201,10 +221,12 @@ class BusDemandService(BusLoopService):
 
     def select_goal(self):
         if self.args.laps and self.current_demand is None:
-            return 'TEST_END',self.args.laps
+            return 'TEST_END',0 if self.presentation else self.args.laps
         for demand,row in zip(self.demands[self.stop_index:],self.comparison[self.stop_index:]):
             if demand.required and demand.distance_m-self.progress_m < self.length-80.:
                 return demand.station,row['cycle']
+        if self.presentation:
+            return 'TEST_END',0
         return rolling_horizon(self.progress_m,self.length,self.by_id['S08']['route_distance_m'],self.args.laps)
 
     def sample_passengers(self, force=False):
@@ -371,6 +393,9 @@ class BusDemandService(BusLoopService):
         self.initialise(before_traffic=self.maneuver_profile.activate)
         self.prepare_demo_signals()
         self.passengers=WaitingPassengers(self.world,self.course,self.waiting_counts,self.event)
+        shelters = place_bus_shelters(self.world, self.passengers.placements.values())
+        self.result['stop_shelters'] = shelters
+        self.event('stop_shelters_ready', count=len(shelters))
         self.result['passengers']=self.passengers.records
         self.passengers.spawn();self.sample_passengers(force=True)
         if getattr(self.args, 'crossing_walkers', False):
@@ -482,7 +507,13 @@ class BusDemandService(BusLoopService):
                 if error<1.5 and velocity<.05:
                     terminal_since=sim if terminal_since is None else terminal_since
                     if sim-terminal_since>=5:
-                        if self.lap_count!=self.args.laps or self.current_demand or self.service_restart_key:
+                        if self.presentation:
+                            exit_anchor = self.by_id['R06']
+                            if (wp.road_id != exit_anchor['road_id'] or
+                                    wp.lane_id != exit_anchor['lane_id'] or
+                                    self.progress_m < exit_anchor['route_distance_m']):
+                                raise RuntimeError('Bus stopped before crossing the R06 exit in its designated lane')
+                        if self.lap_count!=self.result['requested_laps'] or self.current_demand or self.service_restart_key:
                             raise RuntimeError('Demand validation ended before all stations/restarts were checked')
                         passes={r['key']:r for r in self.result['station_passes']}
                         for row in self.comparison:
@@ -495,7 +526,7 @@ class BusDemandService(BusLoopService):
                         crossing=getattr(self,'crossing_walkers',None)
                         if crossing:
                             crossing.validate_completion(self.args.laps)
-                        self.result.update(success=True,result='demand_service_validation_completed',
+                        self.result.update(success=True,result='presentation_to_R06_completed' if self.presentation else 'demand_service_validation_completed',
                             travel_distance_m=self.travel_m,service_completed=bool(self.result['service_events']),
                             bell_pending=self.bell_pending(),boarded_passengers=self.passengers.boarded)
                         self.event('validation_end_stop',completed_laps=self.lap_count,goal_error_m=error)

@@ -33,7 +33,7 @@ CITY_TOPICS = TOPICS + [
 ]
 
 
-def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None, video=False, departure_queue_seconds=None, ring_collision_scene=False):
+def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_speed_kmh=None, video=False, departure_queue_seconds=None, ring_collision_scene=False, presentation=False):
     directory.mkdir(parents=True, exist_ok=False)
     image = subprocess.check_output(
         ['docker', 'inspect', CONTAINER, '--format', '{{.Config.Image}}'], text=True).strip()
@@ -42,6 +42,8 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
     native = [sys.executable, str(ROOT/'tools/carla_bus_native_comfort_probe.py'),
               '--telemetry', '--output', str(directory/'native.jsonl')]
     drive = [str(ROOT/'scripts/carla/run_bus_city_demo'), str(directory/'service'), '--headless']
+    if presentation:
+        drive.append('--presentation')
     if ring_collision_scene:
         drive.append('--ring-collision-scene')
     if departure_queue_seconds is not None:
@@ -111,6 +113,9 @@ def run(directory, city_through_traffic, smooth_npc_red_approaches=False, ring_s
         subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_crosswalk_yield.py'), str(report),
                         str(ROOT/'scenarios/bus/town05_bus_crosswalks.json'), str(directory/'native.jsonl'),
                         str(directory/'crosswalk.json')], check=True)
+        if presentation and video:
+            subprocess.run([sys.executable, str(ROOT/'tools/audit_bus_service_video.py'),
+                            str(directory)], check=True)
     return driver.returncode if report.is_file() else 1
 
 
@@ -120,6 +125,7 @@ if __name__ == '__main__':
     parser.add_argument('--departure-queue-seconds', type=float,
                         help='Stage a same-lane lead before departure and release its TM speed after this delay')
     parser.add_argument('--ring-collision-scene', action='store_true')
+    parser.add_argument('--presentation', action='store_true', help='Record the original course through R06')
     parser.add_argument('--video', action='store_true', help='Record chase camera and frame index')
     parser.add_argument('--city-through-traffic', action='store_true')
     parser.add_argument('--smooth-npc-red-approaches', action='store_true')
@@ -130,4 +136,4 @@ if __name__ == '__main__':
         parser.error('Ring speed must be positive and no greater than 30 km/h')
     sys.exit(run(args.directory.resolve(), args.city_through_traffic,
                  args.smooth_npc_red_approaches, args.ring_speed_kmh, args.video, args.departure_queue_seconds,
-                 args.ring_collision_scene))
+                 args.ring_collision_scene,args.presentation))

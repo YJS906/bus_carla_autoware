@@ -462,6 +462,11 @@ class CourseTraffic:
                     ring_slots = [(37, -2, 125), (37, -2, 510), (38, -2, 95), (34, -2, 115),
                                   (37, -3, 180), (37, -3, 545), (38, -3, 160), (34, -3, 175),
                                   (37, -1, 568), (37, -1, 765)]
+                    if getattr(n.args, 'presentation', False):
+                        # After the S03 and S04 dwells the first two lane-two cars
+                        # previously bracketed the incident by more than 230 m.
+                        # Stagger their departure positions on the same TM circuit.
+                        ring_slots[:2] = [(37, -2, 325), (37, -2, 480)]
                 self.dense_candidates.extend(n.wmap.get_waypoint_xodr(*slot)
                                              for slot in reversed(ring_slots))
             if getattr(n.args, 'departure_lead', False):

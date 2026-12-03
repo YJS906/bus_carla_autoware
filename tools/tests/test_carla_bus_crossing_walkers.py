@@ -21,6 +21,33 @@ class Actor:
 
 
 class CrossingWalkersTest(unittest.TestCase):
+    def test_midblock_stop_credit_matches_one_fresh_pedestrian(self):
+        ns = SimpleNamespace
+        header = ns(stamp=ns(sec=10, nanosec=0))
+        object_id = ns(uuid=list(range(16)))
+        walker = ns(object_id=object_id, classification=[ns(label=7, PEDESTRIAN=7, probability=1.)],
+                    kinematics=ns(initial_pose_with_covariance=ns(pose=ns(position=ns(x=3., y=-5.)))))
+        risk = ns(object_id=object_id, is_safe=False)
+        factor = ns(behavior=3, STOP=3, safety_factors=ns(factors=[risk]))
+        message = ns(header=header, factors=[factor])
+        objects = ns(header=header, objects=[walker, walker])
+        node = ns(world=None, result={}, get_clock=lambda: ns(now=lambda: ns(nanoseconds=10**10)),
+                  last={'objects': objects}, latest_factors={'obstacle_stop': message})
+        walkers = CrossingWalkers(node, {}, 1)
+        actor = Actor(carla.Location(3., 5.))
+        def observe():
+            walkers.record_midblock_stop_cause(actor, actor.get_location(), 95)
+            return walkers.report.get('midblock_stop_cause')
+        self.assertIsNone(observe())
+        objects.objects.pop()
+        header.stamp.sec = 9
+        self.assertIsNone(observe())
+        header.stamp.sec = 10
+        risk.is_safe = True
+        self.assertIsNone(observe())
+        risk.is_safe = False
+        self.assertEqual(observe()['object_uuid'], bytes(range(16)).hex())
+
     def test_group_spacing_uses_observed_progress_in_each_direction(self):
         actor = Actor(carla.Location(14., 2.))
         snapshot = SimpleNamespace(find=lambda _: actor)

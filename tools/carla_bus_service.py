@@ -561,7 +561,7 @@ def execute(args, channel):
             ok = node.result['success']
             channel.publish(phase='DONE' if ok else 'ERROR', requested=node.bell_pending(),
                             served=node.policy.completed, accepting=False,
-                            message=(f"연속 순환 검증 완료 · {node.result.get('completed_laps',0)}바퀴" if args.continuous else
+                            message=('순환로 출구 R06 시연 완료' if args.presentation else f"연속 순환 검증 완료 · {node.result.get('completed_laps',0)}바퀴" if args.continuous else
                                     '시험 완료 · S10 서비스 정차 후 재출발 확인' if node.policy.completed else
                                      '시험 완료 · S10 서비스 정차 없이 통과') if ok else
                                     node.result.get('error', '정리 실패 · 결과 파일 확인'))
@@ -588,7 +588,8 @@ def panel(args, channel):
     frame = ttk.Frame(root, padding=22)
     frame.pack(fill='both', expand=True)
     ttk.Label(frame, text='버스 하차벨', font=('', 22, 'bold')).pack(anchor='w')
-    route_label = ('전체 코스 · 대기 승객 또는 하차벨이 있으면 정차' if args.demand_service else
+    route_label = ('S01 출발 → 도심 정류장 → 순환로 사고 회피 → R06 종료' if args.presentation else
+                   '전체 코스 · 대기 승객 또는 하차벨이 있으면 정차' if args.demand_service else
                    '전체 코스 연속 순환 · 하차벨 정차 대상 S10' if args.continuous else
                    'S09 출발 → S10 선택 정차 → S01 시험 종료')
     ttk.Label(frame, text=route_label, wraplength=450).pack(anchor='w', pady=10)
@@ -681,10 +682,14 @@ def panel(args, channel):
                  f"속도: {s.get('speed_kmh', 0):.1f} km/h",
                  '하차 요청: '+('접수됨' if s.get('requested') else '없음')]
         if args.continuous:
-            lap_label = (f"{s.get('completed_laps',0)}바퀴 완료" if finished_loop else
-                         f"{s.get('lap_number',1)}바퀴째")
+            if args.presentation:
+                lap_label = 'R06 도착' if finished_loop else '순환로 출구 R06까지'
+            else:
+                lap_label = (f"{s.get('completed_laps',0)}바퀴 완료" if finished_loop else
+                             f"{s.get('lap_number',1)}바퀴째")
             lines.insert(1, lap_label+f" · 최근 통과 {s.get('current_stop','S01')}")
-            if finished_loop:lines.append('정지 이유: 지정한 바퀴 수 검증 완료')
+            if finished_loop:
+                lines.append('순환로 출구에 도착했습니다.' if args.presentation else '정지 이유: 지정한 바퀴 수 검증 완료')
             elif s.get('stop_reason'):lines.append('정지 이유: '+s['stop_reason'])
         if args.demand_service:
             lines.append(f"다음 정류장 대기: {s.get('waiting_passengers',0)}명 · 전체 대기: {s.get('total_waiting_passengers',0)}명")
@@ -730,6 +735,7 @@ def main():
     parser.add_argument('--bell-after-m', type=float, help='Inject one bell after measured travel distance')
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
+    parser.add_argument('--presentation', action='store_true', help='S01 to the R06 ring exit, with a midblock pedestrian and the ring incident')
     parser.add_argument('--departure-queue-seconds', type=float, default=0.,
                         help='Initial lead vehicle waiting time after autonomous departure')
     parser.add_argument('--departure-lead', action='store_true',
@@ -756,6 +762,8 @@ def main():
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
     validate_course_traffic_arguments(parser, args)
+    if args.presentation and not (args.ring_collision_scene and args.crossing_walkers and args.laps == 1):
+        parser.error('--presentation requires the ring incident, crossing walkers and one service run')
     if args.ring_collision_scene and not (args.demand_service and args.laps == 1 and
             args.with_traffic and args.traffic_layout == 'course' and not args.demo_signal_timing):
         parser.error('The service incident requires one demand-service lap with normal course traffic')

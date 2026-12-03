@@ -123,6 +123,11 @@ std::vector<Collision> find_rear_collisions(
     ego_data.pose, 0.0, params.ego_rear_offset, params.ego_lateral_offset * 2.0);
   const auto ego_height = sphere_height_range(
     ego_data.pose, params.ego_bounding_center, params.ego_bounding_radius, ego_data.height_padding);
+  const auto buffer = std::max(0.0, params.stop_distance_buffer);
+  // A longitudinal stop reserve extends the rear corridor along the road.
+  // The sweep already includes the object width, lateral margin and hysteresis.
+  const auto longitudinal_rear = autoware_utils::to_footprint(
+    ego_data.pose, buffer, params.ego_rear_offset + buffer, params.ego_lateral_offset * 2.0);
   for (size_t i = 0; i < objects.size(); ++i) {
     if (!height_ranges_overlap(ego_height, object_height_range(objects[i], params.time_horizon))) {
       continue;
@@ -136,9 +141,22 @@ std::vector<Collision> find_rear_collisions(
       for (const auto & pose : {sweep.start_pose, sweep.end_pose}) {
         const auto angle = autoware_utils::normalize_radian(
           tf2::getYaw(pose.orientation) - tf2::getYaw(ego_data.pose.orientation));
-        if (std::abs(angle) >= M_PI / 3.0 &&
-            boost::geometry::distance(rear, sweep.polygon) <=
-              std::max(0.0, params.stop_distance_buffer)) {
+        if (std::abs(angle) < M_PI / 3.0 ||
+            boost::geometry::distance(rear, sweep.polygon) > buffer) continue;
+
+        // For opposite-direction travel project the advance onto the lateral
+        // axis too. Retain the radial reserve for transverse approaches, and
+        // account for lateral translation even if the reported yaw lags it.
+        const auto dx = sweep.end_pose.position.x - sweep.start_pose.position.x;
+        const auto dy = sweep.end_pose.position.y - sweep.start_pose.position.y;
+        const auto length = std::hypot(dx, dy);
+        const auto ego_yaw = tf2::getYaw(ego_data.pose.orientation);
+        const auto lateral_fraction = length > 1e-6 ?
+          std::abs(dy * std::cos(ego_yaw) - dx * std::sin(ego_yaw)) / length : 0.0;
+        const auto lateral_reserve = buffer * std::min(
+          1.0, std::max(lateral_fraction, std::abs(std::sin(angle))) / std::sin(M_PI / 3.0));
+        if (std::abs(angle) <= 2.0 * M_PI / 3.0 ||
+            boost::geometry::distance(longitudinal_rear, sweep.polygon) <= lateral_reserve) {
           conflict = true;
           break;
         }

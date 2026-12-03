@@ -48,7 +48,9 @@ def summarize(run):
                                                  for s in zone_samples for v in s['vehicles'])}
     signals=run.get('signal_crossings',[])
     crossings=run.get('crossing_walkers',{})
+    presentation=run.get('terminal')=='R06'
     return {'run_completed':run.get('success') is True,'result':run.get('result'),'error':run.get('error'),
+        'route_scope':'original S01 to R06' if presentation else run.get('course'),
         'completed_laps':run.get('completed_laps',0),'speed_statistics':totals,
         'speed_note':'Time-weighted distance/time. Urban includes junctions; moving excludes only speeds below 0.1m/s, not slow traffic. No unimpeded-road claim.',
         'peak_kmh':max((s['speed_mps']*3.6 for s in samples),default=None),
@@ -64,7 +66,9 @@ def summarize(run):
         'crossing_coverage':crossings.get('physical_crossings_complete'),
         'strict_goal_proven':False,
         'outstanding_evidence':['independent full-body road-boundary audit','cause classification for hard braking and low speed',
-                                'pedestrian yielding and restart audit','one full service lap with >=40 vehicles and evidenced interactions']}
+                                'pedestrian yielding and restart audit',
+                                ('S01 to R06 with >=40 vehicles and evidenced interactions' if presentation else
+                                 'one full service lap with >=40 vehicles and evidenced interactions')]}
 
 
 def main():

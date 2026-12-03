@@ -80,6 +80,7 @@ protected:  // for the static_centerline_generator package
   bool enable_pub_extra_debug_marker_;
   bool enable_debug_info_;
   bool enable_outside_drivable_area_stop_;
+  double solver_failure_deceleration_;
   bool enable_skip_optimization_;
   bool enable_reset_prev_optimization_;
   bool is_optimization_failed_{false};

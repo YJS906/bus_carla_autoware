@@ -11,15 +11,26 @@ fi
 # Interactive mode waits for the first click. A later click on the completed
 # panel starts a fresh process so passengers, traffic, and reports are independent.
 panel=false
+presentation=false
 options=()
 for arg in "$@"; do
-  if [[ "$arg" == --button-start ]]; then panel=true; else options+=("$arg"); fi
+  if [[ "$arg" == --button-start ]]; then
+    panel=true
+  else
+    options+=("$arg")
+    if [[ "$arg" == --presentation ]]; then presentation=true; fi
+  fi
 done
 start_options=(--auto-start)
-if "$panel"; then
+if "$panel" || "$presentation"; then
   options=(--ring-collision-scene --city-through-traffic --smooth-npc-red-approaches
-           --departure-lead --departure-queue-seconds 16 --ring-speed-kmh 27 "${options[@]}")
+           --departure-lead --ring-speed-kmh 27 "${options[@]}")
+fi
+if "$panel"; then
   start_options=(--panel-replay)
+fi
+if "$presentation"; then
+  options=(--random-bell-seed 193 --passenger-stops S03:3,S04:1 "${options[@]}")
 fi
 run_lap() {
   "$here/run_bus_service" "$output" \

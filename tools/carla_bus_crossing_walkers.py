@@ -12,7 +12,8 @@ import carla
 from shapely.geometry import LineString, Point, Polygon
 from carla_bus_native_walker import NativeCrossingMotion, NativeWalkerPump
 from carla_bus_crossing_policy import (
-    VehicleApproach, safe_to_enter, release_due, missing_crossings, moving_approach_window)
+    VehicleApproach, safe_to_enter, release_due, missing_crossings, moving_approach_window,
+    midblock_approach_window)
 
 
 def footprint(actor):
@@ -20,7 +21,7 @@ def footprint(actor):
     return Polygon([(p.x,p.y) for p in vertices]).convex_hull
 
 
-def sidewalk_approach(world, curb, opposite):
+def sidewalk_approach(world, curb, opposite, *, depth=2.):
     """Survey a short sidewalk approach, including static obstruction rays.
 
     These are pedestrian staging points, never vehicle route modifications.
@@ -29,7 +30,7 @@ def sidewalk_approach(world, curb, opposite):
     dx,dy=curb.x-opposite.x,curb.y-opposite.y
     length=math.hypot(dx,dy);dx,dy=dx/length,dy/length
     for sideways in (0.,.8,-.8,1.6,-1.6):
-        start=carla.Location(curb.x+2*dx-sideways*dy,curb.y+2*dy+sideways*dx,curb.z)
+        start=carla.Location(curb.x+depth*dx-sideways*dy,curb.y+depth*dy+sideways*dx,curb.z)
         valid=True
         for i in range(13):
             f=i/12
@@ -53,6 +54,12 @@ class CrossingWalkers:
     # Crosswalk 46 borders a signal queue. Give its walker an earlier opportunity
     # while keeping the approaching-bus case at the next surveyed crossing.
     cases=((46,'before_arrival',1),(55,'approaching',1),(61,'group',3))
+    # Negative site ID distinguishes the unmarked crossing from native crosswalks.
+    midblock = -1
+    presentation_cases = ((46,'before_arrival',1),(55,'approaching',1),
+                          (7,'before_arrival',1),(53,'before_arrival',1),
+                          (3,'before_arrival',1),(midblock,'jaywalking',1))
+    physical_crossings = {46, 55, 48, 23, 62, 43, 7, 53, 3, midblock}
     def __init__(self,node,inventory,seed):
         self.node=node;self.world=node.world;self.rows=[];self.last=-math.inf
         self.client=getattr(node,'carla',None);self.nav_pump=None
@@ -80,25 +87,46 @@ class CrossingWalkers:
         by_id={c['native_index']:c for c in self.inventory['crossings']}
         from carla_bus_crosswalk_inventory import closed_polygons
         native=list(closed_polygons(self.world.get_map().get_crosswalks()))
+        if getattr(self.node.args, 'presentation', False):
+            cases=self.presentation_cases
+            # This straight after S04 gives the bus room to pick up speed before
+            # the pedestrian steps off the near curb. Both sidewalks are surveyed.
+            site_x=-16.
+            ends=[{'x':site_x,'y':y,'z':.15} for y in (8.65,-7.1)]
+            strip=[(site_x+dx,y,.15) for dx,y in ((-.6,8.65),(-.6,-7.1),
+                                                   (.6,-7.1),(.6,8.65))]
+            area=Polygon([p[:2] for p in strip])
+            if any(area.intersects(Polygon([(p.x,p.y) for p in ring])) for ring in native):
+                raise ValueError('Midblock fixture overlaps a marked crossing')
+            route_point=min(self.node.reference,key=lambda p:math.hypot(
+                p['carla']['x']-site_x,p['carla']['y']-3.2))
+            by_id[self.midblock]=dict(native_index=self.midblock,polygon=strip,sidewalk_ends=ends,
+                both_sidewalks_verified=all(self.is_sidewalk(carla.Location(**p)) for p in ends),
+                route_distance_m=route_point['route_distance_m'])
+            self.report['midblock_corridor']=strip
         planned=[]
         self.world.set_pedestrians_seed(self.report['seed'])
         self.world.set_pedestrians_cross_factor(0.)
-        self.report.update(locomotion='physical sidewalk approach and queue advance; physical road crossing at46/55; native61 navigation activated only at release; physical surveyed two-leg group sidewalk departure',
+        self.report.update(locomotion='physical sidewalk approach and queue advance; physical road crossing on the individual walker routes; native61 navigation activated only at release; physical surveyed two-leg group sidewalk departure',
                            blueprint_policy='validated adult walker.pedestrian.0044',cross_factor=0.)
         try:
             for index,mode,count in cases:
                 c=by_id[index]
                 if not c['both_sidewalks_verified']:raise ValueError('Unverified crossing sidewalk')
-                expected=c['polygon'];actual=native[index]
-                if len(expected)!=len(actual) or any(
-                    math.dist(p,(q.x,q.y,q.z))>.01 for p,q in zip(expected,actual)):
-                    raise ValueError('Native crossing geometry changed since survey')
+                if index != self.midblock:
+                    expected=c['polygon'];actual=native[index]
+                    if len(expected)!=len(actual) or any(
+                        math.dist(p,(q.x,q.y,q.z))>.01 for p,q in zip(expected,actual)):
+                        raise ValueError('Native crossing geometry changed since survey')
                 ends=[carla.Location(p['x'],p['y'],p['z']) for p in c['sidewalk_ends']]
-                if self.rng.randrange(2):ends.reverse()
+                if index != self.midblock and self.rng.randrange(2):ends.reverse()
                 dx,dy=ends[1].x-ends[0].x,ends[1].y-ends[0].y
                 length=math.hypot(dx,dy);dx/=length;dy/=length
-                staging=[sidewalk_approach(self.world,ends[0],ends[1]),
-                         sidewalk_approach(self.world,ends[1],ends[0])]
+                # The building collider starts less than 2 m behind the near
+                # curb on road 0. Keep the pedestrian capsule on open sidewalk.
+                depth=1.2 if index == self.midblock else 2.
+                staging=[sidewalk_approach(self.world,ends[0],ends[1],depth=depth),
+                         sidewalk_approach(self.world,ends[1],ends[0],depth=depth)]
                 goals=[staging[0],staging[1]]
                 if count>1:
                     goals=[staging[0]-carla.Location(x=dx,y=dy),
@@ -118,12 +146,12 @@ class CrossingWalkers:
                     shifted=ends[:]
                     shifted_goals=goals[:]
                     target=ends[0]-carla.Location(x=dx*.8*ordinal,y=dy*.8*ordinal)
-                    start=sidewalk_approach(self.world,target,ends[1])
+                    start=sidewalk_approach(self.world,target,ends[1],depth=depth)
                     self.survey_segment(start,target-carla.Location(x=dx*.5,y=dy*.5))
                     for end,goal in zip(shifted,shifted_goals):self.survey_segment(end,goal)
                     planned.append(dict(crossing=c,mode=mode,ordinal=ordinal,count=count,path=shifted,
                         blueprint='walker.pedestrian.0044',staging=[start,shifted_goals[1]],goals=shifted_goals,
-                        cycle=0,state='staging',started=None,speed=1.3))
+                        cycle=0,state='staging',started=None,speed=2. if mode=='jaywalking' else 1.3))
             for row in planned:
                 index=row['crossing']['native_index'];ordinal=row['ordinal'];path=row['path']
                 bp=self.world.get_blueprint_library().find(row['blueprint'])
@@ -135,7 +163,7 @@ class CrossingWalkers:
                 row['actor']=actor;self.rows.append(row)
                 self.send_control(actor,carla.WalkerControl(speed=0.))
                 self.report['walkers'].append(dict(id=actor.id,crosswalk=index,mode=row['mode'],ordinal=ordinal,
-                    blueprint=row['blueprint'],physical_road=index in (46,55),path=[[p.x,p.y,p.z] for p in path],
+                    blueprint=row['blueprint'],physical_road=index in self.physical_crossings,path=[[p.x,p.y,p.z] for p in path],
                     sidewalk_staging=[[p.x,p.y,p.z] for p in row['staging']],speed_mps=row['speed']))
             self.world.wait_for_tick(5)
             for row in self.rows:
@@ -211,7 +239,7 @@ class CrossingWalkers:
             apply_control=lambda control:self.send_control(row['actor'],control),
             departure_distance=8.4-2.4*self.rank(row) if row['count']>1 else 0.,
             departure_sign=1 if dx>0 else -1,is_sidewalk=self.is_sidewalk,
-            physical_road=row['crossing']['native_index'] in (46,55),departure_anchor=departure_anchor,
+            physical_road=row['crossing']['native_index'] in self.physical_crossings,departure_anchor=departure_anchor,
             approach_target=approach_target,approach_waypoints=approach_waypoints,
             departure_distance_provider=lambda:self.departure_distance(row),
             departure_clearance=1.2,
@@ -232,6 +260,40 @@ class CrossingWalkers:
                 approaching = approaching or 0 < ego_route_gap_m <= 100
             result.append(VehicleApproach(distance,actor.get_velocity().length(),approaching))
         return result
+
+    def record_midblock_stop_cause(self, actor, location, frame):
+        if self.report.get('midblock_stop_cause'):
+            return
+        objects = self.node.last.get('objects')
+        if objects is None:
+            return
+        now = self.node.get_clock().now().nanoseconds / 1e9
+        def fresh(header):
+            return 0 <= now - header.stamp.sec - header.stamp.nanosec / 1e9 <= .5
+        if not fresh(objects.header):
+            return
+        nearby = []
+        for obj in objects.objects:
+            p = obj.kinematics.initial_pose_with_covariance.pose.position
+            classification = max(obj.classification, key=lambda c: c.probability, default=None)
+            if (classification and classification.label == classification.PEDESTRIAN and
+                    math.hypot(p.x - location.x, p.y + location.y) < 1.):
+                nearby.append(bytes(obj.object_id.uuid))
+        if len(nearby) != 1:
+            return
+        for module in ('road_user_stop', 'obstacle_stop', 'run_out'):
+            factors = self.node.latest_factors.get(module)
+            if factors is None or not fresh(factors.header):
+                continue
+            for factor in factors.factors:
+                if factor.behavior != factor.STOP:
+                    continue
+                if any(bytes(h.object_id.uuid) == nearby[0] and not h.is_safe
+                       for h in factor.safety_factors.factors):
+                    self.report['midblock_stop_cause'] = dict(
+                        module=module, object_uuid=nearby[0].hex(), native_frame=frame,
+                        actor_id=actor.id, ros_time=now)
+                    return
 
     def sample(self):
         if not self.enabled:return
@@ -265,7 +327,7 @@ class CrossingWalkers:
                 self.event('sidewalk_queue_advance_started',id=actor.id,crosswalk=c['native_index'],cycle=cycle)
             previous=motion.state
             first=self.first.get(key)
-            due=release_due(row['mode'],gap,now-first if first is not None else -math.inf,rank,
+            due=row['mode'] != 'jaywalking' and release_due(row['mode'],gap,now-first if first is not None else -math.inf,rank,
                             group_started=first is not None)
             if row['mode'] in ('approaching','group') and rank == 0:
                 area=Polygon([(p[0],p[1]) for p in c['polygon']])
@@ -278,10 +340,20 @@ class CrossingWalkers:
                 # and independent vehicle checks for each walker.
                 if row['mode'] == 'group' and release_due('before_arrival', gap):
                     due = True
+            jaywalking = row['mode'] == 'jaywalking'
+            if jaywalking and motion.state in ('ready', 'preparing'):
+                # This staged pedestrian alone takes a shorter gap. All other
+                # vehicles still pass the ordinary gap check before release.
+                speed=self.node.ego.get_velocity().length()
+                distance=footprint(self.node.ego).distance(motion.corridor)
+                due = midblock_approach_window(gap, distance, speed)
             if due and predecessor is not None:
                 due = self.predecessor_has_space(predecessor, snapshot)
             release_eligible = motion.state in ('preparing','ready')
-            release_approaches = self.approaches(c,vehicles,gap) if release_eligible and due else None
+            release_approaches = None
+            if release_eligible and due:
+                release_vehicles = [v for v in vehicles if v.id != self.node.ego.id] if jaywalking else vehicles
+                release_approaches = self.approaches(c, release_vehicles, gap)
             release_safe = safe_to_enter(release_approaches) if release_approaches is not None else None
             release = bool(release_eligible and due and release_safe)
             try:state=motion.update(now,release=release,snapshot_state=actor_state)
@@ -290,6 +362,8 @@ class CrossingWalkers:
                     state=motion.state,xyz=[location.x,location.y,location.z],error=str(error))
                 raise
             row['state']=state
+            if jaywalking and state == 'crossing':
+                self.record_midblock_stop_cause(actor, location, snapshot.frame)
             if previous=='approaching' and state=='preparing':
                 self.event('sidewalk_approach_finished',id=actor.id,crosswalk=c['native_index'],cycle=cycle)
             if state=='crossing' and previous!='crossing':
@@ -314,6 +388,7 @@ class CrossingWalkers:
             self.report['samples'].append(dict(t=now,native_frame=snapshot.frame,id=actor.id,state=state,cycle=cycle,
                 xyz=[location.x,location.y,location.z],native_active=motion.active,ego_speed_mps=self.node.ego.get_velocity().length(),
                 ego_clearance_m=box.distance(footprint(self.node.ego)),route_gap_m=gap,
+                brake=self.node.ego.get_control().brake if row['mode']=='jaywalking' else None,
                 release_eligible=release_eligible,release_due=due,release_safe=release_safe,
                 release_vehicle_approaches=[dict(distance_to_crossing_m=v.distance_to_crossing_m,
                     speed_mps=v.speed_mps,approaching=v.approaching) for v in release_approaches]
@@ -355,6 +430,21 @@ class CrossingWalkers:
         self.rows=[]
 
     def validate_completion(self,laps):
+        if 'midblock_corridor' in self.report:
+            rows=[s for s in self.report['samples'] if s.get('brake') is not None and s['cycle']==0]
+            crossing=[s for s in rows if s['state']=='crossing']
+            if not crossing:
+                raise RuntimeError('No moving-bus midblock pedestrian encounter')
+            stops=[s for s in crossing if s['ego_speed_mps']<.2 and s['route_gap_m']>0 and s['brake']>.05]
+            resumed=bool(stops and any(s['t']>stops[-1]['t'] and s['ego_speed_mps']>1.
+                                        for s in rows))
+            self.report['midblock_response']=dict(entry_kmh=crossing[0]['ego_speed_mps']*3.6,
+                minimum_clearance_m=min(s['ego_clearance_m'] for s in crossing),
+                stopped_before_site=bool(stops),resumed=resumed)
+            if not resumed:
+                raise RuntimeError('Midblock pedestrian stop and restart were not observed')
+            if not self.report.get('midblock_stop_cause'):
+                raise RuntimeError('No fresh Autoware stop factor identified the midblock pedestrian')
         missing=missing_crossings([row['actor'].id for row in self.rows],self.report['events'],laps)
         self.report['missing_crossings']=missing
         self.report['physical_crossings_complete']=not missing

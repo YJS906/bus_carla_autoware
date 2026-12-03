@@ -19,7 +19,7 @@ from carla_bus_crossing_walkers import CrossingWalkers
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--port',type=int,default=2000,help='CARLA RPC port for the isolated locomotion bench')
-    p.add_argument('--crossings',type=int,nargs='+',choices=(46,55,61),default=[46,55])
+    p.add_argument('--crossings',type=int,nargs='+',choices=sorted((CrossingWalkers.physical_crossings | {61}) - {CrossingWalkers.midblock}),default=[46,55])
     p.add_argument('--group-size',type=int,choices=(1,3),default=1,
                    help='Before-arrival physical queue/departure bench; not moving-bus group release coverage')
     p.add_argument('--passed-group',action='store_true',

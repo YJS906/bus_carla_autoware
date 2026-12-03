@@ -10,16 +10,33 @@ from shapely.geometry import MultiPoint, Polygon
 def audit(report, inventory, native_trace):
     polygons = {c['native_index']: Polygon([p[:2] for p in c['polygon']])
                 for c in inventory['crossings']}
-    walkers = report['crossing_walkers']['walkers']
+    crossing_report = report['crossing_walkers']
+    if 'midblock_corridor' in crossing_report:
+        polygons[-1] = Polygon([p[:2] for p in crossing_report['midblock_corridor']])
+    cycles = 1 if report.get('terminal')=='R06' else report['requested_laps']
+    walkers = crossing_report['walkers']
     episodes = {
         (walker['crosswalk'], walker['id'], cycle): dict(
             crosswalk=walker['crosswalk'], actor=walker['id'], cycle=cycle,
             frames=0, missing_frames=0, overlapping_frames=0, min_clearance_m=None,
             first_subsequent_bus_entry_s=None)
-        for walker in walkers for cycle in range(report['requested_laps'])
+        for walker in walkers for cycle in range(cycles)
     }
     if not episodes:
         raise ValueError('Missing scheduled pedestrian crossings')
+    for e in episodes.values():
+        e['site_type'] = 'unmarked' if e['crosswalk'] == -1 else 'marked_crosswalk'
+        e['pedestrian_body_samples'] = 0
+        e['minimum_sampled_person_body_gap_m'] = None
+    by_actor = {(e['actor'],e['cycle']): e for e in episodes.values()}
+    for sample in crossing_report.get('samples', []):
+        episode = by_actor.get((sample['id'], sample['cycle']))
+        gap = sample.get('ego_clearance_m')
+        if episode is None or sample['state'] != 'crossing' or gap is None:
+            continue
+        episode['pedestrian_body_samples'] += 1
+        minimum = episode['minimum_sampled_person_body_gap_m']
+        episode['minimum_sampled_person_body_gap_m'] = gap if minimum is None else min(minimum, gap)
     for event in report['crossing_walkers']['events']:
         if event['event'] not in ('started', 'finished'):
             continue

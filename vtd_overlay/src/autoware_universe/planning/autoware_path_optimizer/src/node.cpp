@@ -70,6 +70,21 @@ void setZeroVelocityAfterStopPoint(std::vector<TrajectoryPoint> & traj_points)
   }
 }
 
+constexpr double solver_failure_timeout_s = 3.0;
+
+void limitSpeedDuringSolverFailure(
+  std::vector<TrajectoryPoint> & points, const double elapsed_s, const double deceleration)
+{
+  if (elapsed_s <= 0.0 || deceleration <= 0.0) return;
+  // Reserve one 10 Hz plan update before the existing timeout forces a stop.
+  constexpr double plan_update_s = 0.1;
+  const double limit = deceleration * std::max(0.0, solver_failure_timeout_s - elapsed_s - plan_update_s);
+  for (auto & point : points) {
+    point.longitudinal_velocity_mps = std::clamp(
+      static_cast<double>(point.longitudinal_velocity_mps), -limit, limit);
+  }
+}
+
 bool hasZeroVelocity(const TrajectoryPoint & traj_point)
 {
   constexpr double zero_vel = 0.0001;
@@ -119,6 +134,14 @@ PathOptimizer::PathOptimizer(const rclcpp::NodeOptions & node_options)
     // parameter for option
     enable_outside_drivable_area_stop_ =
       declare_parameter<bool>("option.enable_outside_drivable_area_stop");
+    rcl_interfaces::msg::ParameterDescriptor braking_descriptor;
+    braking_descriptor.read_only = true;
+    braking_descriptor.description = "Deceleration in m/s^2 while a valid cached path awaits a fresh solve; zero disables the speed cap";
+    solver_failure_deceleration_ = declare_parameter<double>(
+      "option.solver_failure_deceleration", 0.0, braking_descriptor);
+    if (!std::isfinite(solver_failure_deceleration_) || solver_failure_deceleration_ < 0.0) {
+      throw std::invalid_argument("option.solver_failure_deceleration must be finite and nonnegative");
+    }
     enable_skip_optimization_ = declare_parameter<bool>("option.enable_skip_optimization");
     enable_reset_prev_optimization_ =
       declare_parameter<bool>("option.enable_reset_prev_optimization");
@@ -601,11 +624,15 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
     // Reusing geometry must not retain old traffic stops or speed limits.
     // Current bounds are checked by generateOptimizedTrajectory on every input.
     applyInputVelocity(cached_geometry, p.traj_points, p.ego_pose);
-    is_optimization_failed_ = conditional_timer_->getElapsedTime().count() > 3.0;
+    const double elapsed = conditional_timer_->getElapsedTime().count();
+    is_optimization_failed_ = elapsed > solver_failure_timeout_s;
     if (!enable_skip_optimization_ &&
         (is_optimization_failed_ || !mpt_optimizer_ptr_->getPrevOptimizedTrajectoryPoints())) {
       // The interval between solves cannot refresh an expired/absent solution.
       for (auto & point : cached_geometry) point.longitudinal_velocity_mps = 0.0;
+    }
+    if (!enable_skip_optimization_ && enable_outside_drivable_area_stop_) {
+      limitSpeedDuringSolverFailure(cached_geometry, elapsed, solver_failure_deceleration_);
     }
     return cached_geometry;
   }
@@ -746,7 +773,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
   }
 
   const double elapsed_time = conditional_timer_->getElapsedTime().count();
-  const bool elapsed_time_over_three_seconds = (elapsed_time > 3.0);
+  const bool solver_timed_out = elapsed_time > solver_failure_timeout_s;
 
   auto optimized_traj_points = [&]() {
     if (mpt_traj) {
@@ -759,7 +786,7 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
 
   const bool optimized_traj_failed = !static_cast<bool>(mpt_traj);
   conditional_timer_->update(optimized_traj_failed);
-  is_optimization_failed_ = optimized_traj_failed && elapsed_time_over_three_seconds;
+  is_optimization_failed_ = optimized_traj_failed && solver_timed_out;
 
   // 3. update velocity
   //    NOTE: When optimization failed or is skipped, velocity in trajectory points must
@@ -773,6 +800,9 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
     for (auto & point : optimized_traj_points) point.longitudinal_velocity_mps = 0.0;
   }
 
+  if (optimized_traj_failed && enable_outside_drivable_area_stop_) {
+    limitSpeedDuringSolverFailure(optimized_traj_points, elapsed_time, solver_failure_deceleration_);
+  }
   return optimized_traj_points;
 }
 
