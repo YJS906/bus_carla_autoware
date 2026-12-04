@@ -746,6 +746,7 @@ def main():
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
     parser.add_argument('--planner-managed-speed', action='store_true', help='Leave the bus speed to Autoware and mapped limits in demand service')
+    parser.add_argument('--diagnostic-start-s04', action='store_true', help='Segment test from S04 before S05 service')
     parser.add_argument('--finish-at-s06', action='store_true', help='End the presentation after S06 passenger dwell')
     parser.add_argument('--presentation', action='store_true', help='S01 to the R06 ring exit, with a midblock pedestrian and the ring incident')
     parser.add_argument('--departure-queue-seconds', type=float, default=0.,
@@ -776,6 +777,8 @@ def main():
     validate_course_traffic_arguments(parser, args)
     if args.planner_managed_speed and not args.demand_service:
         parser.error('--planner-managed-speed requires demand service')
+    if args.diagnostic_start_s04 and not (args.finish_at_s06 and args.demand_service and args.headless):
+        parser.error('--diagnostic-start-s04 requires headless S06 demand validation')
     if args.finish_at_s06 and not args.presentation:
         parser.error('--finish-at-s06 requires --presentation')
     if args.presentation and not (args.ring_collision_scene and args.crossing_walkers and args.laps == 1):
@@ -834,6 +837,8 @@ def main():
     args.case='bus_service'; args.minimum_peak_kmh=0.; args.cruise_hold_s=0.
     args.host='127.0.0.1'; args.port=2000; args.input_mode='ground_truth'
     args.start_anchor='S01' if args.continuous else 'S09'
+    if args.diagnostic_start_s04:
+        args.start_anchor='S04'
     args.end_anchor='S01'; args.resume_current_pose=False
     args.stop_at_all_stops=False; args.preflight=False
     args.traffic_actor_loss_fatal=args.random_bell_seed is not None

@@ -22,7 +22,7 @@ def test_bell_command_cannot_change_route_or_latch_next_stop_inside_cutoff(remai
     events = []
     node = SimpleNamespace(
         channel=SimpleNamespace(commands=commands), args=SimpleNamespace(random_bell_seed=None, laps=1),
-        phase='DRIVING', ego=object(), demands=stops, stop_index=0,
+        phase='DRIVING', presentation=False, ego=object(), demands=stops, stop_index=0,
         progress_m=215.744-remaining, length=2000., current_demand=stops[0],
         comparison=[{'cycle': 0}, {'cycle': 0}], by_id={'S08': {'route_distance_m': 1700.}},
         result={'bell_events': []}, message='',
@@ -45,3 +45,40 @@ def test_bell_command_cannot_change_route_or_latch_next_stop_inside_cutoff(remai
     assert row['acceptance_distance_m'] == 30.
     assert not stops[1].bell
     assert events == [('bell_request', row)]
+
+
+def test_s05_prefers_connected_exit_and_preserves_downstream_merge():
+    from autoware_planning_msgs.msg import LaneletPrimitive, LaneletSegment, LaneletRoute
+
+    route = LaneletRoute()
+    for inner, outer in [(3547, 3597), (26197, 26226), (3345, 3351), (3290, 3325)]:
+        segment = LaneletSegment()
+        segment.primitives = [LaneletPrimitive(id=i, primitive_type='lane') for i in (inner, outer)]
+        segment.preferred_primitive = segment.primitives[0]
+        route.segments.append(segment)
+    def apply_request(client, request, name):
+        for section, preferred in zip(route.segments, request.preferred_primitives):
+            section.preferred_primitive = preferred
+    def wait(predicate, timeout, description):
+        assert predicate()
+    node = SimpleNamespace(last={'route': route}, lane_endpoints={3597: (1, 2), 26226: (2, 3), 3351: (3, 4)},
+                           preferred_client=None, call=apply_request, until=wait, event=lambda *a, **kw: None)
+    BusDemandService.prefer_s05_exit(node)
+    assert [s.preferred_primitive.id for s in route.segments] == [3597, 26226, 3351, 3290]
+
+
+def test_s05_merge_speed_request_is_cleared_after_approach():
+    from builtin_interfaces.msg import Time
+    messages, clears = [], []
+    node = SimpleNamespace(current_demand=SimpleNamespace(station='S05', required=True, distance_m=384.),
+                           progress_m=310., limit_sent=False,
+                           get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=Time)),
+                           limit_pub=SimpleNamespace(publish=messages.append),
+                           clear_limit_pub=SimpleNamespace(publish=clears.append), event=lambda *a, **kw: None)
+    BusDemandService.update_station_approach_speed(node)
+    BusDemandService.update_station_approach_speed(node)
+    assert len(messages) == 1 and messages[0].max_velocity == pytest.approx(1.85)
+    node.progress_m = 371.
+    BusDemandService.update_station_approach_speed(node)
+    assert len(clears) == 1 and clears[0].command and clears[0].sender == messages[0].sender
+    assert not node.limit_sent

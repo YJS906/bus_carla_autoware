@@ -56,12 +56,15 @@ class CrossingWalkers:
     cases=((46,'before_arrival',1),(55,'approaching',1),(61,'group',3))
     # Negative site ID distinguishes the unmarked crossing from native crosswalks.
     midblock = -1
-    presentation_cases = ((46,'before_arrival',1),(55,'approaching',1),
+    # Retain the seeded direction draw at the empty first crossing.
+    presentation_cases = ((46,'before_arrival',0),(55,'approaching',1),
                           (7,'approaching',1),(53,'before_arrival',1),
                           (3,'before_arrival',1),(midblock,'jaywalking',1))
     physical_crossings = {46, 55, 48, 23, 62, 43, 7, 53, 3, midblock}
     def __init__(self,node,inventory,seed):
         self.node=node;self.world=node.world;self.rows=[];self.last=-math.inf
+        args = getattr(node, 'args', None)
+        self.use_presentation_crossings = getattr(args, 'presentation', False) or getattr(args, 'presentation_traffic', False)
         self.client=getattr(node,'carla',None);self.nav_pump=None
         self.enabled=False;self.token=str(time.time_ns());self.first={}
         self.departure_order={}
@@ -87,7 +90,7 @@ class CrossingWalkers:
         by_id={c['native_index']:c for c in self.inventory['crossings']}
         from carla_bus_crosswalk_inventory import closed_polygons
         native=list(closed_polygons(self.world.get_map().get_crosswalks()))
-        if getattr(self.node.args, 'presentation', False):
+        if self.use_presentation_crossings:
             cases=self.presentation_cases
             # This straight after S04 gives the bus room to pick up speed before
             # the pedestrian steps off the near curb. Both sidewalks are surveyed.
@@ -120,6 +123,8 @@ class CrossingWalkers:
                         raise ValueError('Native crossing geometry changed since survey')
                 ends=[carla.Location(p['x'],p['y'],p['z']) for p in c['sidewalk_ends']]
                 if index != self.midblock and self.rng.randrange(2):ends.reverse()
+                if count == 0:
+                    continue
                 dx,dy=ends[1].x-ends[0].x,ends[1].y-ends[0].y
                 length=math.hypot(dx,dy);dx/=length;dy/=length
                 # The building collider starts less than 2 m behind the near
@@ -150,7 +155,7 @@ class CrossingWalkers:
                     self.survey_segment(start,target-carla.Location(x=dx*.5,y=dy*.5))
                     for end,goal in zip(shifted,shifted_goals):self.survey_segment(end,goal)
                     speed = 2.0 if mode == 'jaywalking' else 1.3
-                    if getattr(self.node.args, 'presentation', False) and index == 7:
+                    if self.use_presentation_crossings and index == 7:
                         # A slower pedestrian exercises waiting for the last person
                         # at the marked crossing while retaining the normal gap check.
                         speed = 0.9
@@ -263,7 +268,7 @@ class CrossingWalkers:
         # At 46 a person parked on the first sidewalk-labelled curb points
         # kept generating a crosswalk stop after finishing. Follow the surveyed
         # sidewalk east, beyond the crossing, with the same physical walker.
-        leave_east = getattr(self.node.args, 'presentation', False) and row['crossing']['native_index'] == 46
+        leave_east = self.use_presentation_crossings and row['crossing']['native_index'] == 46
         if leave_east:
             departure_anchor = None
         row['motion']=NativeCrossingMotion(row['actor'],row['controller'],row['path'],row['goals'][1],
@@ -276,7 +281,7 @@ class CrossingWalkers:
             departure_distance_provider=lambda:self.departure_distance(row),
             departure_clearance=1.2, turn_on_sidewalk_entry=leave_east,
             select_sidewalk_exit=self.select_sidewalk_exit,
-            clear_marked_exit=(getattr(self.node.args, 'presentation', False) and
+            clear_marked_exit=(self.use_presentation_crossings and
                                row['crossing']['native_index'] != self.midblock and
                                row['count'] == 1 and not leave_east),
             curb_arrival_distance=.1 if row['crossing']['native_index']==61 else .5)

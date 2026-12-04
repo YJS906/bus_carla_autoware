@@ -8,6 +8,7 @@ import time
 import carla
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ClearRoute
+from autoware_internal_planning_msgs.msg import VelocityLimit, VelocityLimitClearCommand
 from autoware_planning_msgs.srv import SetPreferredPrimitive
 
 from carla_bus_demand_policy import StopDemand, approach_cap, bell_target, comparison_plan, passenger_counts, rolling_horizon
@@ -20,7 +21,7 @@ from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfi
 from carla_bus_service_policy import MIN_BELL_DISTANCE_M, acceptance_distance
 from carla_bus_signal_timing import RouteSignalTimingProfile
 from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy
-from carla_closed_loop_validation import speed
+from carla_closed_loop_validation import SENDER, speed
 
 
 class BusDemandService(BusLoopService):
@@ -117,6 +118,16 @@ class BusDemandService(BusLoopService):
                            minimum_bell_distance_m=MIN_BELL_DISTANCE_M,
                            passenger_input='owned stationary CARLA walkers in designated sidewalk areas (GT)')
 
+        if getattr(args, 'diagnostic_start_s04', False):
+            self.start_anchor = self.by_id['S04']
+            self.current_station = 'S04'
+            self.tracker.value = self.progress_m = self.start_anchor['route_distance_m']
+            self.next_sequence = self.start_index + 1
+            self.stop_index = next(i for i, demand in enumerate(self.demands) if demand.station == 'S05')
+            self.station = self.goals['S05']
+            self.policy = self.current_demand.dwell
+            self.result.update(start_anchor='S04', validation_scope='S04 to S06 segment')
+
     @property
     def current_demand(self):
         return self.demands[self.stop_index] if self.stop_index<len(self.demands) else None
@@ -142,6 +153,9 @@ class BusDemandService(BusLoopService):
         # planner's connected exit lane instead of forcing a curb-side merge
         # that can remain active until after the next request's turn deadline.
         BusLap.prefer_station_lanes(self,anchors[-1:])
+        completed = self.result['service_events']
+        if anchors[-1]['id'] == 'S06' and completed and completed[-1]['station'] == 'S05':
+            self.prefer_s05_exit()
         if anchors[-1]['id']=='S06' or not any(a['id']=='S06' for a in anchors):
             return
         # R06's curved median needs the proven outer approach. Finish that
@@ -169,8 +183,35 @@ class BusDemandService(BusLoopService):
                        station_exit_lanelet=request.preferred_primitives[index].id)
             self.spin(.5)
 
+    def prefer_s05_exit(self):
+        # The S05 service lane continues straight through the first signal.
+        # Leave the downstream merge to the behavior planner on road 14.
+        route = self.last['route']
+        chain = (3597, 26226, 3351)
+        choices = [section.preferred_primitive for section in route.segments]
+        indices = []
+        for lane in chain:
+            for i, section in enumerate(route.segments):
+                primitive = next((p for p in section.primitives if p.id == lane), None)
+                if primitive is not None:
+                    choices[i] = primitive
+                    indices.append(i)
+                    break
+        if len(indices) != len(chain) or indices != list(range(indices[0], indices[0]+len(chain))):
+            return
+        if any(self.lane_endpoints[a][1] != self.lane_endpoints[b][0]
+               for a, b in zip(chain, chain[1:])):
+            raise RuntimeError('S05 exit lanelets are disconnected')
+        request = SetPreferredPrimitive.Request(uuid=route.uuid, preferred_primitives=choices)
+        self.call(self.preferred_client, request, 'prefer_S05_connected_exit')
+        self.until(lambda: all(self.last['route'].segments[i].preferred_primitive.id == lane
+                               for i, lane in zip(indices, chain)), 10, 'confirmed S05 exit route')
+        self.event('s05_connected_exit', lanelets=list(chain))
+
     def observe(self):
         observation=super().observe()
+        if self.planner_managed_speed and getattr(self.args, 'finish_at_s06', False):
+            self.update_station_approach_speed()
         if self.incident:
             _, rear, _, waypoint = observation
             if waypoint.road_id == 37:
@@ -190,6 +231,23 @@ class BusDemandService(BusLoopService):
         if signed < -.2:
             raise RuntimeError('Reverse motion is prohibited during bus service')
         return observation
+
+    def update_station_approach_speed(self):
+        # After the S04 straight, the inner-only left turn leads directly into
+        # the mandatory curb merge for S05. The accepted preparation target was 1.90 m/s.
+        # Have Autoware plan this speed before the turn, while braking room exists.
+        demand = self.current_demand
+        needed = bool(demand and demand.station == 'S05' and demand.required and
+                      35. <= demand.distance_m - self.progress_m <= 80.)
+        if needed == self.limit_sent:
+            return
+        stamp = self.get_clock().now().to_msg()
+        if needed:
+            self.limit_pub.publish(VelocityLimit(stamp=stamp, sender=SENDER, max_velocity=1.85))
+        else:
+            self.clear_limit_pub.publish(VelocityLimitClearCommand(stamp=stamp, sender=SENDER, command=True))
+        self.limit_sent = needed
+        self.event('s05_curb_merge_speed', active=needed, progress_m=self.progress_m)
 
     def has_passed_station(self, station):
         return self.progress_m%self.length >= self.by_id[station]['route_distance_m']-9.

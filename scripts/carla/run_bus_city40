@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Interactive S01–S06 service with 30 city vehicles and 10 ring vehicles.
+set -euo pipefail
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+if (( $# == 0 )); then
+  set -- "$here/../../log/city40-manual-$(date +%Y%m%d-%H%M%S)"
+fi
+export BUS_TRAFFIC_COUNT=40
+exec "$here/run_bus_city60" "$@"

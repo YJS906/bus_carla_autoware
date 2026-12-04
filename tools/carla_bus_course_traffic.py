@@ -50,7 +50,7 @@ class CourseTraffic:
         # Keep the departure lead on the original S01--S03 approach. Near a
         # fork, two legal connectors can share the same first metres.
         self.departure_route_points = []
-        if getattr(node.args, 'finish_at_s06', False):
+        if getattr(node.args, 'finish_at_s06', False) or getattr(node.args, 'presentation_traffic', False):
             for segment in getattr(node, 'course', {}).get('segments', []):
                 self.departure_route_points.extend(segment['points'])
                 if segment.get('to') == 'S03':
@@ -491,12 +491,12 @@ class CourseTraffic:
                     ring_slots = [(37, -2, 125), (37, -2, 510), (38, -2, 95), (34, -2, 115),
                                   (37, -3, 180), (37, -3, 545), (38, -3, 160), (34, -3, 175),
                                   (37, -1, 568), (37, -1, 765)]
-                    if getattr(n.args, 'presentation', False):
+                    if getattr(n.args, 'presentation', False) or getattr(n.args, 'presentation_traffic', False):
                         # After the S03 and S04 dwells the first two lane-two cars
                         # previously bracketed the incident by more than 230 m.
                         # Stagger their departure positions on the same TM circuit.
                         ring_slots[:2] = [(37, -2, 325), (37, -2, 480)]
-                        if getattr(n.args, 'finish_at_s06', False):
+                        if getattr(n.args, 'finish_at_s06', False) or getattr(n.args, 'presentation_traffic', False):
                             # Keep the lane-two follower in the accident scene,
                             # with an additional 40 m headway at initial staging
                             # before the service bus merges off the ring.
@@ -510,7 +510,12 @@ class CourseTraffic:
                 if departure_wp is None or departure_wp.is_junction or speed(n.ego) > .1:
                     raise RuntimeError('Departure lead requires a stationary S01 start')
                 bus_wp = n.wmap.get_waypoint(n.ego.get_location())
-                if lane_key(bus_wp) != lane_key(departure_wp) or not 20 <= 54. - bus_wp.s <= 30:
+                if getattr(n.args, 'diagnostic_start_s04', False):
+                    # Keep the original S01 lead slot even when only S04 onward is driven.
+                    station = n.by_id['S04']
+                    if (bus_wp.road_id, bus_wp.lane_id) != (station['road_id'], station['lane_id']):
+                        raise RuntimeError('Segment test must start on the S04 station lane')
+                elif lane_key(bus_wp) != lane_key(departure_wp) or not 20 <= 54. - bus_wp.s <= 30:
                     raise RuntimeError('Departure lead position does not match the current start')
                 self.dense_candidates.append(departure_wp)
         occupied = [a.get_location() for a in n.world.get_actors().filter('vehicle.*')]
