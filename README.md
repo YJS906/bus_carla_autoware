@@ -6,24 +6,24 @@
   <tr>
     <td align="center" width="180">
       <a href="https://github.com/YJS906">
-        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
-        <sub><b>YJS906</b></sub>
+        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="여진승 프로필 사진" /><br />
+        <sub><b>여진승</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
       <sub>4학년</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/taeyeon-gif">
-        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
-        <sub><b>taeyeon-gif</b></sub>
+        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="김태연 프로필 사진" /><br />
+        <sub><b>김태연</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
       <sub>2학년</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/Naeyeong">
-        <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="Naeyeong 프로필 사진" /><br />
-        <sub><b>Naeyeong</b></sub>
+        <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="곽내영 프로필 사진" /><br />
+        <sub><b>곽내영</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
       <sub>2학년</sub>
@@ -35,11 +35,11 @@
 
 | 팀원 | 담당 역할 | 세부 업무 |
 |---|---|---|
-| **YJS906** | <div align="center">총괄</div> | CARLA–Autoware 연동, 승용차와 Fuso Rosa 버스의 차량 모델 비교(축간거리·차체 폭·전후 오버행·조향각 차이가 회전 반경과 차체 궤적에 미치는 영향 분석), 버스에 맞춘 경로 계획·제어 개선, 통합 주행 오류 분석 및 수정 |
-| **taeyeon-gif** | 승객 서비스·주행 검증 | 대기 승객과 하차 요청에 따른 정차·통과 로직 공동 설계 및 구현. 영상과 로그로 정류장 정차·재출발, 신호 대응, 무단횡단 보행자 양보 결과 분석 |
-| **Naeyeong** | 승객 서비스·주행 검증 | 대기 승객과 하차 요청에 따른 정차·통과 로직 공동 설계 및 구현. 영상과 로그로 사고 구간 차선 변경·복귀, 사고차와의 최소 간격, 횡이동 중 속도 분석 |
+| <div align="center"><b>여진승</b></div> | <div align="center">총괄</div> | CARLA–Autoware 연동, 승용차와 Fuso Rosa 버스의 차량 모델 비교(축간거리·차체 폭·전후 오버행·조향각 차이가 회전 반경과 차체 궤적에 미치는 영향 분석), 버스에 맞춘 경로 계획·제어 개선, 통합 주행 오류 분석 및 수정 |
+| <div align="center"><b>김태연</b></div> | 승객 서비스·주행 검증 | 대기 승객과 하차 요청에 따른 정차·통과 로직 공동 설계 및 구현. 영상과 로그로 정류장 정차·재출발, 신호 대응, 무단횡단 보행자 양보 결과 분석 |
+| <div align="center"><b>곽내영</b></div> | 승객 서비스·주행 검증 | 대기 승객과 하차 요청에 따른 정차·통과 로직 공동 설계 및 구현. 영상과 로그로 사고 구간 차선 변경·복귀, 사고차와의 최소 간격, 횡이동 중 속도 분석 |
 
-**시연 영상 제작과 발표 구성**은 taeyeon-gif와 Naeyeong이 공동으로 담당한다. 각자 맡은 구간의 대표 장면과 측정값을 선정하고, 도심 승객 서비스부터 순환로 사고 회피까지 이어지는 주행 과정을 함께 편집·발표한다.
+**시연 영상 제작과 발표 구성**은 김태연과 곽내영이 공동으로 담당한다. 각자 맡은 구간의 대표 장면과 측정값을 선정하고, 도심 승객 서비스부터 순환로 사고 회피까지 이어지는 주행 과정을 함께 편집·발표한다.
 
 ## 프로젝트 개요
 
