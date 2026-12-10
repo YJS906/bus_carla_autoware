@@ -1,5 +1,30 @@
 # CARLA Town05 · Autoware 자율주행 버스
 
+## Team
+
+<table>
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/YJS906">
+        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
+        <sub><b>YJS906</b></sub>
+      </a>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/taeyeon-gif">
+        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
+        <sub><b>taeyeon-gif</b></sub>
+      </a>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/Naeyeong">
+        <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="Naeyeong 프로필 사진" /><br />
+        <sub><b>Naeyeong</b></sub>
+      </a>
+    </td>
+  </tr>
+</table>
+
 승객이 기다리는 정류장에 버스를 세우는 일과, 승객을 태운 긴 차체를 교통 흐름에 다시 합류시키는 일은 서로 다른 문제다. 이 프로젝트는 Prius 기반 CARLA–Autoware 주행 환경에서 출발해 **Fuso Rosa의 실제 시뮬레이션 차체를 기준으로 정차·합류·사고 회피까지 이어지는 버스 운행**을 구현했다. Autoware는 차량별 모델과 인터페이스를 연결할 수 있는 구조다. 여기서 바꾼 대상은 프로젝트가 사용하던 승용차용 구성과 그 구성에서 드러난 계획·제어 동작이다.
 
 **최종 검증 범위는 기존 순환 노선 중 S01 출발부터 S06 승객 서비스 완료까지 약 1.53km다.** 2026년 12월 7일 시험에서는 도심 일반 차량 50대, 같은 방향 순환로 차량 30대, 고정 사고차 4대가 있는 환경에서 하차벨 GUI의 출발 버튼 한 번으로 운행을 마쳤다. 정지선 9곳을 모두 녹색에 통과했고 버스 충돌은 0건이었다. 도심 평균은 4.89km/h였고 비상 진단 4회가 남았다. 이 기록은 CARLA의 위치·객체·신호 정답 정보(GT)를 입력한 Autoware 계획·제어 시험이다. [최종 안전 측정](docs/validation/s06-two-incidents-20261207/safety-audit.json) · [이전 버전별 결과와 팀 소개](README-history.md)
@@ -117,28 +142,3 @@ BUS_TWO_RING_INCIDENTS=1 BUS_PASSENGER_SEED=465376391 scripts/carla/run_bus_city
 ```
 
 GUI의 **시험 운행 출발**을 누른다. 승객을 랜덤 배치하려면 `BUS_PASSENGER_SEED`를 생략한다. S04의 대기 승객은 0명으로 유지한다. 실행기의 이름은 이전 시내 60대 시험에서 유래했으며, 위 환경 변수 조합에서 실제 배치는 도심 50대·순환로 30대다. 발표 영상은 로컬에 보관한다. 공개 저장소에는 영상 프레임에 대응하는 주요 장면 시각과 검증 수치를 담았다. [실행기](scripts/carla/run_bus_city60) · [장면 시각](docs/validation/s06-two-incidents-20261207/video-events.json) · [시험 전 고정한 기준](docs/validation/s06-two-incidents-20261207/criteria.json)
-
-## Team
-
-<table>
-  <tr>
-    <td align="center" width="180">
-      <a href="https://github.com/YJS906">
-        <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
-        <sub><b>YJS906</b></sub>
-      </a>
-    </td>
-    <td align="center" width="180">
-      <a href="https://github.com/taeyeon-gif">
-        <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
-        <sub><b>taeyeon-gif</b></sub>
-      </a>
-    </td>
-    <td align="center" width="180">
-      <a href="https://github.com/Naeyeong">
-        <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="Naeyeong 프로필 사진" /><br />
-        <sub><b>Naeyeong</b></sub>
-      </a>
-    </td>
-  </tr>
-</table>
