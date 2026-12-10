@@ -10,7 +10,7 @@
         <sub><b>여진승</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
-      <sub>4학년 여진승</sub>
+      <sub>여진승(4학년)</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/taeyeon-gif">
@@ -18,7 +18,7 @@
         <sub><b>김태연</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
-      <sub>2학년 김태연</sub>
+      <sub>김태연(2학년)</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/Naeyeong">
@@ -26,7 +26,7 @@
         <sub><b>곽내영</b></sub>
       </a><br />
       <sub>충북대학교 지능로봇공학과</sub><br />
-      <sub>2학년 곽내영</sub>
+      <sub>곽내영(2학년)</sub>
     </td>
   </tr>
 </table>
