@@ -297,7 +297,7 @@ Autoware is the world's leading open-source autonomous driving framework. Autowa
 ## Selfcar 2026 VTD runtime
 
 **2026-09-12 최신 백업(브릿지·지도 포함), 구버전 PC 업데이트:**
-[Codex 인수인계 및 설치 가이드](docs/update-existing-pc-20260912.md).
+[PC 이관 및 설치 가이드](docs/update-existing-pc-20260912.md).
 고정 태그: `backup-20260912-intersection-exit`.
 
 This branch preserves the local VTD Autoware changes as complete ROS 2 source
