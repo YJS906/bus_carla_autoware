@@ -9,21 +9,24 @@
         <img src="https://avatars.githubusercontent.com/u/56677635?v=4&amp;s=200" width="100" height="100" alt="YJS906 프로필 사진" /><br />
         <sub><b>YJS906</b></sub>
       </a><br />
-      <sub>충북대학교 지능로봇공학과 4학년</sub>
+      <sub>충북대학교 지능로봇공학과</sub><br />
+      <sub>4학년</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/taeyeon-gif">
         <img src="https://avatars.githubusercontent.com/u/268386106?v=4&amp;s=200" width="100" height="100" alt="taeyeon-gif 프로필 사진" /><br />
         <sub><b>taeyeon-gif</b></sub>
       </a><br />
-      <sub>충북대학교 지능로봇공학과 2학년</sub>
+      <sub>충북대학교 지능로봇공학과</sub><br />
+      <sub>2학년</sub>
     </td>
     <td align="center" width="180">
       <a href="https://github.com/Naeyeong">
         <img src="https://avatars.githubusercontent.com/u/249063177?v=4&amp;s=200" width="100" height="100" alt="Naeyeong 프로필 사진" /><br />
         <sub><b>Naeyeong</b></sub>
       </a><br />
-      <sub>충북대학교 지능로봇공학과 2학년</sub>
+      <sub>충북대학교 지능로봇공학과</sub><br />
+      <sub>2학년</sub>
     </td>
   </tr>
 </table>
