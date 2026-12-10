@@ -32,7 +32,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from carla_bus_control_validation import BusValidation
 from carla_closed_loop_validation import speed, xyz, DeferredRosMessage, perceived_object_count
 from carla_bus_signal_audit import SignalAudit
-from carla_bus_ring_policy import RingPolicy, RingCollisionScene
+from carla_bus_ring_policy import RingPolicy, RingCollisionScene, TwoRingIncidents
 from carla_bus_route_policy import CentralUrbanMergePolicy, station_exit_preferences
 from carla_bus_traffic_zones import add_course_traffic_arguments, validate_course_traffic_arguments
 from carla_bus_course_traffic import CourseTraffic
@@ -47,6 +47,13 @@ class BusLap(BusValidation):
         self.traffic_sampling_enabled = False
         self.course = json.loads(args.route.read_text())
         anchors = self.course['anchors']
+        if getattr(args, 'diagnostic_start_ring', False):
+            # Start on the existing feeder after the last junction. A cold
+            # start at R01 has no approach history for its nearby stop line.
+            entry = next(p for segment in self.course['segments'] for p in segment['points']
+                         if p['road_id'] == 36 and p['lane_id'] == -1 and p['s_m'] >= 2.)
+            index = next(i for i, a in enumerate(anchors) if a['id'] == 'R02')
+            anchors.insert(index, dict(entry, id='RING_ENTRY', name='Ring entry', kind='via'))
         self.start_index = next((i for i, a in enumerate(anchors) if a['id'] == args.start_anchor), None)
         if self.start_index is None:
             raise ValueError('Unknown start anchor')
@@ -238,14 +245,28 @@ class BusLap(BusValidation):
         # Keep AUTO, the old trajectory and optimizer history during the handoff.
         return True
 
+    def set_initial_ring_lane(self):
+        if isinstance(self.incident, TwoRingIncidents):
+            # Announce the fixed first wreck with the route to the ring, while
+            # there is still room upstream of any queue for a safe transition.
+            if not self.incident.original_parameters:
+                self.incident.prepare_lane_change_profile()
+            self.request_ring_lane(-2, initial=True)
+            self.incident.accepted(-2)
+        else:
+            self.request_ring_lane(-1, initial=True)
+
     def request_ring_lane(self, lane, initial=False):
         route = self.last['route']
-        if lane != -1 and not (self.incident and lane == -2):
+        if lane != -1 and not (self.incident and lane == -2) and not (
+                isinstance(self.incident, TwoRingIncidents) and lane == -3):
             raise ValueError('The ring route is restricted to the inner first lane')
         anchor_id = 'R05'
         lanelet_id = next(a['lanelet_id'] for a in self.course['anchors'] if a['id']==anchor_id)
         if lane == -2:
             lanelet_id = self.incident.middle_lanelet
+        elif lane == -3:
+            lanelet_id = self.incident.outer_lanelet
         request = SetPreferredPrimitive.Request()
         request.uuid = route.uuid
         request.preferred_primitives = [s.preferred_primitive for s in route.segments]
@@ -254,6 +275,12 @@ class BusLap(BusValidation):
             target = next((p for p in section.primitives if p.id==lanelet_id), None)
             if target:
                 request.preferred_primitives[i] = target
+                if initial and lane == -2 and i and isinstance(self.incident, TwoRingIncidents):
+                    entry = self.lane_endpoints[target.id][0]
+                    upstream = [p for p in route.segments[i - 1].primitives
+                                if self.lane_endpoints[p.id][1] == entry]
+                    if len(upstream) == 1:
+                        request.preferred_primitives[i - 1] = upstream[0]
                 matched = True
         if not matched:
             raise RuntimeError(f'Ring lane {lane} is absent from route primitives')
@@ -381,12 +408,17 @@ class BusLap(BusValidation):
     def pose(anchor):
         p = anchor['ros_map']
         pose = Pose()
-        # Keep the conservative 4.04 m collision envelope inside the road at
-        # outer-lane endpoints, using 0.45 m of the legal inner-side corridor.
+        # Dock with the measured inward offset for this platform. Excess
+        # offset makes the bus swing its front corner out on departure.
         yaw = p['yaw_rad']
-        offset = .45 if anchor['kind'] == 'stop' else (
-            .4 if anchor['road_id']==37 and anchor['lane_id']==-3 else
-            -.4 if anchor['road_id']==37 and anchor['lane_id']==-1 else 0.)
+        if anchor['id'] == 'RING_ENTRY':
+            offset = -.78
+        elif anchor['kind'] == 'stop':
+            offset = anchor.get('inward_offset_m', .45)
+        elif anchor['road_id'] == 37:
+            offset = {-3: .4, -1: -.4}.get(anchor['lane_id'], 0.)
+        else:
+            offset = 0.
         pose.position.x = p['x'] - math.sin(yaw) * offset
         pose.position.y = p['y'] + math.cos(yaw) * offset
         pose.position.z = p['z']
@@ -441,7 +473,8 @@ class BusLap(BusValidation):
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
         if getattr(self.args, 'ring_collision_scene', False):
-            self.incident = RingCollisionScene(self)
+            self.incident = (TwoRingIncidents(self) if getattr(self.args, 'two_ring_incidents', False)
+                             else RingCollisionScene(self))
             self.incident.spawn()
         if getattr(self.args, 'with_traffic', False):
             self.course_traffic = CourseTraffic(self)
@@ -470,7 +503,7 @@ class BusLap(BusValidation):
         self.ring_policy = None
         if any(a['id']=='R02' for a in anchors) or self.args.start_anchor in ('R02','R03','R04'):
             self.ring_policy = self.incident or RingPolicy(getattr(self.args, 'ring_speed_kmh', 20.))
-            self.request_ring_lane(-1, initial=True)
+            self.set_initial_ring_lane()
         self.result['legs'].append(message_to_ordereddict(self.last['route']))
         self.until(lambda: self.received.get('trajectory', 0)>requested and
                    len(self.last['trajectory'].points)>2, 30, 'fresh trajectory')

@@ -1,0 +1,307 @@
+{
+  "start_video_s": 15.7,
+  "end_video_s": 710.6,
+  "service": [
+    {
+      "station": "S02",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "hold_s": 5.000000260999997,
+      "completed_video_s": 87.3,
+      "restart_video_s": 92.7
+    },
+    {
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "hold_s": 5.000000259999979,
+      "completed_video_s": 160.7,
+      "restart_video_s": 165.8
+    },
+    {
+      "station": "S05",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "hold_s": 5.100000265999995,
+      "completed_video_s": 299.4,
+      "restart_video_s": 305.5
+    },
+    {
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "hold_s": 5.050000263000015,
+      "completed_video_s": 710.6,
+      "restart_video_s": null
+    }
+  ],
+  "signal_lines": [
+    {
+      "group": 35817,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 132.8
+    },
+    {
+      "group": 36025,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 178.3
+    },
+    {
+      "group": 36249,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 193.8
+    },
+    {
+      "group": 36265,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 255.8
+    },
+    {
+      "group": 36153,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 328.2
+    },
+    {
+      "group": 36599,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 358.1
+    },
+    {
+      "group": 36473,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 403.2
+    },
+    {
+      "group": 36615,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 643.8
+    },
+    {
+      "group": 36537,
+      "state": "Green",
+      "phase_transition": false,
+      "violation": false,
+      "video_s": 690.4
+    }
+  ],
+  "crossings": [
+    {
+      "crosswalk": -1,
+      "actor": 5142,
+      "entry_video_s": 201.6,
+      "exit_video_s": 207.1,
+      "subsequent_bus_entry_video_s": 209.3,
+      "overlapping_frames": 0,
+      "observed": true
+    }
+  ],
+  "departure_lead_id": 4974,
+  "departure_lead": {},
+  "same_lane_lead_sequences": [
+    {
+      "actor": 4974,
+      "road": 44,
+      "lane": -2,
+      "approach": {
+        "video_s": 18.3,
+        "sim_s": 18.80000098,
+        "bus_kmh": 3.5062538282095534,
+        "lead_kmh": 8.622410494913995,
+        "gap_m": 17.443225944831507,
+        "bus_lane": [
+          44,
+          -2
+        ],
+        "lead_lane": [
+          44,
+          -2
+        ],
+        "modules": [
+          "path_optimizer"
+        ]
+      },
+      "stop": {
+        "video_s": 25.0,
+        "sim_s": 25.466667994,
+        "bus_kmh": 0.002831693307071098,
+        "lead_kmh": 2.5749220430810773e-06,
+        "gap_m": 9.19169295293329,
+        "bus_lane": [
+          44,
+          -2
+        ],
+        "lead_lane": [
+          44,
+          -2
+        ],
+        "modules": [
+          "path_optimizer"
+        ]
+      },
+      "restart": {
+        "video_s": 36.7,
+        "sim_s": 37.216668607,
+        "bus_kmh": 2.4362771578779885,
+        "lead_kmh": 9.204693444263816,
+        "gap_m": 7.28904071912338,
+        "bus_lane": [
+          44,
+          -2
+        ],
+        "lead_lane": [
+          499,
+          -1
+        ],
+        "modules": [
+          "path_optimizer",
+          "obstacle_stop"
+        ]
+      }
+    }
+  ],
+  "ring_stages": [
+    {
+      "stage": "first_return",
+      "native_s": 80.2527046203613,
+      "video_s": 441.1
+    },
+    {
+      "stage": "second_outward",
+      "native_s": 311.3701190948486,
+      "video_s": 492.1
+    },
+    {
+      "stage": "second_bypass",
+      "native_s": 366.9654159545898,
+      "video_s": 511.5
+    },
+    {
+      "stage": "final_inward",
+      "native_s": 663.3057961463928,
+      "video_s": 599.3
+    },
+    {
+      "stage": "final_return",
+      "native_s": 721.2757339477539,
+      "video_s": 614.5
+    },
+    {
+      "stage": "complete",
+      "native_s": 759.5092506408691,
+      "video_s": 626.9
+    }
+  ],
+  "route_anchors": [
+    {
+      "anchor": "S02",
+      "progress_m": 69.5735114315258,
+      "video_s": 94.2
+    },
+    {
+      "anchor": "S03",
+      "progress_m": 125.80702122898677,
+      "video_s": 167.0
+    },
+    {
+      "anchor": "S04",
+      "progress_m": 207.9700263034789,
+      "video_s": 189.8
+    },
+    {
+      "anchor": "S05",
+      "progress_m": 386.1797577994991,
+      "video_s": 304.2
+    },
+    {
+      "anchor": "R01",
+      "progress_m": 495.21893481073874,
+      "video_s": 371.5
+    },
+    {
+      "anchor": "R02",
+      "progress_m": 587.6795016523756,
+      "video_s": 428.9
+    },
+    {
+      "anchor": "R03",
+      "progress_m": 749.2567137577822,
+      "video_s": 468.1
+    },
+    {
+      "anchor": "R04",
+      "progress_m": 1051.2093615969754,
+      "video_s": 564.0
+    },
+    {
+      "anchor": "R05",
+      "progress_m": 1334.0200844637548,
+      "video_s": 630.7
+    },
+    {
+      "anchor": "R06",
+      "progress_m": 1412.2142627542719,
+      "video_s": 656.2
+    }
+  ],
+  "jaywalker": {
+    "actor_id": 5142,
+    "entry_kmh": 20.887038803100587,
+    "entry_video_s": 201.5,
+    "stop_video_s": 204.3,
+    "restart_video_s": 207.8,
+    "minimum_person_body_gap_m": 3.610287307403552,
+    "recorded_minimum_acceleration_to_stop_mps2": -5.087892093890717,
+    "stop_factor": {
+      "module": "run_out",
+      "object_uuid": "4a989d9133b65e9a85a197637c814162",
+      "native_frame": 1602353,
+      "actor_id": 5142,
+      "ros_time": 202.600010566
+    },
+    "native_braking_to_stop": {
+      "minimum_mps2": -5.206417573594537,
+      "measured_window_s": 0.05,
+      "missing_frames": 0,
+      "hard_brakes": [
+        {
+          "start_frame": 1602426,
+          "end_frame": 1602492,
+          "minimum": -5.206417573594537,
+          "maximum": -3.0229271228789045,
+          "peak_window": {
+            "start_frame": 1602460,
+            "end_frame": 1602463,
+            "start_speed_kmh": 9.7086425063879,
+            "end_speed_kmh": 8.771487343140883,
+            "acceleration_mps2": -5.206417573594537,
+            "end_brake": 0.800000011920929
+          }
+        }
+      ]
+    }
+  }
+}

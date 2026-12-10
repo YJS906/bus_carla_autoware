@@ -1,0 +1,235 @@
+{
+  "success": true,
+  "error": null,
+  "initial_counts": {
+    "urban": 50,
+    "ring": 30
+  },
+  "vehicles_observed_above_1kmh": {
+    "urban": 50,
+    "ring": 30
+  },
+  "minimum_live_vehicles": 80,
+  "unexpected_actor_loss": [],
+  "ego_collisions": [],
+  "npc_contacts_by_type": {},
+  "signals": [
+    {
+      "id": 35817,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36025,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36249,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36265,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36153,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36599,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36473,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36615,
+      "state": "Green",
+      "red_unknown_violation": false
+    },
+    {
+      "id": 36537,
+      "state": "Green",
+      "red_unknown_violation": false
+    }
+  ],
+  "emergency_episodes": [
+    {
+      "start": 203.966677304,
+      "faults": [
+        "autonomous_emergency_braking: aeb_emergency_stop",
+        "service_log_checker: response_status"
+      ],
+      "end": 205.033344026
+    },
+    {
+      "start": 415.116688316,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end": 416.500021722
+    },
+    {
+      "start": 441.966689717,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end": 443.233356449
+    },
+    {
+      "start": 492.650025693,
+      "faults": [
+        "planning_validator: trajectory_validation_deceleration"
+      ],
+      "end": 492.916692374
+    }
+  ],
+  "city_end_m": 543.223,
+  "city_seconds": 398.033354092,
+  "city_distance_m": 541.1766298885924,
+  "city_average_kmh": 4.894654801086404,
+  "city_moving_average_kmh": 8.974112930946003,
+  "city_moving_seconds": 216.95001131599997,
+  "pedestrian_events": [
+    {
+      "event": "crossing_started",
+      "sim_time": 202.10001054,
+      "id": 5142,
+      "crosswalk": -1,
+      "cycle": 0,
+      "route_gap_m": 24.67200986941407,
+      "xyz": [
+        -6.0,
+        9.035637855529785,
+        1.1036477088928223
+      ],
+      "goal": [
+        -6.0,
+        -8.300000190734863,
+        0.15194763243198395
+      ]
+    },
+    {
+      "event": "crossing_finished",
+      "sim_time": 207.616677494,
+      "id": 5142,
+      "crosswalk": -1,
+      "cycle": 0,
+      "duration_s": 5.550000289455056,
+      "body_vertices": [
+        [
+          -6.186835289001465,
+          -6.791470050811768,
+          0.021499991416931152
+        ],
+        [
+          -6.186835289001465,
+          -6.791470050811768,
+          1.881500005722046
+        ],
+        [
+          -5.8114776611328125,
+          -6.791470050811768,
+          0.021499991416931152
+        ],
+        [
+          -5.8114776611328125,
+          -6.791470050811768,
+          1.881500005722046
+        ],
+        [
+          -6.186835289001465,
+          -7.16682767868042,
+          0.021499991416931152
+        ],
+        [
+          -6.186835289001465,
+          -7.16682767868042,
+          1.881500005722046
+        ],
+        [
+          -5.8114776611328125,
+          -7.16682767868042,
+          0.021499991416931152
+        ],
+        [
+          -5.8114776611328125,
+          -7.16682767868042,
+          1.881500005722046
+        ]
+      ],
+      "departure_goal": null
+    }
+  ],
+  "services": [
+    {
+      "key": "0:S02",
+      "station": "S02",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "sim_time": 87.800004579,
+      "hold_sim_s": 5.000000260999997,
+      "longitudinal_error_m": 0.08105885422183105,
+      "lateral_error_m": -0.09431979762252943,
+      "speed_mps": 5.722226458671748e-07,
+      "road": 8,
+      "lane": 2
+    },
+    {
+      "key": "0:S03",
+      "station": "S03",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 3,
+      "sim_time": 161.316675079,
+      "hold_sim_s": 5.000000259999979,
+      "longitudinal_error_m": 0.11715805006998048,
+      "lateral_error_m": -0.14673552474187468,
+      "speed_mps": 2.829853117673183e-07,
+      "road": 5,
+      "lane": -2
+    },
+    {
+      "key": "0:S05",
+      "station": "S05",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 300.000015646,
+      "hold_sim_s": 5.100000265999995,
+      "longitudinal_error_m": 0.10504567296465299,
+      "lateral_error_m": -0.2590579580570373,
+      "speed_mps": 1.816713333013412e-07,
+      "road": 16,
+      "lane": 2
+    },
+    {
+      "key": "0:S06",
+      "station": "S06",
+      "reasons": [
+        "waiting_passengers"
+      ],
+      "boarded": 1,
+      "sim_time": 711.250037094,
+      "hold_sim_s": 5.050000263000015,
+      "longitudinal_error_m": 0.19902037459038283,
+      "lateral_error_m": -0.07510398598508931,
+      "speed_mps": 2.861098660944595e-07,
+      "road": 29,
+      "lane": -2
+    }
+  ]
+}

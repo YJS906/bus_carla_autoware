@@ -149,6 +149,7 @@ public:
       p.lat_acc_map.add(10.0, 0.6, 0.693);
     }
   }
+  using NormalLaneChange::get_prepare_metrics;
   using NormalLaneChange::adapt_candidate_speed;
   using NormalLaneChange::braking_wait_output;
   using NormalLaneChange::check_candidate_path_safety;
@@ -184,6 +185,19 @@ LaneChangePath curved_candidate()
   return candidate;
 }
 }  // namespace
+
+TEST_F(SpeedPreparation, DoesNotLatchIncidentalCreepAfterIndependentBraking)
+{
+  SpeedPreparationModule module;
+  module.odometry->twist.twist.linear.x = 0.242;
+  module.setData(module.data);
+  module.request(2.0);
+  ASSERT_TRUE(module.hasSpeedPreparationRequest());
+  const auto metrics = module.get_prepare_metrics();
+  EXPECT_FALSE(std::any_of(metrics.begin(), metrics.end(), [](const auto & metric) {
+    return std::abs(metric.velocity - 0.242) < 0.01;
+  }));
+}
 
 TEST_F(SpeedPreparation, UnsafeLateralCandidateStillBrakesInCurrentLane)
 {

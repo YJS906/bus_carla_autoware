@@ -17,6 +17,8 @@ import time
 import carla
 import rclpy
 from rclpy.signals import SignalHandlerOptions
+from rclpy.executors import SingleThreadedExecutor
+from tier4_vehicle_msgs.msg import ActuationCommandStamped
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ClearRoute, SetRoutePoints
 from rosidl_runtime_py.convert import message_to_ordereddict
@@ -83,6 +85,23 @@ class BusService(BusLap):
                            service_goal_reference='rear axle / base_link, 0.45 m inward from lane centre',
                            stop_tolerance=dict(longitudinal_m=1.5, lateral_m=.65, speed_mps=.05),
                            late_request_policy='ignore late new inputs; no carry-over')
+
+    def start_actuation_monitor(self):
+        # Capturing an 80-actor stop snapshot can occupy the service executor.
+        # Receive native actuator commands independently of that diagnostic I/O.
+        self.destroy_subscription(self.actuation_subscription)
+        self.actuation_monitor = rclpy.create_node('bus_service_actuation_monitor')
+        self.actuation_subscription = self.actuation_monitor.create_subscription(
+            ActuationCommandStamped, '/control/command/actuation_cmd', self.on_actuation, 1)
+        self.actuation_executor = SingleThreadedExecutor()
+        self.actuation_executor.add_node(self.actuation_monitor)
+        self.actuation_thread = threading.Thread(target=self.actuation_executor.spin, daemon=True)
+        self.actuation_thread.start()
+
+    def stop_actuation_monitor(self):
+        self.actuation_executor.shutdown()
+        self.actuation_thread.join()
+        self.actuation_monitor.destroy_node()
 
     def ui(self):
         velocity = speed(self.ego)
@@ -536,6 +555,7 @@ def execute(args, channel):
             node = BusLoopService(args, channel)
         else:
             node = BusService(args, channel)
+        node.start_actuation_monitor()
         node.run()
     except Exception as exc:
         print(repr(exc), flush=True)
@@ -565,6 +585,8 @@ def execute(args, channel):
                                     '시험 완료 · S10 서비스 정차 후 재출발 확인' if node.policy.completed else
                                      '시험 완료 · S10 서비스 정차 없이 통과') if ok else
                                     node.result.get('error', '정리 실패 · 결과 파일 확인'))
+            if hasattr(node, 'actuation_thread'):
+                node.stop_actuation_monitor()
             node.destroy_node()
         channel.done.set()
     return 0 if node and node.result['success'] else 1
@@ -746,6 +768,9 @@ def main():
     parser.add_argument('--continuous', action='store_true', help='Full course with rolling route handoffs and S10 service')
     parser.add_argument('--demand-service', action='store_true', help='All stations: waiting passengers OR bell; implies continuous')
     parser.add_argument('--planner-managed-speed', action='store_true', help='Leave the bus speed to Autoware and mapped limits in demand service')
+    starts = parser.add_mutually_exclusive_group()
+    starts.add_argument('--diagnostic-start-s04', action='store_true', help='Segment test from S04 before S05 service')
+    starts.add_argument('--diagnostic-start-ring', action='store_true', help='Segment test from the road 36 feeder through S06')
     parser.add_argument('--finish-at-s06', action='store_true', help='End the presentation after S06 passenger dwell')
     parser.add_argument('--presentation', action='store_true', help='S01 to the R06 ring exit, with a midblock pedestrian and the ring incident')
     parser.add_argument('--departure-queue-seconds', type=float, default=0.,
@@ -754,6 +779,9 @@ def main():
                         help='Stage one city sedan on the S01 lane and join normal traffic at departure')
     parser.add_argument('--crossing-walkers', action='store_true',
                         help='Surveyed unsignalized crossing pedestrians; requires demand service')
+    parser.add_argument('--two-ring-incidents', action='store_true', help='Stage both straight-section crashes')
+    parser.add_argument('--midblock-only', action='store_true',
+                        help='Spawn only the S04 unmarked crossing pedestrian in the presentation')
     parser.add_argument('--demo-signal-timing', action='store_true',
                         help='Demo: route green25/yellow3/red8, other directions red; restore on exit')
     parser.add_argument('--service-stops', type=Path)
@@ -776,6 +804,14 @@ def main():
     validate_course_traffic_arguments(parser, args)
     if args.planner_managed_speed and not args.demand_service:
         parser.error('--planner-managed-speed requires demand service')
+    if args.diagnostic_start_s04 and not (args.finish_at_s06 and args.demand_service and args.headless):
+        parser.error('--diagnostic-start-s04 requires headless S06 demand validation')
+    if args.diagnostic_start_ring and not (args.finish_at_s06 and args.demand_service and args.headless and args.two_ring_incidents):
+        parser.error('--diagnostic-start-ring requires headless two-incident S06 demand validation')
+    if args.two_ring_incidents and not (args.presentation and args.ring_collision_scene):
+        parser.error('--two-ring-incidents requires the presentation ring incident')
+    if args.midblock_only and not (args.presentation and args.crossing_walkers):
+        parser.error('--midblock-only requires --presentation and --crossing-walkers')
     if args.finish_at_s06 and not args.presentation:
         parser.error('--finish-at-s06 requires --presentation')
     if args.presentation and not (args.ring_collision_scene and args.crossing_walkers and args.laps == 1):
@@ -834,6 +870,10 @@ def main():
     args.case='bus_service'; args.minimum_peak_kmh=0.; args.cruise_hold_s=0.
     args.host='127.0.0.1'; args.port=2000; args.input_mode='ground_truth'
     args.start_anchor='S01' if args.continuous else 'S09'
+    if args.diagnostic_start_s04:
+        args.start_anchor='S04'
+    elif args.diagnostic_start_ring:
+        args.start_anchor='RING_ENTRY'
     args.end_anchor='S01'; args.resume_current_pose=False
     args.stop_at_all_stops=False; args.preflight=False
     args.traffic_actor_loss_fatal=args.random_bell_seed is not None

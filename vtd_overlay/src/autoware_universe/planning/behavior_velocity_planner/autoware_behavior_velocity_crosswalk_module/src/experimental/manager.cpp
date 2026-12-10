@@ -74,6 +74,9 @@ CrosswalkModuleManager::CrosswalkModuleManager(rclcpp::Node & node)
     get_or_declare_parameter<double>(node, ns + ".slow_down.no_relax_velocity");
 
   // param for obstruction prevention
+  const auto clearance_key = ns + ".obstruction_prevention.check_exit_clearance";
+  cp.check_exit_clearance = node.has_parameter(clearance_key)
+    ? node.get_parameter(clearance_key).as_bool() : node.declare_parameter<bool>(clearance_key, true);
   cp.enable_obstruction_prevention = get_or_declare_parameter<bool>(
     node, ns + ".obstruction_prevention.enable_obstruction_prevention");
   cp.target_vehicle_velocity =

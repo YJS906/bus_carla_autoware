@@ -48,6 +48,14 @@ public:
     }
   }
 
+  bool defersToMission(lanelet::Id selected, int current, int target, std::size_t steps)
+  {
+    common_data_ptr_->requested_target_lane_id = selected;
+    current_lanes_to_preferred_ = current;
+    target_lane_candidates_ = {{Direction::RIGHT, 2, target, steps}};
+    return routeLaneChangeTakesPriority();
+  }
+
   void block(const Direction direction)
   {
     auto objects = std::make_shared<PredictedObjects>(*data->dynamic_object);
@@ -105,6 +113,18 @@ class BilateralSelection : public ::testing::Test
   void SetUp() override { rclcpp::init(0, nullptr); }
   void TearDown() override { rclcpp::shutdown(); }
 };
+
+TEST_F(BilateralSelection, DefersOnlyToSelectedAdjacentMissionLaneBeforeApproval)
+{
+  TestAvoidanceByLaneChange module;
+  EXPECT_TRUE(module.defersToMission(2, 1, 0, 1));
+  EXPECT_FALSE(module.defersToMission(1, 1, 0, 1));
+  EXPECT_FALSE(module.defersToMission(2, 0, 0, 1));
+  EXPECT_FALSE(module.defersToMission(2, 1, 1, 1));
+  EXPECT_FALSE(module.defersToMission(2, 2, 0, 2));
+  module.approve();
+  EXPECT_FALSE(module.defersToMission(2, 1, 0, 1));
+}
 
 TEST_F(BilateralSelection, RightObstacleSelectsSafeLeft)
 {

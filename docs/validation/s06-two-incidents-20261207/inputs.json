@@ -1,0 +1,109 @@
+{
+  "git_head": "fd74360d6628dc166e7e071c0749b49c89d3f754",
+  "runtime_image": "sha256:7967e15f1a22d1d944c1363020d7bdafcf718104e0bec08d1400bea84976c6df",
+  "runtime_map_sha256": "a5d0dd904788ab40e24bf37483db5724a601666c9d5272aa3abd917fa50a0757",
+  "runtime_dynamic_stop_config_sha256": "199c4a8a1012b9708ebbae6d1ba1c29f75d508832937438624e3c86d9410e546",
+  "runtime_ground_truth_objects_sha256": "5ab24e3398d336d01b19bf3d8489ff3b257beb919c6262cc0dd5bdd3f5cc74f6",
+  "runtime_intersection_config_sha256": "9f3cd579b04d52ef8efe35d1099ac855c54a4d70629def6ea74e481876d877cf",
+  "runtime_path_optimizer_config_sha256": "b808b0794bb98dfa576025fe16c0b2058de49eb5b1bf12a6a2f1d7915b60637f",
+  "source_sha256": {
+    "tools/carla_bus_service_policy.py": "758fa563700e6f584cc676a3c68b2a29c30e711ed3fae755767a97bb19900ffd",
+    "tools/carla_bus_crossing_walkers.py": "9457c3d234c4d84c0e439ed6458df58c96d1d1ea8c5c238b847c587e7d2ea9fb",
+    "tools/carla_bus_signal_timing.py": "7bc83a423084ffe9f034cf81125ceba13b9c4844a9ec5dac075325ae607f7a7d",
+    "tools/carla_bus_crosswalk_inventory.py": "e4fb1b6818f01d089594ca5bc5a43824c5817a216abe1357e1aef243ee5affb1",
+    "tools/carla_bus_route_preview.py": "1ba4b3a67b6e3ea67a15957fe8de40da138798433d8531c3d6d88ac873cf679c",
+    "tools/carla_bus_native_lane_surface.py": "c6619bd8f2178f7343d2427a338eef4a9d18e7934315fb1ee54ee3827774b7bc",
+    "tools/carla_bus_following.py": "fd335821c8b7c3f6874e8dc93307c0ef23316bc7120690427d3a1d9ceff243cf",
+    "tools/carla_bus_traffic_zones.py": "f1898a712a002b2284b784620171d019f7c35e0e0467e6d5d25829343d4048bb",
+    "tools/carla_bus_loop_policy.py": "124456e4a02ebf412eff0e5d9af90640b53408520abfa8805edceba4a9f38a9a",
+    "tools/carla_bus_wait_policy.py": "d2bb4fef423a27e6d2c70ad09e0589d2d82f221df028d8433df8826f6f638373",
+    "tools/carla_bus_native_comfort_probe.py": "d5ab096fba4e84d208e0765b698f045cb6310d948439107a06af59802781877f",
+    "tools/carla_bus_speed_probe.py": "d59fbc3c733307d00fd41b70b0e6f599ffd7adaa3a8eaeb7d3b633c4ac488d44",
+    "tools/carla_bus_ring_policy.py": "bedbbe1e8ac3c33da3376edf6a3a0dac91fe28a43daff4437a9a97b1d975ff6e",
+    "tools/carla_bus_service_profile.py": "cdfa4baceb08a67e9da48fc2849b29795d220088e98ff1dd39c01932c03c9243",
+    "tools/carla_bus_demand_service.py": "2b087a505579281ba322f97505024fab242a170a636b8e7af693a12a9720f8e3",
+    "tools/carla_bus_crossing_policy.py": "4157c1baac8a1d855983ba3c6345cb104935700a4f18bee06960b13af43729c5",
+    "tools/carla_bus_envelope_audit.py": "e1e6bbf0d2279133870bdc11abdae9d0f6ed960acd817fae6c44f93b289c6130",
+    "tools/carla_bus_route_policy.py": "34b826924c8c45a5a48fd910fdf5a48b75b11b40fcb5b1d655477b8f6677c186",
+    "tools/carla_bus_actuation_probe.py": "95756901e5435288f6a06ba481df122164fe2e853aad32eee8cd134dba80c2bd",
+    "tools/carla_bus_stop_props.py": "02466bf6a8078d7c32f870194efb76a98d2f72e57da7a004df19b4fdbc76d317",
+    "tools/carla_bus_course_traffic.py": "a237f669c4141ccf8c37fb8bc794a3191c858f7bbbcb17cd2e0356296c7b55e7",
+    "tools/carla_bus_service.py": "0c35c4403ea1e14332fd7cf0e08749fc10dc7b17536ab5ceb5fde7d8a16796d4",
+    "tools/carla_bus_intersection_probe.py": "6ee9b23f07c159db566fd80240ed304f717278910fe1df4602e1b22e1a16e778",
+    "tools/carla_bus_loop_service.py": "309a54d7c854e9aba7b93dcdbcc893b6828436a21b3f92afb5ac9e2ace6ca881",
+    "tools/carla_bus_signal_audit.py": "dc999cabc602f91888296cdc840711d8079cd8d5e31c456e316b04bbbad49dd0",
+    "tools/carla_bus_passengers.py": "29097eb935a027f35ce7fdb3fd95b41349db3e2909e2b9ea01e851b2ce4b1f8e",
+    "tools/carla_bus_lap.py": "f8670dbd37a96334435cd9917ff3ea81cd55fc7ec9f1b08149505f849711d520",
+    "tools/carla_bus_native_walker.py": "a8c4bbcbc2e5d9d83f3524f81001b1a5c6c0e4878b40fb926c2a188f092e184e",
+    "tools/carla_bus_turn_envelope_probe.py": "b210e70fcb6df1862242b281c1a153f95ce2e14cd1af0b26b3d02a68b66ba431",
+    "tools/carla_bus_inspection.py": "a13c4debdbe9346fccefdb343a34937b46e36e3bd858728a8bac72901f6938bf",
+    "tools/carla_bus_control_validation.py": "f762a3a84c3ac62800eb4dcc13daa51dd21019a717dfc3dac49085df7cbc70a5",
+    "tools/carla_bus_demand_policy.py": "52b073ee8f2aae5044af5227587d247e4e04556ef33f58c767d29596c4e02e8c",
+    "tools/carla_loaded_planning_modules.py": "9e6c9bdcff8eebb66d3e8aaa6a88e35d64a6f74e77191476fb60635bc549f2f0",
+    "tools/carla_closed_loop_validation.py": "47a8750ba3d1c7ce7d0b8f330a6e235a3c733425bc4c080eae6b571accec23b5",
+    "tools/carla_validation_actors.py": "de13ede18b629e43035f655b29bf5be10279c504c188f39af4cc17d44ab52a93",
+    "tools/carla_native_lane_check.py": "e9d6584b93127ced58c58fad382229a87d46d94af3bf411d25554d7b3b878645",
+    "scenarios/bus/town05_bus_route.json": "0a720a5cf43e7284fc568bea821a9e742415c990094be1bf0a2291afc2f882af",
+    "scenarios/bus/town05_bus_service_stops.json": "bdb747238e524edaa1a13421cd9bf6e52bd4ec780efbeca3692d4ffe19589c6a",
+    "scenarios/bus/town05_bus_crosswalks.json": "28f23e1b092bc469cbb2539c830198a89326f7a42674f0c62c0a38db15b422c5",
+    "scripts/carla/run_bus_service": "0305561db3c0567cf9bb9117c26c80d8692e902c54970352ebd40145934484d6"
+  },
+  "loaded_planning_modules": {
+    "libautoware_behavior_velocity_crosswalk_module.so": [
+      {
+        "path": "/opt/autoware/autoware_behavior_velocity_crosswalk_module/lib/libautoware_behavior_velocity_crosswalk_module.so",
+        "sha256": "9ea9d282002f6310731c3f5ddc209db14b637789630863570b79bf637cf34d27"
+      }
+    ],
+    "libautoware_behavior_path_lane_change_module.so": [
+      {
+        "path": "/opt/carla_overlay/lib/libautoware_behavior_path_lane_change_module.so",
+        "sha256": "d4467b16af7a95baa068de219dc3a560274a520d56b4f65e29c66b3f082cf1d0"
+      }
+    ],
+    "libautoware_behavior_path_planner_common.so": [
+      {
+        "path": "/opt/carla_overlay/lib/libautoware_behavior_path_planner_common.so",
+        "sha256": "b04e4dfb9eb5c953cc8ab269784d11c19b682aa4d3833ced338ab9d1db7f82da"
+      }
+    ],
+    "libautoware_motion_velocity_out_of_lane_module.so": [
+      {
+        "path": "/opt/carla_overlay/lib/libautoware_motion_velocity_out_of_lane_module.so",
+        "sha256": "bc6e298faf34b6be2986ac277190c01a0f9aff88ec45f65b8bedb779c3d1ff6a"
+      }
+    ],
+    "libautoware_path_optimizer.so": [
+      {
+        "path": "/opt/carla_overlay/lib/libautoware_path_optimizer.so",
+        "sha256": "801e6fd4f7747c286de76812d34e8c25a18b8bdb661321adfeb91093b0118fcb"
+      }
+    ],
+    "libsmoother.so": [
+      {
+        "path": "/opt/carla_overlay/lib/libsmoother.so",
+        "sha256": "4c33250bc1f5b75df8c32f816230ca672a69ae3a6e3d67897f56cb2c428f4e1d"
+      }
+    ],
+    "libautoware_behavior_velocity_intersection_module.so": [
+      {
+        "path": "/opt/selfcar_overlay/lib/libautoware_behavior_velocity_intersection_module.so",
+        "sha256": "6caa2bcf21d5fed9e00e62a3880b86a701ef1adbb6718673d59afa060f1f122e"
+      }
+    ],
+    "libautoware_motion_velocity_dynamic_obstacle_stop_module.so": [
+      {
+        "path": "/opt/selfcar_overlay/lib/libautoware_motion_velocity_dynamic_obstacle_stop_module.so",
+        "sha256": "bcb7c14f8fc70ea851fac74252e665c22b78e8d3d49292fbf26b244c706b2681"
+      }
+    ]
+  },
+  "live_path_optimizer_parameters_sha256": "23abf8a61f2179f97c28f302c14cfde6e11f21b5d6b894b5a87bae9517c2927a",
+  "runtime_boundary_library_sha256": "b04e4dfb9eb5c953cc8ab269784d11c19b682aa4d3833ced338ab9d1db7f82da",
+  "runtime_lane_change_library_sha256": "d4467b16af7a95baa068de219dc3a560274a520d56b4f65e29c66b3f082cf1d0",
+  "runtime_smoother_library_sha256": "4c33250bc1f5b75df8c32f816230ca672a69ae3a6e3d67897f56cb2c428f4e1d",
+  "runtime_crosswalk_library_sha256": "9ea9d282002f6310731c3f5ddc209db14b637789630863570b79bf637cf34d27",
+  "runtime_dynamic_stop_library_sha256": "bcb7c14f8fc70ea851fac74252e665c22b78e8d3d49292fbf26b244c706b2681",
+  "runtime_intersection_library_sha256": "6caa2bcf21d5fed9e00e62a3880b86a701ef1adbb6718673d59afa060f1f122e",
+  "runtime_path_optimizer_library_sha256": "801e6fd4f7747c286de76812d34e8c25a18b8bdb661321adfeb91093b0118fcb"
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reference": "rear axle/base_link; each facility_offset_m is signed along travel; 0.45 m inward",
+  "reference": "rear axle/base_link; each facility_offset_m is signed along travel; per-stop inward_offset_m measured left of the directed lane centre",
   "route_sha256": "0a720a5cf43e7284fc568bea821a9e742415c990094be1bf0a2291afc2f882af",
   "preflight": "Initial -6 m goals accepted; revised S04/S05/S07/S08 facility-reference goals reached in closed-loop tests on 2026-10-26",
   "stops": [
@@ -126,7 +126,7 @@
       },
       "lanelet_id": 3597,
       "route_distance_m": 384.092,
-      "inward_offset_m": 0.45,
+      "inward_offset_m": 0.12,
       "facility_offset_m": 0.0
     },
     {

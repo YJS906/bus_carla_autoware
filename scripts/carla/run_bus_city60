@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# S01 to S06 service. The rider controls departure and the bell by default.
+set -euo pipefail
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+output="${1:-$here/../../log/city60-manual-$(date +%Y%m%d-%H%M%S)}"
+if [[ -e "$output" ]]; then echo "Choose an unused output directory: $output" >&2; exit 1; fi
+mode=(--panel-replay --close-panel-on-finish)
+case "${2:-}" in
+  --s05-segment) mode=(--headless --auto-start --diagnostic-start-s04) ;;
+  --ring-segment) mode=(--headless --auto-start --diagnostic-start-ring) ;;
+  --headless-validation) mode=(--headless --auto-start) ;;
+  "") ;;
+  *) echo "Usage: $0 [output] [--headless-validation|--s05-segment|--ring-segment]" >&2; exit 2 ;;
+esac
+mkdir -p "$output"
+counts=$(python3 - "$output/passengers.json" "${BUS_PASSENGER_SEED:-}" <<'PY'
+import json
+import random
+import secrets
+import sys
+from pathlib import Path
+
+seed = int(sys.argv[2]) if sys.argv[2] else secrets.randbits(32)
+rng = random.Random(seed)
+counts = {f'S{i:02}': (0 if i == 4 else rng.randrange(4)) for i in range(2, 7)}
+counts['S06'] = max(1, counts['S06'])
+Path(sys.argv[1]).write_text(json.dumps({'seed': seed, 'counts': counts}, indent=2) + '\n')
+print(','.join(f'{station}:{count}' for station, count in counts.items()))
+PY
+)
+scene=()
+ring_count=10
+total_count=${BUS_TRAFFIC_COUNT:-70}
+if [[ ${BUS_TWO_RING_INCIDENTS:-0} == 1 ]]; then
+  scene=(--two-ring-incidents --midblock-only)
+  ring_count=30
+  total_count=80
+fi
+exec "$here/run_bus_service" "$output/service" --demand-service --planner-managed-speed \
+  "${mode[@]}" "${scene[@]}" --presentation --finish-at-s06 --laps 1 --passenger-stops "$counts" \
+  --with-traffic --traffic-layout course --traffic-count "$total_count" --ring-traffic-count "$ring_count" \
+  --distributed-city-routes --city-through-traffic --smooth-npc-red-approaches \
+  --departure-lead --traffic-seed 20261124 --crossing-walkers --ring-collision-scene --presentation-traffic \
+  --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 27 \
+  --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20

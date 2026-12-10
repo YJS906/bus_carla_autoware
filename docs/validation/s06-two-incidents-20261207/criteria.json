@@ -1,0 +1,21 @@
+{
+  "before_final": true,
+  "route": "S01 to S06 including service",
+  "urban_end_m": 543.223,
+  "moving_threshold_mps": 0.1,
+  "comfort": {
+    "acceleration_floor_mps2": -3,
+    "acceleration_window_s": 0.05,
+    "jerk_range_mps3": [
+      -3.1,
+      2.2
+    ],
+    "jerk_difference_window_s": 0.25,
+    "source": "tools/audit_bus_comfort_windows.py"
+  },
+  "signals": "native front bumper crosses stop line",
+  "clear_lane_change_target_kmh": 15,
+  "long_unexplained_standstill_s": 10,
+  "urban_target_kmh": 10,
+  "minimum_required_by_stop_s": 5
+}

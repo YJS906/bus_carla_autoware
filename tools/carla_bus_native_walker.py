@@ -13,7 +13,7 @@ from shapely.geometry import MultiPoint, Point
 
 class NativeCrossingMotion:
     def __init__(self, actor, controller, path, goal, corridor, speed,
-                 *, apply_control, departure_distance=0., departure_sign=1., event=None, is_sidewalk=None, physical_road=False, departure_anchor=None, approach_target=None, departure_distance_provider=None, departure_clearance=1.2, curb_arrival_distance=.5, approach_waypoints=(), turn_on_sidewalk_entry=False, clear_marked_exit=False, select_sidewalk_exit=None):
+                 *, apply_control, road_speed=None, departure_distance=0., departure_sign=1., event=None, is_sidewalk=None, physical_road=False, departure_anchor=None, approach_target=None, departure_distance_provider=None, departure_clearance=1.2, curb_arrival_distance=.5, approach_waypoints=(), turn_on_sidewalk_entry=False, clear_marked_exit=False, select_sidewalk_exit=None):
         if not math.isfinite(speed) or not 0 < speed <= 2:
             raise ValueError('Invalid pedestrian speed')
         if not math.isfinite(departure_distance) or departure_distance < 0 or departure_sign not in (-1, 1):
@@ -33,6 +33,9 @@ class NativeCrossingMotion:
         self.goal = goal
         self.corridor = corridor
         self.speed = speed
+        self.road_speed = speed if road_speed is None else road_speed
+        if not math.isfinite(self.road_speed) or not 0 < self.road_speed <= 4.:
+            raise ValueError('Invalid road crossing speed')
         self.turn_on_sidewalk_entry = turn_on_sidewalk_entry
         self.clear_marked_exit = clear_marked_exit
         self.select_sidewalk_exit = select_sidewalk_exit
@@ -99,10 +102,10 @@ class NativeCrossingMotion:
         if self.previous:
             previous_time, previous_xyz = self.previous
             dt = now-previous_time
-            if dt < 0 or math.dist(xyz, previous_xyz) > self.speed*dt+.1:
+            if dt < 0 or math.dist(xyz, previous_xyz) > max(self.speed, self.road_speed)*dt+.1:
                 raise RuntimeError(f'Discontinuous pedestrian motion: dt={dt:.9f}, '
                                    f'distance={math.dist(xyz, previous_xyz):.6f}, '
-                                   f'limit={self.speed*dt+.1:.6f}, previous={previous_xyz}, current={xyz}')
+                                   f'limit={max(self.speed, self.road_speed)*dt+.1:.6f}, previous={previous_xyz}, current={xyz}')
         self.previous = (now, xyz)
         dx, dy = self.direction
         progress = (pos.x-self.path[0].x)*dx+(pos.y-self.path[0].y)*dy
@@ -153,7 +156,7 @@ class NativeCrossingMotion:
                 self.controller.set_max_speed(0.)
                 self.actor.set_collisions(True)
                 self.controller.go_to_location(self.goal)
-                self.controller.set_max_speed(self.speed)
+                self.controller.set_max_speed(self.road_speed)
                 self.last_owned_goal_refresh = now
             self.transition('crossing', now)
         if self.state == 'crossing':
@@ -177,7 +180,7 @@ class NativeCrossingMotion:
                 distance=math.hypot(vx,vy)
                 if distance > .05:
                     self.apply_control(carla.WalkerControl(
-                        direction=carla.Vector3D(vx/distance,vy/distance,0),speed=self.speed))
+                        direction=carla.Vector3D(vx/distance,vy/distance,0),speed=self.road_speed))
                 else:
                     self.apply_control(carla.WalkerControl(speed=0.))
             margin = math.hypot(self.actor.bounding_box.extent.x,

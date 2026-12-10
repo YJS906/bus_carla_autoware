@@ -1315,7 +1315,12 @@ std::vector<LaneChangePhaseMetrics> NormalLaneChange::get_prepare_metrics() cons
       speed_preparation_lane_id_ == get_target_lanes().front().id()) {
     if (const auto metric = make_braking_prepare_metric(*speed_preparation_target_)) {
       metrics.insert(metrics.begin(), *metric);
-    } else if (current_velocity >= 0.1 && current_velocity <= *speed_preparation_target_ + 0.05) {
+    } else if (current_velocity >= 0.1 &&
+               std::abs(current_velocity - *speed_preparation_target_) <= 0.05) {
+      // Hold a reached braking target. An independent stop can leave ego far
+      // below it; latching that instantaneous speed for the entire lateral
+      // shift can leave the smoother and controller at standstill. In that
+      // case keep searching the ordinary, acceleration-bounded candidates.
       const double length = std::max({1.0, dist_to_target_start,
         current_velocity * lane_change_parameters_->trajectory.min_prepare_duration});
       metrics.insert(metrics.begin(), LaneChangePhaseMetrics(

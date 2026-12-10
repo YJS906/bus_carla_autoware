@@ -1,0 +1,710 @@
+{
+  "city_end_m": 543.223,
+  "city_time": 398.03335409199997,
+  "distance": 541.1766298885924,
+  "overall_kmh": 4.894654801086404,
+  "moving_kmh": 8.974112930946003,
+  "moving_time": 216.95001131599997,
+  "city_stop_seconds": {
+    "stationary_lead_and_obstacle_stop": 5.20000027,
+    "unresolved_or_concurrent": 37.63333529800005,
+    "passenger_service": 16.016667500999986,
+    "signal": 119.60000623700002,
+    "pedestrian_crossing": 2.6333334699999966
+  },
+  "empty_sample_time": 27.116668081,
+  "empty_sample_kmh": 9.377569261767276,
+  "empty_definition": "moving; no verified traffic wait or crossing pedestrian, no same-lane car within 38 m ahead, >18 m from station, map points from -6 to +14 m all outside junctions and heading spread <12 degrees; free-road proxy",
+  "stationary_episodes": [
+    {
+      "start": 16.266667515,
+      "end": 18.566667634,
+      "progress": 3.81888792912483e-06,
+      "labels": {
+        "stationary_lead_and_obstacle_stop": 0.5833333629999977,
+        "unresolved_or_concurrent": 1.7166667560000022
+      },
+      "modules": [
+        "obstacle_stop",
+        "path_optimizer"
+      ],
+      "seconds": 2.300000119,
+      "stop_kmh": {
+        "actual": 0.0,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.9,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 2.86,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.29,
+        "control": 1.48
+      },
+      "seconds_from_movement_to_10kmh": 2.5000001309999966
+    },
+    {
+      "start": 30.666668266,
+      "end": 36.650001911,
+      "progress": 17.582650925782765,
+      "labels": {
+        "stationary_lead_and_obstacle_stop": 4.450000232000004,
+        "unresolved_or_concurrent": 1.533333412999994
+      },
+      "modules": [
+        "obstacle_stop",
+        "path_optimizer"
+      ],
+      "seconds": 5.983333644999998,
+      "stop_kmh": {
+        "actual": 0.91,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.89,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.23,
+        "control": 0.0
+      },
+      "seconds_from_movement_to_10kmh": 27.366668093999998
+    },
+    {
+      "start": 47.966669168,
+      "end": 51.900002706,
+      "progress": 32.13889542985658,
+      "labels": {
+        "unresolved_or_concurrent": 3.9333335379999994
+      },
+      "modules": [
+        "obstacle_cruise",
+        "obstacle_stop",
+        "out_of_lane",
+        "path_optimizer"
+      ],
+      "seconds": 3.9333335379999994,
+      "stop_kmh": {
+        "actual": 1.0,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.46,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.94,
+        "control": 0.92
+      },
+      "seconds_from_movement_to_10kmh": 12.116667298999992
+    },
+    {
+      "start": 55.400002889,
+      "end": 60.450003152,
+      "progress": 35.7032035598443,
+      "labels": {
+        "unresolved_or_concurrent": 5.050000263000001
+      },
+      "modules": [
+        "dynamic_obstacle_stop",
+        "obstacle_cruise",
+        "obstacle_stop",
+        "path_optimizer"
+      ],
+      "seconds": 5.050000263000001,
+      "stop_kmh": {
+        "actual": 1.81,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 9.17,
+        "motion": 9.17,
+        "final": 2.78,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 1.41,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.31,
+        "control": 1.42
+      },
+      "seconds_from_movement_to_10kmh": 3.566666852999994
+    },
+    {
+      "start": 69.433336954,
+      "end": 75.583337275,
+      "progress": 49.13530269786698,
+      "labels": {
+        "unresolved_or_concurrent": 6.150000321000007
+      },
+      "modules": [
+        "obstacle_slow_down",
+        "obstacle_stop",
+        "path_optimizer"
+      ],
+      "seconds": 6.150000321000007,
+      "stop_kmh": {
+        "actual": 1.09,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.74,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.97,
+        "control": 1.06
+      },
+      "seconds_from_movement_to_10kmh": 2.8666668159999915
+    },
+    {
+      "start": 82.600004307,
+      "end": 90.266671374,
+      "progress": 61.44380559067637,
+      "labels": {
+        "unresolved_or_concurrent": 2.3000001209999965,
+        "passenger_service": 5.366666945999995
+      },
+      "modules": [
+        "behavior_path_planner",
+        "traffic_light"
+      ],
+      "seconds": 7.666667066999992,
+      "stop_kmh": {
+        "actual": 1.16,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 2.38,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.01,
+        "control": 1.26
+      },
+      "seconds_from_movement_to_10kmh": null
+    },
+    {
+      "start": 97.750005098,
+      "end": 132.000006884,
+      "progress": 73.50177054221693,
+      "labels": {
+        "unresolved_or_concurrent": 0.450000022999987,
+        "signal": 33.800001763
+      },
+      "modules": [
+        "behavior_path_planner",
+        "traffic_light"
+      ],
+      "seconds": 34.250001785999984,
+      "stop_kmh": {
+        "actual": 0.78,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.69,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.98,
+        "control": 1.03
+      },
+      "seconds_from_movement_to_10kmh": 2.7666668110000217
+    },
+    {
+      "start": 142.166674081,
+      "end": 146.266674295,
+      "progress": 94.06494542685091,
+      "labels": {
+        "unresolved_or_concurrent": 4.100000214000005
+      },
+      "modules": [
+        "behavior_path_planner",
+        "dynamic_obstacle_stop"
+      ],
+      "seconds": 4.100000214000005,
+      "stop_kmh": {
+        "actual": 0.72,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 1.23,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.08,
+        "control": 1.23
+      },
+      "seconds_from_movement_to_10kmh": 3.0333334910000076
+    },
+    {
+      "start": 156.200008146,
+      "end": 163.700008537,
+      "progress": 117.78858892213587,
+      "labels": {
+        "unresolved_or_concurrent": 2.2166667820000328,
+        "passenger_service": 5.283333608999982
+      },
+      "modules": [
+        "lane_change_left",
+        "traffic_light"
+      ],
+      "seconds": 7.500000391000015,
+      "stop_kmh": {
+        "actual": 1.33,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 3.16,
+        "path": 10.01,
+        "smooth": 10.01,
+        "qp": 10.01,
+        "motion": 10.01,
+        "final": 1.8,
+        "control": 1.78
+      },
+      "seconds_from_movement_to_10kmh": 12.333333976999995
+    },
+    {
+      "start": 204.866677351,
+      "end": 207.500010821,
+      "progress": 285.39629114286606,
+      "labels": {
+        "pedestrian_crossing": 2.6333334699999966
+      },
+      "modules": [
+        "behavior_path_planner",
+        "obstacle_stop",
+        "road_user_stop",
+        "traffic_light"
+      ],
+      "seconds": 2.6333334699999966,
+      "stop_kmh": {
+        "actual": 3.37,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 1.23,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.22,
+        "control": 1.31
+      },
+      "seconds_from_movement_to_10kmh": 2.8666668170000094
+    },
+    {
+      "start": 217.950011366,
+      "end": 255.283346647,
+      "progress": 310.6177816263548,
+      "labels": {
+        "unresolved_or_concurrent": 3.4166668459999983,
+        "signal": 33.91666843499999
+      },
+      "modules": [
+        "behavior_path_planner",
+        "intersection",
+        "traffic_light"
+      ],
+      "seconds": 37.33333528099999,
+      "stop_kmh": {
+        "actual": 1.18,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.99,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.09,
+        "control": 1.16
+      },
+      "seconds_from_movement_to_10kmh": null
+    },
+    {
+      "start": 294.800015375,
+      "end": 303.183349145,
+      "progress": 384.18163224185076,
+      "labels": {
+        "unresolved_or_concurrent": 3.0166668240000263,
+        "passenger_service": 5.366666946000009
+      },
+      "modules": [
+        "traffic_light"
+      ],
+      "seconds": 8.383333770000036,
+      "stop_kmh": {
+        "actual": 1.22,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 2.35,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 1.13,
+        "control": 1.26
+      },
+      "seconds_from_movement_to_10kmh": 2.583333467999978
+    },
+    {
+      "start": 310.383349521,
+      "end": 327.30001707,
+      "progress": 398.2981540088118,
+      "labels": {
+        "unresolved_or_concurrent": 1.0333333869999706,
+        "signal": 15.88333416200004
+      },
+      "modules": [
+        "traffic_light"
+      ],
+      "seconds": 16.91666754900001,
+      "stop_kmh": {
+        "actual": 1.49,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 1.18,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.21,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.9,
+        "control": 0.91
+      },
+      "seconds_from_movement_to_10kmh": 3.0333334909999508
+    },
+    {
+      "start": 347.25001811,
+      "end": 357.650018652,
+      "progress": 459.9069666334735,
+      "labels": {
+        "unresolved_or_concurrent": 0.5833333640000546,
+        "signal": 9.816667177999989
+      },
+      "modules": [
+        "lane_change_left",
+        "obstacle_stop",
+        "traffic_light"
+      ],
+      "seconds": 10.400000542000043,
+      "stop_kmh": {
+        "actual": 1.11,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 1.12,
+        "path": 9.63,
+        "smooth": 9.63,
+        "qp": 9.63,
+        "motion": 9.63,
+        "final": 1.09,
+        "control": 1.23
+      },
+      "seconds_from_movement_to_10kmh": 12.833334002999948
+    },
+    {
+      "start": 375.750019596,
+      "end": 402.533354327,
+      "progress": 501.67798465382197,
+      "labels": {
+        "signal": 26.183334699,
+        "unresolved_or_concurrent": 0.6000000319999685
+      },
+      "modules": [
+        "behavior_path_planner",
+        "traffic_light"
+      ],
+      "seconds": 26.783334730999968,
+      "stop_kmh": {
+        "actual": 1.08,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.93,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.96,
+        "control": 1.11
+      },
+      "seconds_from_movement_to_10kmh": 2.86666681600002
+    },
+    {
+      "start": 638.683366643,
+      "end": 643.133366875,
+      "progress": 1362.8503185059662,
+      "labels": {
+        "unresolved_or_concurrent": 0.8000000409999757,
+        "signal": 3.6500001910000037
+      },
+      "modules": [
+        "behavior_path_planner",
+        "traffic_light"
+      ],
+      "seconds": 4.450000231999979,
+      "stop_kmh": {
+        "actual": 1.01,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.9,
+        "path": 50.0,
+        "smooth": 50.0,
+        "qp": 50.0,
+        "motion": 50.0,
+        "final": 0.97,
+        "control": 1.12
+      },
+      "seconds_from_movement_to_10kmh": 2.900000150999972
+    },
+    {
+      "start": 676.750035295,
+      "end": 689.416702622,
+      "progress": 1476.265261315297,
+      "labels": {
+        "unresolved_or_concurrent": 2.333333455999991,
+        "signal": 10.333333871000036
+      },
+      "modules": [
+        "intersection",
+        "path_optimizer",
+        "traffic_light"
+      ],
+      "seconds": 12.666667327000027,
+      "stop_kmh": {
+        "actual": 1.3,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": 0.64,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 0.93,
+        "control": 0.0
+      },
+      "seconds_from_movement_to_10kmh": 3.8000001980000206
+    },
+    {
+      "start": 706.200036831,
+      "end": 711.250037094,
+      "progress": 1529.0866447953824,
+      "labels": {
+        "passenger_service": 5.050000263000015
+      },
+      "modules": [],
+      "seconds": 5.050000263000015,
+      "stop_kmh": {
+        "actual": 0.87,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "restart_kmh": {
+        "actual": -0.0,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 0.0
+      },
+      "seconds_from_movement_to_10kmh": null
+    }
+  ],
+  "emergency_episodes": [
+    {
+      "start": 203.966677304,
+      "progress": 282.8315020986357,
+      "bus_kmh": 16.838803039732973,
+      "modules": [
+        "behavior_path_planner",
+        "traffic_light",
+        "obstacle_stop",
+        "road_user_stop",
+        "run_out"
+      ],
+      "forward_vehicle": null,
+      "faults": [
+        "autonomous_emergency_braking: aeb_emergency_stop",
+        "service_log_checker: response_status"
+      ],
+      "end": 205.033344026,
+      "fresh_kmh": {
+        "actual": 17.41,
+        "path": 30.0,
+        "smooth": 30.0,
+        "qp": 30.0,
+        "motion": 30.0,
+        "final": 10.23,
+        "control": 9.61
+      }
+    },
+    {
+      "start": 415.116688316,
+      "progress": 546.3618659902992,
+      "bus_kmh": 17.807796475824006,
+      "modules": [
+        "lane_change_right"
+      ],
+      "forward_vehicle": null,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end": 416.500021722,
+      "fresh_kmh": {
+        "actual": 17.69,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 15.44
+      }
+    },
+    {
+      "start": 441.966689717,
+      "progress": 639.2220040801161,
+      "bus_kmh": 16.431941914241698,
+      "modules": [
+        "lane_change_left"
+      ],
+      "forward_vehicle": null,
+      "faults": [
+        "controller_node_exe: control_state",
+        "service_log_checker: response_status"
+      ],
+      "end": 443.233356449,
+      "fresh_kmh": {
+        "actual": 16.13,
+        "path": 15.94,
+        "smooth": 50.0,
+        "qp": 50.0,
+        "motion": 50.0,
+        "final": 0.0,
+        "control": 8.32
+      }
+    },
+    {
+      "start": 492.650025693,
+      "progress": 870.0800767606015,
+      "bus_kmh": 24.324589979828552,
+      "modules": [
+        "obstacle_stop"
+      ],
+      "forward_vehicle": null,
+      "faults": [
+        "planning_validator: trajectory_validation_deceleration"
+      ],
+      "end": 492.916692374,
+      "fresh_kmh": {
+        "actual": 25.26,
+        "path": 0.0,
+        "smooth": 0.0,
+        "qp": 0.0,
+        "motion": 0.0,
+        "final": 0.0,
+        "control": 24.8
+      }
+    }
+  ]
+}

@@ -33,7 +33,7 @@
     mpc_prediction_horizon: 50                   # prediction horizon step
     mpc_prediction_dt: 0.1                       # prediction horizon period [s]
     mpc_weight_lat_error: 1.0                    # lateral error weight in matrix Q
-    mpc_weight_heading_error: 0.0                # heading error weight in matrix Q
+    mpc_weight_heading_error: 4.7                # {OVERRIDE: Rosa body midpoint is 2.17 m ahead of the rear axle; retain heading tracking at low speed}
     mpc_weight_heading_error_squared_vel: 0.3    # heading error * velocity weight in matrix Q
     mpc_weight_steering_input: 0.70 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
     mpc_weight_steering_input_squared_vel: 0.175 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}

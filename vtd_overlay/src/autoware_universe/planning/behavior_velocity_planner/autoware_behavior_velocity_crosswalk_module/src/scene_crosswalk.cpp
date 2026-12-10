@@ -1086,7 +1086,7 @@ std::optional<StopPoseWithObjectUuids> CrosswalkModule::checkStopForObstructionP
 {
   const auto & p = planner_param_;
 
-  if (!stop_pose) {
+  if (!p.check_exit_clearance || !stop_pose) {
     return {};
   }
 

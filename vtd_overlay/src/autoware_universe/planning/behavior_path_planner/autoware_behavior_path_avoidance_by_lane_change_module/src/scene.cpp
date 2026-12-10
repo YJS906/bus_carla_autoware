@@ -153,8 +153,24 @@ bool AvoidanceByLaneChange::isExecutionDistanceSatisfied() const
          distance <= limit;
 }
 
+bool AvoidanceByLaneChange::routeLaneChangeTakesPriority() const
+{
+  if (is_activated_ || current_lanes_to_preferred_ == 0 || !common_data_ptr_ ||
+      !common_data_ptr_->requested_target_lane_id || isExecutionDistanceSatisfied()) return false;
+
+  // Outside the avoidance approval window, longitudinal preparation must not reserve
+  // the exclusive lane-change slot when the route already asks for this same shift.
+  const auto id = *common_data_ptr_->requested_target_lane_id;
+  return std::any_of(target_lane_candidates_.begin(), target_lane_candidates_.end(),
+    [id](const auto & candidate) {
+      return candidate.lane_id == id && candidate.lanes_to_preferred == 0 &&
+             candidate.lateral_steps == 1;
+    });
+}
+
 bool AvoidanceByLaneChange::specialRequiredCheck() const
 {
+  if (routeLaneChangeTakesPriority()) return false;
   const auto * nearest_object = getNearestAvoidanceTarget();
   if (!nearest_object) {
     RCLCPP_DEBUG(logger_, "no avoidance target");
@@ -191,7 +207,7 @@ bool AvoidanceByLaneChange::specialExpiredCheck() const
 
   if (!isExecutionDistanceSatisfied()) {
     // The configured distance window gates lateral APPROVAL, not early longitudinal preparation.
-    return !hasSpeedPreparationRequest();
+    return !hasSpeedPreparationRequest() || routeLaneChangeTakesPriority();
   }
 
   // Do not drop a safe candidate during the one-cycle auto-approval hand-off merely because the

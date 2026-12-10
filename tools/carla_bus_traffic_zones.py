@@ -123,6 +123,8 @@ def zone_lane_sets(wmap):
 
 
 def add_course_traffic_arguments(parser):
+    parser.add_argument('--presentation-traffic', action='store_true',
+                        help='Reuse the S06 demonstration traffic and walker layout on a full lap')
     parser.add_argument('--traffic-seed', type=int, default=20261103,
                         help='Seed for traffic placement and Traffic Manager decisions')
     parser.add_argument('--ring-traffic-count', type=int,

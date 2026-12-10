@@ -1,0 +1,571 @@
+{
+  "first_frame": 1591176,
+  "last_frame": 1632869,
+  "native_tick_s": 0.016666666666666666,
+  "observed_frames": 41694,
+  "missing_frames": 0,
+  "acceleration_mps2": {
+    "windows": 29456,
+    "flagged": 259,
+    "minimum": -7.266490197658699,
+    "maximum": 9.231018842279312,
+    "episodes": [
+      {
+        "start_frame": 1593079,
+        "end_frame": 1593080,
+        "minimum": -3.2427263789174336,
+        "maximum": -3.1281247475135934,
+        "peak_window": {
+          "start_frame": 1593076,
+          "end_frame": 1593079,
+          "start_speed_kmh": 0.629706480110581,
+          "end_speed_kmh": 0.04601573190544285,
+          "acceleration_mps2": -3.2427263789174336,
+          "end_brake": 0.2082645446062088
+        }
+      },
+      {
+        "start_frame": 1598726,
+        "end_frame": 1598727,
+        "minimum": -3.528897422646798,
+        "maximum": -3.4159330132672965,
+        "peak_window": {
+          "start_frame": 1598723,
+          "end_frame": 1598726,
+          "start_speed_kmh": 0.6477294025802398,
+          "end_speed_kmh": 0.012527866503816178,
+          "acceleration_mps2": -3.528897422646798,
+          "end_brake": 0.08251925557851791
+        }
+      },
+      {
+        "start_frame": 1602426,
+        "end_frame": 1602496,
+        "minimum": -6.16900899942741,
+        "maximum": -3.0229271228789045,
+        "peak_window": {
+          "start_frame": 1602491,
+          "end_frame": 1602494,
+          "start_speed_kmh": 1.1097138747329716,
+          "end_speed_kmh": -0.0007077451639622071,
+          "acceleration_mps2": -6.16900899942741,
+          "end_brake": 0.800000011920929
+        }
+      },
+      {
+        "start_frame": 1615112,
+        "end_frame": 1615176,
+        "minimum": -5.907886353864352,
+        "maximum": -3.204094194704936,
+        "peak_window": {
+          "start_frame": 1615171,
+          "end_frame": 1615174,
+          "start_speed_kmh": 1.0518385264305867,
+          "end_speed_kmh": -0.01158101726499671,
+          "acceleration_mps2": -5.907886353864352,
+          "end_brake": 0.800000011920929
+        }
+      },
+      {
+        "start_frame": 1616721,
+        "end_frame": 1616775,
+        "minimum": -7.266490197658699,
+        "maximum": -3.027371932259495,
+        "peak_window": {
+          "start_frame": 1616770,
+          "end_frame": 1616773,
+          "start_speed_kmh": 1.3024037960799713,
+          "end_speed_kmh": -0.0055644394985946725,
+          "acceleration_mps2": -7.266490197658699,
+          "end_brake": 0.800000011920929
+        }
+      },
+      {
+        "start_frame": 1619764,
+        "end_frame": 1619817,
+        "minimum": -4.351733733129048,
+        "maximum": -3.000662538192609,
+        "peak_window": {
+          "start_frame": 1619773,
+          "end_frame": 1619776,
+          "start_speed_kmh": 22.94519509793309,
+          "end_speed_kmh": 22.161883025969864,
+          "acceleration_mps2": -4.351733733129048,
+          "end_brake": 0.27748486399650574
+        }
+      },
+      {
+        "start_frame": 1621375,
+        "end_frame": 1621377,
+        "minimum": -4.723624100450807,
+        "maximum": -3.2662736257643865,
+        "peak_window": {
+          "start_frame": 1621372,
+          "end_frame": 1621375,
+          "start_speed_kmh": 0.8675039891148791,
+          "end_speed_kmh": 0.017251651033733974,
+          "acceleration_mps2": -4.723624100450807,
+          "end_brake": 0.4402276575565338
+        }
+      },
+      {
+        "start_frame": 1621509,
+        "end_frame": 1621510,
+        "minimum": -3.919747557924909,
+        "maximum": -3.397666253595234,
+        "peak_window": {
+          "start_frame": 1621506,
+          "end_frame": 1621509,
+          "start_speed_kmh": 0.723375199181094,
+          "end_speed_kmh": 0.01782063875461047,
+          "acceleration_mps2": -3.919747557924909,
+          "end_brake": 0.33475154638290405
+        }
+      },
+      {
+        "start_frame": 1621651,
+        "end_frame": 1621652,
+        "minimum": -3.9706773356855423,
+        "maximum": -3.3861070055687357,
+        "peak_window": {
+          "start_frame": 1621648,
+          "end_frame": 1621651,
+          "start_speed_kmh": 0.7318639597850061,
+          "end_speed_kmh": 0.017142039361608498,
+          "acceleration_mps2": -3.9706773356855423,
+          "end_brake": 0.35669180750846863
+        }
+      },
+      {
+        "start_frame": 1621774,
+        "end_frame": 1621776,
+        "minimum": -4.045081123677777,
+        "maximum": -3.031987636280771,
+        "peak_window": {
+          "start_frame": 1621771,
+          "end_frame": 1621774,
+          "start_speed_kmh": 0.7572565221109758,
+          "end_speed_kmh": 0.029141919848975927,
+          "acceleration_mps2": -4.045081123677777,
+          "end_brake": 0.3171994090080261
+        }
+      }
+    ]
+  },
+  "jerk_mps3": {
+    "windows": 30103,
+    "flagged": 1045,
+    "minimum": -18.249482388229666,
+    "maximum": 21.06608410688539,
+    "episodes": [
+      {
+        "start_frame": 1591315,
+        "end_frame": 1591331,
+        "minimum": 2.905666910410866,
+        "maximum": 15.554577067982082
+      },
+      {
+        "start_frame": 1591334,
+        "end_frame": 1591348,
+        "minimum": -11.682823041027895,
+        "maximum": -3.5423453577675303
+      },
+      {
+        "start_frame": 1591739,
+        "end_frame": 1591751,
+        "minimum": 2.256483055731685,
+        "maximum": 3.863914174807556
+      },
+      {
+        "start_frame": 1591774,
+        "end_frame": 1591787,
+        "minimum": 2.3619361900861544,
+        "maximum": 3.202805169939685
+      },
+      {
+        "start_frame": 1592055,
+        "end_frame": 1592066,
+        "minimum": 2.293819860777091,
+        "maximum": 3.7792564227803918
+      },
+      {
+        "start_frame": 1592395,
+        "end_frame": 1592404,
+        "minimum": 2.373801253098928,
+        "maximum": 2.8165845075312954
+      },
+      {
+        "start_frame": 1592698,
+        "end_frame": 1592711,
+        "minimum": 2.2099602332619113,
+        "maximum": 3.7867148872634453
+      },
+      {
+        "start_frame": 1592722,
+        "end_frame": 1592735,
+        "minimum": 2.262121783682331,
+        "maximum": 3.2301166856206
+      },
+      {
+        "start_frame": 1593094,
+        "end_frame": 1593108,
+        "minimum": 2.296329695890209,
+        "maximum": 4.788355634386872
+      },
+      {
+        "start_frame": 1593321,
+        "end_frame": 1593335,
+        "minimum": 2.2598548324982817,
+        "maximum": 3.214898502982338
+      },
+      {
+        "start_frame": 1593542,
+        "end_frame": 1593555,
+        "minimum": 2.2003407902573624,
+        "maximum": 4.594060056865102
+      },
+      {
+        "start_frame": 1593827,
+        "end_frame": 1593840,
+        "minimum": 2.203459755960096,
+        "maximum": 2.92435260574703
+      },
+      {
+        "start_frame": 1594050,
+        "end_frame": 1594065,
+        "minimum": -4.213798632992834,
+        "maximum": -3.1789756054719405
+      },
+      {
+        "start_frame": 1594080,
+        "end_frame": 1594095,
+        "minimum": 2.2530168139821143,
+        "maximum": 4.292537131555669
+      },
+      {
+        "start_frame": 1594381,
+        "end_frame": 1594393,
+        "minimum": 2.3284376063122147,
+        "maximum": 3.8618850551359962
+      },
+      {
+        "start_frame": 1594739,
+        "end_frame": 1594753,
+        "minimum": 2.213861882112149,
+        "maximum": 3.310032414756655
+      },
+      {
+        "start_frame": 1595176,
+        "end_frame": 1595188,
+        "minimum": 2.203028783657009,
+        "maximum": 3.821560441681223
+      },
+      {
+        "start_frame": 1595619,
+        "end_frame": 1595636,
+        "minimum": 2.6209217016716044,
+        "maximum": 15.407565390091468
+      },
+      {
+        "start_frame": 1595639,
+        "end_frame": 1595653,
+        "minimum": -10.753987113415603,
+        "maximum": -3.104938099955474
+      },
+      {
+        "start_frame": 1596083,
+        "end_frame": 1596094,
+        "minimum": 2.3253099769756744,
+        "maximum": 3.809320785883655
+      },
+      {
+        "start_frame": 1598123,
+        "end_frame": 1598136,
+        "minimum": 2.2872318097393602,
+        "maximum": 3.021697154301811
+      },
+      {
+        "start_frame": 1598740,
+        "end_frame": 1598754,
+        "minimum": 2.390994129811693,
+        "maximum": 4.077253808015209
+      },
+      {
+        "start_frame": 1598979,
+        "end_frame": 1598989,
+        "minimum": 2.272523534236906,
+        "maximum": 2.5984141926754876
+      },
+      {
+        "start_frame": 1599591,
+        "end_frame": 1599603,
+        "minimum": 2.2341605429897675,
+        "maximum": 3.825442752464659
+      },
+      {
+        "start_frame": 1600024,
+        "end_frame": 1600040,
+        "minimum": 3.436328005479464,
+        "maximum": 15.250061014491584
+      },
+      {
+        "start_frame": 1600044,
+        "end_frame": 1600057,
+        "minimum": -10.41423762670921,
+        "maximum": -3.483029226197882
+      },
+      {
+        "start_frame": 1602417,
+        "end_frame": 1602456,
+        "minimum": -3.8590118370456423,
+        "maximum": -3.1132794019291907
+      },
+      {
+        "start_frame": 1602463,
+        "end_frame": 1602470,
+        "minimum": -3.2773580869325087,
+        "maximum": -3.133939349187429
+      },
+      {
+        "start_frame": 1602488,
+        "end_frame": 1602493,
+        "minimum": 2.3054374487462184,
+        "maximum": 2.4709280169087435
+      },
+      {
+        "start_frame": 1602496,
+        "end_frame": 1602523,
+        "minimum": 2.5677926339111465,
+        "maximum": 18.285560059521487
+      },
+      {
+        "start_frame": 1602651,
+        "end_frame": 1602663,
+        "minimum": 2.3958565660718047,
+        "maximum": 3.010547422684745
+      },
+      {
+        "start_frame": 1603295,
+        "end_frame": 1603306,
+        "minimum": 2.275814701363343,
+        "maximum": 3.7566871424085164
+      },
+      {
+        "start_frame": 1605517,
+        "end_frame": 1605530,
+        "minimum": 2.3236518725449997,
+        "maximum": 3.1113820047905287
+      },
+      {
+        "start_frame": 1607904,
+        "end_frame": 1607915,
+        "minimum": 2.2783032448218763,
+        "maximum": 3.761849422800088
+      },
+      {
+        "start_frame": 1608399,
+        "end_frame": 1608416,
+        "minimum": 2.6033588896749107,
+        "maximum": 15.223851021031592
+      },
+      {
+        "start_frame": 1608419,
+        "end_frame": 1608432,
+        "minimum": -10.430838372628056,
+        "maximum": -3.5825970930254982
+      },
+      {
+        "start_frame": 1608847,
+        "end_frame": 1608858,
+        "minimum": 2.3130210292339055,
+        "maximum": 3.7966371184292504
+      },
+      {
+        "start_frame": 1609850,
+        "end_frame": 1609863,
+        "minimum": 2.4107059207127537,
+        "maximum": 3.2955056601251784
+      },
+      {
+        "start_frame": 1611050,
+        "end_frame": 1611062,
+        "minimum": 2.3088156458872344,
+        "maximum": 3.835664756532582
+      },
+      {
+        "start_frame": 1611653,
+        "end_frame": 1611666,
+        "minimum": 2.2977612207985945,
+        "maximum": 3.1071218204095783
+      },
+      {
+        "start_frame": 1612759,
+        "end_frame": 1612771,
+        "minimum": 2.2817653846534047,
+        "maximum": 3.7651230189973366
+      },
+      {
+        "start_frame": 1614355,
+        "end_frame": 1614369,
+        "minimum": 2.202046937827273,
+        "maximum": 3.0776692085631923
+      },
+      {
+        "start_frame": 1615109,
+        "end_frame": 1615137,
+        "minimum": -12.59413856811426,
+        "maximum": -3.3329741079001565
+      },
+      {
+        "start_frame": 1615142,
+        "end_frame": 1615152,
+        "minimum": -3.5384454197931916,
+        "maximum": -3.1501759972782395
+      },
+      {
+        "start_frame": 1615168,
+        "end_frame": 1615173,
+        "minimum": 2.3334734355704683,
+        "maximum": 2.52499958757015
+      },
+      {
+        "start_frame": 1615176,
+        "end_frame": 1615203,
+        "minimum": 2.945909899784354,
+        "maximum": 18.297668567796585
+      },
+      {
+        "start_frame": 1615209,
+        "end_frame": 1615224,
+        "minimum": 2.210135822868308,
+        "maximum": 3.4980189284048944
+      },
+      {
+        "start_frame": 1616718,
+        "end_frame": 1616756,
+        "minimum": -16.30802439628998,
+        "maximum": -3.110769573252412
+      },
+      {
+        "start_frame": 1616769,
+        "end_frame": 1616772,
+        "minimum": 2.206650503532373,
+        "maximum": 2.6106601660884934
+      },
+      {
+        "start_frame": 1616775,
+        "end_frame": 1616802,
+        "minimum": 2.7771841899400656,
+        "maximum": 21.06608410688539
+      },
+      {
+        "start_frame": 1616813,
+        "end_frame": 1616828,
+        "minimum": 2.4905292675388235,
+        "maximum": 4.2252771410224454
+      },
+      {
+        "start_frame": 1619762,
+        "end_frame": 1619788,
+        "minimum": -18.249482388229666,
+        "maximum": -3.216546268086816
+      },
+      {
+        "start_frame": 1619824,
+        "end_frame": 1619856,
+        "minimum": 2.217174863939263,
+        "maximum": 4.104071418778297
+      },
+      {
+        "start_frame": 1621375,
+        "end_frame": 1621375,
+        "minimum": -3.2437146535557915,
+        "maximum": -3.2437146535557915
+      },
+      {
+        "start_frame": 1621384,
+        "end_frame": 1621404,
+        "minimum": 2.781827375713952,
+        "maximum": 10.690816663171686
+      },
+      {
+        "start_frame": 1621406,
+        "end_frame": 1621421,
+        "minimum": 2.21850598847951,
+        "maximum": 3.3790031288998574
+      },
+      {
+        "start_frame": 1621509,
+        "end_frame": 1621510,
+        "minimum": -3.836349521936704,
+        "maximum": -3.38840141930773
+      },
+      {
+        "start_frame": 1621521,
+        "end_frame": 1621553,
+        "minimum": 2.2009554107112197,
+        "maximum": 7.55017097961797
+      },
+      {
+        "start_frame": 1621651,
+        "end_frame": 1621652,
+        "minimum": -3.753136546491632,
+        "maximum": -3.236912492894854
+      },
+      {
+        "start_frame": 1621662,
+        "end_frame": 1621684,
+        "minimum": 2.2386731402204076,
+        "maximum": 9.321814131815492
+      },
+      {
+        "start_frame": 1621774,
+        "end_frame": 1621776,
+        "minimum": -4.057854308454759,
+        "maximum": -3.1453784949533574
+      },
+      {
+        "start_frame": 1621785,
+        "end_frame": 1621806,
+        "minimum": 2.2273464080248964,
+        "maximum": 9.015480639825379
+      },
+      {
+        "start_frame": 1628543,
+        "end_frame": 1628555,
+        "minimum": 2.2584887331205534,
+        "maximum": 3.831347458916099
+      },
+      {
+        "start_frame": 1628792,
+        "end_frame": 1628805,
+        "minimum": 2.3375103984359216,
+        "maximum": 3.0805429482609483
+      },
+      {
+        "start_frame": 1629655,
+        "end_frame": 1629661,
+        "minimum": -3.2081595001519787,
+        "maximum": -3.1205540849502995
+      },
+      {
+        "start_frame": 1630820,
+        "end_frame": 1630831,
+        "minimum": 2.321446056670277,
+        "maximum": 3.7977463873169364
+      },
+      {
+        "start_frame": 1631568,
+        "end_frame": 1631578,
+        "minimum": 2.3308164316397515,
+        "maximum": 2.9644521772353163
+      },
+      {
+        "start_frame": 1632589,
+        "end_frame": 1632601,
+        "minimum": 2.2632633292127524,
+        "maximum": 3.7475519792734926
+      }
+    ]
+  }
+}

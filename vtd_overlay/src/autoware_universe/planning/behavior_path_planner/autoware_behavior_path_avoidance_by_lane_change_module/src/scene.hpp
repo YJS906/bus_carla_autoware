@@ -101,6 +101,7 @@ private:
   void updateStationaryObservations();
   bool isPersistentBlocker(const unique_identifier_msgs::msg::UUID & id) const;
   bool isRouteDepartureRequired() const;
+  bool routeLaneChangeTakesPriority() const;
 
   std::shared_ptr<AvoidanceMotionHistory> motion_history_;
   int current_lanes_to_preferred_{0};

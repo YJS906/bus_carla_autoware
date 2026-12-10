@@ -1,0 +1,19 @@
+{
+  "map": "Carla/Maps/Town05_Opt",
+  "xodr_sha256": "7edc53b0be840e177598da7a4ed9571146d7b2595ce280d154c90f92e8a48851",
+  "scope": "Body perimeter and centroid, surface samples only",
+  "inspected_poses": 3011,
+  "pose_step_m": 0.5,
+  "perimeter_spacing_m": 0.8,
+  "ray_half_height_m": 0.7,
+  "service_frame_range": [
+    1591176,
+    1632869
+  ],
+  "labels": {
+    "Roads": 114210,
+    "RoadLines": 3216
+  },
+  "unlabelled_hits_before_classified_ground": 7471,
+  "non_road_episodes": []
+}

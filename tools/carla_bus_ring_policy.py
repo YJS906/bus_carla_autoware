@@ -30,6 +30,8 @@ class RingPolicy:
 
 class RingCollisionScene(RingPolicy):
     """Pre-announced two-car incident on the western straight of Town05 road 37."""
+    minimum_change_length = 65.
+    obstacle_prepare_speed = 5.
     middle_lanelet = 13361
     outbound_request_s = 314.
     # Finish the pass in lane two and merge back on the next straight.
@@ -56,8 +58,8 @@ class RingCollisionScene(RingPolicy):
         self.setter = self.node.create_client(SetParametersAtomically, node_name + '/set_parameters_atomically')
         profile = {
             'lane_change.trajectory.min_lane_changing_velocity': 5.,
-            'lane_change.obstacle_aware.min_lane_changing_velocity': 5.,
-            'lane_change.trajectory.minimum_lane_change_length': 65.,
+            'lane_change.obstacle_aware.min_lane_changing_velocity': self.obstacle_prepare_speed,
+            'lane_change.trajectory.minimum_lane_change_length': self.minimum_change_length,
         }
         names = list(profile)
         self.node.until(self.getter.service_is_ready, 10, 'lane-change parameters')
@@ -80,17 +82,20 @@ class RingCollisionScene(RingPolicy):
         if not status.successful:
             raise RuntimeError(status.reason)
 
+    def placements(self):
+        return [(model, -1, s, angle, -.48) for model, s, angle in [('vehicle.audi.a2', self.first_car_s, 4.),
+                                ('vehicle.tesla.model3', self.last_car_s, -7.)]]
+
     def spawn(self):
         import carla
-        for model, s, angle in [('vehicle.audi.a2', self.first_car_s, 4.),
-                                ('vehicle.tesla.model3', self.last_car_s, -7.)]:
-            wp = self.node.wmap.get_waypoint_xodr(37, -1, s)
+        for model, lane, s, angle, lateral in self.placements():
+            wp = self.node.wmap.get_waypoint_xodr(37, lane, s)
             transform = wp.transform
             # Stage both damaged cars on the median side of lane one, leaving
             # the adjacent through lane open to a full-sized bus.
             right = transform.rotation.get_right_vector()
-            transform.location.x -= .48 * right.x
-            transform.location.y -= .48 * right.y
+            transform.location.x += lateral * right.x
+            transform.location.y += lateral * right.y
             transform.location.z += 0.15
             transform.rotation.yaw += angle
             blueprint = self.node.world.get_blueprint_library().find(model)
@@ -100,9 +105,12 @@ class RingCollisionScene(RingPolicy):
                 raise RuntimeError(f'Incident spawn occupied at road 37 s={s}')
             self.actors.append((vehicle, None))
             self.evidence['incident_actors'].append(dict(id=vehicle.id, model=model, road=37,
-                                                        lane=-1, native_s=s, center_offset_right_m=-.48, yaw_offset_deg=angle))
+                                                        lane=lane, native_s=s, center_offset_right_m=lateral, yaw_offset_deg=angle))
             vehicle.apply_control(carla.VehicleControl(hand_brake=True, brake=1.))
-            self.node.event('ring_incident_vehicle', actor=vehicle.id, model=model, s=s, lane=-1)
+            if isinstance(self, TwoRingIncidents):
+                lights = carla.VehicleLightState
+                vehicle.set_light_state(lights(lights.LeftBlinker | lights.RightBlinker | lights.Brake))
+            self.node.event('ring_incident_vehicle', actor=vehicle.id, model=model, s=s, lane=lane)
         self.node.spin(1.)
         for i, (actor, _) in enumerate(self.actors):
             # Let the wheels settle before fixing the wreck in world coordinates.
@@ -125,8 +133,21 @@ class RingCollisionScene(RingPolicy):
                 raise RuntimeError('Fixed incident car missing from native collision query')
             self.evidence['incident_actors'][i]['native_collision_query_hit'] = True
             lanes = [self.node.wmap.get_waypoint(p) for p in corners]
-            if any(wp is None or (wp.road_id, wp.lane_id) != (37, -1) for wp in lanes):
-                raise RuntimeError('A staged incident vehicle extends outside lane one')
+            if any(wp is None or (wp.road_id, wp.lane_id) != (37, self.evidence['incident_actors'][i]['lane']) for wp in lanes):
+                raise RuntimeError('A staged incident vehicle extends outside its assigned lane')
+
+    def check_fixed_actors(self):
+        for (actor, anchor), placement in zip(self.actors, self.evidence['incident_actors']):
+            if not actor.is_alive:
+                raise RuntimeError('Fixed incident vehicle missing')
+            current = actor.get_transform()
+            displacement = current.location.distance(anchor.location)
+            rotation = max(abs((getattr(current.rotation, axis) - getattr(anchor.rotation, axis)
+                                + 180.) % 360. - 180.) for axis in ('pitch', 'yaw', 'roll'))
+            placement['max_drift_m'] = max(placement['max_drift_m'], displacement)
+            placement['max_rotation_drift_deg'] = max(placement['max_rotation_drift_deg'], rotation)
+            if displacement > .01 or rotation > .1:
+                raise RuntimeError('Fixed incident vehicle displaced or rotated')
 
     @staticmethod
     def body(vehicle):
@@ -141,17 +162,7 @@ class RingCollisionScene(RingPolicy):
             raise RuntimeError('Bus did not approach in lane one')
         if lane == -2 and abs(offset) < .6 and self.evidence['second_lane_entry_s'] is None:
             self.evidence['second_lane_entry_s'] = s
-        for (actor, anchor), placement in zip(self.actors, self.evidence['incident_actors']):
-            if not actor.is_alive:
-                raise RuntimeError('Fixed incident vehicle missing')
-            current = actor.get_transform()
-            displacement = current.location.distance(anchor.location)
-            rotation = max(abs((getattr(current.rotation, axis) - getattr(anchor.rotation, axis)
-                                + 180.) % 360. - 180.) for axis in ('pitch', 'yaw', 'roll'))
-            placement['max_drift_m'] = max(placement['max_drift_m'], displacement)
-            placement['max_rotation_drift_deg'] = max(placement['max_rotation_drift_deg'], rotation)
-            if displacement > .01 or rotation > .1:
-                raise RuntimeError('Fixed incident vehicle displaced or rotated')
+        self.check_fixed_actors()
         if self.first_car_s - 8 <= s <= self.last_car_s + 7:
             if lane != -2 or abs(offset) > 1.0:
                 raise RuntimeError('Bus did not pass the incident in the second lane')
@@ -263,3 +274,112 @@ class RingCollisionScene(RingPolicy):
             if actor.is_alive:
                 actor.destroy()
         self.restore_profile()
+
+
+class TwoRingIncidents(RingCollisionScene):
+    """Adjacent-lane changes on the three surveyed straights of road 37."""
+    # The first straight is 140 m long and must accommodate both shifts.
+    # The planner still enforces its kinematic, collision and gap checks.
+    minimum_change_length = 30.  # Fuso profile; retain its complete swept-footprint checks.
+    # The Fuso can gain at most 2.31 m/s during the 3 s preparation
+    # window. Keep its standard obstacle-aware sample available after a stop.
+    obstacle_prepare_speed = 1.
+    outer_lanelet = 12544
+    # Each request has a deadline before the next bend or collision.
+    transitions = (
+        (-2, 0., 65., 'first_bypass'), (-1, 80., 140., 'first_return'),
+        (-2, 311., 413., 'second_outward'), (-3, 311., 469., 'second_bypass'),
+        (-2, 662., 748., 'final_inward'), (-1, 662., 809., 'final_return'),
+    )
+
+    def __init__(self, node):
+        super().__init__(node)
+        self.step = 0
+        self.requested = False
+        self.entered_target_centre = False
+        self.evidence['completed_lane_changes'] = []
+
+    def placements(self):
+        return [('vehicle.audi.a2', -1, 69., 10., -.15),
+                ('vehicle.tesla.model3', -1, 74., -8., -.05),
+                ('vehicle.tesla.model3', -1, 474., 11., .08),
+                # Keep the damaged car angled toward its collision partner.
+                # The former outer corner pinched the remaining corridor to
+                # 4.34 m, narrower than the bus plus its tracking reserve.
+                ('vehicle.audi.a2', -2, 477., -9., -.42)]
+
+    def accepted(self, lane):
+        target, _, _, stage = self.transitions[self.step]
+        if lane != target:
+            raise ValueError('Unexpected target lane for ' + stage)
+        self.stage = stage
+        self.requested = True
+        self.entered_target_centre = False
+
+    def observe(self, s, lane, offset, heading_error, sim_time):
+        self.check_fixed_actors()
+        if lane not in (-1, -2, -3):
+            raise RuntimeError('Bus left the three ring lanes')
+        if (142 <= s <= 305 and lane != -1) or (505 <= s <= 658 and lane != -3):
+            raise RuntimeError('Unexpected bus lane in the ring bend')
+        for (actor, _), placement in zip(self.actors, self.evidence['incident_actors']):
+            separation = s - placement['native_s']
+            if not -8 <= separation <= 8:
+                continue
+            expected = -2 if placement['native_s'] < 100 else -3
+            if lane != expected or abs(offset) > 1.:
+                raise RuntimeError('Bus did not clear the staged collision in its bypass lane')
+            gap = self.body(self.node.ego).distance(self.body(actor))
+            previous = self.evidence['min_body_gap_m']
+            self.evidence['min_body_gap_m'] = gap if previous is None else min(previous, gap)
+            if gap <= 0:
+                raise RuntimeError('Bus and incident vehicle overlap')
+            if separation > 0. and actor.id not in self.evidence['passed_actor_ids']:
+                # Road-37 s increases with travel here. Compare the bus tail
+                # and the wreck nose on the local straight, including yaw.
+                wp = self.node.wmap.get_waypoint_xodr(37, lane, placement['native_s'])
+                axis = wp.transform.get_forward_vector()
+                origin = wp.transform.location
+                def extents(vehicle):
+                    vertices = vehicle.bounding_box.get_world_vertices(vehicle.get_transform())
+                    return [(p.x-origin.x)*axis.x + (p.y-origin.y)*axis.y for p in vertices]
+                tail_gap = min(extents(self.node.ego)) - max(extents(actor))
+                if tail_gap > 0.:
+                    self.evidence['passed_actor_ids'].append(actor.id)
+                    placement['tail_clearance_m'] = tail_gap
+                    placement['tail_clear_sim_time'] = sim_time
+        self.passed = len(self.evidence['passed_actor_ids']) == 4
+        if self.step == len(self.transitions):
+            return None
+        target, begin, end, stage = self.transitions[self.step]
+        if s > end:
+            raise RuntimeError('Lane change missed its straight section: ' + stage)
+        if s < begin:
+            return None
+        if not self.requested:
+            if stage == 'first_return' and not all(
+                    actor.id in self.evidence['passed_actor_ids'] for actor, _ in self.actors[:2]):
+                return None
+            return target
+        # A long bus can cross the lane centre before its heading settles.
+        # Observe those events in sequence, on the same target lane. Keep
+        # checking the actual wreck separation throughout the pass.
+        if lane != target:
+            self.entered_target_centre = False
+        elif abs(offset) < .55:
+            self.entered_target_centre = True
+        if self.entered_target_centre and abs(offset) < 1. and abs(heading_error) < .07:
+            self.evidence['completed_lane_changes'].append(dict(stage=stage, native_s=s, lane=lane))
+            if self.step == 0:
+                self.evidence['second_lane_entry_s'] = s
+            self.step += 1
+            self.requested = False
+            if self.step == len(self.transitions):
+                self.returned = self.passed
+                self.stage = 'complete'
+                self.evidence['returned_to_first_s'] = s
+        return None
+
+    def verify_maneuvers(self, samples):
+        if not self.returned or not self.passed or self.step != len(self.transitions):
+            raise RuntimeError('Missing observed passage or straight-section lane changes')

@@ -1,0 +1,19 @@
+[
+  {
+    "crosswalk": -1,
+    "actor": 5142,
+    "cycle": 0,
+    "frames": 328,
+    "missing_frames": 0,
+    "overlapping_frames": 0,
+    "min_clearance_m": 3.1866687774658207,
+    "first_subsequent_bus_entry_s": 26559.35935557459,
+    "site_type": "unmarked",
+    "pedestrian_body_samples": 34,
+    "minimum_sampled_person_body_gap_m": 3.610287307403552,
+    "started": 26551.692688508076,
+    "finished": 26557.142688792315,
+    "road_crossing_covered": true,
+    "seconds_from_exit_to_bus_entry": 2.2166667822748423
+  }
+]
