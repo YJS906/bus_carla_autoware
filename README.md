@@ -160,3 +160,17 @@ BUS_TWO_RING_INCIDENTS=1 BUS_PASSENGER_SEED=465376391 scripts/carla/run_bus_city
 ```
 
 GUI의 **시험 운행 출발**을 누른다. 승객을 랜덤 배치하려면 `BUS_PASSENGER_SEED`를 생략한다. S04의 대기 승객은 0명으로 유지한다. 실행기의 이름은 이전 시내 60대 시험에서 유래했으며, 위 환경 변수 조합에서 실제 배치는 도심 50대·순환로 30대다. 발표 영상은 로컬에 보관한다. 공개 저장소에는 영상 프레임에 대응하는 주요 장면 시각과 검증 수치를 담았다. [실행기](scripts/carla/run_bus_city60) · [장면 시각](docs/validation/s06-two-incidents-20261207/video-events.json) · [시험 전 고정한 기준](docs/validation/s06-two-incidents-20261207/criteria.json)
+
+### 자율주행 조향을 Logitech G29로 보기
+
+PS3 모드의 G29(USB ID `046d:c24f`)를 고정하고 전원과 USB를 연결한다. CARLA와 Autoware를 실행한 뒤, 하차벨에서 출발하기 전에 저장소 루트에서 아래 명령을 실행한다.
+
+```bash
+docker compose -f docker/carla/compose.yaml build g29
+G29_DRIVE_FLAG=--drive docker compose -f docker/carla/compose.yaml up -d --no-deps g29
+docker compose -f docker/carla/compose.yaml logs -f g29
+```
+
+**시험 운행 출발** 후 AUTO가 활성화되면 G29가 CARLA 브리지가 받는 `/control/command/actuation_cmd`의 조향 명령을 따라간다. Fuso의 등가 앞바퀴 최대 조향각 1.0331 rad를 G29 가동 범위의 절반(900° 설정에서 좌우 450°)에 대응시킨다. 따라서 출력 각도는 버스 조향 명령을 휠 범위로 환산한 값이다. 로그의 `target_deg`는 환산 목표, `actual_deg`는 엔코더 측정값이며 오른쪽이 양수다. 급격한 움직임을 줄이기 위해 목표 변화율과 모터 출력을 제한하므로 빠른 조향에서 지연이 생길 수 있다.
+
+휠 모터만 끄려면 `docker compose -f docker/carla/compose.yaml stop g29`를 실행한다. 모터 없이 측정하려면 위 시작 명령에서 `G29_DRIVE_FLAG=--drive`를 생략한다. AUTO 해제 또는 조향 명령 수신이 0.2초 이상 끊기면 모터 출력을 해제한다. 버스의 주행과 하차벨은 기존 Autoware 제어 경로를 사용한다.

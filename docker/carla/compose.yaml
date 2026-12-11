@@ -108,3 +108,31 @@ services:
         --manifest /home/aw/autoware_data/maps/${AUTOWARE_MAP_NAME:-Town05}/carla_traffic_signals.json
         --topic /perception/traffic_light_recognition/traffic_signals
         --ros-args -p use_sim_time:=true
+
+  g29:
+    profiles: [g29]
+    runtime: runc
+    stop_signal: SIGINT
+    image: selfcar-g29:local
+    build:
+      context: ../../tools
+      dockerfile: ../docker/carla/Dockerfile.g29
+      args:
+        CARLA_AUTOWARE_IMAGE: ${CARLA_AUTOWARE_IMAGE:-selfcar-2026-carla:local}
+    network_mode: host
+    ipc: host
+    devices:
+      - /dev/input/by-id/usb-Logitech_G29_Driving_Force_Racing_Wheel-event-joystick:/dev/input/g29
+    environment:
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      CYCLONEDDS_URI: file:///home/aw/cyclonedds.xml
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    command:
+      - bash
+      - -lc
+      - >-
+        source /opt/ros/jazzy/setup.bash &&
+        source /opt/autoware/setup.bash &&
+        exec /usr/bin/python3 /opt/selfcar-tools/carla_g29_mirror.py
+        --max-tire-rad ${G29_MAX_TIRE_RAD:-1.0330624739720855}
+        --limit-deg ${G29_LIMIT_DEG:-450} ${G29_DRIVE_FLAG:-}
