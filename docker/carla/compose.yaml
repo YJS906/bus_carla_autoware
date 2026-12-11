@@ -111,6 +111,7 @@ services:
 
   g29:
     profiles: [g29]
+    entrypoint: []
     runtime: runc
     stop_signal: SIGINT
     image: selfcar-g29:local
