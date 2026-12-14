@@ -136,4 +136,5 @@ services:
         source /opt/autoware/setup.bash &&
         exec /usr/bin/python3 /opt/selfcar-tools/carla_g29_mirror.py
         --max-tire-rad ${G29_MAX_TIRE_RAD:-1.0330624739720855}
-        --limit-deg ${G29_LIMIT_DEG:-450} ${G29_DRIVE_FLAG:-}
+        --limit-deg ${G29_LIMIT_DEG:-450} ${G29_DRIVE_FLAG:-} ${G29_MANUAL_FLAG:-}
+        --ros-args -p use_sim_time:=true

@@ -189,7 +189,9 @@ class BusService(BusLap):
         if not all(math.isfinite(v) for v in values):
             raise RuntimeError('Non-finite position or control')
         if self.collisions:
-            raise RuntimeError('Collision during service demonstration')
+            if not getattr(self.args, 'g29_manual', False):
+                raise RuntimeError('Collision during service demonstration')
+            self.result['collision_free'] = False
         if not self.planner_managed_speed and velocity > self.args.speed_kmh/3.6+.5:
             raise RuntimeError('Service demonstration speed cap exceeded')
         if self.last_position is not None:
@@ -570,12 +572,18 @@ def execute(args, channel):
         args.cleaning = True
         args.interrupted = False
         if node:
+            if hasattr(node, 'intervention_session'):
+                from std_msgs.msg import String
+                reason = node.result.get('error') or node.result.get('result') or 'session ended'
+                node.intervention_session.publish(String(data='end '+str(reason)))
             node.phase = 'CLEANUP'
             channel.publish(phase='CLEANUP', message='버스 정지와 경로 해제 확인 중')
             try:
                 node.cleanup()
             except Exception as exc:
                 node.result.update(success=False, cleanup_error=repr(exc))
+            if getattr(args, 'g29_manual', False) and node.result.get('collision_free') is False:
+                node.result['success'] = False
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(node.result, ensure_ascii=False, indent=2)+'\n')
             ok = node.result['success']
@@ -750,6 +758,10 @@ def main():
     parser.add_argument('--headless', action='store_true')
     parser.add_argument('--auto-start', action='store_true')
     parser.add_argument('--close-panel-on-finish', action='store_true', help='Close the panel after writing the service report')
+    parser.add_argument('--ring-intervention', action='store_true')
+    parser.add_argument('--ring-demo-placement', action='store_true',
+                        help='Stage the five adjacent-lane cars with room for the bus to pass in lane one')
+    parser.add_argument('--g29-manual', action='store_true', help='Allow interactive LOCAL takeover during demand service')
     parser.add_argument('--panel-replay', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--with-traffic', action='store_true',
                         help='Spawn owned moving vehicles along the full course')
@@ -770,6 +782,11 @@ def main():
     parser.add_argument('--planner-managed-speed', action='store_true', help='Leave the bus speed to Autoware and mapped limits in demand service')
     starts = parser.add_mutually_exclusive_group()
     starts.add_argument('--diagnostic-start-s04', action='store_true', help='Segment test from S04 before S05 service')
+    parser.add_argument('--bus-heading-cost', action='store_true',
+                        help='Scale optimizer heading cost by the bus rear overhang during service')
+    parser.add_argument('--shared-exit', action='store_true', help='Stage the R05 queues until the next natural red approach')
+    parser.add_argument('--ring-exit-signal', action='store_true', help='Start at R05 before the signal into the city, with opposing traffic')
+    parser.add_argument('--ring-signal-approach', action='store_true')
     starts.add_argument('--diagnostic-start-ring', action='store_true', help='Segment test from the road 36 feeder through S06')
     parser.add_argument('--finish-at-s06', action='store_true', help='End the presentation after S06 passenger dwell')
     parser.add_argument('--presentation', action='store_true', help='S01 to the R06 ring exit, with a midblock pedestrian and the ring incident')
@@ -806,7 +823,7 @@ def main():
         parser.error('--planner-managed-speed requires demand service')
     if args.diagnostic_start_s04 and not (args.finish_at_s06 and args.demand_service and args.headless):
         parser.error('--diagnostic-start-s04 requires headless S06 demand validation')
-    if args.diagnostic_start_ring and not (args.finish_at_s06 and args.demand_service and args.headless and args.two_ring_incidents):
+    if args.diagnostic_start_ring and not (args.finish_at_s06 and args.demand_service and ((args.headless and args.two_ring_incidents) or args.ring_intervention)):
         parser.error('--diagnostic-start-ring requires headless two-incident S06 demand validation')
     if args.two_ring_incidents and not (args.presentation and args.ring_collision_scene):
         parser.error('--two-ring-incidents requires the presentation ring incident')
@@ -873,7 +890,9 @@ def main():
     if args.diagnostic_start_s04:
         args.start_anchor='S04'
     elif args.diagnostic_start_ring:
-        args.start_anchor='RING_ENTRY'
+        args.start_anchor='RING_SIGNAL_APPROACH' if args.ring_signal_approach else 'RING_ENTRY'
+        if args.ring_exit_signal:
+            args.start_anchor='R05'
     args.end_anchor='S01'; args.resume_current_pose=False
     args.stop_at_all_stops=False; args.preflight=False
     args.traffic_actor_loss_fatal=args.random_bell_seed is not None

@@ -34,6 +34,7 @@ class CourseTraffic:
         self.actors = []
         self.actor_zones = {}
         self.route_slots = {}
+        self.predeparture_queue = set()
         self.approach_offsets = {}
         self.awaiting_first_tm_command = set()
         self.through_vehicles = set()
@@ -429,6 +430,28 @@ class CourseTraffic:
                 raise RuntimeError('No native continuation for traffic handoff')
             anchor = select_successor(legal_choices(choices))
             points.append(anchor.transform.location)
+        if (getattr(self.node.args, 'ring_intervention', False) and zone == 'ring'
+                and allowed and lane_key(wp) not in allowed and not reseed):
+            # TM can take the urban off-ramp. Route the same actor back through
+            # connected forward lanes before extending its normal ring path.
+            from collections import deque
+            frontier = deque([(wp, [])])
+            seen = set()
+            while frontier:
+                candidate, route = frontier.popleft()
+                if lane_key(candidate) in allowed:
+                    points.extend(step.transform.location for step in route if not step.is_junction)
+                    wp = candidate
+                    self.report.setdefault('ring_reentries', []).append(dict(
+                        actor_id=actor.id, origin=lane_key(origin), entry=lane_key(wp),
+                        sim_time=self.node.get_clock().now().nanoseconds/1e9))
+                    break
+                key = (lane_key(candidate), round(candidate.s / 4))
+                if key in seen or len(route) >= 120:
+                    continue
+                seen.add(key)
+                for step in candidate.next(8.):
+                    frontier.append((step, route + [step]))
         for _ in range(30):
             choices = wp.next(10.)
             if not choices:
@@ -465,6 +488,24 @@ class CourseTraffic:
         """Add only owned vehicles near the course, without moving existing actors."""
         n = self.node
         ring_target=getattr(n.args,'ring_traffic_count',None)
+        exit_demo = getattr(n.args, 'ring_exit_signal', False)
+        exit_slots = {}
+        if exit_demo:
+            # OpenDRIVE 38 faces the bus straight on. Road 27 faces the bus
+            # after its left turn. Positive lanes on both approach decreasing s.
+            layout = (
+                ('opposing', 38, 2, (12, 28, 44, 60)),
+                ('opposing', 38, 3, (20, 36, 52)),
+                ('city_approach', 27, 1, (9, 15, 21)),
+                ('city_approach', 27, 2, (11.5, 18.5)),
+                ('ring', 37, -1, (745, 760)),
+                ('ring', 37, -2, (772, 794)),
+                ('ring', 37, -3, (760, 776, 798)),
+            )
+            for zone, road, lane, positions in layout:
+                for position in positions:
+                    exit_slots[road, lane, position] = zone
+        extra_count = sum(zone != 'ring' for zone in exit_slots.values())
         departure_wp = None
         if self.dense_candidates is None:
             roads = {p['road_id'] for p in self.route_points}
@@ -518,6 +559,14 @@ class CourseTraffic:
                             ring_slots[3] = (34, -2, 75)
                 self.dense_candidates.extend(n.wmap.get_waypoint_xodr(*slot)
                                              for slot in reversed(ring_slots))
+            if exit_demo:
+                # Spawn these queues first. Keep other vehicles distributed
+                # around their ordinary routes instead of packing the exit.
+                for road, lane, s in sorted(exit_slots, reverse=True):
+                    wp = n.wmap.get_waypoint_xodr(road, lane, s)
+                    if wp is None or wp.is_junction or wp.lane_type != carla.LaneType.Driving:
+                        raise RuntimeError(f'Invalid exit approach slot {road}/{lane}/{s}')
+                    self.dense_candidates.append(wp)
             if getattr(n.args, 'departure_lead', False):
                 # S01 is road 44, lane -2, s=30. Stage the sedan on the same
                 # straight before any bus motion; TM owns its entire drive.
@@ -536,6 +585,9 @@ class CourseTraffic:
         occupied = [a.get_location() for a in n.world.get_actors().filter('vehicle.*')]
         library = n.world.get_blueprint_library()
         zone_counts={'urban':0,'ring':0}
+        if exit_demo:
+            zone_counts.update(opposing=0, city_approach=0)
+        staged = {}
         ring_lanes = {-1: 0, -2: 0, -3: 0}
         split_ring = getattr(n.args, 'two_ring_incidents', False) and ring_target == 30
         initial_ring_quota = {-1: 7, -2: 3, -3: 20}
@@ -546,12 +598,18 @@ class CourseTraffic:
         while self.dense_candidates and len(self.actors) < target:
             wp = self.dense_candidates.pop()
             zone='ring' if wp.road_id in RING_ROADS else 'urban'
+            slot = (wp.road_id, wp.lane_id, round(wp.s, 2))
+            staged_zone = exit_slots.get(slot)
+            if staged_zone:
+                if slot in staged:
+                    continue
+                zone = staged_zone
             if ring_target is not None:
-                if lane_key(wp) not in self.zone_lanes[zone]:
+                if zone in self.zone_lanes and lane_key(wp) not in self.zone_lanes[zone]:
                     continue
                 if zone=='ring' and (wp.lane_id>=0 or zone_counts['ring']>=ring_target):
                     continue
-                if zone=='urban' and zone_counts['urban']>=target-ring_target:
+                if zone=='urban' and zone_counts['urban']>=target-ring_target-extra_count:
                     continue
             if split_ring and zone == 'ring' and (
                     wp.lane_id not in initial_ring_quota or
@@ -563,8 +621,12 @@ class CourseTraffic:
                 continue
             t = wp.transform
             is_departure_lead = wp is departure_wp
-            if ((not is_departure_lead and t.location.distance(n.ego.get_location()) < 35.) or
-                    any(t.location.distance(p) < 14. for p in occupied)):
+            ego_exclusion = 8. if staged_zone == 'ring' else 35.
+            # Road 27 has parallel straight lanes: the five staggered sedans
+            # have at least 6 m longitudinal spacing within each lane.
+            spawn_gap = 4. if staged_zone in ('city_approach', 'ring') else 8. if staged_zone else 14.
+            if ((not is_departure_lead and t.location.distance(n.ego.get_location()) < ego_exclusion) or
+                    any(t.location.distance(p) < spawn_gap for p in occupied)):
                 continue
             reference = min(self.route_points, key=lambda p: math.hypot(
                 t.location.x-p['carla']['x'], t.location.y-p['carla']['y']))
@@ -581,6 +643,8 @@ class CourseTraffic:
                                                   native_s=wp.s, reason='occupied_dense_spawn'))
                 continue
             self.actors.append(actor)
+            if staged_zone:
+                staged[slot] = actor.id
             if is_departure_lead:
                 self.report['departure_lead'] = dict(id=actor.id, road=wp.road_id, lane=wp.lane_id,
                     native_s=wp.s, initial_centre_distance_m=t.location.distance(n.ego.get_location()),
@@ -615,6 +679,9 @@ class CourseTraffic:
             self.tm.auto_lane_change(actor, False)
             cap = 0. if is_departure_lead else (30. if wp.road_id == 37 else 20.)
             cap = self.incident_traffic_cap(wp, cap)
+            if getattr(n.args, 'shared_exit', False) and staged_zone:
+                cap = 0.
+                self.predeparture_queue.add(actor.id)
             self.tm.set_desired_speed(actor, cap)
             self.caps[actor.id] = cap
             actor.set_autopilot(True, self.tm_port)
@@ -639,7 +706,15 @@ class CourseTraffic:
             self.report['initial_zone_counts']=zone_counts
             if split_ring:
                 self.report['initial_ring_lane_counts'] = dict(ring_lanes)
-            if zone_counts!={'urban':target-ring_target,'ring':ring_target}:
+            expected = {'urban': target-ring_target-extra_count, 'ring': ring_target}
+            if exit_demo:
+                expected.update(opposing=7, city_approach=5)
+                if staged.keys() != exit_slots.keys():
+                    raise RuntimeError(f'Missing exit queue positions: {exit_slots.keys()-staged.keys()}')
+                n.event('exit_queues_ready', vehicles=[
+                    dict(zone=exit_slots[key], road=key[0], lane=key[1], s=key[2], actor=actor)
+                    for key, actor in staged.items()])
+            if zone_counts != expected:
                 raise RuntimeError(f'Could not populate required traffic zones: {zone_counts}')
         n.event('course_traffic_density', requested=target, live=len(self.actors),
                 remaining_candidates=len(self.dense_candidates))
@@ -839,6 +914,8 @@ class CourseTraffic:
                 traffic_cap = 3.6 * following_speed_limit(
                     car_body, lead_body, (f.x, f.y), (heading.x, heading.y),
                     (lead_velocity.x, lead_velocity.y), traffic_cap / 3.6)
+            if actor.id in self.predeparture_queue:
+                traffic_cap = 0.
             if actor.id in self.awaiting_first_tm_command:
                 control = actor.get_control()
                 if (actual_speed_kmh > 1. or control.gear != 0 or control.brake > .01
@@ -943,7 +1020,9 @@ class CourseTraffic:
                     origin_xy=[ego_t.location.x, ego_t.location.y], heading=[ef.x, ef.y],
                     velocity_xy=[bus_velocity.x, bus_velocity.y], yaw_rate_rad=bus_yaw_rate)))
         if any(c['other_id'] == n.ego.id for c in self.report['collisions']):
-            raise RuntimeError('NPC collision sensor reported contact with bus')
+            if not getattr(n.args, 'g29_manual', False):
+                raise RuntimeError('NPC collision sensor reported contact with bus')
+            n.result['collision_free'] = False
         return rows
 
     def cleanup(self):

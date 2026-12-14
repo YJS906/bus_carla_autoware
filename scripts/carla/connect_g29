@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Bind the PS3-mode device when it appears. Recreate to replace a disconnected evdev fd.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+device=/dev/input/by-id/usb-Logitech_G29_Driving_Force_Racing_Wheel-event-joystick
+if [[ ! -c "$device" ]]; then
+  echo "Waiting for PS3-mode G29 USB input..."
+  until [[ -c "$device" ]]; do sleep 1; done
+fi
+G29_MANUAL_FLAG=--manual G29_DRIVE_FLAG=--drive docker compose -f "$root/docker/carla/compose.yaml" \
+  up -d --build --force-recreate --no-deps g29

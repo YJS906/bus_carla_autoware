@@ -6,11 +6,18 @@ output="${1:-$here/../../log/city60-manual-$(date +%Y%m%d-%H%M%S)}"
 if [[ -e "$output" ]]; then echo "Choose an unused output directory: $output" >&2; exit 1; fi
 mode=(--panel-replay --close-panel-on-finish)
 case "${2:-}" in
+  --g29-shared-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal --shared-exit) ;;
+  --g29-ring-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal) ;;
+  --g29-ring-demo) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring) ;;
+  --ring-demo-validation) mode=(--headless --auto-start --ring-intervention --ring-demo-placement --diagnostic-start-ring) ;;
+  --g29-ring-signal) mode+=(--g29-manual --ring-intervention --diagnostic-start-ring --ring-signal-approach) ;;
+  --g29-ring) mode+=(--g29-manual --ring-intervention --diagnostic-start-ring) ;;
+  --g29) mode+=(--g29-manual) ;;
   --s05-segment) mode=(--headless --auto-start --diagnostic-start-s04) ;;
   --ring-segment) mode=(--headless --auto-start --diagnostic-start-ring) ;;
   --headless-validation) mode=(--headless --auto-start) ;;
   "") ;;
-  *) echo "Usage: $0 [output] [--headless-validation|--s05-segment|--ring-segment]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [output] [--g29-shared-exit|--g29-ring-exit|--g29-ring-demo|--ring-demo-validation|--g29-ring-signal|--g29-ring|--g29|--headless-validation|--s05-segment|--ring-segment]" >&2; exit 2 ;;
 esac
 mkdir -p "$output"
 counts=$(python3 - "$output/passengers.json" "${BUS_PASSENGER_SEED:-}" <<'PY'
@@ -31,7 +38,15 @@ PY
 scene=()
 ring_count=10
 total_count=${BUS_TRAFFIC_COUNT:-70}
-if [[ ${BUS_TWO_RING_INCIDENTS:-0} == 1 ]]; then
+if [[ ${2:-} == --g29-ring || ${2:-} == --g29-ring-signal || ${2:-} == --g29-ring-demo || ${2:-} == --ring-demo-validation ]]; then
+  scene=(--midblock-only)
+  ring_count=30
+  total_count=80
+elif [[ ${2:-} == --g29-ring-exit || ${2:-} == --g29-shared-exit ]]; then
+  scene=(--midblock-only)
+  ring_count=30
+  total_count=92
+elif [[ ${BUS_TWO_RING_INCIDENTS:-0} == 1 ]]; then
   scene=(--two-ring-incidents --midblock-only)
   ring_count=30
   total_count=80

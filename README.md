@@ -174,3 +174,38 @@ docker compose -f docker/carla/compose.yaml logs -f g29
 **시험 운행 출발** 후 AUTO가 활성화되면 G29가 CARLA 브리지가 받는 `/control/command/actuation_cmd`의 조향 명령을 따라간다. Fuso의 등가 앞바퀴 최대 조향각 1.0331 rad를 G29 가동 범위의 절반(900° 설정에서 좌우 450°)에 대응시킨다. 따라서 출력 각도는 버스 조향 명령을 휠 범위로 환산한 값이다. 로그의 `target_deg`는 환산 목표, `actual_deg`는 엔코더 측정값이며 오른쪽이 양수다. 급격한 움직임을 줄이기 위해 목표 변화율과 모터 출력을 제한하므로 빠른 조향에서 지연이 생길 수 있다.
 
 휠 모터만 끄려면 `docker compose -f docker/carla/compose.yaml stop g29`를 실행한다. 모터 없이 측정하려면 위 시작 명령에서 `G29_DRIVE_FLAG=--drive`를 생략한다. AUTO 해제 또는 조향 명령 수신이 0.2초 이상 끊기면 모터 출력을 해제한다. 버스의 주행과 하차벨은 기존 Autoware 제어 경로를 사용한다.
+
+#### X 버튼으로 수동 운전 전환
+
+G29 PS3 모드에서 X 버튼(이벤트 코드 288), 오른쪽 가속 페달(`ABS_Z`), 가운데 브레이크(`ABS_RZ`)를 사용한다. CARLA와 Autoware가 준비된 상태에서 다음처럼 수동 운전용 하차벨 세션을 시작한다.
+
+```bash
+G29_DRIVE_FLAG=--drive G29_MANUAL_FLAG=--manual docker compose -f docker/carla/compose.yaml up -d --build --no-deps g29
+BUS_TWO_RING_INCIDENTS=1 scripts/carla/run_bus_city60 "log/g29-manual-$(date +%Y%m%d-%H%M%S)" --g29
+```
+
+1. 하차벨에서 **시험 운행 출발**을 누른다. AUTO에서는 휠이 자율주행 조향 명령을 따라간다.
+2. 주행 중 가속 페달을 떼고 **X**를 한 번 누른다. 패널에 **G29 수동 운전**이 표시되면 휠과 두 페달로 버스를 조종한다. LOCAL에서는 휠 추종 출력을 해제하고 Autoware의 로컬 운전자 입력 API로 조향·페달·선택한 기어를 보낸다. 정차 후 가속 페달을 뗀 상태에서 **□는 후진**, **○는 전진**이다. 후진 연습 후 AUTO로 복귀하려면 먼저 전진을 선택한다. 브레이크와 가속을 동시에 밟으면 브레이크를 우선한다.
+3. 기존 경로에 버스를 정렬한 뒤 **X**를 다시 누르면 AUTO 복귀를 요청한다. Autoware가 경로와 차량 상태를 확인해 전환을 승인한다. 거절 사유는 `docker compose -f docker/carla/compose.yaml logs --tail 20 g29`에서 확인한다.
+
+G29 연습에서는 버스와 주변 차량의 접촉을 기록하고 운전을 계속한다. 접촉한 주행은 무충돌 검증에서 실패로 기록한다. 신호 위반 등 기존의 다른 시험 종료 조건은 유지한다. 이 구간에서는 승객 서비스 판정을 일시 정지하므로 필수 정류장에 접근하기 전에 AUTO로 복귀한다. 운전자 개입이 있었던 세션은 서비스 기록에 `unassisted: false`와 전환 위치·시각을 남긴다.
+
+### G29 개입 사건 기록과 순환로 비교 시험
+
+CARLA·Autoware가 실행된 상태에서 터미널에서 시작한다. 첫 명령은 PS3 모드의 USB 장치가 나타날 때까지 기다린다. 기존 하차벨 주행에는 `--g29`, 순환로 비교 시험에는 `--g29-ring`을 사용한다.
+
+```bash
+scripts/carla/connect_g29
+BUS_PASSENGER_SEED=465376391 scripts/carla/run_bus_city60 "log/intervention-$(date +%Y%m%d-%H%M%S)" --g29-ring
+```
+
+비교 시험은 기존 코스의 순환로 진입부에서 출발한다. Town05 도로 37의 첫 직선, 2차로(s=78·88·98·108·118m)에 정지 차량 다섯 대를 고정하고 1차로를 선호 경로로 설정한다. 교통 시드는 20261124다. 하차벨 GUI에서 **시험 운행 출발**을 누른 뒤 AUTO가 멈춘 상황에서 **X**를 누른다. 패널에서 LOCAL을 확인하고 수동 통과를 시도한다. 경로에 복귀한 뒤 **X**로 AUTO를 요청한다. 요청이 거절되면 이유와 이후 수동 조작을 계속 기록한다.
+
+별도 Docker 프로세스가 개입 직전 약 20초(실시간)와 개입 구간을 보관한다. ROS 원본 시각, CARLA 프레임·자세·차량 외곽과 실제 제어값을 함께 기록한다. AUTO 복귀 확인 후 5초가 지나면 사건을 닫는다. 기록은 Codex와 독립적으로 동작한다. `log/interventions/latest`가 최근 사건을 가리키고 사건별 `summary.md`, `summary.json`, `records.jsonl`은 프로그램 종료 후에도 남는다. 연습 세션의 초기 AUTO 접근 자료는 해당 실행 폴더의 `service/approach.jsonl.gz`에 남는다.
+
+```bash
+# CARLA/ROS를 종료한 뒤에도 실행 가능. Shapely가 설치된 Python을 사용한다.
+/home/a/CARLA/venv-0.9.16/bin/python tools/carla_intervention_analyze.py
+```
+
+분석기는 ROS map의 y축을 CARLA 기준으로 변환하고, 수신 시각과 원본 시각을 구분한다. 계획 자료 비교에는 짝지은 ROS 시계 기준 0.5초 이내 자료를 사용한다. 차로 경계는 OpenDRIVE 주행 차로 기준이며 최소 간격은 표본에서 측정한 차체 외곽의 평면 간격이다. 프레임 사이의 최소 간격이나 차도 연석 실측과는 차이가 있을 수 있다. 중단된 사건에서는 마지막 불완전한 줄을 제외한 원자료를 읽을 수 있다.

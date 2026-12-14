@@ -383,3 +383,10 @@ class TwoRingIncidents(RingCollisionScene):
     def verify_maneuvers(self, samples):
         if not self.returned or not self.passed or self.step != len(self.transitions):
             raise RuntimeError('Missing observed passage or straight-section lane changes')
+
+
+class AdjacentLaneIncident(RingCollisionScene):
+    """Five stationary cars along lane two of the first ring straight."""
+    def placements(self):
+        lateral = .30 if self.node.args.ring_demo_placement else -.45
+        return [('vehicle.tesla.model3', -2, s, 0., lateral) for s in (78., 88., 98., 108., 118.)]

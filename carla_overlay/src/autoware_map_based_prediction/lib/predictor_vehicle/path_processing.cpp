@@ -486,9 +486,37 @@ std::vector<LaneletPathWithPathInfo> PathProcessor::getPredictedReferencePath(
       return getPossiblePathsForIsolatedLanelet(lanelet);
     };
 
+    const Maneuver predicted_maneuver = maneuver_predictor_->predictObjectManeuver(
+      object_id, object_pose, current_lanelet_data, object_detected_time,
+      object_tracker_->getHistory());
+
+    // A neighbouring lane's turn is not a successor of a through lane.
+    // At a straight connector, generate alternatives from actual successors
+    // unless the tracked motion already suggests a lateral manoeuvre.
+    const auto & lane = current_lanelet_data.lanelet;
+    const auto follows_straight_connector = [&]() {
+      if (predicted_maneuver != Maneuver::LANE_FOLLOW || current_lanelets_data.size() != 1) {
+        return false;
+      }
+      const auto point = autoware::experimental::lanelet2_utils::from_ros(object_pose).basicPoint();
+      const auto lane_yaw = autoware::experimental::lanelet2_utils::get_lanelet_angle(lane, point);
+      const auto angle = autoware_utils::normalize_radian(tf2::getYaw(object_pose.orientation) - lane_yaw);
+      const auto & twist = object.kinematics.twist_with_covariance.twist;
+      const auto lateral_speed = twist.linear.x * std::sin(angle) + twist.linear.y * std::cos(angle);
+      if (!(twist.linear.x > 0 && std::abs(angle) < 0.035 && std::abs(lateral_speed) < 0.1 &&
+            std::abs(twist.angular.z) < 0.05)) return false;
+      if (lane.attributeOr("turn_direction", std::string{}) == "straight") return true;
+      const auto next = routing_graph_ptr_->following(lane);
+      if (next.size() != 1 || next.front().attributeOr("turn_direction", std::string{}) != "straight")
+        return false;
+      const auto end = lane.centerline().back();
+      return std::hypot(end.x() - point.x(), end.y() - point.y()) <= 2.0 * object.shape.dimensions.x;
+    }();
+
     auto getLeftOrRightLanelets = [&](
                                     const lanelet::ConstLanelet & lanelet,
                                     const bool get_left) -> std::optional<lanelet::ConstLanelet> {
+      if (follows_straight_connector) return std::nullopt;
       const auto opt =
         get_left ? routing_graph_ptr_->left(lanelet) : routing_graph_ptr_->right(lanelet);
       if (!!opt) return *opt;
@@ -545,10 +573,6 @@ std::vector<LaneletPathWithPathInfo> PathProcessor::getPredictedReferencePath(
     }
 
     if (ref_paths_per_lanelet.empty()) continue;
-
-    const Maneuver predicted_maneuver = maneuver_predictor_->predictObjectManeuver(
-      object_id, object_pose, current_lanelet_data, object_detected_time,
-      object_tracker_->getHistory());
 
     const float & path_prob = current_lanelet_data.probability;
     const auto maneuver_prob = maneuver_predictor_->calculateManeuverProbability(

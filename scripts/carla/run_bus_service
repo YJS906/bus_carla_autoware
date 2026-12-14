@@ -103,6 +103,13 @@ if hashlib.sha256(optimizer_config).hexdigest() != record['runtime_path_optimize
 (output/'deployed-path-optimizer.yaml').write_bytes(optimizer_config)
 (output/'inputs.json').write_text(json.dumps(record, indent=2)+'\n')
 PY
+recorder=""
+for argument in "$@"; do
+  if [[ "$argument" == --g29-manual ]]; then
+    recorder=$("$repo_root/scripts/carla/start_intervention_recorder" "$output_dir" "$@") || echo "Intervention recorder unavailable" >&2
+    break
+  fi
+done
 report="/tmp/bus-service-$$.json"
 interrupt_service() {
   docker exec "$container" pkill -INT -f "^python3 /tmp/bus-tools/carla_bus_service.py .*--output ${report}$" || true
@@ -119,6 +126,18 @@ result=${PIPESTATUS[0]}
 set -e
 if docker exec "$container" test -f "$report"; then
   docker cp "$container:$report" "$output_dir/service.json"
+fi
+if [[ -n "$recorder" ]]; then
+  python3 - "$output_dir" "$result" <<'PYEND'
+import json, sys
+from pathlib import Path
+folder=Path(sys.argv[1]); p=folder/'service.json'
+data=json.loads(p.read_text()) if p.exists() else {}
+(folder/'end.txt').write_text(str(data.get('error') or data.get('result') or 'service exit '+sys.argv[2]))
+PYEND
+  docker stop -t 8 "$recorder" >/dev/null || true
+  docker logs "$recorder" > "$output_dir/recorder.log" 2>&1 || true
+  docker rm "$recorder" >/dev/null || true
 fi
 stop_dir="${report%.json}-stops"
 if docker exec "$container" test -d "$stop_dir"; then

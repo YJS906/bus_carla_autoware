@@ -432,7 +432,9 @@ class CrossingWalkers:
                 if other.get_location().distance(location)>20:continue
                 if box.distance(footprint(other))<.01:
                     self.report['collisions'].append(dict(frame=self.world.get_snapshot().frame,walker=actor.id,other=other.id))
-                    raise RuntimeError('Crossing walker footprint overlap')
+                    if other.id != self.node.ego.id or not getattr(self.node.args, 'g29_manual', False):
+                        raise RuntimeError('Crossing walker footprint overlap')
+                    self.node.result['collision_free'] = False
             self.report['samples'].append(dict(t=now,native_frame=snapshot.frame,id=actor.id,state=state,cycle=cycle,
                 xyz=[location.x,location.y,location.z],native_active=motion.active,ego_speed_mps=self.node.ego.get_velocity().length(),
                 ego_clearance_m=box.distance(footprint(self.node.ego)),route_gap_m=gap,

@@ -16,6 +16,7 @@ class StationManeuverProfile:
         self.node = node
         self.previous = None
         self.previous_back = None
+        self.previous_heading = None
         self.getter = node.create_client(GetParameters, self.NODE+'/get_parameters')
         self.setter = node.create_client(SetParametersAtomically, self.NODE+'/set_parameters_atomically')
 
@@ -44,6 +45,13 @@ class StationManeuverProfile:
                 [v.bool_value for v in values[3:]] != list(backward)):
             raise RuntimeError('Station maneuver profile verification failed')
 
+    def set_heading_cost(self, values):
+        parameters = [Parameter(name=key, value=ParameterValue(
+            type=ParameterType.PARAMETER_DOUBLE, double_value=value)) for key, value in values.items()]
+        result = self.call(self.tracking_setter, SetParametersAtomically.Request(parameters=parameters)).result
+        if not result.successful:
+            raise RuntimeError('Approach tracking profile rejected: ' + result.reason)
+
     def activate(self):
         values = self.read()
         if (len(values)!=5 or values[0].type!=ParameterType.PARAMETER_DOUBLE or
@@ -56,6 +64,30 @@ class StationManeuverProfile:
         self.previous = values[0].double_value
         self.previous_back = [v.bool_value for v in values[3:]]
         self.set_profile(16., [False,False])
+        if getattr(self.node.args, 'shared_exit', False) or getattr(self.node.args, 'bus_heading_cost', False):
+            name = '/planning/scenario_planning/lane_driving/motion_planning/path_optimizer'
+            getter = self.node.create_client(GetParameters, name+'/get_parameters')
+            self.tracking_setter = self.node.create_client(SetParametersAtomically, name+'/set_parameters_atomically')
+            # A small heading error at standstill can put a long corner outside the boundary.
+            # Weight heading by the rear-corner lever arm. Keep the deployed
+            # hard clearance and the existing tracking reserve unchanged.
+            dimensions = ['rear_overhang', 'mpt.weight.straight_reference_weight']
+            rear, lateral = self.call(getter, GetParameters.Request(names=dimensions)).values
+            if any(v.type != ParameterType.PARAMETER_DOUBLE or not math.isfinite(v.double_value)
+                   or v.double_value <= 0 for v in (rear, lateral)):
+                raise RuntimeError('Invalid heading cost inputs')
+            targets = {'mpt.weight.yaw_error_weight': lateral.double_value * rear.double_value ** 2}
+            current = self.call(getter, GetParameters.Request(names=list(targets))).values
+            if len(current) != len(targets) or any(
+                    v.type != ParameterType.PARAMETER_DOUBLE or not math.isfinite(v.double_value)
+                    for v in current):
+                raise RuntimeError('Missing approach tracking parameters')
+            original = {key: v.double_value for key, v in zip(targets, current)}
+            active = {key: max(value, original[key]) for key, value in targets.items()}
+            self.previous_heading = original
+            self.set_heading_cost(active)
+            self.node.event('bus_heading_cost', original=original, active=active)
+
         self.node.result['station_maneuver_profile'] = dict(
             parameter=self.LENGTH, previous=self.previous, service_value=16.,
             lateral_acceleration_limit=True, lateral_jerk_limit=True, restored=False,
@@ -66,6 +98,9 @@ class StationManeuverProfile:
     def restore(self):
         if self.previous is None:
             return
+        if self.previous_heading is not None:
+            self.set_heading_cost(self.previous_heading)
+            self.previous_heading = None
         self.set_profile(self.previous, self.previous_back)
         self.node.result.setdefault('station_maneuver_profile', {})['restored'] = True
         self.node.event('station_maneuver_profile_restored', value=self.previous,backward=self.previous_back)

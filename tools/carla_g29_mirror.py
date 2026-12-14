@@ -9,6 +9,7 @@ from pathlib import Path
 import rclpy
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from evdev import InputDevice, ecodes, ff
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from tier4_vehicle_msgs.msg import ActuationCommandStamped
@@ -64,14 +65,20 @@ class Mirror(Node):
         self.active = False
         self.autonomous = False
         self.reference = self.previous
+        self.manual = None
+        if getattr(options, 'manual', False):
+            from carla_g29_manual import ManualOperator
+            self.manual = ManualOperator(self, wheel, options.max_tire_rad)
         self.mode_subscription = self.create_subscription(
             OperationModeState, "/api/operation_mode/state", self.mode_changed,
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(ActuationCommandStamped, "/control/command/actuation_cmd",
                                  self.command, 1)
-        self.create_timer(0.02, self.tick)
+        self.create_timer(0.02, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def mode_changed(self, msg):
+        if self.manual:
+            self.manual.state = msg
         self.autonomous = (msg.mode == OperationModeState.AUTONOMOUS
                            and msg.is_autoware_control_enabled and not msg.is_in_transition)
         if not self.autonomous:
@@ -88,7 +95,17 @@ class Mirror(Node):
 
     def tick(self):
         now = time.monotonic()
-        position = self.wheel.angle()
+        if self.manual and self.manual.fault:
+            return
+        try:
+            position = self.wheel.angle()
+            if self.manual:
+                self.manual.tick(position)
+        except OSError:
+            if not self.manual:
+                raise
+            self.manual.disconnected()
+            return
         elapsed = max(0.001, now - self.last_sample)
         speed = (position - self.previous) / elapsed
         self.last_sample, self.previous = now, position
@@ -123,6 +140,7 @@ def main():
     parser.add_argument("--device", default="/dev/input/g29")
     parser.add_argument("--max-tire-rad", type=float, required=True)
     parser.add_argument("--limit-deg", type=float, default=450)
+    parser.add_argument("--manual", action="store_true", help="enable X-button local operation")
     parser.add_argument("--drive", action="store_true", help="enable bounded motor output")
     options, ros_args = parser.parse_known_args()
     if not (0 < options.max_tire_rad < math.pi / 2 and 0 < options.limit_deg <= 450):

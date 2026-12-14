@@ -680,6 +680,38 @@ std::vector<TrajectoryPoint> PathOptimizer::optimizeTrajectory(
       safe_stop_s = autoware::motion_utils::calcSignedArcLength(previous, 0, *outside) -
         vehicle_stop_margin_outside_drivable_area_;
     }
+    // A released traffic stop can leave a short solved prefix even while
+    // the full horizon remains infeasible. Before its terminal zero reaches
+    // the moving vehicle, try extending it to at least one bus length. The endpoint
+    // is a stop, never a raw reference or an extrapolation of the old path.
+    // Retain any earlier input stop and both footprint validations.
+    if (!outside && std::isfinite(p.ego_vel) && p.ego_vel > 0.05 &&
+        mpt_optimizer_ptr_->getSolvedInputStopPose() && previous.size() > 1) {
+      const double remaining = autoware::motion_utils::calcSignedArcLength(
+        previous, p.ego_pose.position, previous.back().pose.position);
+      const double length = vehicle_info_.vehicle_length_m;
+      if (remaining > 0.0 && remaining < 2.0 * length) {
+        auto limited = p;
+        const double ego_s = autoware::motion_utils::calcSignedArcLength(
+          limited.traj_points, 0, p.ego_pose.position);
+        const double distance = std::max(remaining + mpt_optimizer_ptr_->getDeltaArcLength(), length);
+        const auto idx = autoware::motion_utils::insertTargetPoint(
+          0, ego_s + distance, limited.traj_points);
+        if (idx) {
+          limited.traj_points.at(*idx).longitudinal_velocity_mps = 0.0;
+          setZeroVelocityAfterStopPoint(limited.traj_points);
+          auto candidate = solve(limited, 6);
+          if (candidate && !findFirstOutsideDrivableArea(limited, *candidate) &&
+              !findFirstOutsideDrivableArea(limited,
+                trajectory_utils::resampleOptimizedTrajectoryPoints(
+                  *candidate, traj_param_.output_delta_arc_length))) {
+            boundary_horizon_stop_pose_ = candidate->back().pose;
+            RCLCPP_INFO(get_logger(), "Validated moving stop prefix: %.2fm requested", distance);
+            mpt_traj = std::move(candidate);
+          }
+        }
+      }
+    }
     if (boundary_horizon_stop_pose_) {
       const double previous_stop_s = autoware::motion_utils::calcSignedArcLength(
         previous, 0, previous.size() - 1);

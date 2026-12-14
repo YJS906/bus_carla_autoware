@@ -2,4 +2,4 @@ ARG CARLA_AUTOWARE_IMAGE=selfcar-2026-carla:local
 FROM ${CARLA_AUTOWARE_IMAGE}
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends python3-evdev && rm -rf /var/lib/apt/lists/*
-COPY carla_g29_mirror.py /opt/selfcar-tools/carla_g29_mirror.py
+COPY carla_g29_mirror.py carla_g29_manual.py /opt/selfcar-tools/

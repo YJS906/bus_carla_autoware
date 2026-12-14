@@ -6,6 +6,7 @@ import queue
 import time
 
 import carla
+from std_msgs.msg import String
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_adapi_v1_msgs.srv import ClearRoute
 from autoware_internal_planning_msgs.msg import VelocityLimit, VelocityLimitClearCommand
@@ -26,11 +27,16 @@ from carla_closed_loop_validation import SENDER, speed
 
 class BusDemandService(BusLoopService):
     def __init__(self, args, channel):
+        self.manual_active = False
         self.passengers = None
         self.demo_signal_timing = None
         self.maneuver_profile = None
         self.planning_speed_profile = None
         super().__init__(args, channel)
+        self.recorder_status = ('', 0.)
+        if args.g29_manual:
+            self.create_subscription(String, '/g29/intervention/status', self.record_status, 1)
+            self.intervention_session = self.create_publisher(String, '/g29/intervention/session', 1)
         self.junction_approach_policy = JunctionApproachPolicy(
             self.reference, self.length,
             approach_kmh=getattr(args, 'junction_approach_kmh', 10.),
@@ -228,7 +234,7 @@ class BusDemandService(BusLoopService):
         forward=self.ego.get_transform().get_forward_vector()
         signed=velocity.x*forward.x+velocity.y*forward.y+velocity.z*forward.z
         self.result['samples'][-1]['signed_speed_mps']=signed
-        if signed < -.2:
+        if signed < -.2 and not (self.args.g29_manual and self.last['mode'].mode == OperationModeState.LOCAL):
             raise RuntimeError('Reverse motion is prohibited during bus service')
         return observation
 
@@ -344,6 +350,9 @@ class BusDemandService(BusLoopService):
                 self.event('bell_request',**row)
         return start
 
+    def record_status(self, msg):
+        self.recorder_status = (msg.data, time.monotonic())
+
     def ui(self):
         if self.demo_signal_timing and not self.args.cleaning:
             self.demo_signal_timing.check()
@@ -381,7 +390,16 @@ class BusDemandService(BusLoopService):
                            not mode.is_in_transition and velocity<.05)
         else:
             connected=connected and now-self.actuation_received<2
-        self.channel.publish(phase=self.phase,message=self.message,connected=connected,
+        info = ''
+        if self.args.g29_manual:
+            self.intervention_session.publish(String(data='active'))
+            text, seen = self.recorder_status
+            mode = self.last.get('mode')
+            label = {1:'STOP',2:'AUTO',3:'LOCAL',4:'REMOTE'}.get(mode.mode if mode else 0,'?')
+            info = ' · '+label+' · 기록기: ' + (text if now-seen < 4 else '응답 대기')
+        self.channel.publish(phase=self.phase,
+            message=('G29 수동 운전 · X로 AUTO 복귀 요청' if self.manual_active else self.message) + info,
+            connected=connected,
             requested=bell is not None,bell_target=bell.station if bell else None,
             accepting=demand is not None and self.phase in ('READY','WAITING_AUTO','DRIVING','DWELLING'),
             speed_kmh=velocity*3.6,dwell_s=demand.dwell.remaining_s if demand else 0,
@@ -486,6 +504,16 @@ class BusDemandService(BusLoopService):
                 break
             self.spin(.1);self.sample_passengers();start=self.commands();self.ui()
             if start:break
+        if getattr(self.args, 'shared_exit', False):
+            signal = next(light for light in self.world.get_actors().filter('traffic.traffic_light*')
+                          if str(light.get_opendrive_id()) == '2432')
+            self.phase = 'STARTING'
+            self.message = '자연 적색 주기에 맞춰 시험 운행을 시작합니다'
+            self.ui()
+            self.until(lambda: str(signal.get_state()) == 'Red' and signal.get_elapsed_time() < 4.,
+                       150, 'natural red at R05')
+            self.course_traffic.predeparture_queue.clear()
+            self.event('shared_exit_trial_start', signal='2432', state='Red')
         # A fresh runtime does not produce control/actuation until its first
         # route exists. Localization is required to construct that route;
         # start_autonomous still requires fresh actuation before engaging, and
@@ -498,6 +526,19 @@ class BusDemandService(BusLoopService):
         started=time.monotonic();terminal_since=None;blocked_since=None
         while time.monotonic()-started<self.args.duration:
             sim,rear,velocity,wp=self.observe()
+            if self.args.g29_manual:
+                local = self.last['mode'].mode == OperationModeState.LOCAL
+                if local != self.manual_active:
+                    self.manual_active = local
+                    self.result.setdefault('driver_transitions', []).append(dict(
+                        local=local, sim_time=sim, progress_m=self.progress_m))
+                    self.result['unassisted'] = False
+                    self.event('driver_mode_changed', local=local, progress_m=self.progress_m)
+                if local:
+                    self.last_progress_wall = time.monotonic()
+                    self.commands()
+                    self.ui()
+                    continue
             self.sample_passengers();self.process_landmarks(rear,velocity,wp)
             current=self.current_demand
             if current and self.progress_m>current.distance_m+8.:

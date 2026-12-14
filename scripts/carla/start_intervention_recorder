@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Called by the service launcher after it has captured the runtime fingerprint.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+session=$(realpath "$1")
+shift
+mkdir -p "$repo/log/interventions"
+python3 - "$session" "$repo" "$@" <<'PY'
+import sys,json,subprocess,hashlib
+from pathlib import Path
+session,repo=map(Path,sys.argv[1:3])
+args=sys.argv[3:]
+meta=json.loads((session/'inputs.json').read_text())
+meta.update(args=args,scenario_folder=str(session),ring_study='--ring-intervention' in args,
+            gt='CARLA actors and GT signal bridge; received ROS object and signal streams recorded',
+            sampling='5 Hz wall clock, latest ROS messages with original stamps; CARLA world snapshots')
+p=session.parent/'passengers.json'
+if p.exists():meta['passengers']=json.loads(p.read_text())
+for name in ('carla_intervention_recorder','carla_intervention_store','carla_g29_manual','carla_g29_mirror'):
+    meta['source_sha256']['tools/'+name+'.py']=hashlib.sha256((repo/'tools'/(name+'.py')).read_bytes()).hexdigest()
+(session/'recording.json').write_text(json.dumps(meta,indent=2))
+PY
+image=$(docker inspect -f '{{.Image}}' selfcar-carla-autoware)
+exec docker run -d --network host --ipc host --runtime=runc --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e ROS_HOME=/tmp/ros -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}" \
+  -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp -e CYCLONEDDS_URI=file:///home/aw/cyclonedds.xml \
+  -v "$repo/tools:/tools:ro" -v "$repo/log/interventions:/events" -v "$session:/session" \
+  --stop-signal SIGINT --entrypoint bash "$image" -c 'source /opt/autoware/setup.bash && exec /usr/bin/python3 -u /tools/carla_intervention_recorder.py /events /session/recording.json'

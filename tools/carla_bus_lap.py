@@ -43,6 +43,7 @@ class BusLap(BusValidation):
         super().__init__(args)
         self.planner_managed_speed = getattr(args, "planner_managed_speed", False)
         self.incident = None
+        self.study_scene = None
         self.course_traffic = None
         self.traffic_sampling_enabled = False
         self.course = json.loads(args.route.read_text())
@@ -54,6 +55,20 @@ class BusLap(BusValidation):
                          if p['road_id'] == 36 and p['lane_id'] == -1 and p['s_m'] >= 2.)
             index = next(i for i, a in enumerate(anchors) if a['id'] == 'R02')
             anchors.insert(index, dict(entry, id='RING_ENTRY', name='Ring entry', kind='via'))
+            if getattr(args, 'ring_signal_approach', False):
+                approach = next(p for segment in self.course['segments'] for p in segment['points']
+                                if p['road_id'] == 14 and p['lane_id'] == 1 and 27 < p['s_m'] < 29)
+                # The full service run approaches this light in lane 2 with its
+                # rear axle about 0.44 m towards lane 1 from the lane-2 centre.
+                t = self.wmap.get_waypoint_xodr(14, 2, approach['s_m']).transform
+                loc = t.location - .44 * t.rotation.get_right_vector()
+                approach = dict(approach, lane_id=2,
+                                carla=dict(x=loc.x, y=loc.y, z=loc.z, yaw_deg=t.rotation.yaw),
+                                ros_map=dict(x=loc.x, y=-loc.y, z=loc.z,
+                                             yaw_rad=-math.radians(t.rotation.yaw)))
+                r01 = next(i for i,a in enumerate(anchors) if a['id'] == 'R01')
+                anchors.insert(r01, dict(approach, id='RING_SIGNAL_APPROACH',
+                                         name='Ring signal approach', kind='via'))
         self.start_index = next((i for i, a in enumerate(anchors) if a['id'] == args.start_anchor), None)
         if self.start_index is None:
             raise ValueError('Unknown start anchor')
@@ -472,7 +487,11 @@ class BusLap(BusValidation):
         self.spin(.5)
         if start['kind'] == 'stop':
             self.result['visited_stops'].append(start['id'])
-        if getattr(self.args, 'ring_collision_scene', False):
+        if getattr(self.args, 'ring_intervention', False):
+            from carla_bus_ring_policy import AdjacentLaneIncident
+            self.study_scene = AdjacentLaneIncident(self)
+            self.study_scene.spawn()
+        elif getattr(self.args, 'ring_collision_scene', False):
             self.incident = (TwoRingIncidents(self) if getattr(self.args, 'two_ring_incidents', False)
                              else RingCollisionScene(self))
             self.incident.spawn()
@@ -727,6 +746,8 @@ class BusLap(BusValidation):
             cleanup.callback(self.finish_collision_recording)
             if self.course_traffic:
                 cleanup.callback(self.course_traffic.cleanup)
+            if self.study_scene:
+                cleanup.callback(self.study_scene.cleanup)
             if self.incident:
                 cleanup.callback(self.incident.cleanup)
             super().cleanup()
