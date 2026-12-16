@@ -102,3 +102,16 @@ def test_bus_trial_reserve_prevents_adjacent_follower_entering_planner_buffer():
     assert predictive_following_speed_limit(
         car, bus, (1, 0), (1, 0), (0, 0), (12, 3.36),
         (4, 0), (0, 0), 0, 0, 20/3.6, lateral_clearance=.75) == 0
+
+
+def test_turn_follower_reserves_space_until_tail_clears():
+    from carla_bus_following import turn_follower_ceiling
+    car = box(0., 0.)
+    # Rotated bus with its tail still on the inbound lane.
+    bus = [(10, -1), (14, -1), (14, 9), (10, 9)]
+    assert turn_follower_ceiling(car, bus, (1, 0), 5.) == 1.5
+    assert turn_follower_ceiling(car, bus, (1, 0), 1.) == 1.
+    assert turn_follower_ceiling(car, [(x,y+3) for x,y in bus], (1, 0), 5.) == 5.
+    assert turn_follower_ceiling(car, bus, (-1, 0), 5.) == 5.
+    rotate = lambda points: [(-y,x) for x,y in points]
+    assert turn_follower_ceiling(rotate(car), rotate(bus), (0, 1), 5.) == 1.5

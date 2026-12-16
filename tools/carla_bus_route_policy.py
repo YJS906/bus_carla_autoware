@@ -72,10 +72,11 @@ class JunctionApproachPolicy:
     approach_m = 30.0
     clearance_m = 5.0
 
-    def __init__(self, reference, length, approach_kmh=10.0, traversal_kmh=10.0):
+    def __init__(self, reference, length, approach_kmh=10.0, traversal_kmh=10.0, *, approach_exit=False):
         import math
-        if not all(math.isfinite(v) and 0 < v <= 20 for v in (approach_kmh, traversal_kmh)):
-            raise ValueError('Junction speed ceilings must be finite and in (0,20] km/h')
+        maximum = 30 if approach_exit else 20
+        if not all(math.isfinite(v) and 0 < v <= maximum for v in (approach_kmh, traversal_kmh)):
+            raise ValueError(f'Junction speed ceilings must be finite and in (0,{maximum}] km/h')
         self.cap_kmh = approach_kmh
         self.traversal_cap_kmh = traversal_kmh
         if not math.isfinite(length) or length <= 0:
@@ -139,3 +140,35 @@ class JunctionApproachPolicy:
                     junction_intervals_m=self.junctions, approach_m=self.approach_m,
                     clearance_m=self.clearance_m, course_intervals_m=self.intervals,
                     source='directed route junction flags; speed ceiling only')
+
+
+def turn_preparation_zones(reference, junctions, clearance_m):
+    """Apply approach caps only to tight turns, leaving ring entry to the planner."""
+    import math
+    zones = []
+    for start, end in junctions:
+        exit_m = end - clearance_m
+        section = [p for p in reference if start <= p['route_distance_m'] <= exit_m]
+        if len(section) < 2:
+            continue
+        yaw = [p['carla']['yaw_deg'] for p in section]
+        turn = abs((yaw[-1] - yaw[0] + 180.) % 360. - 180.)
+        if turn < 55.:
+            continue
+        # Slow before a tight turn where a late yield can consume the remaining
+        # stopping distance. Leave the existing station approach constraint intact.
+        if exit_m - start <= 23.:
+            # Use the mean bend radius for anticipation. Autoware checks the
+            # local curvature, steering rate and any lower target independently.
+            radius = (exit_m - start) / math.radians(turn)
+            ceiling = min(20./3.6, math.sqrt(1.2 * radius))
+            zones.append((start - 19., end, ceiling, 'tight_turn'))
+    return zones
+
+
+def preparing_ring_shift(transitions, step, native_s):
+    """Anticipate a requested shift on the next straight, without commanding acceleration."""
+    if not 0 <= step < len(transitions):
+        return False
+    _, begin, _, _ = transitions[step]
+    return 0 < begin and begin - 45. <= native_s <= begin + 5.

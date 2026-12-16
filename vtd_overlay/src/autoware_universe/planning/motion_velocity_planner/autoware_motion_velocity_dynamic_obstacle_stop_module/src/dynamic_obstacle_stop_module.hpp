@@ -45,6 +45,7 @@ public:
   {
     RequiredSubscriptionInfo required_subscription_info;
     required_subscription_info.predicted_objects = true;
+    required_subscription_info.traffic_signals = true;
     return required_subscription_info;
   }
 
@@ -56,6 +57,8 @@ private:
   std::string module_name_;
   rclcpp::Clock::SharedPtr clock_;
 
+  bool carla_turn_followers_{false};
+  std::vector<geometry_msgs::msg::Pose> trail_;
   dynamic_obstacle_stop::PlannerParam params_;
   dynamic_obstacle_stop::ObjectStopDecisionMap object_map_;
   dynamic_obstacle_stop::ObjectStopDecisionMap rear_object_map_;

@@ -5,7 +5,7 @@ import random
 from carla_bus_service_policy import ServicePolicy, acceptance_distance
 
 
-def passenger_counts(value, station_ids):
+def passenger_counts(value, station_ids, *, extended=False):
     counts = dict.fromkeys(station_ids, 0)
     if not value:
         return counts
@@ -13,8 +13,8 @@ def passenger_counts(value, station_ids):
     for item in value.split(','):
         name, amount = item.strip().split(':')
         count = int(amount)
-        if name not in counts or name in seen or not 0 <= count <= 3:
-            raise ValueError('Expected distinct station:count entries, count 0..3')
+        if name not in counts or name in seen or not 0 <= count <= (5 if extended else 3):
+            raise ValueError(f'Expected distinct station:count entries, count 0..{5 if extended else 3}')
         seen.add(name)
         counts[name] = count
     return counts

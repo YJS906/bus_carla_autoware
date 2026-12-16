@@ -4,6 +4,7 @@
 #define SELFCAR__TRAJECTORY_SAFETY__REACHABLE_POSE_ENVELOPE_HPP_
 
 #include <autoware/motion_velocity_planner_common/polygon_utils.hpp>
+#include "rosa_sweep.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -35,7 +36,9 @@ inline std::vector<autoware_utils_geometry::Polygon2d> createReachablePosePolygo
   const autoware::vehicle_info_utils::VehicleInfo & vehicle,
   const geometry_msgs::msg::Pose & ego_pose, const double margin, const bool consider_current_pose,
   const double convergence_time, const double step_length,
-  const std::optional<EgoMotion> & motion = std::nullopt, const double off_track_scale = 0.0)
+  const std::optional<EgoMotion> & motion = std::nullopt, const double off_track_scale = 0.0,
+  const bool use_measured_contour = false,
+  SweepSection section = SweepSection::Whole)
 {
   namespace downstream = autoware::motion_velocity_planner::polygon_utils;
   const auto original = [&]() {
@@ -75,6 +78,11 @@ inline std::vector<autoware_utils_geometry::Polygon2d> createReachablePosePolygo
       std::min(std::max(std::abs(velocity), initial_speed), upper_average_speed);
     clock_points[i].longitudinal_velocity_mps = std::copysign(clock_speed, velocity);
     arc += ds;
+  }
+  if (use_measured_contour && autoware::path_optimizer::rosa::matches(vehicle) &&
+      points.size() >= 2 && std::isfinite(margin) && margin >= 0.0 &&
+      std::isfinite(off_track_scale) && off_track_scale >= 0.0) {
+    return rosaSweeps(clock_points, vehicle, ego_pose, margin, convergence_time, off_track_scale, section);
   }
   auto polygons = downstream::create_one_step_polygons(
     clock_points, vehicle, ego_pose, margin, true, convergence_time, step_length, off_track_scale);

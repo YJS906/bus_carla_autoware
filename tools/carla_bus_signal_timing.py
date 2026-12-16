@@ -145,7 +145,7 @@ class RouteSignalTimingProfile:
 
 
 class SignalTimingProfile:
-    def __init__(self, lights, green_seconds, report, *, refresh):
+    def __init__(self, lights, green_seconds, report, *, refresh, allow_shorter=False):
         if not math.isfinite(green_seconds) or green_seconds <= 0:
             raise ValueError('Expected a finite positive green duration')
         self.lights = list(lights)
@@ -157,7 +157,7 @@ class SignalTimingProfile:
             values = (light.get_green_time(), light.get_yellow_time(), light.get_red_time())
             if light.is_frozen() or not all(math.isfinite(v) and v > 0 for v in values):
                 raise RuntimeError('Expected running signals with positive phase durations')
-            if green_seconds < values[0]:
+            if green_seconds < values[0] and not allow_shorter:
                 raise ValueError('This scenario profile must not shorten a green phase')
             self.original.append((light, values))
         if not self.original:
@@ -208,3 +208,148 @@ class SignalTimingProfile:
         if errors:
             raise RuntimeError('; '.join(errors))
         self.changed.clear()
+
+
+class GreenRequest:
+    """Insert one bus phase in the native all-red interval of one junction."""
+
+    def __init__(self, world, target, group, group_id, record):
+        import carla
+        self.state = carla.TrafficLightState
+        self.world, self.target, self.group = world, target, group
+        self.group_id = group_id
+        self.record = record
+        self.cancel = threading.Event()
+        self.thread = threading.Thread(target=self.run, name=f'green-{group_id}')
+        self.error = None
+        self.status = '녹색 요청 접수'
+
+    def now(self):
+        return self.world.get_snapshot().timestamp.elapsed_seconds
+
+    def wait(self, seconds):
+        end = self.now() + seconds
+        while not self.cancel.is_set() and self.now() < end:
+            self.world.wait_for_tick(3)
+
+    def close(self):
+        self.cancel.set()
+        self.thread.join()
+
+    def display_phase(self, state, duration, key, active):
+        # set_state changes the lamp, but CARLA keeps advancing the original
+        # pole's red clock. Match the deadline read by the ROS signal bridge.
+        target = self.target
+        set_duration = (target.set_green_time if state == self.state.Green
+                        else target.set_yellow_time)
+        set_duration(target.get_elapsed_time() + duration)
+        target.set_state(state)
+        self.world.wait_for_tick(3)
+        start = self.now()
+        self.record[key] = start
+        if active:
+            self.wait(duration)
+            return
+        while not self.cancel.is_set():
+            remaining = duration - (self.now() - start)
+            if remaining <= 0:
+                break
+            # Inactive poles report zero elapsed time.
+            set_duration(max(.01, remaining))
+            self.wait(min(.2, remaining))
+
+    def run(self):
+        try:
+            self.transition()
+        except Exception as exc:
+            self.error = repr(exc)
+            self.record['error'] = self.error
+            self.status = '신호 전환 오류'
+
+    def transition(self):
+        state, target = self.state, self.target
+        group = sorted(self.group, key=lambda light: light.get_pole_index())
+        original = [(a, a.get_red_time(), a.get_green_time()) for a in group]
+        yellow = target.get_yellow_time()
+        if target.get_state() != state.Red or self.cancel.is_set():
+            self.status = '적색이 아니어서 요청 생략'
+            return
+        start = self.now()
+        self.record['requested_s'] = start
+        forced = False
+        shortened = None
+        try:
+            # freeze() stops the whole town. Instead hold this controller at
+            # its next all-red stage and let CARLA run the normal yellow.
+            for a in group:
+                a.set_red_time(3600.)
+            self.world.wait_for_tick(3)
+            if target.get_state() != state.Red:
+                self.status = '기존 신호 주기 유지'
+                return
+            for a, _, green in original:
+                if a.get_state() == state.Green:
+                    shortened = (a, green)
+                    a.set_green_time(.01)
+                    break
+            clear_since = None
+            while not self.cancel.is_set():
+                self.world.wait_for_tick(3)
+                now = self.now()
+                if now - start > 10:
+                    raise RuntimeError('No confirmed all-red interval')
+                if shortened and shortened[0].get_state() != state.Green:
+                    shortened[0].set_green_time(shortened[1])
+                    shortened = None
+                if all(a.get_state() == state.Red for a in group):
+                    if clear_since is None:
+                        clear_since = now
+                    if now >= start + 5 and now >= clear_since + 2:
+                        break
+                else:
+                    clear_since = None
+            if self.cancel.is_set():
+                return
+            # Only the active pole's red timer advances. If the bus is next
+            # in native order, releasing that timer gives a normal 20 s green.
+            active = max(range(len(group)), key=lambda i: group[i].get_elapsed_time())
+            if group[active].get_elapsed_time() < 1.9:
+                raise RuntimeError('Cannot identify active red phase')
+            if group[(active + 1) % len(group)].id == target.id:
+                self.status = '기존 주기로 녹색 전환'
+                self.record['native'] = True
+                return
+            forced = True
+            self.record['native'] = False
+            running = group[active].id == target.id
+            self.status = '녹색 진행 중'
+            self.display_phase(state.Green, 20., 'green_s', running)
+            if self.cancel.is_set():
+                return
+            self.status = '황색 전환'
+            self.display_phase(state.Yellow, 3., 'yellow_s', running)
+            target.set_state(state.Red)
+            self.world.wait_for_tick(3)
+            self.record['red_s'] = self.now()
+            self.wait(2.)
+            self.status = '기존 주기 복귀'
+        finally:
+            if forced:
+                target.set_state(state.Red)
+                target.set_yellow_time(yellow)
+                target.set_green_time(next(green for a, _, green in original if a.id == target.id))
+            if shortened:
+                shortened[0].set_green_time(shortened[1])
+            for a, red, _ in original:
+                a.set_red_time(red)
+            self.world.wait_for_tick(3)
+            self.world.wait_for_tick(3)
+            if self.record.get('native'):
+                deadline = self.now() + 1.
+                while target.get_state() != state.Green:
+                    if self.now() > deadline:
+                        raise RuntimeError('Native bus phase did not start')
+                    self.world.wait_for_tick(3)
+                self.record['green_s'] = self.now()
+                self.status = '녹색 전환 완료'
+            self.record['released_s'] = self.now()

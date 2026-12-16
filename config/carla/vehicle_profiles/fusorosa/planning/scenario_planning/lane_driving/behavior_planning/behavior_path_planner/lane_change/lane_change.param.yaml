@@ -8,6 +8,7 @@
         message_timeout: 0.5 # [s] stale or interrupted feedback resets the wait
         stop_distance: 2.0 # [m] only a stop near ego triggers recovery
       tactical_selection:
+        preferred_speed_mps: 5.85 # soft 20 km/h target with tracking allowance, no speed override
         enable: true # shared local corridor ranking; no final-return path reservation
       # Explicit RTC force approval for a valid candidate after obstacle_stop persists.
       # false restores normal approval behavior; see docs/obstacle-stop-recovery.md.
@@ -49,11 +50,11 @@
         # Keep bus shifts gradual; the course stages them on straight sections.
         enable_lateral_acceleration_limit: true
         enable_lateral_jerk_limit: true
-        max_prepare_duration: 3.0
+        max_prepare_duration: 4.0
         min_prepare_duration: 0.25  # {OVERRIDE: allow sub-second preparation; braking remains reachable}
-        lateral_jerk: 0.4 # [m/s3] gradual bus lateral acceleration onset
+        lateral_jerk: 0.65 # [m/s3] gradual bus lateral acceleration onset
         min_longitudinal_acc: -5.0  # {OVERRIDE: bounded by the deployed longitudinal controller}
-        max_longitudinal_acc: 0.77 # {OVERRIDE: 70 percent of pre-half value; simulator comfort profile}
+        max_longitudinal_acc: 1.1 # bounded preparation, also subject to the planner limit
         th_prepare_length_diff: 1.0
         th_lane_changing_length_diff: 1.0
         min_lane_changing_velocity: 2.78 # {OVERRIDE: sample normal clear-lane shifts from 10 km/h}
@@ -146,7 +147,7 @@
         # Actual comfort limits; spatial length is configured independently above.
         velocity: [0.0, 4.0, 10.0]
         min_values: [0.6, 0.6, 0.6]
-        max_values: [0.693, 0.693, 0.693]
+        max_values: [1.2, 1.2, 1.2]
 
       # target object
       target_object:

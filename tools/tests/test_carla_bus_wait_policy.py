@@ -268,3 +268,33 @@ def test_recorded_154m_waits_have_safe_physical_front_but_overshot_nominal_targe
         assert traffic_wait_evidence(
             case['factors'], {tuple(i) for i in case['object_ids']}, case['signals'],
             7.3061648, case['ego_pose'], crossed) is None
+
+
+def test_handover_warning_requires_fresh_nearby_boundary_stop():
+    from types import SimpleNamespace as NS
+    from carla_bus_wait_policy import handover_stop_reason
+    stamp = NS(sec=39192, nanosec=952044071)
+    point = NS(distance=-.96559667)
+    factor = NS(detail='outside_drivable_area', control_points=[point])
+    msg = NS(header=NS(stamp=stamp), factors=[factor])
+    now = 39192952044071
+    assert handover_stop_reason(msg, .24, now) == '경로 경계 여유 부족'
+    assert not handover_stop_reason(None, 0, now)
+    assert not handover_stop_reason(msg, .51, now)
+    assert not handover_stop_reason(msg, 0, now + 500000001)
+    assert not handover_stop_reason(msg, 0, now - 1)
+    for dist in (-8., 3., float('nan')):
+        point.distance = dist
+        assert not handover_stop_reason(msg, 0, now)
+    point.distance = 0.
+    factor.detail = 'validated_boundary_stop_horizon'
+    assert not handover_stop_reason(msg, 0, now)
+
+
+def test_bus_signal_evidence_uses_configured_bumper_margin():
+    signal = dict(SIGNAL, start=[7.4, -3., 0.], end=[7.4, 3., 0.])
+    reason = traffic_wait_evidence(factor(module='traffic_light'), set(), [signal], 7.,
+                                   signal_stop_margin=.4)
+    assert reason['group_id'] == 7
+    assert traffic_wait_evidence(factor(module='traffic_light'), set(), [signal], 7.,
+                                 signal_stop_margin=1.5) is None

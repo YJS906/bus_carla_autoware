@@ -27,6 +27,7 @@ class TacticalLaneSelection
 public:
   static std::shared_ptr<TacticalLaneSelection> shared(rclcpp::Node & node);
   ~TacticalLaneSelection();
+  double preferredSpeed() const;
   void remember(
     const PlannerData & data, const std::vector<unique_identifier_msgs::msg::UUID> & reasons);
   tactical::Score evaluate(

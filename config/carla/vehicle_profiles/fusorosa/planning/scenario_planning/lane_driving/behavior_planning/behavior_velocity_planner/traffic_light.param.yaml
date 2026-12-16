@@ -3,7 +3,7 @@
     traffic_light:
       # Front-bumper clearance to the mapped signal stop line [m].
       # Vehicle length is accounted for separately; obstacle following keeps its own margin.
-      stop_margin: 1.0
+      stop_margin: 0.4
       tl_state_timeout: 1.0
       stop_time_hysteresis: 0.1
       yellow_lamp_period: 2.75

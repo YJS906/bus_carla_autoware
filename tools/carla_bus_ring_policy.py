@@ -31,6 +31,7 @@ class RingPolicy:
 class RingCollisionScene(RingPolicy):
     """Pre-announced two-car incident on the western straight of Town05 road 37."""
     minimum_change_length = 65.
+    normal_prepare_speed = 5.56  # 20.016 km/h, ring only
     obstacle_prepare_speed = 5.
     middle_lanelet = 13361
     outbound_request_s = 314.
@@ -57,7 +58,7 @@ class RingCollisionScene(RingPolicy):
         self.getter = self.node.create_client(GetParameters, node_name + '/get_parameters')
         self.setter = self.node.create_client(SetParametersAtomically, node_name + '/set_parameters_atomically')
         profile = {
-            'lane_change.trajectory.min_lane_changing_velocity': 5.,
+            'lane_change.trajectory.min_lane_changing_velocity': self.normal_prepare_speed,
             'lane_change.obstacle_aware.min_lane_changing_velocity': self.obstacle_prepare_speed,
             'lane_change.trajectory.minimum_lane_change_length': self.minimum_change_length,
         }
@@ -281,9 +282,7 @@ class TwoRingIncidents(RingCollisionScene):
     # The first straight is 140 m long and must accommodate both shifts.
     # The planner still enforces its kinematic, collision and gap checks.
     minimum_change_length = 30.  # Fuso profile; retain its complete swept-footprint checks.
-    # The Fuso can gain at most 2.31 m/s during the 3 s preparation
-    # window. Keep its standard obstacle-aware sample available after a stop.
-    obstacle_prepare_speed = 1.
+    obstacle_prepare_speed = 2.78  # 10.008 km/h for obstacle-aware sampling
     outer_lanelet = 12544
     # Each request has a deadline before the next bend or collision.
     transitions = (

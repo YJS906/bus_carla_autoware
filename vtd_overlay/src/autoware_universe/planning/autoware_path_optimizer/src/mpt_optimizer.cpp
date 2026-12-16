@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <selfcar/trajectory_safety/surveyed_rail.hpp>
+#include <selfcar/trajectory_safety/rosa_contour.hpp>
 #include "autoware/path_optimizer/mpt_optimizer.hpp"
 #ifdef CARLA_BUS_USE_PIQP
 #include "autoware/path_optimizer/utils/interior_qp.hpp"
@@ -129,6 +131,10 @@ std::vector<double> physicalBodyOffsets(
   offsets.reserve(segments + 1);
   for (size_t i = 0; i <= segments; ++i) {
     offsets.push_back(rear + (front - rear) * static_cast<double>(i) / segments);
+  }
+  if (rosa::matches(vehicle)) {
+    for (const auto & s : rosa::stations) offsets.push_back(s.x);
+    std::sort(offsets.begin(), offsets.end());
   }
   return offsets;
 }
@@ -2201,6 +2207,17 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
           if (distance > 3.0 * body_length) break;
           const auto & bounds = centering_ref_points_[j].footprint_bounds;
           const double tracking = std::max(0.0, mpt_param_.tracking_clearance_from_road);
+          if (rosa::matches(vehicle_info_) && rosa::lowSide(
+                centering_ref_points_[j].pose, 0., centering_ref_points_[j].getYaw())) {
+            // Preview the low-section width, not the mirrors above the rail.
+            const double edge = bounds.upper_bound + half_width - 1.96;
+            const double other = bounds.lower_bound - half_width + 1.96;
+            if (edge >= other && edge < 0.) {
+              const double blend = std::clamp(3.0 - distance/body_length,0.,1.);
+              upper=std::min(upper,blend*(edge-std::min(.025,(edge-other)/2.)));
+            }
+            continue;
+          }
           const double lo = bounds.lower_bound + tracking +
             (-vehicle_info_.min_lateral_offset_m - half_width);
           const double hi = bounds.upper_bound - tracking -
@@ -2263,8 +2280,12 @@ MPTOptimizer::ObjectiveMatrix MPTOptimizer::calcObjectiveMatrix(
         curvature, mpt_param_.straight_reference_weight, mpt_param_.curve_reference_weight);
       const double reference_offset = autoware::interpolation::lerp(
         clearance_reference[nearest], clearance_reference[nearest + 1], reference_ratio);
-      H(i * D_x, i * D_x) += weight * alignment * alignment;
-      g(i * D_x) += weight * alignment * (displacement - reference_offset);
+      // Increase the authority of the surveyed cross-section reference on approach.
+      const bool prepare = rosa::matches(vehicle_info_) && reference_offset < 0.0 &&
+        rosa::lowSide(pose, vehicle_info_.wheel_base_m, ref_points[i].getYaw());
+      const double effective_weight = prepare ? 4.0 * weight : weight;
+      H(i * D_x, i * D_x) += effective_weight * alignment * alignment;
+      g(i * D_x) += effective_weight * alignment * (displacement - reference_offset);
     }
   }
   time_keeper_->end_track("objectiveMatrix_Hg");
@@ -2450,7 +2471,11 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
         const double beta = ref_points.at(i).footprint_beta.at(body_index);
         const double cosine = std::cos(beta);
         const auto & bounds = ref_points.at(i).footprint_bounds_on_constraints.at(body_index);
-        for (const double y : {left, right}) {
+        auto sides = rosa::matches(vehicle_info_) ? rosa::sides(x) : std::pair{left, right};
+        const bool rail = rosa::matches(vehicle_info_) && rosa::lowSide(
+          ref_points.at(i).pose, x, ref_points.at(i).getYaw());
+        if (rail) sides.first = std::min(sides.first, 1.96);
+        for (const double y : {sides.first, sides.second}) {
           // At the fixed rear axle, the yaw deviation is known exactly. A
           // zero-yaw tangent can falsely exclude an already feasible body
           // corner (recorded case: +6.5 mm linear vs -35.6 mm exact violation).
@@ -2479,13 +2504,48 @@ MPTOptimizer::ConstraintMatrix MPTOptimizer::calcConstraintMatrix(
           // exactly when the vehicle reaches a previously protected point.
           // A reference reset starts a new transition. The original hard
           // margin and numerical reserve remain active throughout.
+          // Allocate available slack on both sides of a surveyed bottleneck.
+          // Keep both hard clearances and the solver residual reserve.
+          const double slack = bounds.upper_bound - bounds.lower_bound + 2*half_width -
+            (sides.first - sides.second);
+          const double tracking = std::max(0.0, mpt_param_.tracking_clearance_from_road);
           const double numerical_reserve = ref_points.at(i).fixed_kinematic_state
             ? 0.0 : 0.01 + tracking_blend[i] *
-              std::max(0.0, mpt_param_.tracking_clearance_from_road);
+              (rail ? std::clamp(0.5*slack-0.015 + (y>0 ? -.012 : .012),0.0,
+                std::min(tracking,y>0 ? .015 : .05)) : tracking);
           if (y > 0.0) {
             ub(A_rows_end) = bounds.upper_bound + half_width - constant - numerical_reserve;
           } else {
             lb(A_rows_end) = bounds.lower_bound - half_width - constant + numerical_reserve;
+          }
+          // Keep a parallel lane available beside the bus even as queue
+          // traffic departs. A lateral constraint on the body, independent
+          // of the published road bounds and of individual actor IDs.
+          if (rail && y < 0.0 && !ref_points.at(i).fixed_kinematic_state) {
+            const auto & ref=ref_points.at(i);
+            const double yaw=ref.getYaw();
+            const auto & q=ref.pose.position;
+            const auto * r=rosa::section(q.x+x*std::cos(yaw),q.y+x*std::sin(yaw),
+                                        q.z,-2.45,-1.30);
+            // A straight parallel-lane preference must end before the front
+            // swings into a connector. Require continuous road ahead.
+            const double preview=x+0.8*vehicle_info_.wheel_base_m;
+            if (r && r->depth<0.5 &&
+                rosa::section(q.x+preview*std::cos(yaw),q.y+preview*std::sin(yaw),
+                              q.z,-2.45,-1.30)) {
+              const double theta=yaw-r->yaw;
+              const double lat=r->across(q.x,q.y);
+              const double cosine_road=std::cos(theta);
+              const double swept=x*std::sin(theta)+y*cosine_road;
+              // The extra preference is limited to the remaining slack.
+              // Keep the original road constraint on both sides.
+              const double remaining=r->neighbour+r->depth-0.015-
+                (sides.first-sides.second)-2*mpt_param_.hard_clearance_from_road;
+              const double padding=mpt_param_.hard_clearance_from_road+
+                std::clamp(remaining-0.035,0.,0.095);
+              const double target=(-r->neighbour+padding-lat-swept)/cosine_road;
+              if (remaining>0.035) lb(A_rows_end)=std::max(lb(A_rows_end),target);
+            }
           }
           // At standstill the physical rear axle is fixed by separate equality
           // rows. A curved reference cross-section can misplace its rear corner.
@@ -2683,6 +2743,42 @@ std::optional<Eigen::VectorXd> MPTOptimizer::calcOptimizedSteerAngles(
     auto solved = solve_full_interior_qp(
       H, updated_obj_mat.gradient, A, updated_const_mat.lower_bound, updated_const_mat.upper_bound,
       mpt_param_.solver_max_iterations);
+    if (!solved) {
+    // Opt-in, one-shot evidence for isolated replay. Never change the QP or
+    // accept an infeasible trajectory as a result of this diagnostic capture.
+    static bool captured_failed_qp = false;
+    const char * capture_prefix = std::getenv("CARLA_MPT_FAILED_QP_PREFIX");
+    if (!capture_prefix && !rosa::survey().empty() &&
+        ref_points.size()>8 && ref_points.size()<75)
+      capture_prefix = "/tmp/rail-short";
+    if (capture_prefix && !captured_failed_qp) {
+      const std::string prefix(capture_prefix);
+      std::ofstream matrix(prefix + "-matrix.csv");
+      std::ofstream bounds(prefix + "-bounds.csv");
+      std::ofstream references(prefix + "-references.csv");
+      if (matrix && bounds && references) {
+        matrix << std::setprecision(17) << "row,col,value\n";
+        bounds << std::setprecision(17) << "row,lower,upper\n";
+        references << std::setprecision(17) << "index,x,y,yaw,fixed,lat,yaw_error\n";
+        for (Eigen::Index row = 0; row < A.rows(); ++row) {
+          bounds << row << ',' << lower_bound[row] << ',' << upper_bound[row] << '\n';
+          for (Eigen::Index col = 0; col < A.cols(); ++col) {
+            if (A(row, col) != 0.0) matrix << row << ',' << col << ',' << A(row, col) << '\n';
+          }
+        }
+        for (size_t i = 0; i < ref_points.size(); ++i) {
+          const auto & ref = ref_points[i];
+          references << i << ',' << ref.pose.position.x << ',' << ref.pose.position.y
+                     << ',' << ref.getYaw() << ',' << bool(ref.fixed_kinematic_state)
+                     << ',' << (ref.fixed_kinematic_state ? ref.fixed_kinematic_state->lat : 0.0)
+                     << ',' << (ref.fixed_kinematic_state ? ref.fixed_kinematic_state->yaw : 0.0) << '\n';
+        }
+        captured_failed_qp = true;
+        RCLCPP_WARN(logger_, "Captured failed QP: %s rows=%ld cols=%ld stage=%zu",
+          capture_prefix, A.rows(), A.cols(), static_cast<size_t>(refinement_index_));
+      }
+    }
+    }
     if (solved && u0) *solved += *u0;
     return solved;
   }

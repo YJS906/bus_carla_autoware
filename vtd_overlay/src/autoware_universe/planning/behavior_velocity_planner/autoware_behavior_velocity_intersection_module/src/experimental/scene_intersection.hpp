@@ -391,6 +391,8 @@ private:
     std::nullopt};
 
   //! save the time when ego observed green traffic light before entering the intersection
+  // Cleared before each collision evaluation, including early returns.
+  std::vector<std::string> stopped_at_verified_red_;
   std::optional<rclcpp::Time> initial_green_light_observed_time_{std::nullopt};
   /** @}*/
 

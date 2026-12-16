@@ -49,6 +49,10 @@ bool stopped_vehicle_clear_of_corridor(
   const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
   const PlannerParam & params);
 
+bool follows_traversed_lane(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params, const std::vector<geometry_msgs::msg::Pose> & trail);
+
 constexpr double rear_reserve_range_m = 3.0;
 double rear_body_gap(
   const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,

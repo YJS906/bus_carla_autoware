@@ -114,7 +114,7 @@ def _line_gap(point, heading, signal, require_segment=True):
 
 
 def physical_stop_evidence(point, signals, front_offset, ego_pose, front_corners,
-                           module, intersection_stop_margin=3.):
+                           module, intersection_stop_margin=3., signal_stop_margin=1.):
     """Identify an overshot nominal target while the whole front is BEFORE the line.
 
     The intersection bound is its configured default_stopline_margin, not an
@@ -141,7 +141,7 @@ def physical_stop_evidence(point, signals, front_offset, ego_pose, front_corners
         if target_gap is None:
             continue
         if module == 'traffic_light':
-            if abs(target_gap-1.) > .25:
+            if abs(target_gap-signal_stop_margin) > .25:
                 continue
         elif not 0 <= target_gap <= intersection_stop_margin:
             continue
@@ -157,6 +157,21 @@ def physical_stop_evidence(point, signals, front_offset, ego_pose, front_corners
                     front_stop_line_gap_m=min(gaps),
                     nominal_target_overshoot_m=-along)
     return None
+
+
+def handover_stop_reason(message, receipt_age, now_ns):
+    """Display-only warning for a fresh optimizer stop at the handover pose."""
+    if message is None or not 0 <= receipt_age <= .5:
+        return ''
+    stamp = message.header.stamp
+    if not 0 <= source_age_ns(now_ns, stamp.sec, stamp.nanosec) <= .5:
+        return ''
+    for factor in message.factors:
+        if factor.detail != 'outside_drivable_area':
+            continue
+        if any(-2. <= point.distance <= 2. for point in factor.control_points):
+            return '경로 경계 여유 부족'
+    return ''
 
 
 def geometry_stop_context(factors):
@@ -181,7 +196,8 @@ def geometry_wait_context(factors):
 
 
 def traffic_wait_evidence(factors, object_ids, signals, front_offset,
-                          ego_pose=None, front_corners=None, observe_concurrent_geometry=False):
+                          ego_pose=None, front_corners=None, observe_concurrent_geometry=False,
+                          signal_stop_margin=1.):
     """Fresh traffic evidence only. Does not alter Autoware stop/release decisions."""
     known_geometry, ahead_geometry, current_geometry = geometry_stop_context(factors)
     if not known_geometry or (current_geometry and not observe_concurrent_geometry):
@@ -215,7 +231,8 @@ def traffic_wait_evidence(factors, object_ids, signals, front_offset,
             if name in ('traffic_light', 'intersection'):
                 physical = next((e for p in factor.get('control_points', [])
                                  if (e := physical_stop_evidence(
-                                     p, signals, front_offset, ego_pose, front_corners, name))), None)
+                                     p, signals, front_offset, ego_pose, front_corners, name,
+                                     signal_stop_margin=signal_stop_margin))), None)
             if not near_stop(factor) and physical is None:
                 continue
             if name == 'traffic_light':
@@ -223,7 +240,7 @@ def traffic_wait_evidence(factors, object_ids, signals, front_offset,
                     return with_geometry(dict(kind='native_signal', **physical))
                 for point in factor['control_points']:
                     reason = native_signal_stop(
-                        point['pose'], signals, front_offset,
+                        point['pose'], signals, front_offset, stop_margin=signal_stop_margin,
                         restart_suppression=abs(point.get('distance', math.inf)) < .1)
                     if reason:
                         if ego_pose is not None and front_corners:

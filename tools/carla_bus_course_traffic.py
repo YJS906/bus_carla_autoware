@@ -15,8 +15,8 @@ import yaml
 from carla_closed_loop_validation import polygon, polygon_distance, speed, xyz, perceived_object_count
 from carla_bus_following import (
     FollowingSpeedRecovery, following_speed_limit, planning_footprint_local_corners,
-    predictive_following_speed_limit)
-from carla_bus_signal_timing import SignalTimingProfile
+    predictive_following_speed_limit, turn_follower_ceiling)
+from carla_bus_signal_timing import GreenRequest, SignalTimingProfile, route_signal_visits
 from carla_bus_traffic_zones import RING_ROADS, RedSignalApproaches, lane_key, through_exit, zone_lane_sets
 
 
@@ -60,6 +60,17 @@ class CourseTraffic:
                     break
         self.next_route_refresh = {}
         self.following_holds = {}
+        self.turn_approaches = []
+        if getattr(node.args, 's06_autoware', False):
+            for start, end in node.junction_approach_policy.junctions:
+                if not any(reason == 'tight_turn' and b == end
+                           for _, b, _, reason in node.turn_zones):
+                    continue
+                entry = min(node.reference, key=lambda p: abs(p['route_distance_m'] - start))
+                yaw = math.radians(entry['carla']['yaw_deg'])
+                self.turn_approaches.append((start - 15., end, entry['carla'],
+                                             math.cos(yaw), math.sin(yaw), entry['lane_width_m']/2))
+        self.report['turn_follower_samples'] = 0
         self.explicit_brake_actors = set()
         self.following_hold_started = {}
         self.resume_checks = {}
@@ -89,6 +100,9 @@ class CourseTraffic:
         self.tm_log = None
         self.zero_target_brake_fix = False
         self.signal_timing = None
+        self.held_green = None
+        self.green_requests = {}
+        self.green_feedback = ''
         self.red_approaches = None
         if getattr(node.args, 'smooth_npc_red_approaches', False):
             self.red_approaches = RedSignalApproaches(node.world.get_actors().filter('traffic.traffic_light'))
@@ -489,6 +503,7 @@ class CourseTraffic:
         n = self.node
         ring_target=getattr(n.args,'ring_traffic_count',None)
         exit_demo = getattr(n.args, 'ring_exit_signal', False)
+        lineup = getattr(n.args, "lineup_exit", False) or getattr(n.args, "approach_exit", False)
         exit_slots = {}
         if exit_demo:
             # OpenDRIVE 38 faces the bus straight on. Road 27 faces the bus
@@ -499,8 +514,11 @@ class CourseTraffic:
                 ('city_approach', 27, 1, (9, 15, 21)),
                 ('city_approach', 27, 2, (11.5, 18.5)),
                 ('ring', 37, -1, (745, 760)),
-                ('ring', 37, -2, (772, 794)),
-                ('ring', 37, -3, (760, 776, 798)),
+                # Only change the initial longitudinal slot. Let the normal TM
+                # and wide-bus following rules determine the actual red queue.
+                ('ring', 37, -2, (764, 772) if getattr(n.args, 'staggered_exit', False)
+                 else (772, 805.5 if lineup else 794)),
+                ('ring', 37, -3, (760, 776, 805.5 if lineup else 798)),
             )
             for zone, road, lane, positions in layout:
                 for position in positions:
@@ -625,7 +643,10 @@ class CourseTraffic:
             # Road 27 has parallel straight lanes: the five staggered sedans
             # have at least 6 m longitudinal spacing within each lane.
             spawn_gap = 4. if staged_zone in ('city_approach', 'ring') else 8. if staged_zone else 14.
-            if ((not is_departure_lead and t.location.distance(n.ego.get_location()) < ego_exclusion) or
+            # Adjacent front rows are intentionally side by side. Use native
+            # spawn collision checks and verify actual box separation below.
+            front_row = lineup and slot in ((37, -2, 805.5), (37, -3, 805.5))
+            if not front_row and ((not is_departure_lead and t.location.distance(n.ego.get_location()) < ego_exclusion) or
                     any(t.location.distance(p) < spawn_gap for p in occupied)):
                 continue
             reference = min(self.route_points, key=lambda p: math.hypot(
@@ -643,6 +664,21 @@ class CourseTraffic:
                                                   native_s=wp.s, reason='occupied_dense_spawn'))
                 continue
             self.actors.append(actor)
+            if front_row:
+                # An actor handle can exist before its first world transform.
+                snap = n.world.wait_for_tick(5.)
+                if not snap.find(actor.id):
+                    raise RuntimeError('Missing front-row pose in initial snapshot')
+                def footprint(vehicle):
+                    pose = snap.find(vehicle.id).get_transform()
+                    vertices = vehicle.bounding_box.get_world_vertices(pose)
+                    return [(vertices[j].x, vertices[j].y) for j in (0, 2, 6, 4)]
+                body = footprint(actor)
+                gap = min(polygon_distance(body, footprint(other))
+                          for other in [n.ego, *self.actors[:-1]])
+                if not math.isfinite(gap) or gap <= 0:
+                    raise RuntimeError('Overlapping initial lineup')
+                n.event('lineup_vehicle', actor=actor.id, lane=wp.lane_id, minimum_gap_m=gap)
             if staged_zone:
                 staged[slot] = actor.id
             if is_departure_lead:
@@ -719,20 +755,120 @@ class CourseTraffic:
         n.event('course_traffic_density', requested=target, live=len(self.actors),
                 remaining_candidates=len(self.dense_candidates))
 
+    def refresh_signals(self):
+        # The first snapshot may already be in flight when the RPC is sent.
+        self.node.world.wait_for_tick(5)
+        self.node.world.wait_for_tick(5)
+
+    def apply_route_priority(self):
+        n = self.node
+        end = n.by_id['S06']['route_distance_m']
+        lights, visits = route_signal_visits(
+            n.signal_audit.lines, [p for p in n.reference if p['route_distance_m'] <= end])
+        ids = {a.id: g['group_id'] for g, a, *_ in n.signal_audit.lines}
+        self.signal_stops = sorted(
+            (distance, ids[i], lights[i], [lights[k] for k in group])
+            for group, rows in visits.items() for distance, i in rows)
+        route, cross = [], []
+        for group, rows in visits.items():
+            # The permanent green owns its entire intersection.
+            if self.held_green and self.held_green[0].id in group:
+                continue
+            approaches = {actor_id for _, actor_id in rows}
+            for actor_id in group:
+                (route if actor_id in approaches else cross).append(lights[actor_id])
+        report = self.report.setdefault('route_green_priority', {})
+        self.priority_profiles = [
+            SignalTimingProfile(route, 20., report.setdefault('route', {}), refresh=self.refresh_signals),
+            SignalTimingProfile(cross, 5., report.setdefault('cross', {}), refresh=self.refresh_signals,
+                                allow_shorter=True)]
+        for profile in self.priority_profiles:
+            profile.apply()
+        n.event('route_green_priority', **report)
+
+    def request_green(self):
+        n = self.node
+        passed = {row['group_id'] for row in n.result['signal_crossings']}
+        for distance, identity, target, group in self.signal_stops:
+            if identity in passed or distance < n.progress_m:
+                continue
+            prior = self.green_requests.get(identity)
+            if prior and prior.thread.is_alive():
+                return f'{identity}번 · 이미 요청 처리 중'
+            if target.get_state() != carla.TrafficLightState.Red:
+                return f'{identity}번 · 적색일 때만 요청 가능'
+            if self.held_green and self.held_green[0].id == target.id:
+                return f'{identity}번 · 녹색 고정'
+            record = dict(group_id=identity, progress_m=n.progress_m)
+            self.report.setdefault('green_requests', []).append(record)
+            request = GreenRequest(n.world, target, group, identity, record)
+            self.green_requests[identity] = request
+            n.event('manual_green_request', **record)
+            request.thread.start()
+            return request
+        return '전방에 대상 신호 없음'
+
+    def hold_36599_green(self):
+        n = self.node
+        matches = [actor for group, actor, *_ in n.signal_audit.lines
+                   if group['group_id'] == 36599 and str(actor.get_opendrive_id()) == '2431']
+        if len(matches) != 1:
+            raise RuntimeError('Expected Town05 signal 36599 (OpenDRIVE 2431)')
+        light = matches[0]
+        others = [a for a in light.get_group_traffic_lights() if a.id != light.id]
+        if [str(a.get_opendrive_id()) for a in others] != ['2430']:
+            raise RuntimeError('Unexpected cross traffic for signal 36599')
+
+        # freeze() affects the entire map. Extend only the native green phase
+        # beyond the run so CARLA keeps the conflicting approach red itself.
+        report = self.report.setdefault('signal_timing', {})
+        report.update(group_id=36599, hold_green=True)
+        self.signal_timing = SignalTimingProfile([light], 2.0 ** 24, report, refresh=self.refresh_signals)
+        self.signal_timing.apply()
+        self.held_green = (light, others[0])
+        n.until(self.green_36599_active, 120, 'signal 36599 green before traffic spawn')
+        n.event('fixed_signal_timing', **report)
+
+    def green_36599_active(self):
+        light, other = self.held_green
+        return (light.get_state() == carla.TrafficLightState.Green and
+                other.get_state() == carla.TrafficLightState.Red and
+                light.get_green_time() == self.signal_timing.green_seconds)
+
     def spawn(self):
         n = self.node
+        if getattr(n.args, 'hold_36599_green', False):
+            self.hold_36599_green()
+        if getattr(n.args, 'route_green_priority', False):
+            self.apply_route_priority()
         green_seconds = getattr(n.args, 'traffic_green_seconds', None)
+        exit_green = getattr(n.args, 'exit_green_seconds', None)
+        if exit_green is not None:
+            green_seconds = exit_green
         if green_seconds is not None:
             others = [a for a in n.world.get_actors()
                       if a.type_id.startswith(('vehicle.', 'walker.')) and a.id != n.ego.id]
+            if exit_green is not None:
+                # The ring intervention fixture is parked before traffic is spawned.
+                scene = getattr(n, 'study_scene', None)
+                parked = {a.id for a, _ in getattr(scene, 'actors', []) if speed(a) < .05}
+                others = [a for a in others if a.id not in parked]
             if others or speed(n.ego) >= .05:
                 raise RuntimeError('Signal scenario requires a parked ego and no other participants before spawn')
             manifest = json.loads((n.args.map_dir/'carla_traffic_signals.json').read_text())
             selected = {str(g['opendrive_id']) for g in manifest['groups']}
+            if exit_green is not None:
+                if '2432' not in selected:
+                    raise RuntimeError('R05 exit light missing from signal map')
+                selected = {'2432'}
             lights = [a for a in n.world.get_actors().filter('traffic.traffic_light')
                       if str(a.get_opendrive_id()) in selected]
             if {str(a.get_opendrive_id()) for a in lights} != selected:
                 raise RuntimeError('Mapped traffic light actors are incomplete')
+            if exit_green is not None and (len(lights) != 1 or
+                    {(wp.road_id, wp.lane_id) for wp in lights[0].get_stop_waypoints()} !=
+                    {(37, -1), (37, -2), (37, -3)}):
+                raise RuntimeError('Unexpected R05 exit light or stop lanes')
             timing_report = self.report.setdefault('signal_timing', {})
             self.signal_timing = SignalTimingProfile(
                 lights, green_seconds, timing_report, refresh=lambda: n.world.wait_for_tick(5))
@@ -826,12 +962,17 @@ class CourseTraffic:
 
     def sample(self):
         n = self.node
+        for request in getattr(self, 'green_requests', {}).values():
+            if request.error:
+                raise RuntimeError(f'Signal {request.group_id} request failed: {request.error}')
         if self.tm_process is not None and self.tm_process.poll() is not None:
             raise RuntimeError('Dedicated traffic manager exited during the trial')
         now = n.get_clock().now().nanoseconds / 1e9
         if now - self.last_sample < .2:
             return
         self.last_sample = now
+        if self.held_green and not self.green_36599_active():
+            raise RuntimeError('Signal 36599 green hold lost during service')
         ego_t = n.ego.get_transform()
         ef = ego_t.get_forward_vector()
         ego_poly = polygon(n.ego)
@@ -845,6 +986,8 @@ class CourseTraffic:
             following_ego_vertices.append((point.x, point.y))
         rows = []
         self.prune_missing_actors(now)
+        incoming = next((a for a in self.turn_approaches
+                         if a[0] <= n.progress_m % n.length <= a[1]), None)
         route_updates = 0
         # Use the same native observations for each follower and its leader.
         # Signed OpenDRIVE progress orders cars on one directed lane only.
@@ -898,6 +1041,16 @@ class CourseTraffic:
                 forecast_velocity, (bus_velocity.x, bus_velocity.y),
                 car_yaw_rate, bus_yaw_rate, nominal_cap / 3.6,
                 lateral_clearance=self.following_lateral_clearance)
+            turn_cap = None
+            if incoming and abs(t.location.z - ego_t.location.z) < 2.:
+                _, _, entry, fx, fy, half_lane = incoming
+                across = (t.location.y-entry['y'])*fx - (t.location.x-entry['x'])*fy
+                if abs(across) < half_lane and f.x*fx + f.y*fy > .96:
+                    turn_cap = 3.6 * turn_follower_ceiling(
+                        car_body, following_ego_vertices, (fx, fy), nominal_cap/3.6)
+                    if turn_cap < cap - .1:
+                        self.report['turn_follower_samples'] += 1
+                    cap = min(cap, turn_cap)
             if cap < nominal_cap - .1:
                 self.report['following_cap_samples'] += 1
             actual_speed_kmh = speed(actor) * 3.6
@@ -949,6 +1102,8 @@ class CourseTraffic:
                        road=wp.road_id, lane=wp.lane_id, distance_to_bus_m=distance,
                        desired_speed_kmh=applied_cap, following_ceiling_kmh=cap,
                        recovery_ceiling_kmh=recovered_cap, nominal_speed_kmh=nominal_cap)
+            if turn_cap is not None:
+                row['turn_follower_kmh'] = turn_cap
             if approach:
                 row['red_approach'] = approach
             if leader_id is not None and traffic_cap < approach_cap - .01:
@@ -1027,6 +1182,8 @@ class CourseTraffic:
 
     def cleanup(self):
         errors = []
+        for request in getattr(self, 'green_requests', {}).values():
+            request.close()
         for sensor in self.sensors:
             try:
                 if sensor.is_alive:
@@ -1060,6 +1217,11 @@ class CourseTraffic:
                         errors.append('Dedicated traffic manager required forced termination')
                 self.report['traffic_manager']['cleanup_exit_code'] = self.tm_process.returncode
                 self.tm_log.close()
+        for profile in reversed(getattr(self, 'priority_profiles', [])):
+            try:
+                profile.restore()
+            except RuntimeError as exc:
+                errors.append(str(exc))
         if getattr(self, 'signal_timing', None) is not None:
             try:
                 self.signal_timing.restore()

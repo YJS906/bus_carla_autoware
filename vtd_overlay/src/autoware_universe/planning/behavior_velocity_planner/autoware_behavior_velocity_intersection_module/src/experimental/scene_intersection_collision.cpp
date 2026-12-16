@@ -176,6 +176,7 @@ void IntersectionModule::updateObjectInfoManagerCollision(
   autoware_internal_debug_msgs::msg::Float64MultiArrayStamped * object_ttc_time_array,
   const PlannerData & planner_data)
 {
+  stopped_at_verified_red_.clear();
   if (passed_judge_line_first_time) {
     object_info_manager_.setPassedPassJudgeLineFirstTime(clock_->now());
   }
@@ -278,6 +279,10 @@ void IntersectionModule::updateObjectInfoManagerCollision(
             planner_param_.collision_detection.ignore_on_red_traffic_light.object_margin_to_path,
             ego_lane)) {
         safe_under_traffic_control = true;
+        const auto & twist=predicted_object.kinematics.initial_twist_with_covariance.twist;
+        if (std::hypot(twist.linear.x,twist.linear.y)<0.01 && std::abs(twist.angular.z)<0.01) {
+          stopped_at_verified_red_.push_back(object_info->uuid_str);
+        }
         RCLCPP_INFO_THROTTLE(logger_, *clock_, 5000,
           "Object %s can stop at its own fresh red signal before the conflict area",
           object_info->uuid_str.c_str());
@@ -523,6 +528,16 @@ std::optional<NonOccludedCollisionStop> IntersectionModule::isGreenPseudoCollisi
     const auto & attention_objects = object_info_manager_.attentionObjects();
     const bool exist_close_vehicles = std::any_of(
       attention_objects.begin(), attention_objects.end(), [&](const auto & object_info) {
+        // A stationary queue with a verified fresh opposing red and
+        // clear conflict area is already classified by the full check.
+        // Keep pseudo-yield for any moving, stale or unclassified object.
+        if (object_info->is_safe_under_traffic_control() &&
+            std::find(stopped_at_verified_red_.begin(), stopped_at_verified_red_.end(),
+                      object_info->uuid_str) != stopped_at_verified_red_.end()) {
+          RCLCPP_INFO_THROTTLE(logger_, *clock_, 1000,
+            "Separate stationary red queue from green yield: %s",object_info->uuid_str.c_str());
+          return false;
+        }
         return object_info->before_stopline_by(
           planner_param_.collision_detection.yield_on_green_traffic_light.object_dist_to_stopline);
       });

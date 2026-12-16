@@ -450,7 +450,25 @@ class BusLap(BusValidation):
         if before_traffic is not None:
             before_traffic()
         start = self.course['anchors'][self.start_index]
+        if getattr(self.args, 'lineup_exit', False):
+            if start['id'] != 'R05' or self.args.resume_current_pose:
+                raise RuntimeError('Lineup requires a fresh R05 start')
+            # Native stop line at s=809.0, ~7.31 m rear axle to nose.
+            # Keep the standard ring lateral offset and the original route.
+            s = 800.7
+            wp = self.wmap.get_waypoint_xodr(37, -1, s)
+            t = wp.transform
+            start = dict(start, s_m=s, ros_map=dict(x=t.location.x, y=-t.location.y,
+                         z=t.location.z, yaw_rad=-math.radians(t.rotation.yaw)))
+            self.result['lineup_initial_placement'] = dict(road=37, lane=-1, rear_s=s)
+            self.event('lineup_initial_placement', rear_s=s)
         pose = self.pose(start)
+        if getattr(self.args, 'approach_exit', False) and not self.args.resume_current_pose:
+            # Controlled comparison at the original approach anchor. Keep
+            # longitudinal placement and all downstream route goals unchanged.
+            for axis in ('x', 'y'):
+                setattr(pose.position, axis, start['ros_map'][axis])
+            self.event('initial_bus_lane_reference', anchor=start['id'], lateral_offset_m=0.0)
         if start['id'] == 'S01' and not self.args.resume_current_pose:
             # The measured Town05Bus pavement now accommodates the centred
             # S01 footprint. The old 0.45 m fixture offset made departure ask

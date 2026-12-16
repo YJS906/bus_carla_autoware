@@ -73,6 +73,7 @@ lanelet::ConstLanelet closest(const lanelet::ConstLanelets & lanes, const XY & e
 
 struct TacticalLaneSelection::State
 {
+  double preferred_speed{0.0};
   std::mutex mutex;
   Key route{};
   const void * map{};
@@ -297,9 +298,17 @@ std::shared_ptr<TacticalLaneSelection> TacticalLaneSelection::shared(rclcpp::Nod
   auto shared = registry[&node].lock();
   if (!shared) {
     shared = std::shared_ptr<TacticalLaneSelection>(new TacticalLaneSelection());
+    const std::string name = "lane_change.tactical_selection.preferred_speed_mps";
+    const double target = node.has_parameter(name) ? node.get_parameter(name).as_double()
+                                                   : node.declare_parameter<double>(name, 0.0);
+    if (std::isfinite(target) && target > 0.0) shared->state_->preferred_speed = target;
     registry[&node] = shared;
   }
   return shared;
+}
+double TacticalLaneSelection::preferredSpeed() const
+{
+  return state_->preferred_speed;
 }
 void TacticalLaneSelection::remember(
   const PlannerData & data, const std::vector<unique_identifier_msgs::msg::UUID> & reasons)

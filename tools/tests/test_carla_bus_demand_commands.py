@@ -71,14 +71,15 @@ def test_s05_merge_speed_request_is_cleared_after_approach():
     from builtin_interfaces.msg import Time
     messages, clears = [], []
     node = SimpleNamespace(current_demand=SimpleNamespace(station='S05', required=True, distance_m=384.),
-                           progress_m=310., limit_sent=False,
+                           progress_m=310., limit_sent=False, turn_zones=[], last_service_cap=None,
+                           args=SimpleNamespace(s06_autoware=False),
                            get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=Time)),
                            limit_pub=SimpleNamespace(publish=messages.append),
                            clear_limit_pub=SimpleNamespace(publish=clears.append), event=lambda *a, **kw: None)
-    BusDemandService.update_station_approach_speed(node)
-    BusDemandService.update_station_approach_speed(node)
+    BusDemandService.update_station_approach_speed(node, SimpleNamespace(road_id=0))
+    BusDemandService.update_station_approach_speed(node, SimpleNamespace(road_id=0))
     assert len(messages) == 1 and messages[0].max_velocity == pytest.approx(1.85)
     node.progress_m = 371.
-    BusDemandService.update_station_approach_speed(node)
+    BusDemandService.update_station_approach_speed(node, SimpleNamespace(road_id=0))
     assert len(clears) == 1 and clears[0].command and clears[0].sender == messages[0].sender
     assert not node.limit_sent

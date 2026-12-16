@@ -43,8 +43,19 @@ std::optional<geometry_msgs::msg::Point> find_closest_collision_point(
   std::vector<BoxIndexPair> rough_collisions;
   ego_data.rtree.query(
     boost::geometry::index::intersects(object_footprint), std::back_inserter(rough_collisions));
+  std::optional<bool> clear_of_remaining_body;
   for (const auto & rough_collision : rough_collisions) {
     const auto traj_idx = rough_collision.second;
+    if (traj_idx < ego_data.first_trajectory_idx && !ego_data.remaining_body.empty()) {
+      // Reject only a history-only overlap. Keep the full prediction branch,
+      // measured rear, future tail swing, returning routes and stop reserve.
+      if (!clear_of_remaining_body.has_value()) {
+        clear_of_remaining_body = std::none_of(
+          ego_data.remaining_body.begin(), ego_data.remaining_body.end(),
+          [&](const auto & body) { return boost::geometry::intersects(body, object_footprint); });
+      }
+      if (*clear_of_remaining_body) continue;
+    }
     if (traj_idx < ego_data.trajectory_height_ranges.size() &&
         !height_ranges_overlap(ego_data.trajectory_height_ranges[traj_idx], object_height)) {
       continue;
@@ -197,6 +208,40 @@ bool stopped_vehicle_clear_of_corridor(
     previous = next;
   }
   return length >= params.ego_longitudinal_offset + params.ego_rear_offset + reserve;
+}
+
+bool follows_traversed_lane(
+  const EgoData & ego, const autoware_perception_msgs::msg::PredictedObject & object,
+  const PlannerParam & params, const std::vector<geometry_msgs::msg::Pose> & trail)
+{
+  using Label = autoware_perception_msgs::msg::ObjectClassification;
+  if (object.classification.size() != 1 || object.classification.front().label != Label::CAR ||
+      object.shape.type != autoware_perception_msgs::msg::Shape::BOUNDING_BOX ||
+      !(object.shape.dimensions.x > 0 && object.shape.dimensions.y > 0) ||
+      !(object.kinematics.initial_twist_with_covariance.twist.linear.x >= 0)) return false;
+  const auto & pose = object.kinematics.initial_pose_with_covariance.pose;
+  const auto & p = pose.position;
+  const auto car = autoware_utils::to_polygon2d(object);
+  const auto bus = autoware_utils::to_footprint(
+    ego.pose, params.ego_longitudinal_offset, params.ego_rear_offset, 2 * params.ego_lateral_offset);
+  if (car.outer().empty() || bus.outer().empty()) return false;
+  for (auto it = trail.rbegin(); it != trail.rend(); ++it) {
+    // Use the incoming road tangent. The turning bus may now be orthogonal
+    // to a car following the very same lane. Do not infer this from spawn roles.
+    if (!(std::hypot(p.x-it->position.x, p.y-it->position.y) < 1.0 &&
+          std::abs(p.z-it->position.z) < 2.0)) continue;
+    const double yaw = tf2::getYaw(it->orientation);
+    if (!(std::cos(yaw - tf2::getYaw(pose.orientation)) > 0.9659)) return false;
+    const auto along = [&](const auto & pt) {
+      return (pt.x()-p.x)*std::cos(yaw) + (pt.y()-p.y)*std::sin(yaw);
+    };
+    double nose = -std::numeric_limits<double>::infinity();
+    for (const auto & pt : car.outer()) nose = std::max(nose, along(pt));
+    return std::all_of(bus.outer().begin(), bus.outer().end(), [&](const auto & pt) {
+      return along(pt) > nose + params.stop_distance_buffer;
+    });
+  }
+  return false;
 }
 
 double rear_body_gap(

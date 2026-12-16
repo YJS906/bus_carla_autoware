@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <selfcar/trajectory_safety/surveyed_rail.hpp>
 #include "autoware/path_optimizer/node.hpp"
 
 #include "autoware/interpolation/spline_interpolation_points_2d.hpp"
@@ -406,6 +407,15 @@ void PathOptimizer::onPath(const Path::ConstSharedPtr path_ptr)
   const bool final_near_stop = final_outside_pose && autoware::motion_utils::calcSignedArcLength(
     full_traj_points, planner_data.ego_pose.position, final_outside_pose->position) <= 2.0;
   const bool boundary_guard_enabled = enable_outside_drivable_area_stop_ && !enable_skip_optimization_;
+  // Stay below the stationary close-pass speed threshold throughout
+  // the surveyed approach. Downstream velocity smoothing handles entry.
+  if (planner_data.header.frame_id == "map" && rosa::matches(vehicle_info_)) {
+    for (auto & point : full_traj_points) {
+      if (rosa::lowSide(point.pose, 0., tf2::getYaw(point.pose.orientation))) {
+        point.longitudinal_velocity_mps = std::min(point.longitudinal_velocity_mps, 3.0F);
+      }
+    }
+  }
   const bool stopped_for_confirmation = isStoppedForBoundaryConfirmation(
     std::hypot(twist.linear.x, twist.linear.y), twist.angular.z);
   const bool confirmation_hold = boundary_guard_enabled && boundary_clearance_confirmation_.update(
@@ -506,6 +516,9 @@ PlannerData PathOptimizer::createPlannerData(
   planner_data.header = path.header;
   planner_data.traj_points = trajectory_utils::convertToTrajectoryPoints(path.points);
   planner_data.left_bound = path.left_bound;
+  if (path.header.frame_id == "map" && rosa::matches(vehicle_info_)) {
+    rosa::applySurvey(planner_data.left_bound);
+  }
   planner_data.right_bound = path.right_bound;
   planner_data.ego_pose = ego_odom_ptr->pose.pose;
   planner_data.ego_vel = ego_odom_ptr->twist.twist.linear.x;
@@ -996,6 +1009,30 @@ std::optional<size_t> PathOptimizer::findFirstOutsideDrivableArea(
       traj_point.pose, planner_data.left_bound, planner_data.right_bound, vehicle_info_,
       use_footprint_polygon_for_outside_drivable_area_check_);
 
+    if (is_outside && i == ego_idx && i + 1 < optimized_traj_points.size()) {
+      // Nearest sample can be on the already traversed side of the rear axle.
+      // Only discard that sample, never an ahead hazard with a negative buffered stop.
+      const auto & ego = planner_data.ego_pose;
+      const auto & start = traj_point.pose.position;
+      const auto & end = optimized_traj_points.at(i + 1).pose.position;
+      const double dx = end.x - start.x, dy = end.y - start.y;
+      const double along = (ego.position.x - start.x) * dx + (ego.position.y - start.y) * dy;
+      const double length_sq = dx * dx + dy * dy;
+      if (along > 0.0 && along < length_sq && length_sq <= 1.01 &&
+          traj_point.longitudinal_velocity_mps >= 0.0) {
+        const auto projected = autoware::motion_utils::calcLongitudinalOffsetPose(
+          optimized_traj_points, i, along / std::sqrt(length_sq));
+        const auto clear = [&](const auto & pose) {
+          return !geometry_utils::isOutsideDrivableAreaFromRectangleFootprint(
+            pose, planner_data.left_bound, planner_data.right_bound, vehicle_info_,
+            use_footprint_polygon_for_outside_drivable_area_check_);
+        };
+        if (projected && clear(*projected) && clear(ego)) {
+          RCLCPP_DEBUG(get_logger(), "Passed boundary sample %.3f m behind", along / std::sqrt(length_sq));
+          continue;
+        }
+      }
+    }
     if (is_outside) {
       return i;
     }
@@ -1044,6 +1081,12 @@ void PathOptimizer::insertZeroVelocityOutsideDrivableArea(
         point.distance = autoware::motion_utils::calcSignedArcLength(
           optimized_traj_points, planner_data.ego_pose.position, point.pose.position);
         factor.control_points.push_back(point);
+        RCLCPP_INFO_THROTTLE(
+          get_logger(), *get_clock(), 200, "Boundary first_hit=%.3f buffered_stop=%.3f margin=%.3f",
+          autoware::motion_utils::calcSignedArcLength(
+            optimized_traj_points, planner_data.ego_pose.position,
+            debug_data_ptr_->stop_pose_by_drivable_area->position),
+          point.distance, vehicle_stop_margin_outside_drivable_area_);
         feedback.factors.push_back(factor);
       }
     }

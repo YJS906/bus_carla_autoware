@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <selfcar/trajectory_safety/surveyed_rail.hpp>
+#include <selfcar/trajectory_safety/rosa_contour.hpp>
 #include "autoware/path_optimizer/utils/geometry_utils.hpp"
 
 #include "autoware/motion_utils/trajectory/trajectory.hpp"
@@ -161,8 +163,12 @@ bool containsStationaryFootprint(
   const auto right = -vehicle.wheel_tread_m / 2.0 - vehicle.right_overhang_m - margin;
   Polygon2d body;
   const double yaw = tf2::getYaw(pose.orientation);
-  for (const auto & corner : {std::pair{front, left}, {front, right}, {rear, right}, {rear, left}}) {
-    const auto [x, y] = corner;
+  const auto outline = rosa::matches(vehicle) ? rosa::outline(vehicle, margin) :
+    std::vector<std::pair<double, double>>{{front, left}, {front, right}, {rear, right}, {rear, left}};
+  for (const auto & corner : outline) {
+    auto [x, y] = corner;
+    if (rosa::matches(vehicle) && y > 1.96 + margin && rosa::lowSide(pose,x,yaw))
+      y = 1.96 + margin;
     body.outer().emplace_back(
       pose.position.x + x * std::cos(yaw) - y * std::sin(yaw),
       pose.position.y + x * std::sin(yaw) + y * std::cos(yaw));
@@ -179,6 +185,25 @@ bool isOutsideDrivableAreaFromRectangleFootprint(
 {
   if (left_bound.size() < 2 || right_bound.size() < 2) {
     return false;
+  }
+
+  if (use_footprint_polygon_for_outside_drivable_area_check && rosa::matches(vehicle_info)) {
+    auto area = createDrivablePolygon(left_bound, right_bound);
+    bg::correct(area);
+    LinearRing2d ring;
+    for (auto [x,y] : rosa::outline(vehicle_info, 0.0)) {
+      if (y > 1.96 && rosa::lowSide(pose,x,tf2::getYaw(pose.orientation))) y=1.96;
+      const auto corner = autoware_utils::calc_offset_pose(pose, x, y, 0.0).position;
+      if (!isFrontDrivableArea(corner, left_bound, right_bound) &&
+          !bg::within(Point2d(corner.x, corner.y), area)) return true;
+      ring.emplace_back(corner.x, corner.y);
+    }
+    bg::correct(ring);
+    LineString2d boundary;
+    for (const auto & pt : left_bound) boundary.emplace_back(pt.x, pt.y);
+    for (auto it = right_bound.rbegin(); it != right_bound.rend(); ++it)
+      boundary.emplace_back(it->x, it->y);
+    return bg::intersects(ring, boundary);
   }
 
   const double base_to_right = vehicle_info.wheel_tread_m / 2.0 + vehicle_info.right_overhang_m;

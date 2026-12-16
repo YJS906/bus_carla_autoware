@@ -22,6 +22,7 @@
 #include "autoware/behavior_path_lane_change_module/utils/stationary_preparation.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/measured_curb.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/target_landing.hpp"
+#include "autoware/behavior_path_lane_change_module/utils/tactical_lane_selection.hpp"
 #include "autoware/behavior_path_lane_change_module/utils/utils.hpp"
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/static_drivable_area.hpp"
 #include "autoware/behavior_path_planner_common/utils/path_safety_checker/objects_filtering.hpp"
@@ -74,6 +75,14 @@ using utils::path_safety_checker::filter::velocity_filter;
 
 namespace
 {
+// Prefer a reachable entry speed without raising the feasibility floor or overriding stops.
+double preferred_entry_speed(const lane_change::CommonDataPtr & data)
+{
+  const auto & selection = data->lc_param_ptr->tactical_selection;
+  if (!selection) return 0.0;
+  return std::min(selection->preferredSpeed(), data->transient_data.current_path_velocity);
+}
+
 bool needs_acceleration_fallback(
   const lane_change::CommonDataPtr & data, const LaneChangePhaseMetrics & prepare,
   const double shift_acceleration)
@@ -84,10 +93,10 @@ bool needs_acceleration_fallback(
       ? std::min(
           params.trajectory.min_lane_changing_velocity, params.obstacle_min_lane_changing_velocity)
       : params.trajectory.min_lane_changing_velocity;
-  // Starting from a stop must still reach the minimum shift speed physically. This is
-  // not permission to accelerate beyond that speed or to keep accelerating while shifting.
-  const bool startup_only = data->get_ego_speed() < minimum_velocity &&
-                            prepare.velocity <= minimum_velocity + calculation::eps;
+  // Only accelerate during preparation. Shift acceleration stays in the fallback search.
+  const auto target = std::max(minimum_velocity, preferred_entry_speed(data));
+  const bool startup_only = data->get_ego_speed() < target &&
+                            prepare.velocity <= target + calculation::eps;
   return shift_acceleration > calculation::eps ||
          (prepare.actual_lon_accel > calculation::eps && !startup_only);
 }
@@ -1356,6 +1365,7 @@ std::vector<LaneChangePhaseMetrics> NormalLaneChange::get_prepare_metrics() cons
   const auto shift = std::abs(common_data_ptr_->transient_data.target_lanes_ego_arc.distance);
   const bool obstacle_limited =
     std::isfinite(common_data_ptr_->transient_data.distance_to_static_obstacle);
+  const double preferred = preferred_entry_speed(common_data_ptr_);
   const auto priority = [&](const auto & metric) {
     const auto max_lat_acc =
       lane_change_parameters_->trajectory.lat_acc_map.find(metric.velocity).second;
@@ -1367,6 +1377,7 @@ std::vector<LaneChangePhaseMetrics> NormalLaneChange::get_prepare_metrics() cons
     const auto length = metric.length + metric.velocity * time;
     return std::make_tuple(
       needs_acceleration_fallback(common_data_ptr_, metric, 0.0),
+      std::max(0.0, preferred - metric.velocity),
       obstacle_limited ? length : metric.duration + time, metric.duration,
       std::abs(metric.actual_lon_accel), length);
   };
@@ -1571,8 +1582,9 @@ bool NormalLaneChange::get_path_using_path_shifter(
   // Keep it available while the existing search budget permits a smoother alternative.
   std::optional<size_t> fallback_index;
   double fallback_velocity = 0.0;
-  const double preferred_velocity = std::min(
-    getEgoVelocity(), lane_change_parameters_->trajectory.min_lane_changing_velocity);
+  const double preferred_velocity = std::max(
+    preferred_entry_speed(common_data_ptr_),
+    std::min(getEgoVelocity(), lane_change_parameters_->trajectory.min_lane_changing_velocity));
   const auto finish_search = [&]() {
     if (!fallback_index) return false;
     candidate_paths.push_back(LaneChangePath(candidate_paths.at(*fallback_index)));

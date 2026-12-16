@@ -71,6 +71,8 @@ struct EgoData
   double longitudinal_offset_to_first_trajectory_idx{};  // [m]
   geometry_msgs::msg::Pose pose{};
   autoware_utils::MultiPolygon2d trajectory_footprints{};
+  // Empty means the current/future swept corridor could not be certified.
+  std::vector<autoware_utils::Polygon2d> remaining_body{};
   Rtree rtree{};
   double height_padding{};
   double speed{};

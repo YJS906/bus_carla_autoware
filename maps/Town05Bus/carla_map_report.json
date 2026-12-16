@@ -1671,7 +1671,7 @@
     "stop_sign_lane_regulations": 8,
     "unmapped_scene_stop_triggers": 25
   },
-  "map_sha256": "0307f057b5385af7055cd5fac169493dfbb0ebe30b7539df2d54d523ef521adf",
+  "map_sha256": "d1322a4aace47aad552ece83ab60f4ad86cb2f1fee72b97b40c41f3166360210",
   "lane_change_source": "carla_town05_lane_change_v1",
   "stop_line_adjustment": {
     "report": "carla_stop_line_report.json",
@@ -1683,5 +1683,10 @@
     "report": "carla_bus_road_edge_report.json",
     "added_count": 212,
     "geometry_modified": false
+  },
+  "bus_signal_paint": {
+    "survey_sha256": "6163ce4361bc2b6ae51199872191c056f29036150d52c874dca1dc6940f4e380",
+    "count": 54,
+    "reference": "upstream paint edge"
   }
 }

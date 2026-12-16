@@ -13,6 +13,7 @@ import queue
 import signal
 import threading
 import time
+import yaml
 
 import carla
 import rclpy
@@ -77,6 +78,13 @@ class BusService(BusLap):
         self.stop_factor_changed_at = None
         self.stop_change_capture_count = 0
         self.progress_watchdog = ProgressWatchdog()
+        # Match the active vehicle profile when classifying a red-light wait.
+        signal_config = Path('/opt/autoware/autoware_launch/share/autoware_launch/config/'
+                             'planning/scenario_planning/lane_driving/behavior_planning/'
+                             'behavior_velocity_planner/traffic_light.param.yaml')
+        self.signal_stop_margin = yaml.safe_load(signal_config.read_text())[
+            '/**']['ros__parameters']['traffic_light']['stop_margin']
+        self.result['signal_stop_margin_m'] = self.signal_stop_margin
         self.wait_watchdog_report_wall = 0.
         self.wait_reason_key = None
         self.result['traffic_wait_watchdog'] = []
@@ -322,7 +330,8 @@ class BusService(BusLap):
             corners.append((corner.x, corner.y, rear.z))
         ego_pose = message_to_ordereddict(self.last['odom'].pose.pose)
         reason = traffic_wait_evidence(factors, ids, signals, front_offset, ego_pose, corners,
-                                      observe_concurrent_geometry=True)
+                                      observe_concurrent_geometry=True,
+                                      signal_stop_margin=self.signal_stop_margin)
         # A farther geometry stop remains visible in the evidence and must not
         # acquire traffic-release grace after the current traffic reason clears.
         return reason, not ahead_geometry and not current_geometry
@@ -605,32 +614,103 @@ def panel(args, channel):
     from tkinter import ttk
     root = tk.Tk()
     root.title('Town05 버스 · 하차벨 시범 운행')
-    root.geometry('500x660+40+80' if args.demand_service else '500x600+40+80')
     root.attributes('-topmost', True)
+    navy, surface, muted = '#0c1726', '#17293d', '#b5c7da'
+    white, mint, amber = '#f5f8fc', '#5be3c0', '#ffca46'
+    root.configure(bg=navy)
     style = ttk.Style(root)
     style.theme_use('clam')
-    style.configure('TFrame', background='#f6f8fc')
-    style.configure('TLabel', background='#f6f8fc', foreground='#18243a', font=('sans', 11))
-    style.configure('TButton', font=('sans', 11), padding=6)
-    style.configure('Bell.TButton', background='#2458d3', foreground='white', font=('sans', 14, 'bold'))
-    style.map('Bell.TButton', background=[('disabled', '#dce3ee'), ('active', '#1946ae')],
-              foreground=[('disabled', '#566579')])
-    frame = ttk.Frame(root, padding=22)
-    frame.pack(fill='both', expand=True)
-    ttk.Label(frame, text='버스 하차벨', font=('', 22, 'bold')).pack(anchor='w')
-    route_label = ('S01 출발 → 순환로 사고 회피 → S06 정류장' if args.finish_at_s06 else 'S01 출발 → 도심 정류장 → 순환로 사고 회피 → R06 종료' if args.presentation else
-                   '전체 코스 · 대기 승객 또는 하차벨이 있으면 정차' if args.demand_service else
-                   '전체 코스 연속 순환 · 하차벨 정차 대상 S10' if args.continuous else
-                   'S09 출발 → S10 선택 정차 → S01 시험 종료')
-    ttk.Label(frame, text=route_label, wraplength=450).pack(anchor='w', pady=10)
-    text = tk.StringVar()
-    ttk.Label(frame, textvariable=text, font=('', 12), wraplength=450).pack(anchor='w', pady=12)
+
+    def label(parent, value, size=20, color=white, bold=False, **options):
+        font = ('Noto Sans CJK KR', -size, 'bold' if bold else 'normal')
+        return tk.Label(parent, text=value, font=font, bg=parent['bg'], fg=color,
+                        anchor='w', padx=0, pady=0, **options)
+
+    def button_style(name, size, bg, fg, hover, pressed):
+        style.configure(name, background=bg, foreground=fg, font=('Noto Sans CJK KR', -size, 'bold'),
+                        borderwidth=0, relief='flat', padding=0, anchor='center', width=1)
+        style.map(name, background=[('disabled', '#25374b'), ('pressed', pressed), ('active', hover)],
+                  foreground=[('disabled', '#a2b4c8')])
+
+    button_style('Bell.TButton', 32, amber, navy, '#ffda77', '#e5ac21')
+    button_style('Received.TButton', 32, '#c62c43', white, '#d83850', '#a91f36')
+    style.map('Received.TButton', foreground=[('disabled', white)],
+              background=[('disabled', '#ac243b'), ('pressed', '#a91f36'), ('active', '#d83850')])
+    button_style('Start.TButton', 22, '#12634f', white, '#167861', '#0d5141')
+    button_style('Stop.TButton', 22, '#502633', '#ffbec6', '#703040', '#8c233a')
+
+    frame = tk.Frame(root, bg=navy)
+    frame.pack(fill='both', expand=True, padx=24, pady=20)
+    header = tk.Frame(frame, bg=navy)
+    header.pack(fill='x')
+    icon = tk.Canvas(header, width=38, height=40, bg=navy, highlightthickness=0)
+    icon.pack(side='left', padx=(0, 10))
+    for x in (7, 25):
+        icon.create_rectangle(x, 30, x+5, 37, fill=mint, outline='')
+    icon.create_rectangle(4, 3, 34, 32, fill=mint, outline='')
+    icon.create_rectangle(8, 10, 30, 22, fill=navy, outline='')
+    icon.create_line(14, 6, 24, 6, fill=navy, width=2)
+    for x in (9, 25):
+        icon.create_oval(x, 25, x+4, 29, fill=navy, outline='')
+    label(header, '버스 하차벨', 27, bold=True).pack(side='left')
+    phase_label = label(header, '', 23, mint, True)
+    phase_label.pack(side='right')
+    if args.s06_autoware:
+        route = 'S01 → S06    /    Autoware · G29'
+    elif args.s06_comparison:
+        route = 'S01 → S06    /    CARLA 비교 주행'
+    elif args.r05_comparison:
+        route = 'R05 → R06    /    CARLA 비교 시험 · AUTO 검증 제외'
+    elif args.presentation or args.finish_at_s06:
+        route = 'S01 → 순환로 → ' + ('S06' if args.finish_at_s06 else 'R06')
+    elif args.demand_service:
+        route = '전체 코스    /    수요 응답 운행'
+    elif args.continuous:
+        route = '전체 코스 순환    /    S10 선택 정차'
+    else:
+        route = 'S09 → S10 선택 정차 → S01'
+    label(frame, route, 19, muted).pack(fill='x', pady=(4, 16))
+
+    metrics = tk.Frame(frame, bg=surface, padx=20, pady=14)
+    metrics.pack(fill='x')
+    metrics.columnconfigure(0, weight=1)
+    label(metrics, '다음 정류장', 20, muted).grid(row=0, column=0, sticky='w')
+    label(metrics, '현재 속도  (km/h)', 20, muted).grid(row=0, column=1, sticky='e')
+    station = label(metrics, '—', 46, mint, True)
+    station.grid(row=1, column=0, sticky='w')
+    velocity = label(metrics, '—', 46, white, True)
+    velocity.grid(row=1, column=1, sticky='e')
+    tk.Frame(metrics, bg='#364b61', height=1).grid(row=2, columnspan=2, sticky='ew', pady=9)
+    previous = label(metrics, '', 19, muted)
+    previous.grid(row=3, column=0, sticky='w')
+    service = label(metrics, '', 19, white, True)
+    service.grid(row=3, column=1, sticky='e')
+    passengers = []
+    if args.demand_service:
+        counts = tk.Frame(frame, bg=surface, pady=10)
+        counts.pack(fill='x', pady=(8, 0))
+        for column, title in enumerate(('다음 정류장 대기', '전체 대기', '탑승 완료')):
+            counts.columnconfigure(column, weight=1, uniform='counts')
+            label(counts, title, 18, muted).grid(row=0, column=column)
+            number = label(counts, '—', 25, bold=True)
+            number.grid(row=1, column=column)
+            passengers.append(number)
+
+    notice = tk.Frame(frame, bg=navy, height=118)
+    notice.pack(fill='both', expand=True, pady=10)
+    notice.pack_propagate(False)
+    detail = label(notice, '', 19, muted, justify='left', wraplength=536)
+    detail.pack(fill='x', expand=True)
     automatic_test = args.random_bell_seed is not None
     def send_bell(source):
         if not automatic_test:
             channel.commands.put(dict(action='bell',source=source))
-    bell = ttk.Button(frame, text='하차벨  ·  Space', style='Bell.TButton', command=lambda: send_bell('button'))
-    bell.pack(fill='x', ipady=15, pady=8)
+    bell = ttk.Button(frame, text='하차벨', style='Bell.TButton', command=lambda: send_bell('button'))
+    bell.pack(fill='x', ipady=16)
+    controls = tk.Frame(frame, bg=navy)
+    controls.pack(fill='x', pady=(12, 0))
+    for col in range(2):
+        controls.columnconfigure(col, weight=1, uniform='controls')
     restart_requested = False
     def start_drive():
         nonlocal restart_requested
@@ -639,20 +719,19 @@ def panel(args, channel):
             root.destroy()
         else:
             channel.commands.put('start')
-    start = ttk.Button(frame, text='RViz에서 AUTO를 눌러 출발' if args.manual_engage else '시험 운행 출발',
-                       command=start_drive)
-    start.pack(fill='x', ipady=6, pady=4)
+    start_title = 'RViz AUTO 출발' if args.manual_engage else '시험 운행 출발'
+    start = ttk.Button(controls, text=start_title, style='Start.TButton', command=start_drive)
+    start.grid(row=0, column=0, sticky='ew', ipady=12, padx=(0, 6))
     def request_stop():
+        if args.r05_comparison or args.s06_comparison:
+            Path('/tmp/carla-r05-comparison/active').unlink(missing_ok=True)
         if not args.cleaning:
             args.interrupted = True
-    ttk.Button(frame, text='시험 중단 · 버스 정지', command=request_stop).pack(fill='x', pady=4)
-    input_help = ('자동 시험 중에는 하차벨·Space 입력을 잠급니다.\n' if automatic_test else
-                  '하차벨은 이 창에 포커스가 있을 때 Space로 누릅니다.\n')
-    service_help = (f'승객·벨이 없으면 {args.station_slow_kmh:g}km/h 이하로 통과합니다.\n'
-                    '정류장 30m 이내의 새 하차벨은 무시하며 이월하지 않습니다.\n' if args.demand_service else
-                    'S10에서 서비스 정차하며, 30m 이내의 새 하차벨은 무시합니다.\n')
-    ttk.Label(frame, text=input_help+service_help+
-                         '신호 대기는 승하차 대기와 별도로 처리합니다.', wraplength=450).pack(anchor='w', pady=12)
+    stop = ttk.Button(controls, text='시험 중단 · 버스 정지', style='Stop.TButton', command=request_stop)
+    stop.grid(row=0, column=1, sticky='ew', ipady=12, padx=(6, 0))
+    root.update_idletasks()
+    root.minsize(600, frame.winfo_reqheight()+40)
+    root.geometry('+40+80')
     key_down = False
     release_job = None
     def press(_):
@@ -674,6 +753,34 @@ def panel(args, channel):
         return 'break'
     root.bind('<KeyPress-space>', press)
     root.bind('<KeyRelease-space>', release)
+    if args.route_green_priority:
+        green_down = False
+        green_release = None
+
+        def green_press(_):
+            nonlocal green_down, green_release
+            if green_release is not None:
+                root.after_cancel(green_release)
+                green_release = None
+            if not green_down and channel.snapshot()['phase'] in ('DRIVING', 'DWELLING', 'RESTARTING'):
+                channel.commands.put('green')
+            green_down = True
+            return 'break'
+
+        def green_reset():
+            nonlocal green_down, green_release
+            green_down = False
+            green_release = None
+
+        def green_up(_):
+            nonlocal green_release
+            green_release = root.after(40, green_reset)
+            return 'break'
+
+        for key in ('g', 'G'):
+            root.bind(f'<KeyPress-{key}>', green_press)
+            root.bind(f'<KeyRelease-{key}>', green_up)
+        root.bind('<FocusOut>', lambda _: green_reset(), add='+')
     def close():
         request_stop()
         if channel.done.is_set():
@@ -681,10 +788,9 @@ def panel(args, channel):
         else:
             root.after(100, close)
     root.protocol('WM_DELETE_WINDOW', close)
-    labels = dict(PREPARING='준비 중', READY='출발 대기', DRIVING='주행 / 정류장 접근',
-                  WAITING_AUTO='경로 준비 완료 · RViz AUTO 대기',
-                  DWELLING='승하차 대기', RESTARTING='재출발 준비', DEPARTED='S01로 이동',
-                  CLEANUP='정지 확인 중', DONE='시험 완료', ERROR='중단 / 오류')
+    labels = dict(PREPARING='준비 중', READY='출발 대기', STARTING='출발 준비', DRIVING='주행 중',
+                  WAITING_AUTO='RViz AUTO 대기', DWELLING='승하차 중', RESTARTING='재출발 준비',
+                  DEPARTED='S01로 이동', CLEANUP='정지 확인 중', DONE='운행 완료', ERROR='중단 / 오류')
     announced_ready = False
     def refresh():
         nonlocal announced_ready
@@ -694,18 +800,10 @@ def panel(args, channel):
         s = channel.snapshot()
         stale = time.monotonic()-s.get('heartbeat', 0) > 3 or not s.get('connected', False)
         phase = s['phase']
-        flashing = s.get('requested') and phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING')
-        if flashing:
-            colour = '#cf2338' if int(time.monotonic()*2) % 2 == 0 else '#8f1525'
-            style.configure('Bell.TButton', background=colour)
-            style.map('Bell.TButton', background=[('disabled', colour if automatic_test else '#dce3ee'), ('active', colour)],
-                      foreground=[('disabled','white' if automatic_test else '#566579')])
-            bell.configure(text='하차 요청 접수 · '+(s.get('bell_target') or 'S10'))
+        if s.get('requested') and phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING'):
+            bell.configure(style='Received.TButton', text='하차 요청 접수  ·  '+(s.get('bell_target') or 'S10'))
         else:
-            style.configure('Bell.TButton', background='#2458d3')
-            style.map('Bell.TButton', background=[('disabled', '#dce3ee'), ('active', '#1946ae')])
-            style.map('Bell.TButton',foreground=[('disabled','#566579')])
-            bell.configure(text='자동 시험 · 수동 입력 잠금' if automatic_test else '하차벨  ·  Space')
+            bell.configure(style='Bell.TButton', text='자동 시험 · 수동 입력 잠금' if automatic_test else '하차벨  ·  Space')
         bell.state(['!disabled'] if not automatic_test and not stale and (s.get('accepting') or s.get('requested')) and
                    phase in ('READY', 'WAITING_AUTO', 'DRIVING', 'DWELLING') else ['disabled'])
         ready = phase == 'READY' and not stale and not args.manual_engage
@@ -714,32 +812,39 @@ def panel(args, channel):
             announced_ready = True
         replay = args.panel_replay and phase == 'DONE' and channel.done.is_set()
         start.state(['!disabled'] if ready or replay else ['disabled'])
+        start.configure(text='다시 운행' if replay else start_title)
         finished_loop = args.continuous and phase == 'DONE'
-        next_stop = '검증 종료' if finished_loop else s.get('next_stop', 'S10 · 서부 남단')
-        lines = [f"상태: {labels.get(phase, phase)}", f"다음: {next_stop}",
-                 f"속도: {s.get('speed_kmh', 0):.1f} km/h",
-                 '하차 요청: '+('접수됨' if s.get('requested') else '없음')]
-        if args.continuous:
-            if args.presentation:
-                terminal = 'S06' if args.finish_at_s06 else 'R06'
-                lap_label = f'{terminal} 도착' if finished_loop else f'{terminal}까지'
-            else:
-                lap_label = (f"{s.get('completed_laps',0)}바퀴 완료" if finished_loop else
-                             f"{s.get('lap_number',1)}바퀴째")
-            lines.insert(1, lap_label+f" · 최근 통과 {s.get('current_stop','S01')}")
-            if finished_loop:
-                lines.append('S06 정류장에 도착했습니다.' if args.finish_at_s06 else '순환로 출구에 도착했습니다.' if args.presentation else '정지 이유: 지정한 바퀴 수 검증 완료')
-            elif s.get('stop_reason'):lines.append('정지 이유: '+s['stop_reason'])
-        if args.demand_service:
-            lines.append(f"다음 정류장 대기: {s.get('waiting_passengers',0)}명 · 전체 대기: {s.get('total_waiting_passengers',0)}명")
-            lines.append(f"탑승 완료: {s.get('boarded_passengers',0)}명")
-            if not finished_loop:lines.append('정류장 처리: '+s.get('service_reason','확인 중'))
+        phase_label.configure(text=labels.get(phase, phase), fg='#ff8896' if phase == 'ERROR' else mint)
+        next_stop = '운행 완료' if finished_loop else s.get('next_stop', '—')
+        station.configure(text=next_stop, font=('Noto Sans CJK KR', -46 if len(next_stop) < 6 else -27, 'bold'))
+        velocity.configure(text=f"{s['speed_kmh']:.1f}" if 'speed_kmh' in s else '—')
+        history = '최근 통과  ' + s.get('current_stop', '—') if args.continuous else '하차 요청'
+        if args.continuous and not args.presentation:
+            history += f"   ·   {s.get('completed_laps', 0)}회 완료" if finished_loop else f"   ·   {s.get('lap_number', 1)}회차"
+        previous.configure(text=history)
+        request = '접수 완료' if s.get('requested') else '요청 없음'
+        service.configure(text='운행 완료' if finished_loop else s.get('service_reason', request))
+        for number, key in zip(passengers, ('waiting_passengers', 'total_waiting_passengers', 'boarded_passengers')):
+            number.configure(text=f"{s[key]}명" if key in s else '—')
+        lines = []
         if phase == 'DWELLING':
-            lines.append(f"승하차 대기: {s.get('dwell_s', 5):.1f}초")
-        lines.append(s.get('message', ''))
+            lines.append(f"승하차 남은 시간  {s.get('dwell_s', 5):.1f}초")
+        elif phase == 'DRIVING' and s.get('stop_reason'):
+            lines.append(s['stop_reason'])
+        if args.r05_comparison and phase == 'STARTING':
+            lines.append(s.get('message') or '출발 요청 접수 · 운행 준비 중')
+        elif args.r05_comparison:
+            state = Path('/tmp/carla-r05-comparison/status').read_text().strip()
+            lines.append({'waiting':'정지선 대기 · 다음 녹색에 CARLA 비교 시작',
+                          'comparison':'CARLA 경로 추종 중',
+                          'complete':'CARLA 비교 종료', 'interrupted':'비교 중단',
+                          'cancelled':'비교 해제'}.get(state,'접근은 Autoware · 녹색 후 CARLA 목표 30 km/h'))
+        else:
+            lines.append(s.get('message', ''))
         if stale and not channel.done.is_set():
-            lines.append('연결 상태 확인 중 · 출발/벨 입력 잠금')
-        text.set('\n'.join(lines))
+            lines.insert(0, '연결 확인 중 · 출발 및 하차벨 잠금')
+        warning = stale or (phase == 'DRIVING' and s.get('stop_reason'))
+        detail.configure(text='\n'.join(filter(None, lines)), fg=amber if warning else muted)
         root.after(100, refresh)
     result = []
     worker = threading.Thread(target=lambda: result.append(execute(args, channel)), daemon=False)
@@ -771,6 +876,12 @@ def main():
     parser.add_argument('--ring-collision-scene', action='store_true',
                         help='Stage the two fixed road 37 wrecks during a single demand-service lap')
     add_course_traffic_arguments(parser)
+    parser.add_argument('--hold-36599-green', action='store_true',
+                        help='Keep Town05 road 14 green throughout the service run')
+    parser.add_argument('--route-green-priority', action='store_true',
+                        help='Give S01-S06 approaches 20 s green and competing approaches 5 s')
+    parser.add_argument('--exit-green-seconds', type=float,
+                        help='Town05 R05 approach only, change the green duration of the road 37 signal')
     parser.add_argument('--traffic-green-seconds', type=float,
                         help='Fixed mapped-signal green duration for this owned scenario; restored on cleanup')
     parser.add_argument('--manual-engage', action='store_true',
@@ -784,6 +895,12 @@ def main():
     starts.add_argument('--diagnostic-start-s04', action='store_true', help='Segment test from S04 before S05 service')
     parser.add_argument('--bus-heading-cost', action='store_true',
                         help='Scale optimizer heading cost by the bus rear overhang during service')
+    parser.add_argument('--s06-autoware', action='store_true', help='Autoware S01-S06 service with G29 and fixed passenger counts')
+    parser.add_argument('--s06-comparison',action='store_true')
+    parser.add_argument('--r05-comparison', action='store_true')
+    parser.add_argument('--approach-exit', action='store_true', help='Keep R05 approach, queue adjacent cars at the stop line')
+    parser.add_argument('--lineup-exit', action='store_true', help='Initial placement only: three stopped lanes at R05')
+    parser.add_argument('--staggered-exit', action='store_true', help='Stage both lane-two vehicles behind the bus at R05')
     parser.add_argument('--shared-exit', action='store_true', help='Stage the R05 queues until the next natural red approach')
     parser.add_argument('--ring-exit-signal', action='store_true', help='Start at R05 before the signal into the city, with opposing traffic')
     parser.add_argument('--ring-signal-approach', action='store_true')
@@ -818,6 +935,13 @@ def main():
                         help='Station approach/pass ceiling; requested stops still require full stop (max20)')
     parser.add_argument('--duration', type=float)
     args = parser.parse_args()
+    if args.s06_autoware and (not args.finish_at_s06 or not (args.g29_manual or (args.headless and args.auto_start)) or
+                               args.s06_comparison or args.r05_comparison or args.diagnostic_start_ring):
+        parser.error('S06 Autoware requires G29 or automated validation and S01 start without comparison control')
+    if args.s06_comparison and (not args.finish_at_s06 or args.approach_exit or not args.midblock_only or not args.two_ring_incidents):
+        parser.error('S06 comparison requires full presentation corridor')
+    if args.r05_comparison and not args.approach_exit:
+        parser.error('Comparison requires R05 approach')
     validate_course_traffic_arguments(parser, args)
     if args.planner_managed_speed and not args.demand_service:
         parser.error('--planner-managed-speed requires demand service')
@@ -840,12 +964,23 @@ def main():
         parser.error('--crossing-walkers requires demand service without demo signals')
     if args.demo_signal_timing and (not args.demand_service or args.traffic_green_seconds is not None):
         parser.error('--demo-signal-timing requires --demand-service without fixed green override')
+    if args.route_green_priority and not (args.finish_at_s06 and args.demand_service):
+        parser.error('--route-green-priority requires S06 demand service')
+    if (args.hold_36599_green or args.route_green_priority) and (
+            not args.with_traffic or args.demo_signal_timing or
+            args.traffic_green_seconds is not None or args.exit_green_seconds is not None):
+        parser.error('Route signals require traffic without another signal timing override')
+    junction_max = 30. if args.approach_exit else 20.
     for name, maximum in [('urban_speed_kmh', 30.), ('ring_speed_kmh', 50.),
-                          ('junction_approach_kmh', 20.), ('junction_traversal_kmh', 20.),
+                          ('junction_approach_kmh', junction_max), ('junction_traversal_kmh', junction_max),
                           ('station_slow_kmh', 20.)]:
         value = getattr(args, name)
         if not math.isfinite(value) or not 0 < value <= maximum:
             parser.error(f'--{name.replace("_", "-")} must be finite and in (0,{maximum:g}]')
+    if args.exit_green_seconds is not None and (
+            not args.approach_exit or not args.with_traffic or args.demo_signal_timing or
+            args.traffic_green_seconds is not None or not 0 < args.exit_green_seconds <= 90):
+        parser.error('--exit-green-seconds requires approach-exit traffic, no other timing override and (0,90] seconds')
     if args.traffic_green_seconds is not None and (not args.with_traffic or
             not math.isfinite(args.traffic_green_seconds) or not 0 < args.traffic_green_seconds <= 90):
         parser.error('--traffic-green-seconds requires --with-traffic and a finite duration in (0,90]')
@@ -884,6 +1019,13 @@ def main():
         parser.error('bell-after-m must be a nonnegative finite distance')
     if args.bell and args.bell_after_m is not None:
         parser.error('Choose one bell injection mode')
+    if args.approach_exit and args.lineup_exit:
+        parser.error('Choose approach or static lineup')
+    if (args.lineup_exit or args.approach_exit) and (args.staggered_exit or not (
+            args.shared_exit and args.ring_exit_signal and args.diagnostic_start_ring)):
+        parser.error('--lineup-exit requires the shared R05 start without staggering')
+    if args.staggered_exit and not (args.shared_exit and args.ring_exit_signal and args.diagnostic_start_ring):
+        parser.error('--staggered-exit requires the shared R05 signal scenario')
     args.case='bus_service'; args.minimum_peak_kmh=0.; args.cruise_hold_s=0.
     args.host='127.0.0.1'; args.port=2000; args.input_mode='ground_truth'
     args.start_anchor='S01' if args.continuous else 'S09'

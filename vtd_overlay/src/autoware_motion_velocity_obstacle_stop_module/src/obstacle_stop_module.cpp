@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <selfcar/trajectory_safety/surveyed_rail.hpp>
 #include "obstacle_stop_module.hpp"
 
 #include "decision_helpers.hpp"
@@ -199,11 +200,20 @@ VelocityPlanningResult ObstacleStopModule::plan(
   trajectory_polygon_for_inside_map_.clear();
   decimated_traj_polys_ = std::nullopt;
 
+  // The front wheel has a much shorter shoulder than the nominal sample
+  // interval. Re-sample the original trajectory before forming step hulls.
+  auto sampling=planner_data->trajectory_polygon_collision_check;
+  const auto & bus_pose=planner_data->current_odometry.pose.pose;
+  namespace profile=autoware::path_optimizer::rosa;
+  if (profile::matches(planner_data->vehicle_info_) &&
+      profile::lowSide(bus_pose,0.,tf2::getYaw(bus_pose.orientation))) {
+    sampling.decimate_trajectory_step_length=std::min(0.2, sampling.decimate_trajectory_step_length);
+  }
   // 2. pre-process
   const auto decimated_traj_points = utils::decimate_trajectory_points_from_ego(
     raw_trajectory_points, planner_data->current_odometry.pose.pose,
     planner_data->ego_nearest_dist_threshold, planner_data->ego_nearest_yaw_threshold,
-    planner_data->trajectory_polygon_collision_check.decimate_trajectory_step_length,
+    sampling.decimate_trajectory_step_length,
     stop_planning_param_.stop_margin);
 
   // 3. filter obstacles of predicted objects
@@ -212,7 +222,7 @@ VelocityPlanningResult ObstacleStopModule::plan(
     planner_data->ego_nearest_yaw_threshold,
     rclcpp::Time(planner_data->predicted_objects_header.stamp), raw_trajectory_points,
     decimated_traj_points, planner_data->objects, planner_data->vehicle_info_, x_offset_to_bumper,
-    planner_data->trajectory_polygon_collision_check);
+    sampling);
 
   // 4. filter obstacles of point cloud
   auto stop_obstacles_for_point_cloud = filter_stop_obstacle_for_point_cloud(
@@ -655,9 +665,52 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
   // calculate collision points with trajectory with lateral stop margin
   const auto & p = trajectory_polygon_collision_check;
   const auto & obj_vel = predicted_object.kinematics.initial_twist_with_covariance.twist.linear;
-  const auto polygon_param = create_polygon_param(
+  auto polygon_param = create_polygon_param(
     filtering_params.trim_trajectory, calc_ego_forwarding_braking_distance(traj_points, odometry),
     filtering_params.lateral_margin, std::hypot(obj_vel.x, obj_vel.y));
+  // A stopped parallel car alongside a surveyed low median: use the
+  // planner's 12 cm physical clearance plus a 3 cm survey allowance.
+  // Preserve this envelope through a low-speed parallel departure only
+  // when all near-term predictions stay parallel or move away. No
+  // candidate is deleted. Cut-in and crossing tests still run.
+  namespace bus = autoware::path_optimizer::rosa;
+  const auto & q = obj_pose.position;
+  const auto * rail = bus::section(q.x,q.y,odometry.pose.pose.position.z,-5.65,-4.85);
+  const double age = (clock_->now()-predicted_objects_stamp).seconds();
+  const auto parallel_departure = [&] {
+    // At a parallel launch the sign of the longitudinal speed difference
+    // can alternate. A slower neighbour is still alongside. Check its
+    // current footprint and every lateral prediction, including cut-ins.
+    if (!rail || !std::isfinite(obj_vel.x) || !std::isfinite(obj_vel.y) ||
+        std::abs(obj_vel.y)>.05 || obj_vel.x<0. ||
+        (obj_vel.x>3.5 && obj_vel.x-std::abs(odometry.twist.twist.linear.x)<2.0)) return false;
+    const auto & paths=predicted_object.kinematics.predicted_paths;
+    if (paths.empty()) return false;
+    const auto & shape=predicted_object.shape.dimensions;
+    for (const auto & path : paths) {
+      const double dt=rclcpp::Duration(path.time_step).seconds();
+      if (!(dt>0. && dt<=.6) || path.path.size()<2 || (path.path.size()-1)*dt<1.5) return false;
+      for (size_t i=0; i<path.path.size() && i*dt<=1.5+dt; ++i) {
+        const auto & pose=path.path[i];
+        const double a=tf2::getYaw(pose.orientation)-rail->yaw;
+        const auto & pos=pose.position;
+        const double near=-rail->across(pos.x,pos.y)-
+          .5*(std::abs(std::cos(a))*shape.y+std::abs(std::sin(a))*shape.x);
+        if (!(near>=rail->neighbour-.03 && std::cos(a)>.999)) return false;
+      }
+    }
+    return true;
+  };
+  if (rail && bus::matches(vehicle_info) && age >= -0.05 && age <= 0.2 &&
+      StopObstacleClassification{predicted_object.classification}.label ==
+        StopObstacleClassification::Type::CAR &&
+      (std::hypot(obj_vel.x,obj_vel.y)<0.01 || parallel_departure()) && std::abs(odometry.twist.twist.linear.x)<3.5 &&
+      std::cos(tf2::getYaw(obj_pose.orientation)-rail->yaw) > 0.999 &&
+      std::cos(tf2::getYaw(odometry.pose.pose.orientation)-rail->yaw) > 0.995 &&
+      predicted_object.shape.dimensions.y > 0.0 &&
+      -rail->across(q.x,q.y)-0.5*predicted_object.shape.dimensions.y > 4.05) {
+    polygon_param.lateral_margin = std::min(polygon_param.lateral_margin,0.15);
+  }
   const auto detection_polygon_with_lat_margin = get_trajectory_polygon(
     decimated_traj_points, vehicle_info, odometry.pose.pose, polygon_param,
     p.enable_to_consider_current_pose, p.time_to_convergence, p.decimate_trajectory_step_length);
@@ -677,8 +730,70 @@ std::optional<StopObstacle> ObstacleStopModule::pick_stop_obstacle_from_predicte
     obj_pose.position, clock_->now(),
     autoware_utils_geometry::to_polygon2d(obj_pose, predicted_object.shape), x_offset_to_bumper);
 
+  if (rail && !decimated_traj_points.empty()) {
+    if (collision_point) {
+      const auto car=autoware_utils_geometry::to_polygon2d(obj_pose,predicted_object.shape);
+      const auto & samples=detection_polygon_with_lat_margin.traj_points;
+      for (size_t j=0; j<samples.size() && j<height_checked_polygons.size(); ++j) {
+        const auto & poly=height_checked_polygons[j];
+        if (poly.outer().empty() || !boost::geometry::intersects(poly,car)) continue;
+        const auto & pose=samples[j].pose;
+        const auto & current=odometry.pose.pose;
+        RCLCPP_INFO_THROTTLE(logger_, *clock_, 250,
+          "Survey hit index %zu sample %.3f %.3f %.5f actual %.3f %.3f %.5f car %.3f %.3f gap %.3f",
+          j,pose.position.x,pose.position.y,tf2::getYaw(pose.orientation),
+          current.position.x,current.position.y,tf2::getYaw(current.orientation),
+          q.x,q.y,polygon_param.lateral_margin);
+        break;
+      }
+    }
+    const auto & tail = decimated_traj_points.back().pose.position;
+    RCLCPP_INFO_THROTTLE(logger_, *clock_, 500,
+      "Survey obstacle %.3f %.3f age %.3f margin %.3f hit %d rawEnd %.3f sampledEnd %.3f hitXY %.3f %.3f v %.3f",
+      q.x,q.y,age,polygon_param.lateral_margin,int(bool(collision_point)),
+      traj_points.back().pose.position.x,tail.x,
+      collision_point ? collision_point->first.x : 0.,
+      collision_point ? collision_point->first.y : 0.,obj_vel.x);
+  }
+  // The broad swept hull fills the empty wedge behind the outward
+  // front wheels. Refine a positive test with overlapping longitudinal
+  // sections. Keep both nominal and tracking-error poses, all margins
+  // and all prediction branches for the independent cut-in test.
+  bool refined_cut_in = false;
+  if (rail && bus::matches(vehicle_info) &&
+      polygon_param.lateral_margin == 0.15 && p.enable_to_consider_current_pose) {
+    namespace safety = selfcar::trajectory_safety;
+    const auto & points=detection_polygon_with_lat_margin.traj_points;
+    const auto car=autoware_utils_geometry::to_polygon2d(obj_pose,predicted_object.shape);
+    auto cut_in=collision_point;
+    cut_in.reset();
+    const auto clear = [&](const safety::SweepSection section) {
+      const auto polys=safety::createReachablePosePolygons(
+        points,vehicle_info,odometry.pose.pose,polygon_param.lateral_margin,true,
+        p.time_to_convergence,p.decimate_trajectory_step_length,ego_motion_,
+        polygon_param.off_track_scale,true,section);
+      if (polys.size()!=points.size() || polys.empty()) return false;
+      for (const auto & poly : polys) {
+        if (poly.outer().size()<4 || !boost::geometry::disjoint(poly,car)) return false;
+      }
+      if (filtering_params.check_outside) {
+        const auto hit=check_outside_cut_in_obstacle(
+          object,traj_points,points,polys,x_offset_to_bumper,estimation_time,predicted_objects_stamp);
+        if (hit && (!cut_in || hit->second<cut_in->second)) cut_in=hit;
+      }
+      return true;
+    };
+    if (clear(safety::SweepSection::Cabin) && clear(safety::SweepSection::Front)) {
+      refined_cut_in=true;
+      if (collision_point) {
+        RCLCPP_INFO_THROTTLE(logger_, *clock_, 250, "Section sweeps separated: %s cut-in=%d",
+          obj_uuid_str.c_str(),static_cast<int>(cut_in.has_value()));
+      }
+      collision_point=cut_in;
+    }
+  }
   // 4.3. outside obstacle check. Scope of this check is cut-in obstacles.
-  if (!collision_point && filtering_params.check_outside) {
+  if (!collision_point && filtering_params.check_outside && !refined_cut_in) {
     collision_point = check_outside_cut_in_obstacle(
       object, traj_points, detection_polygon_with_lat_margin.traj_points,
       height_checked_polygons, x_offset_to_bumper, estimation_time,
@@ -1292,7 +1407,7 @@ DetectionPolygon ObstacleStopModule::get_trajectory_polygon(
     auto traj_polys = selfcar::trajectory_safety::createReachablePosePolygons(
       cropped_traj_points, vehicle_info, current_ego_pose, polygon_param.lateral_margin,
       enable_to_consider_current_pose, time_to_convergence, decimate_trajectory_step_length,
-      ego_motion_, polygon_param.off_track_scale);
+      ego_motion_, polygon_param.off_track_scale, true);
     trajectory_polygon_for_inside_map_.emplace(
       polygon_param, DetectionPolygon{std::move(cropped_traj_points), std::move(traj_polys)});
   }
@@ -1458,7 +1573,7 @@ std::vector<Polygon2d> ObstacleStopModule::get_decimated_traj_polys(
       p.decimate_trajectory_step_length, p.goal_extended_trajectory_length);
     decimated_traj_polys_ = selfcar::trajectory_safety::createReachablePosePolygons(
       decimated_traj_points, vehicle_info, current_pose, 0.0, p.enable_to_consider_current_pose,
-      p.time_to_convergence, p.decimate_trajectory_step_length, ego_motion_);
+      p.time_to_convergence, p.decimate_trajectory_step_length, ego_motion_, 0.0, true);
   }
   return *decimated_traj_polys_;
 }

@@ -145,3 +145,33 @@ def following_speed_limit(car_polygon, bus_polygon, car_heading, bus_heading,
     safe_speed = max(0., math.sqrt(max(0., (decel * reaction) ** 2 +
         lead_speed ** 2 + 2 * decel * (gap - standstill_gap))) - decel * reaction)
     return min(nominal_speed, safe_speed)
+
+
+def turn_follower_ceiling(car_polygon, bus_polygon, heading, nominal_speed, horizon=5.):
+    """TM follower reserve until the turning bus tail clears its incoming lane.
+
+    Only called for cars previously following the bus on its approach. Use the
+    incoming lane frame even after the bus heading rotates away. Leave the
+    ordinary following and TM collision checks intact.
+    """
+    fx, fy = heading
+    magnitude = math.hypot(fx, fy)
+    if not math.isfinite(magnitude) or magnitude < 1e-6 or not 0 < horizon < math.inf:
+        raise ValueError('Invalid approach heading or time horizon')
+    fx, fy = fx/magnitude, fy/magnitude
+
+    def interval(vertices, x, y):
+        values = [a*x+b*y for a,b in vertices]
+        return min(values), max(values)
+
+    left, right = interval(car_polygon, -fy, fx)
+    lower, upper = interval(bus_polygon, -fy, fx)
+    if upper < left or lower > right:
+        return nominal_speed
+    _, nose = interval(car_polygon, fx, fy)
+    tail, _ = interval(bus_polygon, fx, fy)
+    if tail < nose:
+        return nominal_speed  # already alongside, leave collision handling to TM
+    # Keep the projected nose behind the occupied corridor for one prediction
+    # horizon. This limit can only reduce a traffic car's target speed.
+    return min(nominal_speed, max(0., tail - nose - .5) / horizon)

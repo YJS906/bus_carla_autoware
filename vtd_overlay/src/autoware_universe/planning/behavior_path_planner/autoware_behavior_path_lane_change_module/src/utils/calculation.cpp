@@ -14,6 +14,7 @@
 // limitations under the License.
 
 #include <autoware/behavior_path_lane_change_module/utils/calculation.hpp>
+#include <autoware/behavior_path_lane_change_module/utils/tactical_lane_selection.hpp>
 #include <autoware/behavior_path_planner_common/utils/path_shifter/shift_constraints.hpp>
 #include <autoware/behavior_path_planner_common/utils/utils.hpp>
 #include <autoware/lanelet2_utils/conversion.hpp>
@@ -737,6 +738,19 @@ std::vector<PhaseMetrics> calc_prepare_phase_metrics(
   for (const auto & prepare_duration : prepare_durations) {
     auto lon_accel_samples =
       calc_lon_acceleration_samples(common_data_ptr, max_path_velocity, prepare_duration);
+    // Coarse acceleration sampling can skip the preferred speed altogether.
+    // Add one reachable target; distance, acceleration and RSS are checked as usual.
+    const auto & selection = common_data_ptr->lc_param_ptr->tactical_selection;
+    if (selection && prepare_duration > eps) {
+      const auto desired = std::min(selection->preferredSpeed(), max_vel);
+      if (desired > min_lc_vel && desired > current_velocity + eps) {
+        const double accel = (desired - current_velocity) / prepare_duration;
+        if (std::none_of(lon_accel_samples.begin(), lon_accel_samples.end(),
+              [&](const auto a) { return std::abs(a - accel) < eps; })) {
+          lon_accel_samples.push_back(accel);
+        }
+      }
+    }
     if (current_velocity < min_lc_vel && prepare_duration > eps) {
       // Include exactly the acceleration needed to start moving, without demanding
       // continued acceleration during the shift. Reachability is checked below.

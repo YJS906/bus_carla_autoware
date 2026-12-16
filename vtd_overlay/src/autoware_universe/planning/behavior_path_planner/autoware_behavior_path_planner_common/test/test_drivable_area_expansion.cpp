@@ -1742,4 +1742,34 @@ TEST(DrivableAreaExpansion, AdjacentQueueUsesExistingObjectMarginOnlyOnItsOwnDec
       [](const auto & a, const auto & b) {return a.y < b.y;});
     EXPECT_NEAR(inner->y, height < 1. ? 5. : 3.5 - 1.08 - 0.75, 1e-8);
   }
+
+  lanelet::LaneletMap map;
+  const auto line = [](int id, double a, double b, double c, double d) {
+    return lanelet::LineString3d(id, {lanelet::Point3d(id+1,a,b,10.),lanelet::Point3d(id+2,c,d,10.)});
+  };
+  lanelet::Lanelet lane(1, line(10,0.,1.75,44.,1.75), line(20,0.,-1.75,44.,-1.75));
+  lane.addRegulatoryElement(lanelet::TrafficLight::make(
+    2, {}, {line(30,44.,-1.,44.,1.)}, line(40,44.,-6.,44.,6.)));
+  map.add(lane);
+  for (auto & point : original.points) point.lane_ids.push_back(1);
+  const auto check = [&](double x, double y, double speed, double angle, double expected) {
+    auto path = original;
+    pose.position.x = x;
+    pose.position.y = y;
+    pose.orientation.w = std::cos(angle/2.);
+    pose.orientation.z = std::sin(angle/2.);
+    car.kinematics.initial_twist_with_covariance.twist.linear.x = speed;
+    clip_stationary_adjacent_vehicles(path, objects, params, &map);
+    const auto & bound = y > 0 ? path.left_bound : path.right_bound;
+    double nearest = 5.;
+    for (const auto & pt : bound) nearest = std::min(nearest, std::abs(pt.y));
+    EXPECT_NEAR(nearest, expected, 1e-6);
+  };
+  check(40., 3.6, 0., 0., 5.);
+  check(40., -3.5, 0., 0., 5.);
+  check(40., -3.2, 0., 0., 1.37);
+  check(30., -3.5, 0., 0., 1.67);
+  check(40., -3.5, .05, 0., 5.);
+  check(40., -3.5, 2., 0., 5.);
+  check(40., -3.5, 0., M_PI, 5.);
 }

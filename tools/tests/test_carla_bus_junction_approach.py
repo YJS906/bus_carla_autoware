@@ -34,6 +34,15 @@ class JunctionApproachTests(unittest.TestCase):
         self.assertEqual(legacy.cap(40),4);self.assertEqual(legacy.cap(60),10)
         for value in (0,-1,21,math.nan,math.inf):
             with self.assertRaises(ValueError):JunctionApproachPolicy([point(0),point(100)],100,approach_kmh=value)
+    def test_exit_profile_only(self):
+        points = [point(0),point(50),point(60,True),point(80),point(200)]
+        p = JunctionApproachPolicy(points,200,30,30,approach_exit=True)
+        self.assertEqual([p.cap(s) for s in (10,40,60,90)], [None,30,30,None])
+        with self.assertRaises(ValueError):
+            JunctionApproachPolicy(points,200,30,30)
+        with self.assertRaises(ValueError):
+            JunctionApproachPolicy(points,200,30,31,approach_exit=True)
+
     def test_no_junction_does_not_lower_open_road_speed(self):
         p=JunctionApproachPolicy([point(0),point(100)],100)
         for s in (0,50,99,100,150):self.assertIsNone(p.cap(s))

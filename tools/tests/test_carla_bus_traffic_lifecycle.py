@@ -10,6 +10,181 @@ from carla_bus_course_traffic import CourseTraffic
 from carla_bus_following import FollowingSpeedRecovery
 
 class TrafficLifecycleTest(unittest.TestCase):
+    def test_green_key_only_requests_next_unpassed_red_once(self):
+        from unittest.mock import patch
+        t = CourseTraffic.__new__(CourseTraffic)
+        t.node = Mock(progress_m=79., result={'signal_crossings': [{'group_id': 35817}]})
+        first, second, third = Mock(), Mock(), Mock()
+        t.signal_stops = [(82., 35817, first, [first]), (162., 36025, second, [second]),
+                          (240., 36249, third, [third])]
+        t.green_requests, t.report, t.held_green = {}, {}, None
+        with patch('carla_bus_course_traffic.GreenRequest') as request:
+            for state in (carla.TrafficLightState.Green, carla.TrafficLightState.Yellow):
+                second.get_state.return_value = state
+                t.request_green()
+                request.assert_not_called()
+            second.get_state.return_value = carla.TrafficLightState.Red
+            t.request_green()
+            t.request_green()
+            request.assert_called_once()
+            self.assertEqual(request.call_args.args[3], 36025)
+            request.return_value.thread.start.assert_called_once()
+        first.get_state.assert_not_called()
+        third.get_state.assert_not_called()
+
+    def test_green_request_inserts_one_phase_then_restores_timers(self):
+        from carla_bus_signal_timing import GreenRequest
+        state = carla.TrafficLightState
+        group = [Mock(id=i) for i in range(3)]
+        target, cross, other = group
+        clock, transitions = [0.], []
+        world = Mock()
+        world.get_snapshot.return_value.timestamp.elapsed_seconds = 0.
+        def tick(timeout):
+            clock[0] = round(clock[0] + .05, 2)
+            world.get_snapshot.return_value.timestamp.elapsed_seconds = clock[0]
+        world.wait_for_tick.side_effect = tick
+        for light in group:
+            light.get_pole_index.return_value = light.id
+            light.get_state.return_value = state.Red
+            light.get_elapsed_time.return_value = 0.
+            light.get_green_time.return_value = 20. if light is target else 5.
+            light.get_yellow_time.return_value = 3.
+            light.get_red_time.return_value = 2.
+        cross.get_state.side_effect = lambda: (
+            state.Green if clock[0] < .1 else state.Yellow if clock[0] < 3.1 else state.Red)
+        cross.get_elapsed_time.side_effect = lambda: max(0., clock[0] - 3.1)
+        target.set_state.side_effect = lambda color: transitions.append((color, clock[0]))
+        record = {}
+        job = GreenRequest(world, target, group, 35817, record)
+        job.transition()
+        self.assertEqual([c for c, _ in transitions[:3]], [state.Green, state.Yellow, state.Red])
+        self.assertTrue(5.1 <= transitions[0][1] < 5.3)
+        self.assertAlmostEqual(record['yellow_s'] - record['green_s'], 20., delta=.15)
+        self.assertAlmostEqual(record['red_s'] - record['yellow_s'], 3., delta=.15)
+        self.assertGreaterEqual(record['released_s'] - record['red_s'], 2.)
+        target.set_green_time.assert_called_with(20.)
+        target.set_yellow_time.assert_called_with(3.)
+        cross.set_green_time.assert_called_with(5.)
+        for light in group:
+            light.set_red_time.assert_called_with(2.)
+            light.freeze.assert_not_called()
+
+    def test_route_green_priority_excludes_held_junction_and_return_leg(self):
+        lights = {}
+        for uid in (2431, 2430, 2421, 2420, 2419, 2400):
+            light = Mock(id=uid)
+            light.get_opendrive_id.return_value = str(uid)
+            light.get_green_time.return_value = 10.
+            light.get_yellow_time.return_value = 3.
+            light.get_red_time.return_value = 2.
+            light.is_frozen.return_value = False
+            light.set_green_time.side_effect = lambda s, l=light: setattr(l.get_green_time, 'return_value', s)
+            lights[uid] = light
+        lines = []
+        for x, group in [(1, (2431, 2430)), (3, (2421, 2420, 2419)), (5, (2400,))]:
+            actor = lights[group[0]]
+            actor.get_group_traffic_lights.return_value = [lights[i] for i in group]
+            lines.append(({'group_id': x}, actor, (x,-1,0), (x,1,0), [(1,0)]))
+        t = CourseTraffic.__new__(CourseTraffic)
+        t.node = Mock(by_id={'S06': {'route_distance_m': 4}})
+        t.node.reference = [dict(route_distance_m=x, carla=dict(x=x,y=0,z=0)) for x in (0,2,4,6)]
+        t.node.signal_audit.lines = lines
+        t.held_green = (lights[2431], lights[2430])
+        t.sensors, t.actors, t.tm_process, t.report = [], [], None, {}
+        t.apply_route_priority()
+        self.assertEqual([l.get_green_time() for l in lights.values()], [10,10,20,5,5,10])
+        t.cleanup()
+        self.assertTrue(all(l.get_green_time() == 10 for l in lights.values()))
+        for uid in (2431, 2430, 2400):
+            lights[uid].set_green_time.assert_not_called()
+
+    def test_36599_waits_for_native_green_before_spawn_and_restores(self):
+        state = carla.TrafficLightState
+        target, cross, next_light = Mock(id=85), Mock(id=84), Mock(id=133)
+        for light, uid in [(target, '2431'), (cross, '2430'), (next_light, '2421')]:
+            light.get_opendrive_id.return_value = uid
+        target.get_group_traffic_lights.return_value = [cross, target]
+        target.get_green_time.return_value = 10.
+        target.set_green_time.side_effect = lambda s: setattr(target.get_green_time, 'return_value', s)
+        target.get_yellow_time.return_value = 3.
+        target.get_red_time.return_value = 2.
+        target.is_frozen.return_value = False
+        target.get_state.return_value = state.Red
+        cross.get_state.return_value = state.Green
+        traffic = CourseTraffic.__new__(CourseTraffic)
+        traffic.node = Mock(args=SimpleNamespace(hold_36599_green=True, traffic_count=80))
+        traffic.node.signal_audit.lines = [
+            ({'group_id': 36473}, next_light), ({'group_id': 36599}, target)]
+        traffic.report = {}
+        traffic.spawn_dense = Mock()
+        traffic.sensors, traffic.actors, traffic.tm_process = [], [], None
+
+        def wait(predicate, timeout, description):
+            traffic.spawn_dense.assert_not_called()
+            self.assertFalse(predicate())
+            target.get_state.return_value = state.Green
+            self.assertFalse(predicate())
+            cross.get_state.return_value = state.Red
+            self.assertTrue(predicate())
+
+        traffic.node.until.side_effect = wait
+        traffic.spawn()
+        traffic.node.until.assert_called_once()
+        traffic.spawn_dense.assert_called_once_with(80)
+        self.assertGreater(target.get_green_time(), 5400.)
+        self.assertTrue(traffic.green_36599_active())
+        target.get_state.return_value = state.Yellow
+        traffic.last_sample = 0.
+        traffic.node.get_clock.return_value.now.return_value.nanoseconds = 10**9
+        with self.assertRaisesRegex(RuntimeError, '36599'):
+            traffic.sample()
+        traffic.cleanup()
+        self.assertEqual(target.get_green_time(), 10.)
+        self.assertTrue(traffic.report['signal_timing']['restored'])
+        for light in (target, cross, next_light):
+            light.freeze.assert_not_called()
+            light.set_state.assert_not_called()
+        for light in (cross, next_light):
+            light.set_green_time.assert_not_called()
+
+    def test_exit_green_changes_only_road_37_and_restores(self):
+        from unittest.mock import MagicMock
+        lights = []
+        for uid in (2432, 2433, 2434):
+            light = Mock(id=uid, type_id='traffic.traffic_light')
+            light.get_opendrive_id.return_value = str(uid)
+            light.get_green_time.return_value = 10.
+            light.get_yellow_time.return_value = 3.
+            light.get_red_time.return_value = 2.
+            light.set_green_time.side_effect = lambda seconds, l=light: setattr(
+                l.get_green_time, 'return_value', seconds)
+            light.is_frozen.return_value = False
+            lights.append(light)
+        lights[0].get_stop_waypoints.return_value = [
+            SimpleNamespace(road_id=37, lane_id=i) for i in (-1,-2,-3)]
+        directory = MagicMock()
+        (directory/'carla_traffic_signals.json').read_text.return_value = (
+            '{"groups":[{"opendrive_id":"2432"},{"opendrive_id":"2433"},{"opendrive_id":"2434"}]}')
+        traffic = CourseTraffic.__new__(CourseTraffic)
+        traffic.node = Mock(args=SimpleNamespace(exit_green_seconds=30., map_dir=directory,
+                                                 traffic_count=92), study_scene=None)
+        traffic.node.ego.get_velocity.return_value = carla.Vector3D()
+        actors = MagicMock()
+        actors.filter.return_value = lights
+        traffic.node.world.get_actors.return_value = actors
+        traffic.report = {}
+        traffic.spawn_dense = Mock()
+        traffic.spawn()
+        self.assertEqual([l.get_green_time() for l in lights], [30.,10.,10.])
+        traffic.signal_timing.restore()
+        self.assertEqual([l.get_green_time() for l in lights], [10.,10.,10.])
+        for light in lights[1:]:
+            light.set_green_time.assert_not_called()
+        lights[0].get_stop_waypoints.return_value = []
+        with self.assertRaisesRegex(RuntimeError, 'Unexpected R05'):
+            traffic.spawn()
+
     def hold_fixture(self):
         traffic=CourseTraffic.__new__(CourseTraffic)
         client=Mock();client.apply_batch_sync.return_value=[SimpleNamespace(error='')]
@@ -205,7 +380,8 @@ class TrafficLifecycleTest(unittest.TestCase):
         traffic.tm=SimpleNamespace(set_path=Mock())
         traffic.report={'route_refreshes':[]}
         traffic.route_distance=lambda location: abs(location.x-10.)
-        traffic.node=SimpleNamespace(wmap=SimpleNamespace(get_waypoint=lambda _:start),
+        traffic.node=SimpleNamespace(args=SimpleNamespace(ring_intervention=False),
+            wmap=SimpleNamespace(get_waypoint=lambda _:start),
             get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=123000000000)))
         actor=SimpleNamespace(id=7,get_location=lambda:start.transform.location)
         # Initial placement installs its route even near a junction; periodic

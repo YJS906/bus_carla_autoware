@@ -822,6 +822,13 @@ TEST(TestObjectFiltering, PastCrossingMustStillBeReachableByTheFullBus)
   };
   make_ego_footprint_rtree(ego, params);
   EXPECT_FALSE(intersects(-24.0));
+  EXPECT_FALSE(intersects(-6.0));  // old footprint inside the broad-phase circle
+  EXPECT_TRUE(intersects(-3.8));   // same margin retained behind the rear
+  ego.pose.position.x = -3.0;
+  make_ego_footprint_rtree(ego, params);
+  EXPECT_TRUE(intersects(-6.0));  // measured pose must also be enclosed
+  ego.pose.position.x = 0.0;
+  make_ego_footprint_rtree(ego, params);
   EXPECT_TRUE(intersects(-2.0));
   EXPECT_TRUE(intersects(12.0));
 
@@ -925,4 +932,39 @@ TEST(TestObjectFiltering, ConfirmationNeedsDistinctFreshContiguousObservations)
   for (int i = 800; i < 1300; i += 100) EXPECT_FALSE(see(i, true));
   EXPECT_TRUE(see(1300, true));
   EXPECT_FALSE(see(200, true));
+}
+
+TEST(TestObjectFiltering, CarlaTurningFollowerMustBeWhollyBehindOnMeasuredApproach)
+{
+  using namespace autoware::motion_velocity_planner::dynamic_obstacle_stop;
+  EgoData ego;
+  ego.pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  PlannerParam p{};
+  p.ego_longitudinal_offset = 7.31;
+  p.ego_rear_offset = 2.97;
+  p.ego_lateral_offset = 2.1;
+  p.stop_distance_buffer = 0.5;
+  autoware_perception_msgs::msg::PredictedObject obj;
+  obj.classification.resize(1);
+  obj.classification[0].label = autoware_perception_msgs::msg::ObjectClassification::CAR;
+  obj.shape.type = autoware_perception_msgs::msg::Shape::BOUNDING_BOX;
+  obj.shape.dimensions.x = 4.;
+  obj.shape.dimensions.y = 2.;
+  auto & pose = obj.kinematics.initial_pose_with_covariance.pose;
+  pose.orientation.w = 1.;
+  pose.position.x = -9.;
+  const std::vector<geometry_msgs::msg::Pose> trail{pose};
+  EXPECT_TRUE(follows_traversed_lane(ego, obj, p, trail));
+  EXPECT_FALSE(follows_traversed_lane(ego, obj, p, {}));
+  pose.position.y = 3.5;
+  EXPECT_FALSE(follows_traversed_lane(ego, obj, p, trail));
+  pose.position.y = 0.;
+  pose.orientation = autoware_utils::create_quaternion_from_yaw(M_PI_2);
+  EXPECT_FALSE(follows_traversed_lane(ego, obj, p, trail));
+  pose.orientation = trail.front().orientation;
+  pose.position.x = -4.;
+  EXPECT_FALSE(follows_traversed_lane(ego, obj, p, {pose}));
+  pose = trail.front();
+  obj.classification[0].label = autoware_perception_msgs::msg::ObjectClassification::PEDESTRIAN;
+  EXPECT_FALSE(follows_traversed_lane(ego, obj, p, trail));
 }

@@ -1,5 +1,6 @@
 """Full-course stop demand: waiting passengers OR a latched alighting request."""
 import hashlib
+from pathlib import Path
 import json
 import math
 import queue
@@ -14,6 +15,7 @@ from autoware_planning_msgs.srv import SetPreferredPrimitive
 
 from carla_bus_demand_policy import StopDemand, approach_cap, bell_target, comparison_plan, passenger_counts, rolling_horizon
 from carla_bus_lap import BusLap
+from carla_bus_wait_policy import handover_stop_reason
 from carla_bus_loop_policy import landmarks_between
 from carla_bus_loop_service import BusLoopService
 from carla_bus_passengers import WaitingPassengers
@@ -21,7 +23,7 @@ from carla_bus_stop_props import apply as place_bus_shelters
 from carla_bus_service_profile import StationManeuverProfile, PlanningSpeedProfile
 from carla_bus_service_policy import MIN_BELL_DISTANCE_M, acceptance_distance
 from carla_bus_signal_timing import RouteSignalTimingProfile
-from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy
+from carla_bus_route_policy import CentralUrbanMergePolicy, JunctionApproachPolicy, turn_preparation_zones, preparing_ring_shift
 from carla_closed_loop_validation import SENDER, speed
 
 
@@ -40,7 +42,16 @@ class BusDemandService(BusLoopService):
         self.junction_approach_policy = JunctionApproachPolicy(
             self.reference, self.length,
             approach_kmh=getattr(args, 'junction_approach_kmh', 10.),
-            traversal_kmh=getattr(args, 'junction_traversal_kmh', 10.))
+            traversal_kmh=getattr(args, 'junction_traversal_kmh', 10.),
+            approach_exit=getattr(args, 'approach_exit', False))
+        self.exit_speed_profile = self.planner_managed_speed and getattr(args, 'approach_exit', False)
+        self.last_service_cap = None
+        self.turn_zones = []
+        if getattr(args, 's06_autoware', False):
+            policy = self.junction_approach_policy
+            self.turn_zones = turn_preparation_zones(
+                self.reference, policy.junctions, policy.clearance_m)
+            self.result['turn_preparation_zones'] = self.turn_zones
         self.result['junction_approach_policy'] = self.junction_approach_policy.configuration()
         self.result['zone_speed_caps_kmh'] = dict(
             urban=min(args.speed_kmh, getattr(args, 'urban_speed_kmh', 30.)),
@@ -61,7 +72,8 @@ class BusDemandService(BusLoopService):
                                expected_waiting=counts[name] if c==0 else 0,trigger_fraction=.1)
                           for c in range(cycles) for name in ids]
         if args.passenger_stops is not None:
-            counts = passenger_counts(args.passenger_stops, ids)
+            extended = getattr(args, 's06_comparison', False) or getattr(args, 's06_autoware', False)
+            counts = passenger_counts(args.passenger_stops, ids, extended=extended)
             for row in comparison:
                 row['expected_waiting'] = counts[row['station']] if row['circuit']==1 else 0
         self.presentation = getattr(args, 'presentation', False)
@@ -216,8 +228,11 @@ class BusDemandService(BusLoopService):
 
     def observe(self):
         observation=super().observe()
-        if self.planner_managed_speed and getattr(self.args, 'finish_at_s06', False):
-            self.update_station_approach_speed()
+        if self.exit_speed_profile:
+            _, rear, _, wp = observation
+            self.update_speed_limit(wp, rear)
+        elif self.planner_managed_speed and getattr(self.args, 'finish_at_s06', False):
+            self.update_station_approach_speed(observation[3])
         if self.incident:
             _, rear, _, waypoint = observation
             if waypoint.road_id == 37:
@@ -238,22 +253,36 @@ class BusDemandService(BusLoopService):
             raise RuntimeError('Reverse motion is prohibited during bus service')
         return observation
 
-    def update_station_approach_speed(self):
+    def update_station_approach_speed(self, wp):
         # After the S04 straight, the inner-only left turn leads directly into
         # the mandatory curb merge for S05. The accepted preparation target was 1.90 m/s.
         # Have Autoware plan this speed before the turn, while braking room exists.
         demand = self.current_demand
         needed = bool(demand and demand.station == 'S05' and demand.required and
                       35. <= demand.distance_m - self.progress_m <= 80.)
-        if needed == self.limit_sent:
+        cap, reason = (1.85, 'station') if needed else (None, None)
+        for start, end, ceiling, zone in self.turn_zones:
+            if start <= self.progress_m % self.length <= end and (cap is None or ceiling < cap):
+                cap, reason = ceiling, zone
+        if (cap is None and getattr(self.args, 's06_autoware', False) and
+                wp.road_id == 37 and hasattr(self.incident, 'transitions') and
+                preparing_ring_shift(self.incident.transitions, self.incident.step, wp.s)):
+            # Match the preferred speed before requesting the adjacent lane.
+            # Otherwise the curve exit can accelerate above the feasible shift
+            # speed during the last few metres of preparation.
+            cap, reason = 5.85, 'ring_shift_preparation'
+        if cap == self.last_service_cap:
             return
         stamp = self.get_clock().now().to_msg()
-        if needed:
-            self.limit_pub.publish(VelocityLimit(stamp=stamp, sender=SENDER, max_velocity=1.85))
+        if cap is not None:
+            self.limit_pub.publish(VelocityLimit(stamp=stamp, sender=SENDER, max_velocity=cap))
         else:
             self.clear_limit_pub.publish(VelocityLimitClearCommand(stamp=stamp, sender=SENDER, command=True))
-        self.limit_sent = needed
-        self.event('s05_curb_merge_speed', active=needed, progress_m=self.progress_m)
+        if cap == 1.85 or self.last_service_cap == 1.85:
+            self.event('s05_curb_merge_speed', active=needed, progress_m=self.progress_m)
+        self.last_service_cap = cap
+        self.limit_sent = cap is not None
+        self.event('service_speed_ceiling', reason=reason, speed_mps=cap, progress_m=self.progress_m)
 
     def has_passed_station(self, station):
         return self.progress_m%self.length >= self.by_id[station]['route_distance_m']-9.
@@ -318,6 +347,9 @@ class BusDemandService(BusLoopService):
             action = command.get('action') if isinstance(command,dict) else command
             if action=='start' and self.phase=='READY':
                 start=True
+            elif action == 'green' and self.args.route_green_priority and self.phase in (
+                    'DRIVING', 'DWELLING', 'RESTARTING'):
+                self.course_traffic.green_feedback = self.course_traffic.request_green()
             elif action=='bell':
                 if self.args.random_bell_seed is not None and source!='random_test':
                     self.event('manual_bell_ignored_during_random_test',source=source)
@@ -395,10 +427,23 @@ class BusDemandService(BusLoopService):
             self.intervention_session.publish(String(data='active'))
             text, seen = self.recorder_status
             mode = self.last.get('mode')
-            label = {1:'STOP',2:'AUTO',3:'LOCAL',4:'REMOTE'}.get(mode.mode if mode else 0,'?')
-            info = ' · '+label+' · 기록기: ' + (text if now-seen < 4 else '응답 대기')
-        self.channel.publish(phase=self.phase,
-            message=('G29 수동 운전 · X로 AUTO 복귀 요청' if self.manual_active else self.message) + info,
+            control_mode = {1:'STOP',2:'AUTO',3:'LOCAL',4:'REMOTE'}.get(mode.mode if mode else 0,'?')
+            info = '제어  ' + control_mode + '      /      기록기  ' + (text if now-seen < 4 else '응답 대기')
+            if self.phase == 'DRIVING' and velocity < .1:
+                warning = handover_stop_reason(
+                    self.latest_factors.get('path_optimizer'),
+                    now - self.factor_received.get('path_optimizer', -math.inf),
+                    self.get_clock().now().nanoseconds)
+                if warning:
+                    reason = warning + (' · 신호 대기' if reason == '신호 대기' else '')
+                    if self.manual_active:
+                        info = warning + '\n' + info
+        green = getattr(self.course_traffic, 'green_feedback', '')
+        if not isinstance(green, str):
+            green = f'{green.group_id}번 · {green.status}'
+        self.channel.publish(phase=self.phase, green_feedback=green,
+            message='\n'.join(filter(None, ('G29 수동 운전 · X로 AUTO 복귀 요청' if self.manual_active
+                                           else self.message, info))),
             connected=connected,
             requested=bell is not None,bell_target=bell.station if bell else None,
             accepting=demand is not None and self.phase in ('READY','WAITING_AUTO','DRIVING','DWELLING'),
@@ -435,6 +480,11 @@ class BusDemandService(BusLoopService):
             self.next_sequence+=1
 
     def start_autonomous(self):
+        if self.exit_speed_profile:
+            # current_max_velocity is published only after a trajectory exists.
+            self.until(lambda: 'velocity_limit' in self.last and
+                       self.last['velocity_limit'].max_velocity <= self.applied_cap/3.6+.01,
+                       10, 'exit approach speed ceiling')
         if not getattr(self.args, 'manual_engage', False):
             return super().start_autonomous()
         self.until(lambda: self.last['mode'].is_autonomous_mode_available, 30, 'AUTO available')
@@ -470,7 +520,28 @@ class BusDemandService(BusLoopService):
             self.demo_signal_timing.start(self.progress_m)
 
     def run(self):
-        if self.planner_managed_speed:
+        full = getattr(self.args,'s06_comparison',False)
+        comparison = full or getattr(self.args, 'r05_comparison', False)
+        if comparison:
+            base = Path('/tmp/carla-r05-comparison')
+            if not (base/'status').exists():
+                raise RuntimeError('CARLA comparison bridge unavailable')
+            # The bridge runs as aw and cannot signal the root GUI. Validate
+            # bridge liveness under its own uid, GUI liveness by heartbeat.
+            bridges = [f.parent.name for f in Path('/proc').glob('[0-9]*/cmdline')
+                       if b'/opt/carla_overlay/lib/autoware_carla_interface/autoware_carla_interface' in
+                       f.read_bytes().split(b'\0')[:2]]
+            if len(bridges) != 1:
+                raise RuntimeError('Expected one CARLA bridge')
+            bridge_pid = bridges[0]
+            self.comparison_token = str(time.monotonic_ns())
+            self.result.update(unassisted=False, comparison_token=self.comparison_token)
+            engaged = False
+        if self.exit_speed_profile:
+            self.result.update(speed_cap_kmh=self.args.speed_kmh,
+                               planning_speed_profile=dict(source='autoware', scenario_limits=True))
+            self.result['junction_approach_policy']['applied'] = True
+        elif self.planner_managed_speed:
             self.result.update(speed_cap_kmh=None, zone_speed_caps_kmh=None, slow_pass_cap_kmh=None,
                                planning_speed_profile=dict(source='autoware', scenario_limits=False))
             self.result['junction_approach_policy']['applied'] = False
@@ -479,6 +550,12 @@ class BusDemandService(BusLoopService):
             self.planning_speed_profile.activate()
         self.maneuver_profile = StationManeuverProfile(self)
         self.initialise(before_traffic=self.maneuver_profile.activate)
+        if self.exit_speed_profile:
+            # Use the existing velocity-limit publisher and its cleanup sender.
+            # The planner can still choose any lower speed or require a stop.
+            rear = self.rear_pose()
+            self.limit_sent = True
+            self.update_speed_limit(self.wmap.get_waypoint(rear), rear)
         self.prepare_demo_signals()
         self.passengers=WaitingPassengers(self.world,self.course,self.waiting_counts,self.event)
         shelters = place_bus_shelters(self.world, self.passengers.placements.values())
@@ -491,7 +568,7 @@ class BusDemandService(BusLoopService):
             inventory=json.loads(self.args.route.with_name('town05_bus_crosswalks.json').read_text())
             self.crossing_walkers=CrossingWalkers(self,inventory,self.args.traffic_seed)
             self.crossing_walkers.spawn()
-        self.phase='READY';self.message='승객 또는 하차벨 → 정차 · 둘 다 없으면 서행 통과'
+        self.phase='READY';self.message=''
         self.event('demand_comparison_plan',seed=self.args.random_bell_seed,plan=self.comparison)
         if self.args.bell:self.channel.commands.put('bell')
         if self.args.auto_start:self.channel.commands.put('start')
@@ -508,10 +585,11 @@ class BusDemandService(BusLoopService):
             signal = next(light for light in self.world.get_actors().filter('traffic.traffic_light*')
                           if str(light.get_opendrive_id()) == '2432')
             self.phase = 'STARTING'
-            self.message = '자연 적색 주기에 맞춰 시험 운행을 시작합니다'
+            self.message = '출발 요청 접수 · 다음 적색 신호 시작까지 대기 중'
             self.ui()
             self.until(lambda: str(signal.get_state()) == 'Red' and signal.get_elapsed_time() < 4.,
                        150, 'natural red at R05')
+            self.message = '적색 주기 시작 · 경로 생성 및 AUTO 연결 중'
             self.course_traffic.predeparture_queue.clear()
             self.event('shared_exit_trial_start', signal='2432', state='Red')
         # A fresh runtime does not produce control/actuation until its first
@@ -522,10 +600,45 @@ class BusDemandService(BusLoopService):
             raise RuntimeError('Cannot prepare departure route with stale localization')
         self.phase='DRIVING'
         self.goal_id,self.goal_cycle=self.select_goal()
-        self.submit(self.future_anchors(self.goal_id,self.goal_cycle))
+        if full:
+            if not (base/'tracker.py').exists():
+                raise RuntimeError('Missing S06 simulation controller')
+            self.result.update(controller='CARLA service comparison',autoware_validation=False)
+            self.submit(self.future_anchors('S06',0))
+        else:
+            self.submit(self.future_anchors(self.goal_id,self.goal_cycle))
         started=time.monotonic();terminal_since=None;blocked_since=None
         while time.monotonic()-started<self.args.duration:
             sim,rear,velocity,wp=self.observe()
+            if comparison:
+                mode = self.last['mode'].mode
+                if self.args.interrupted or mode == OperationModeState.LOCAL or (
+                        engaged and mode != OperationModeState.AUTONOMOUS):
+                    (base/'active').unlink(missing_ok=True)
+                    comparison = False
+                elif mode == OperationModeState.AUTONOMOUS:
+                    token = self.comparison_token
+                    temp = base/'active.tmp'
+                    extra = ''
+                    if full:
+                        goal = self.select_goal()[0]
+                        if goal not in self.goals:
+                            raise RuntimeError('Missing service destination')
+                        extra = ' '+goal+''.join(' '+str(r['actor'].id) for r in self.crossing_walkers.rows)
+                    temp.write_text(f'{bridge_pid} {self.ego.id} {self.world_id} {token} {time.monotonic()}{extra}')
+                    temp.replace(base/'active')
+                    state = (base/'status').read_text().strip()
+                    self.result['samples'][-1]['comparison_state'] = state
+                    if state == 'comparison':
+                        engaged = True
+                        if not full:
+                            self.commands()
+                            self.ui()
+                            continue
+                    if engaged and state in ('complete','interrupted','cancelled'):
+                        self.result.update(success=False, result='r05_comparison_'+state, unassisted=False)
+                        self.event('comparison_end', state=state)
+                        return
             if self.args.g29_manual:
                 local = self.last['mode'].mode == OperationModeState.LOCAL
                 if local != self.manual_active:
@@ -559,7 +672,11 @@ class BusDemandService(BusLoopService):
             self.commands()
             desired=self.select_goal()
             if desired!=(self.goal_id,self.goal_cycle):
-                changed=self.handoff(*desired)
+                if full:
+                    self.goal_id,self.goal_cycle=desired
+                    changed=True
+                else:
+                    changed=self.handoff(*desired)
                 desired_remaining=desired[1]*self.length+self.goal_anchor(desired[0])['route_distance_m']-self.progress_m
                 if not changed and ((current and current.required and current.distance_m-self.progress_m<20.) or
                                     self.goal_distance()<25. or desired_remaining<25.):
@@ -596,7 +713,7 @@ class BusDemandService(BusLoopService):
                     if getattr(self.args, 'finish_at_s06', False) and current.station == 'S06':
                         if getattr(self.args, 'two_ring_incidents', False):
                             self.incident.verify_maneuvers(self.result['samples'])
-                        self.result.update(success=True, result='s06_arrival_and_dwell',
+                        self.result.update(success=True, result='s06_carla_comparison_dwell' if full else 's06_arrival_and_dwell',
                             travel_distance_m=self.travel_m, service_completed=True,
                             boarded_passengers=self.passengers.boarded)
                         self.event('s06_arrival_and_dwell', progress_m=self.progress_m)
@@ -605,7 +722,9 @@ class BusDemandService(BusLoopService):
                     self.ui()
                     next_goal = self.select_goal()
                     mode = self.last['mode']
-                    if (mode.mode == OperationModeState.AUTONOMOUS and
+                    if full:
+                        self.goal_id,self.goal_cycle=next_goal
+                    elif (mode.mode == OperationModeState.AUTONOMOUS and
                             mode.is_autoware_control_enabled and not mode.is_in_transition and
                             self.handoff(*next_goal)):
                         self.event('service_continued_in_auto', station=current.station)
@@ -666,6 +785,17 @@ class BusDemandService(BusLoopService):
         raise RuntimeError('Demand service validation timed out')
 
     def cleanup(self):
+        if hasattr(self, 'comparison_token'):
+            base = Path('/tmp/carla-r05-comparison')
+            (base/'active').unlink(missing_ok=True)
+            trace = base/(self.comparison_token+'.jsonl')
+            if trace.exists():
+                frames = self.result['carla_comparison_frames'] = []
+                for line in trace.read_text().splitlines():
+                    try:
+                        frames.append(json.loads(line))
+                    except ValueError:
+                        self.result['partial_trace'] = True
         crossing=getattr(self,'crossing_walkers',None)
         if crossing:
             crossing.enabled=False

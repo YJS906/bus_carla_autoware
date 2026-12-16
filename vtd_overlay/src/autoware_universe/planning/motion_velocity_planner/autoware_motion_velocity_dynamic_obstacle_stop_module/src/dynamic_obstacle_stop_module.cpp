@@ -31,6 +31,8 @@
 #include <autoware_utils/ros/uuid_helper.hpp>
 #include <autoware_utils/system/stop_watch.hpp>
 
+#include <lanelet2_core/geometry/Lanelet.h>
+#include <lanelet2_core/primitives/BasicRegulatoryElements.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -67,6 +69,9 @@ void DynamicObstacleStopModule::init(rclcpp::Node & node, const std::string & mo
 
   using autoware_utils::get_or_declare_parameter;
   auto & p = params_;
+  const auto key = ns_ + ".carla_turn_followers";
+  carla_turn_followers_ = node.has_parameter(key) ? node.get_parameter(key).as_bool()
+                                                 : node.declare_parameter<bool>(key, false);
   p.extra_object_width = get_or_declare_parameter<double>(node, ns_ + ".extra_object_width");
   p.minimum_object_velocity =
     get_or_declare_parameter<double>(node, ns_ + ".minimum_object_velocity");
@@ -201,6 +206,75 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   stopwatch.tic("collisions");
   auto collisions = dynamic_obstacle_stop::find_collisions(
     ego_data, dynamic_obstacles, obstacle_forward_footprints, params_);
+  // CARLA: distinguish a distant, padding-only warning during a green turn
+  // from a collision. Recompute from lane occupancy each cycle, with no
+  // retained permission on the outbound lane or after a signal change.
+  const auto green_turn = [&]() {
+    if (!planner_data->route_handler || params_.ego_longitudinal_offset < 7.0 ||
+        params_.ego_lateral_offset < 1.9 || !ego_data.braking_reserve_m) return false;
+    const auto map = planner_data->route_handler->getLaneletMapPtr();
+    if (!map) return false;
+    const auto yaw = tf2::getYaw(ego_data.pose.orientation);
+    const auto & p = ego_data.pose.position;
+    for (const auto offset : {0.0, params_.ego_longitudinal_offset}) {
+      const lanelet::BasicPoint2d xy{p.x + offset * std::cos(yaw), p.y + offset * std::sin(yaw)};
+      for (const auto & lane : map->laneletLayer.search(lanelet::BoundingBox2d(xy, xy))) {
+        const auto dir = lane.attributeOr("turn_direction", std::string{});
+        if ((dir != "left" && dir != "right") || !lane.hasAttribute("source:opendrive:road_id") ||
+            !lanelet::geometry::inside(lane, xy)) continue;
+        const auto line = lane.centerline();
+        double best = 1e9;
+        bool aligned = false;
+        for (size_t i=1; i<line.size(); ++i) {
+          const auto a=line[i-1].basicPoint2d();
+          const auto delta=(line[i].basicPoint2d()-a).eval();
+          if (delta.squaredNorm()<1e-8) continue;
+          const auto u=std::clamp((xy-a).dot(delta)/delta.squaredNorm(),0.,1.);
+          const auto distance=(xy-a-u*delta).norm();
+          if (distance>=best) continue;
+          best=distance;
+          aligned=std::abs(p.z-line[i].z())<1.0 &&
+            std::cos(yaw-std::atan2(delta.y(),delta.x()))>.87;
+        }
+        if (!aligned) continue;
+        for (const auto & light : lane.regulatoryElementsAs<lanelet::TrafficLight>()) {
+          const auto obs=planner_data->get_traffic_signal(light->id(), false);
+          if (!obs || obs->signal.elements.size()!=1) continue;
+          const double age=(clock_->now()-rclcpp::Time(obs->stamp)).seconds();
+          const auto & e=obs->signal.elements.front();
+          using Light=autoware_perception_msgs::msg::TrafficLightElement;
+          if (age>=0 && age<0.3 && e.color==Light::GREEN && e.status==Light::SOLID_ON &&
+              (e.shape==Light::CIRCLE || e.shape==(dir=="left"?Light::LEFT_ARROW:Light::RIGHT_ARROW)))
+            return true;
+        }
+      }
+    }
+    return false;
+  };
+  if (!collisions.empty() && green_turn()) {
+    auto check=params_;
+    // Retain 40cm per side, every branch, all braking reserves, prior
+    // active stops and the independent rear, crossing and AEB checks.
+    check.extra_object_width=std::min(check.extra_object_width,0.8);
+    const auto narrow=dynamic_obstacle_stop::make_forward_footprints(
+      dynamic_obstacles,check,hysteresis,&active_objects);
+    const auto direct=dynamic_obstacle_stop::find_collisions(ego_data,dynamic_obstacles,narrow,check);
+    collisions.erase(std::remove_if(collisions.begin(),collisions.end(),[&](const auto & c) {
+      const double ahead=autoware::motion_utils::calcSignedArcLength(
+        ego_data.trajectory,ego_data.pose.position,c.point);
+      const auto obj=std::find_if(dynamic_obstacles.begin(),dynamic_obstacles.end(),[&](const auto & o){
+        return autoware_utils::to_hex_string(o.object_id)==c.object_uuid;});
+      using Class=autoware_perception_msgs::msg::ObjectClassification;
+      if (obj==dynamic_obstacles.end() || obj->classification.size()!=1 ||
+          obj->classification.front().label!=Class::CAR || active_objects.count(c.object_uuid) ||
+          !(ahead>*ego_data.braking_reserve_m+ego_data.speed+0.5*ego_data.acceleration_bound) ||
+          std::any_of(direct.begin(),direct.end(),[&](const auto & hit){
+            return hit.object_uuid==c.object_uuid;})) return false;
+      RCLCPP_INFO(logger_,"Green turn: deferred padding-only warning %s at %.2fm",
+        c.object_uuid.c_str(),ahead);
+      return true;
+    }),collisions.end());
+  }
   // Confirmation delay must not consume the remaining braking distance for
   // a laterally separated crossing vehicle. Keep the normal confirmation and
   // release timers for every other object, and retain every collision check.
@@ -380,9 +454,28 @@ VelocityPlanningResult DynamicObstacleStopModule::plan(
   for (const auto & [id, decision] : rear_object_map_) {
     if (decision.should_be_avoided()) active_objects.insert(id);
   }
+  const auto stamp = rclcpp::Time(planner_data->predicted_objects_header.stamp, clock_->get_clock_type());
+  const double age = (clock_->now() - stamp).seconds();
+  if (carla_turn_followers_) {
+    const auto & p = ego_data.pose.position;
+    const auto gap = trail_.empty() ? 0.0 :
+      std::hypot(p.x-trail_.back().position.x, p.y-trail_.back().position.y);
+    if (gap > 2.0 || planner_data->current_odometry.twist.twist.linear.x < -0.05) trail_.clear();
+    if (trail_.empty() || gap >= 0.4) trail_.push_back(ego_data.pose);
+    if (trail_.size() > 100) trail_.erase(trail_.begin());
+  }
   const double rear_hysteresis = active_objects.empty() ? 0.0 : params_.hysteresis;
   for (const auto & entry : planner_data->objects) {
     const auto & object = entry->predicted_object;
+    // CARLA TM controls followers. Only omit the auxiliary frozen-rear test.
+    // Forward swept collisions, cut-ins, crossing traffic and AEB remain live.
+    if (carla_turn_followers_ && age >= 0.0 && age <= 0.2 &&
+        dynamic_obstacle_stop::follows_traversed_lane(ego_data, object, params_, trail_)) {
+      const auto id = autoware_utils::to_hex_string(object.object_id);
+      rear_object_map_.erase(id);
+      RCLCPP_INFO_THROTTLE(logger_, *clock_, 1000, "CARLA rear-only follower %s", id.c_str());
+      continue;
+    }
     if (dynamic_obstacle_stop::is_vehicle(object) &&
         object.kinematics.initial_twist_with_covariance.twist.linear.x >= params_.minimum_object_velocity &&
         dynamic_obstacle_stop::is_in_range(object, ego_data.trajectory, params_, rear_hysteresis)) {

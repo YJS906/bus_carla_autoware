@@ -44,7 +44,7 @@ class WaitingPassengers:
                           right*row['lateral_offset_m'])
                 for index in range(count):
                     # Stand beyond the shelter ends, not in its bench/glass box.
-                    along = [-3.1, 3.1, -4.1][index]
+                    along = [-3.1, 3.1, -4.1, 4.1, -5.1][index]
                     location = centre + forward*along
                     hits = self.world.cast_ray(location+carla.Location(z=3), location-carla.Location(z=2))
                     ground = next((h.location.z for h in hits if str(h.label)=='Sidewalks'), None)

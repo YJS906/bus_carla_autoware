@@ -32,6 +32,7 @@ def test_prepare_route_and_driving_require_different_inputs(
     demand=StopDemand('0:S02', 'S02', 61.371, waiting=1)
     node=SimpleNamespace(
         current_demand=demand, ego=object(), demands=[demand], stop_index=0,
+        args=SimpleNamespace(g29_manual=False), manual_active=False, course_traffic=None,
         phase=phase, message='', diagnostic_paths={}, goal_id='S02', demo_signal_timing=None,
         received={'odom':100.-odom_age, 'mode':100.-mode_age},
         actuation_received=100.-actuation_age,

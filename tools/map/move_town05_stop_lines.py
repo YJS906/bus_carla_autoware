@@ -25,6 +25,35 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def replace_stop_nodes(data, root, replacements):
+    # Patch only the affected original node blocks, retaining all other XML bytes.
+    def replace_node(match):
+        block = match.group(0)
+        nid = re.search(rb'\bid="([^"]+)"', block).group(1).decode()
+        if nid not in replacements:
+            return block
+        x, y = replacements[nid]
+        for key, value in (("local_x", x), ("local_y", y)):
+            pattern = rb'(<tag\s+k="' + key.encode() + rb'"\s+v=")[^"]+("\s*/>)'
+            block, count = re.subn(pattern, lambda m: m[1] + f"{value:.9f}".encode() + m[2], block)
+            if count != 1:
+                raise ValueError(f"Unexpected coordinate tag format for node {nid}")
+        for key, value in (("lon", x / 111319.49079327358), ("lat", y / 110692.0)):
+            block, count = re.subn(rb'\b' + key.encode() + rb'="[^"]+"',
+                                  key.encode() + b'="' + repr(value).encode() + b'"', block)
+            if count != 1:
+                raise ValueError(f"Unexpected geographic coordinates for node {nid}")
+        return block
+    output = re.sub(rb'<node\b[^>]*>.*?</node>', replace_node, data, flags=re.DOTALL)
+    after = ET.fromstring(output)
+    before_elements = {(e.tag, e.get("id")): ET.tostring(e) for e in root}
+    changed = [(e.tag, e.get("id")) for e in after
+               if ET.tostring(e) != before_elements[(e.tag, e.get("id"))]]
+    if set(changed) != {("node", n) for n in replacements}:
+        raise ValueError("Unexpected non-stop-line map edits")
+    return output
+
+
 def move_lines(data, manifest, source, native_report, offset=3.0):
     if not math.isfinite(offset) or offset <= 0:
         raise ValueError("Offset must be finite and positive")
@@ -108,37 +137,13 @@ def move_lines(data, manifest, source, native_report, offset=3.0):
                       "old_points": coordinates, "new_points": new_points,
                       "old_center_distance_m": along, "new_center_distance_m": center_distance,
                       "translation_m": along - offset, "edge_clearance_m": new_line.distance(poly)})
-    # Patch only the affected original node blocks, retaining all other XML bytes.
-    def replace_node(match):
-        block = match.group(0)
-        nid = re.search(rb'\bid="([^"]+)"', block).group(1).decode()
-        if nid not in replacements:
-            return block
-        x, y = replacements[nid]
-        for key, value in (("local_x", x), ("local_y", y)):
-            pattern = rb'(<tag\s+k="' + key.encode() + rb'"\s+v=")[^"]+("\s*/>)'
-            block, count = re.subn(pattern, lambda m: m[1] + f"{value:.9f}".encode() + m[2], block)
-            if count != 1:
-                raise ValueError(f"Unexpected coordinate tag format for node {nid}")
-        for key, value in (("lon", x / 111319.49079327358), ("lat", y / 110692.0)):
-            block, count = re.subn(rb'\b' + key.encode() + rb'="[^"]+"',
-                                  key.encode() + b'="' + repr(value).encode() + b'"', block)
-            if count != 1:
-                raise ValueError(f"Unexpected geographic coordinates for node {nid}")
-        return block
-    output = re.sub(rb'<node\b[^>]*>.*?</node>', replace_node, data, flags=re.DOTALL)
-    after = ET.fromstring(output)
-    before_elements = {(e.tag, e.get("id")): ET.tostring(e) for e in root}
-    changed = [(e.tag, e.get("id")) for e in after
-               if ET.tostring(e) != before_elements[(e.tag, e.get("id"))]]
-    if set(changed) != {("node", n) for n in replacements}:
-        raise ValueError("Unexpected non-stop-line map edits")
+    output = replace_stop_nodes(data, root, replacements)
     updated_manifest = dict(manifest, map_sha256=digest(output))
     associated = {row["crosswalk_regulatory_id"] for row in moved}
     report = {"source_sha256": digest(data), "map_sha256": digest(output),
               "center_offset_m": offset, "crosswalk_count": len(crosswalks),
               "matched_crosswalk_count": len(associated), "matched_stop_line_count": len(moved),
-              "changed_node_count": len(changed), "unchanged_stop_lines": unchanged,
+              "changed_node_count": len(replacements), "unchanged_stop_lines": unchanged,
               "crosswalks_without_matched_existing_stop_line": sorted(set(crosswalks) - associated),
               "moves": moved, "preserved": ["crosswalk_geometry", "road_geometry", "way_and_relation_ids",
                   "regulatory_references", "stop_line_length_and_direction", "elevation", "speed_tags"]}

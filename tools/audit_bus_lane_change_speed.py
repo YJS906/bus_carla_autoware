@@ -6,7 +6,9 @@ from pathlib import Path
 import carla
 
 
-def audit(report, native_map):
+def audit(report, native_map, target_kmh=15.0):
+    if not 0 < target_kmh < float("inf"):
+        raise ValueError("Expected positive, finite target speed")
     if report['map_name'] != native_map.name:
         raise ValueError('Recorded map differs from the live OpenDRIVE map')
     samples = report['samples']
@@ -51,18 +53,28 @@ def audit(report, native_map):
                 index += step
             endpoints.append(covered)
         speeds = [r['speed_mps']*3.6 for r in central]
+        acceleration = [r['longitudinal_acceleration_mps2'] for r in central
+                        if r.get('longitudinal_acceleration_mps2') is not None]
+        jerk = [abs(r['longitudinal_jerk_mps3']) for r in central
+                if r.get('longitudinal_jerk_mps3') is not None]
         changes.append(dict(road=road, source_lane=source, target_lane=target,
-                            route_m=current['progress_m'], central_samples=len(central),
+                            route_m=current.get('progress_m', current.get('distance_m')), central_samples=len(central),
                             covers_both_endpoints=all(endpoints),
                             min_kmh=min(speeds, default=None), max_kmh=max(speeds, default=None),
-                            target_fraction=sum(v >= 10 for v in speeds)/len(speeds) if speeds else None))
+                            boundary_kmh=current['speed_mps']*3.6,
+                            target_kmh=target_kmh,
+                            meets_target=(min(speeds) >= target_kmh if all(endpoints) and speeds else None),
+                            min_accel_mps2=min(acceleration, default=None),
+                            max_abs_jerk_mps3=max(jerk, default=None),
+                            target_fraction=sum(v >= target_kmh for v in speeds)/len(speeds) if speeds else None))
     return changes
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
+    parser.add_argument('--target-kmh', type=float, default=15.)
     args = parser.parse_args()
     client = carla.Client('127.0.0.1', 2000)
     client.set_timeout(5.)
-    print(json.dumps(audit(json.loads(args.report.read_bytes()), client.get_world().get_map()), indent=2))
+    print(json.dumps(audit(json.loads(args.report.read_bytes()), client.get_world().get_map(), args.target_kmh), indent=2))

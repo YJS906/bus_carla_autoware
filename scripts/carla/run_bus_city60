@@ -6,6 +6,12 @@ output="${1:-$here/../../log/city60-manual-$(date +%Y%m%d-%H%M%S)}"
 if [[ -e "$output" ]]; then echo "Choose an unused output directory: $output" >&2; exit 1; fi
 mode=(--panel-replay --close-panel-on-finish)
 case "${2:-}" in
+  --s06-auto-validation) mode=(--s06-autoware --headless --auto-start); export BUS_TWO_RING_INCIDENTS=1 ;;
+  --s06-autoware) mode+=(--s06-autoware --g29-manual); export BUS_TWO_RING_INCIDENTS=1 ;;
+  --s06-comparison) mode+=(--s06-comparison); export BUS_TWO_RING_INCIDENTS=1 ;;
+  --g29-approach-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal --shared-exit --approach-exit --exit-green-seconds "${BUS_EXIT_GREEN_SECONDS:-30}") ;;
+  --g29-lineup-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal --shared-exit --lineup-exit) ;;
+  --g29-staggered-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal --shared-exit --staggered-exit) ;;
   --g29-shared-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal --shared-exit) ;;
   --g29-ring-exit) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring --ring-exit-signal) ;;
   --g29-ring-demo) mode+=(--g29-manual --ring-intervention --ring-demo-placement --diagnostic-start-ring) ;;
@@ -17,20 +23,27 @@ case "${2:-}" in
   --ring-segment) mode=(--headless --auto-start --diagnostic-start-ring) ;;
   --headless-validation) mode=(--headless --auto-start) ;;
   "") ;;
-  *) echo "Usage: $0 [output] [--g29-shared-exit|--g29-ring-exit|--g29-ring-demo|--ring-demo-validation|--g29-ring-signal|--g29-ring|--g29|--headless-validation|--s05-segment|--ring-segment]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [output] [--s06-auto-validation|--s06-autoware|--s06-comparison|--g29-approach-exit|--g29-lineup-exit|--g29-staggered-exit|--g29-shared-exit|--g29-ring-exit|--g29-ring-demo|--ring-demo-validation|--g29-ring-signal|--g29-ring|--g29|--headless-validation|--s05-segment|--ring-segment]" >&2; exit 2 ;;
+esac
+# Only starts upstream of the road 14 stop line pass signal 36599.
+case "${2:-}" in
+  ""|--s06-*|--g29|--g29-ring-signal|--s05-segment|--headless-validation) mode+=(--hold-36599-green --route-green-priority) ;;
 esac
 mkdir -p "$output"
-counts=$(python3 - "$output/passengers.json" "${BUS_PASSENGER_SEED:-}" <<'PY'
+counts=$(python3 - "$output/passengers.json" "${2:-}" "${BUS_PASSENGER_SEED:-}" <<'PY'
 import json
 import random
 import secrets
 import sys
 from pathlib import Path
 
-seed = int(sys.argv[2]) if sys.argv[2] else secrets.randbits(32)
+seed = int(sys.argv[3]) if sys.argv[3] else secrets.randbits(32)
 rng = random.Random(seed)
 counts = {f'S{i:02}': (0 if i == 4 else rng.randrange(4)) for i in range(2, 7)}
 counts['S06'] = max(1, counts['S06'])
+if sys.argv[2] in ('--s06-comparison','--s06-autoware','--s06-auto-validation'):
+    seed=None
+    counts=dict(S02=0,S03=5,S04=0,S05=3,S06=1)
 Path(sys.argv[1]).write_text(json.dumps({'seed': seed, 'counts': counts}, indent=2) + '\n')
 print(','.join(f'{station}:{count}' for station, count in counts.items()))
 PY
@@ -42,7 +55,7 @@ if [[ ${2:-} == --g29-ring || ${2:-} == --g29-ring-signal || ${2:-} == --g29-rin
   scene=(--midblock-only)
   ring_count=30
   total_count=80
-elif [[ ${2:-} == --g29-ring-exit || ${2:-} == --g29-shared-exit ]]; then
+elif [[ ${2:-} == --g29-ring-exit || ${2:-} == --g29-shared-exit || ${2:-} == --g29-staggered-exit || ${2:-} == --g29-approach-exit || ${2:-} == --g29-lineup-exit ]]; then
   scene=(--midblock-only)
   ring_count=30
   total_count=92
@@ -51,10 +64,15 @@ elif [[ ${BUS_TWO_RING_INCIDENTS:-0} == 1 ]]; then
   ring_count=30
   total_count=80
 fi
+speed=30 ring_speed=27 junction_speed=20
+if [[ ${2:-} == --g29-approach-exit ]]; then
+  speed=40 ring_speed=40 junction_speed=30
+  if [[ ${BUS_R05_COMPARISON:-0} == 1 ]]; then mode+=(--r05-comparison); fi
+fi
 exec "$here/run_bus_service" "$output/service" --demand-service --planner-managed-speed \
   "${mode[@]}" "${scene[@]}" --presentation --finish-at-s06 --laps 1 --passenger-stops "$counts" \
   --with-traffic --traffic-layout course --traffic-count "$total_count" --ring-traffic-count "$ring_count" \
   --distributed-city-routes --city-through-traffic --smooth-npc-red-approaches \
   --departure-lead --traffic-seed 20261124 --crossing-walkers --ring-collision-scene --presentation-traffic \
-  --speed-kmh 30 --urban-speed-kmh 30 --ring-speed-kmh 27 \
-  --junction-approach-kmh 20 --junction-traversal-kmh 20 --station-slow-kmh 20
+  --speed-kmh "$speed" --urban-speed-kmh 30 --ring-speed-kmh "$ring_speed" \
+  --junction-approach-kmh "$junction_speed" --junction-traversal-kmh "$junction_speed" --station-slow-kmh 20

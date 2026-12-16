@@ -37,6 +37,10 @@ void expand_drivable_area(
 
 void clip_stationary_adjacent_vehicles(
   PathWithLaneId & path, const PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params, const lanelet::LaneletMap * map);
+
+void clip_stationary_adjacent_vehicles(
+  PathWithLaneId & path, const PredictedObjects & objects,
   const DrivableAreaExpansionParameters & params);
 
 /// @brief Restore any original lane area lost when joining expanded boundary vertices.

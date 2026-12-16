@@ -22,6 +22,7 @@
 #include <geometry_msgs/msg/pose.hpp>
 
 #include <boost/geometry/algorithms/envelope.hpp>
+#include <boost/geometry/algorithms/convert.hpp>
 #include <boost/geometry/algorithms/convex_hull.hpp>
 #include <boost/geometry/algorithms/correct.hpp>
 
@@ -217,6 +218,49 @@ void make_ego_footprint_rtree(EgoData & ego_data, const PlannerParam & params)
     previous = point;
   }
   const Rtree remaining(future_boxes);
+  // A past axle sample is not a proxy for the current rear during a turn.
+  // For near segments enclose all intermediate attitudes about the axle.
+  // Far segments use the same conservative boxes as the broad phase.
+  auto & corridor = ego_data.remaining_body;
+  corridor.clear();
+  if (valid && ego_data.first_trajectory_idx > 0 && finite_pose(ego_data.pose) &&
+      params.ego_rear_offset > 0 && params.ego_longitudinal_offset > 0 &&
+      params.ego_lateral_offset > 0 && params.stop_distance_buffer >= 0) {
+    auto last = ego_data.pose;
+    const double buffer = params.stop_distance_buffer;
+    for (const auto & [box, index] : future_boxes) {
+      const auto & next = ego_data.trajectory[index].pose;
+      if (!finite_pose(next)) {
+        corridor.clear();
+        break;
+      }
+      autoware_utils::Polygon2d swept;
+      if (std::hypot(next.position.x - ego_data.pose.position.x,
+                     next.position.y - ego_data.pose.position.y) > 3 * radius) {
+        boost::geometry::convert(box, swept);
+      } else {
+        const double angle = autoware_utils::normalize_radian(
+          tf2::getYaw(next.orientation) - tf2::getYaw(last.orientation));
+        const double sag = radius * (1.0 - std::cos(angle / 2.0));
+        autoware_utils::MultiPoint2d corners;
+        for (const auto & pose : {last, next}) {
+          const auto body = autoware_utils::to_footprint(
+            pose, params.ego_longitudinal_offset, params.ego_rear_offset,
+            2 * params.ego_lateral_offset);
+          for (const auto & pt : body.outer()) {
+            for (double dx : {-sag-buffer, sag+buffer}) {
+              for (double dy : {-sag-buffer, sag+buffer})
+                corners.emplace_back(pt.x()+dx, pt.y()+dy);
+            }
+          }
+        }
+        boost::geometry::convex_hull(corners, swept);
+      }
+      boost::geometry::correct(swept);
+      corridor.push_back(std::move(swept));
+      last = next;
+    }
+  }
   std::vector<BoxIndexPair> rtree_nodes;
   rtree_nodes.reserve(ego_data.trajectory_footprints.size());
   for (auto i = 0UL; i < ego_data.trajectory_footprints.size(); ++i) {

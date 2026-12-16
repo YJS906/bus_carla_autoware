@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <selfcar/trajectory_safety/surveyed_rail.hpp>
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/drivable_area_expansion.hpp"
 
 #include "autoware/behavior_path_planner_common/utils/drivable_area_expansion/footprints.hpp"
@@ -856,9 +857,49 @@ void add_bound_points(
 // Expansion limits alone cannot protect an object already inside the original
 // multi-lane corridor. Expose stationary parallel vehicles to the path optimizer
 // before the longitudinal stop planner has to intervene.
+// Inspect the regulatory line itself, not a fixed distance along a particular route.
+// An aligned passenger car wholly across the lateral gap at the same stop line
+// is already constrained by the object box, the MPT body and the velocity planner.
+static bool parallel_signal_queue(
+  const lanelet::LaneletMap * map, const PathWithLaneId & path, size_t index,
+  const Pose & pose, double length, double width, double side, double lateral)
+{
+  if (!map || path.points.at(index).lane_ids.empty()) return false;
+  const auto & ref = path.points.at(index).point.pose;
+  const double yaw = tf2::getYaw(ref.orientation);
+  const double delta = tf2::getYaw(pose.orientation) - yaw;
+  if (std::cos(delta) < std::cos(M_PI / 60.0)) return false;
+  const double projected_half =
+    (width * std::abs(std::cos(delta)) + length * std::abs(std::sin(delta))) / 2.;
+  // The nominal 40 cm must already exist at the lane reference. Do not
+  // reclassify a cut-in, encroaching queue or an ambiguous path as parallel.
+  if (std::abs(lateral) - projected_half < side + 0.40) return false;
+  for (const auto id : path.points.at(index).lane_ids) {
+    if (!map->laneletLayer.exists(id)) continue;
+    const auto lane = map->laneletLayer.get(id);
+    for (const auto & light : lane.regulatoryElementsAs<lanelet::TrafficLight>()) {
+      const auto line = light->stopLine();
+      if (!line || line->size() < 2) continue;
+      const auto & a = line->front();
+      const auto & b = line->back();
+      const double dx = b.x() - a.x(), dy = b.y() - a.y();
+      const double span = std::hypot(dx, dy);
+      if (span < width) continue;
+      const double tx = dx / span, ty = dy / span;
+      if (std::abs(tx * std::cos(yaw) + ty * std::sin(yaw)) > std::sin(M_PI / 60.)) continue;
+      const double along = (pose.position.x - a.x()) * tx + (pose.position.y - a.y()) * ty;
+      if (along < projected_half || along > span - projected_half) continue;
+      const double gap = (a.x() + tx * along - pose.position.x) * std::cos(yaw) +
+        (a.y() + ty * along - pose.position.y) * std::sin(yaw) - length / 2.;
+      if (gap >= 0. && gap <= length / 2.) return true;
+    }
+  }
+  return false;
+}
+
 void clip_stationary_adjacent_vehicles(
   PathWithLaneId & path, const autoware_perception_msgs::msg::PredictedObjects & objects,
-  const DrivableAreaExpansionParameters & params)
+  const DrivableAreaExpansionParameters & params, const lanelet::LaneletMap * map)
 {
   if (!params.object_exclusion.exclude_static || path.points.size() < 2 ||
       path.left_bound.size() < 2 || path.right_bound.size() < 2) return;
@@ -896,6 +937,12 @@ void clip_stationary_adjacent_vehicles(
       continue;
     const auto front = size.x / 2 + margins.front_offset;
     const auto rear = -size.x / 2 - margins.rear_offset;
+    // A parallel queue on a different approach lane does not change the
+    // road edge when it starts rolling. Leave these actors in perception
+    // and in the time-dependent swept collision checks. The map-less
+    // fallback, intruding vehicles and in-lane obstructions are unchanged.
+    if (label == Classification::CAR &&
+        parallel_signal_queue(map, path, index, pose, size.x, size.y, side, lateral)) continue;
     const auto left = half_width + margins.left_offset;
     const auto right = -half_width - margins.right_offset;
     Polygon2d body;
@@ -903,6 +950,13 @@ void clip_stationary_adjacent_vehicles(
     obstacles.push_back({pose, create_footprint(pose, body), lateral > 0});
   }
   utils::extractObstaclesFromDrivableArea(path, obstacles);
+}
+
+void clip_stationary_adjacent_vehicles(
+  PathWithLaneId & path, const autoware_perception_msgs::msg::PredictedObjects & objects,
+  const DrivableAreaExpansionParameters & params)
+{
+  clip_stationary_adjacent_vehicles(path, objects, params, nullptr);
 }
 
 void expand_drivable_area(
@@ -942,6 +996,26 @@ void expand_drivable_area(
     planner_data->self_odometry->pose.covariance);
   add_bound_points(path.left_bound, path.right_bound, path_poses, params.min_bound_interval);
   const auto unexpanded_path = path;
+  // Where the route already provides several lanes on one side, no
+  // curvature expansion across their outer edge is needed on a straight.
+  // Limit additions only. Never import opposite or unconnected lanes.
+  const auto keep_outer_edge = [&](const auto & bound, auto & limits) {
+    const double width = params.vehicle_info.max_lateral_offset_m -
+      params.vehicle_info.min_lateral_offset_m;
+    if (width <= 0. || bound.size() != limits.size()) return;
+    for (size_t i=1; i+1<bound.size(); ++i) {
+      const auto & pt = bound[i];
+      const auto k = autoware::motion_utils::findNearestIndex(path.points, pt);
+      const auto & pose = path.points[k].point.pose;
+      const double yaw = tf2::getYaw(pose.orientation);
+      const double lateral = (pt.y-pose.position.y)*std::cos(yaw) -
+        (pt.x-pose.position.x)*std::sin(yaw);
+      if (std::abs(lateral) < width*1.25) continue;
+      const auto angle = std::atan2(bound[i+1].y-bound[i-1].y,bound[i+1].x-bound[i-1].x);
+      if (std::cos(angle-yaw)>0.995) limits[i]=0.;
+    }
+  };
+
 
   stop_watch.tic("curvatures_expansion");
   // Only add curvatures for the new points. Curvatures of reused path points are not updated.
@@ -973,6 +1047,8 @@ void expand_drivable_area(
     path.left_bound, uncrossable_segments, uncrossable_polygons, params, LEFT, full_path_poses);
   auto max_right_expansions = calculate_maximum_distance(
     path.right_bound, uncrossable_segments, uncrossable_polygons, params, RIGHT, full_path_poses);
+  keep_outer_edge(unexpanded_path.left_bound, max_left_expansions);
+  keep_outer_edge(unexpanded_path.right_bound, max_right_expansions);
   // The verified pavement margin has already consumed all proven space beyond
   // that map edge. The original edge is now behind the bound and no longer found
   // by the outward-only search; do not add a second unverified expansion there.
@@ -1040,6 +1116,8 @@ void expand_drivable_area(
       if (autoware_utils::calc_distance2d(
             road_path.right_bound[i], unexpanded_path.right_bound[i]) > 1e-6) road_right_limits[i] = 0.0;
     }
+    keep_outer_edge(unexpanded_path.left_bound, road_left_limits);
+    keep_outer_edge(unexpanded_path.right_bound, road_right_limits);
     calculate_expansion_distances(road_expansion, road_left_limits, road_right_limits);
     apply_arc_length_range_smoothing(road_expansion, road_path.left_bound, params.arc_length_range, LEFT);
     apply_arc_length_range_smoothing(road_expansion, road_path.right_bound, params.arc_length_range, RIGHT);
@@ -1138,7 +1216,11 @@ void expand_drivable_area(
       path.left_bound = before_left; path.right_bound = before_right;
     }
   }
-  clip_stationary_adjacent_vehicles(path, *planner_data->dynamic_object, params);
+  if (autoware::path_optimizer::rosa::matches(params.vehicle_info)) {
+    autoware::path_optimizer::rosa::capOuterRoad(path.right_bound);
+  }
+  clip_stationary_adjacent_vehicles(
+    path, *planner_data->dynamic_object, params, route_handler.getLaneletMapPtr().get());
   const auto expand_ms = stop_watch.toc("expand");
 
   bool record_stages = trace_stages;
